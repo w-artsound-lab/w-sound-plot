@@ -6,7 +6,7 @@
      오프라인일 때만 캐시를 씁니다. (예전 화면이 남는 문제 방지)
    - 아이콘·매니페스트 같은 고정 파일은 '캐시 우선': 빠르고 오프라인에서도 동작.
 */
-const CACHE_VERSION = 'wal-pro-v114';
+const CACHE_VERSION = 'wal-pro-v115';
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 
 const PRECACHE = [

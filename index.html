@@ -1148,6 +1148,7 @@ body.wal-free [data-pro-lock] { opacity: .92; }
   padding: 7px 10px; margin: 8px 0 10px; font-size: 12px;
 }
 .share-bar .sb-left { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1 1 auto; }
+.share-bar .sb-head { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex: 0 0 auto; }
 .share-bar .sb-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .share-bar .sb-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
 .share-bar .sb-edit { font-size: 10.5px; font-weight: 600; color: var(--text-muted); line-height: 1.35; word-break: break-word; }
@@ -11829,7 +11830,9 @@ function shareUsersHtml() {
 }
 function shareBarLineHtml() {
   var n = Math.max(0, Number(SHARE.online) || 0);
-  return '<div class="sb-line"><span class="sb-text">' + esc(shareBarHeadText()) + '</span>'
+  /* 빨간 점과 'Live 활성화 중'은 한 덩어리로 묶어 항상 붙어 있게 한다 */
+  return '<div class="sb-line"><span class="sb-head"><span class="sb-dot" title="' + esc(T('실시간 연결됨', 'Live')) + '"></span>'
+    + '<span class="sb-text">' + esc(shareBarHeadText()) + '</span></span>'
     + '<span class="sb-online" id="sbOnline"' + (n ? '' : ' style="display:none"') + '>' + esc(shareOnlineText()) + '</span>'
     + shareUsersHtml()
     + '<span class="sb-time">· ' + esc(shareBarTimeText()) + '</span></div>';
@@ -11838,8 +11841,7 @@ function shareBarMainHtml() {
   return '<div class="sb-main">' + shareBarLineHtml() + shareEditLineHtml() + '</div>';
 }
 function shareBarLeftHtml() {
-  return '<div class="sb-left"><span class="sb-dot" title="' + esc(T('실시간 연결됨', 'Live')) + '"></span>'
-    + shareBarMainHtml() + '</div>';
+  return '<div class="sb-left">' + shareBarMainHtml() + '</div>';
 }
 function shareBarButtonsHtml() {
   var isStaff = SHARE.mode === 'staff';
@@ -11873,7 +11875,7 @@ function refreshShareUI() {
     } else if (bar.dataset.mode === mode && bar.querySelector('.sb-left')) {
       /* 이미 그려진 바는 글자만 바꿔 끼운다 — 빨간 ON AIR 점의 깜빡임이 끊기지 않게 */
       var leftEl = bar.querySelector('.sb-left');
-      if (leftEl) leftEl.innerHTML = '<span class="sb-dot" title="' + esc(T('실시간 연결됨', 'Live')) + '"></span>' + shareBarMainHtml();
+      if (leftEl) leftEl.innerHTML = shareBarMainHtml();
       var acts = bar.querySelector('.sb-actions');
       if (acts) acts.innerHTML = shareBarButtonsHtml();
     } else {
@@ -12034,7 +12036,7 @@ function walShowCountSync() {
   try { proj = (typeof activeProj === 'function') ? activeProj() : null; } catch (e) { proj = null; }
   var parts = on ? walShowCountParts(proj) : null;
   if (!parts) { el.classList.remove('on'); el.innerHTML = ''; return; }
-  el.innerHTML = '<span class="sc-ico">🎭</span><span class="sc-title">' + esc(parts.title || T('공연', 'Show')) + '</span>'
+  el.innerHTML = '<span class="sc-title">' + esc(parts.title || T('공연', 'Show')) + '</span>'
     + (parts.time ? '<span class="sc-time' + (parts.soon ? ' soon' : '') + '">' + esc(parts.time) + '</span>' : '');
   el.classList.add('on');
 }
@@ -12590,7 +12592,7 @@ function enterShareView(id) {
   var bar = document.getElementById('shareBar');
   if (bar) {
     bar.classList.add('on');
-    bar.innerHTML = '<div class="sb-left"><span class="sb-dot"></span><span class="sb-text">' + esc(head) + '</span></div>';
+    bar.innerHTML = '<div class="sb-left"><span class="sb-head"><span class="sb-dot"></span><span class="sb-text">' + esc(head) + '</span></span></div>';
     bindShareBarEvents();
   }
   var mv = document.getElementById('mainView');
