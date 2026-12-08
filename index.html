@@ -977,6 +977,23 @@ body.wal-free [data-pro-lock] { opacity: .92; }
 @media (max-width: 520px) { .share-qr svg { width: 112px; height: 112px; } }
 body.share-staff .top-actions { gap: 6px; }
 body.share-staff .project-strip { display: none; }
+/* 스태프 공유 화면에서는 감독 전용 기능을 숨긴다 (탭·인라인 수정·배치도 보기/드래그·복사는 유지) */
+body.share-staff #exportMenuBtn,
+body.share-staff #inventoryBtn,
+body.share-staff #newProjBtn,
+body.share-staff #saveProjectBtn,
+body.share-staff #saveAsProjectBtn,
+body.share-staff #loadProjectBtn,
+body.share-staff #topResetRiderBtn,
+body.share-staff #topResetAllBtn,
+body.share-staff #wsRiderToolsCard,
+body.share-staff #autoLayoutPlotBtn,
+body.share-staff #plotGroupModeBtn,
+body.share-staff #clearPlotBtn,
+body.share-staff #plotImportBtn,
+body.share-staff .snap-add,
+body.share-staff .snap-pro,
+body.share-staff #makeGroupBtn { display: none !important; }
 
 /* ===== 무대 배치도 배경 도면 제어 ===== */
 .plot-bg-ctrl {
@@ -3862,7 +3879,7 @@ function renderWorkspace(root) {
     const list = Object.values(map);
 
     bodyHtml = `
-      <div class="card" style="padding:12px;margin-bottom:10px">
+      <div class="card" id="wsRiderToolsCard" style="padding:12px;margin-bottom:10px">
         <div style="font-size:12.5px;font-weight:800;color:var(--accent);margin-bottom:6px">라이더 없이 디자인하기</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
           <button class="btn primary sm" id="wsStepDesignBtn" type="button" style="padding:10px 6px;justify-content:center;text-align:center">단계별 선택으로 디자인</button>
