@@ -522,7 +522,8 @@
     .pi-mini svg { width:11px; height:11px; }
     .plot-node.has-sub { padding:3px 5px; }
     .plot-node.has-sub .plot-lbl { font-size:9.5px; }
-    /* 폰 폭에서는 노드를 65%로 줄여 30채널 이상도 서로 덜 덮이게 한다 (확대/축소로 조절 가능) */
+    /* 폰 폭에서는 노드를 65%로 줄여 30채널 이상도 서로 덜 덮이게 한다.
+       배치도를 확대(+)하면 JS 가 --plot-node-scale 을 같이 키워 노드도 100% 이상으로 보여 준다. */
     :root { --plot-node-scale: 0.65; }
   }
   .plot-hint { font-size: 11.5px; color: var(--text-muted); margin-bottom: 8px; }
@@ -6712,16 +6713,43 @@ function copyPlotImage(blob, fname) {
   fallback();
 }
 
+/* =========================================================
+   배치도 노드 크기 — 줌 배율을 따라 함께 커진다
+   ---------------------------------------------------------
+   폰 폭에서는 기본(100%)일 때 노드를 65%로 줄여 30채널이 겹치지 않게 하고,
+   사용자가 확대(+)하면 노드도 같이 커져 100% 이상 원래 크기로 읽힌다.
+   (예: 130% → 0.85 · 200% → 1.3 · 300% → 1.8)
+   ========================================================= */
+function walPlotNodeBaseScale() {
+  try {
+    if (window.matchMedia && window.matchMedia('(max-width: 640px)').matches) return 0.65;
+  } catch (e) {}
+  return 1;
+}
+function walApplyPlotNodeScale() {
+  var base = walPlotNodeBaseScale();
+  var s = base;
+  if (base < 1) s = Math.max(base, Math.min(1.8, base * Math.max(1, Number(plotZoom) || 1)));
+  try { document.documentElement.style.setProperty('--plot-node-scale', String(Math.round(s * 100) / 100)); } catch (e) {}
+}
+if (!window.__walPlotNodeScaleBound) {
+  window.__walPlotNodeScaleBound = true;
+  window.addEventListener('resize', function () { try { walApplyPlotNodeScale(); } catch (e) {} });
+  window.addEventListener('orientationchange', function () { setTimeout(function () { try { walApplyPlotNodeScale(); } catch (e) {} }, 120); });
+}
+
 function bindPlotHandlers(proj) {
   const canvas = document.getElementById('stageCanvas');
   const setZoom = z => {
     plotZoom = Math.max(0.6, Math.min(3.0, Math.round(z * 100) / 100));
     canvas.style.width = Math.round(plotZoom * 100) + '%';
+    try { walApplyPlotNodeScale(); } catch (e) {}
     const zr = document.getElementById('zoomResetBtn');
     if (zr) zr.textContent = Math.round(plotZoom * 100) + '%';
     const zf = document.getElementById('fsZoomResetBtn');
     if (zf) zf.textContent = Math.round(plotZoom * 100) + '%';
   };
+  try { walApplyPlotNodeScale(); } catch (e) {}
   /* 전체 화면 배치도 — 헤더를 감추고 화면 전체를 쓴다 */
   const fsSnapStep = (dir) => {
     const snaps = (proj.stageSnapshots && typeof proj.stageSnapshots === 'object') ? proj.stageSnapshots : {};
@@ -11863,6 +11891,7 @@ function shareBarButtonsHtml() {
   } else {
     btns += '<button class="btn sm" type="button" data-sb="link">' + esc(T('링크 · QR', 'Link · QR')) + '</button>';
   }
+  btns += '<button class="btn sm" type="button" data-sb="log">' + esc(T('쪽지 기록', 'Message Log')) + '</button>';
   btns += '<button class="btn sm" type="button" data-sb="refresh">' + esc(T('수동 새로고침', 'Refresh')) + '</button>';
   btns += '<button class="btn sm ' + (SHARE.dirty ? 'sb-dirty' : '') + '" type="button" data-sb="update"' + (SHARE.inFlight ? ' disabled' : '') + '>' + esc(shareUpdateLabel()) + '</button>';
   btns += '<button class="btn sm danger" type="button" data-sb="disconnect">' + esc(T('연결 끊기', 'Disconnect')) + '</button>';
@@ -11925,6 +11954,19 @@ function refreshShareUI() {
 var WAL_ICAL_KEY = 'wal_ical_url_v1';
 var WAL_ICAL_API = ((typeof WAL_API_BASE === 'string' && WAL_API_BASE)
   ? WAL_API_BASE : 'https://wal-license-api.gumiartsound.workers.dev') + '/api/ical-events';
+/* 공연장 홈페이지 일정 주소 — 한 번 넣어 두면 다음부터 바로 목록이 뜬다 */
+var WAL_VENUE_KEY = 'wal_venue_url_v1';
+var WAL_VENUE_API = ((typeof WAL_API_BASE === 'string' && WAL_API_BASE)
+  ? WAL_API_BASE : 'https://wal-license-api.gumiartsound.workers.dev') + '/api/venue-events';
+function walVenueUrl() {
+  try { return String(localStorage.getItem(WAL_VENUE_KEY) || ''); } catch (e) { return ''; }
+}
+function walSetVenueUrl(u) {
+  try {
+    if (u) localStorage.setItem(WAL_VENUE_KEY, String(u).slice(0, 600));
+    else localStorage.removeItem(WAL_VENUE_KEY);
+  } catch (e) {}
+}
 function walIcalUrl() {
   try { return String(localStorage.getItem(WAL_ICAL_KEY) || ''); } catch (e) { return ''; }
 }
@@ -11935,20 +11977,164 @@ function walSetIcalUrl(u) {
   } catch (e) {}
 }
 function walCalendarPickModal(onPick) {
-  var saved = walIcalUrl();
+  var icsSaved = walIcalUrl();
+  var venueSaved = walVenueUrl();
+  var now = new Date();
+  var vYear = now.getFullYear(), vMonth = now.getMonth() + 1;   /* 공연장 일정에서 보고 있는 달 */
+  var vEvents = [];
+  var vLoading = false;
+  var MONTH_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   openModal(`
-    <div class="modal-title">${esc(T('캘린더에서 공연 불러오기', 'Import a show from calendar'))}</div>
-    <div style="font-size:11.5px;color:var(--text-muted);line-height:1.65;margin-bottom:10px">${esc(T('구글 캘린더 → 설정 → 내 캘린더 → 캘린더 통합 → [iCal 형식의 비공개 주소]를 복사해 넣어 주세요. 주소는 이 기기에만 저장됩니다.', 'Google Calendar → Settings → your calendar → Integrate calendar → copy [Secret address in iCal format] and paste it here. The address is saved on this device only.'))}</div>
-    <div class="field"><label>iCal ${esc(T('주소', 'address'))}</label>
-      <input id="icalUrlInput" value="${esc(saved)}" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics" /></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-      <button class="btn sm primary" id="icalLoadBtn" type="button">${esc(T('불러오기', 'Load'))}</button>
-      ${saved ? `<button class="btn sm" id="icalForgetBtn" type="button">${esc(T('주소 지우기', 'Forget address'))}</button>` : ''}
+    <div class="modal-title">${esc(T('일정 불러오기', 'Import a show'))}</div>
+    <div class="wal-tabs" style="display:flex;gap:6px;margin-bottom:10px">
+      <button type="button" class="btn sm primary" data-wal-tab="venue">${esc(T('① 공연장 홈페이지', '① Venue site'))}</button>
+      <button type="button" class="btn sm" data-wal-tab="ics">${esc(T('② 구글 캘린더 (.ics)', '② Google Calendar (.ics)'))}</button>
     </div>
-    <div id="icalList" style="max-height:44vh;overflow:auto"></div>
+    <div id="walVenuePane">
+      <div style="font-size:11.5px;color:var(--text-muted);line-height:1.65;margin-bottom:8px">${esc(T('공연장 홈페이지의 공연 일정 주소를 넣으면 공연명·날짜·장소가 목록으로 뜹니다. 주소는 이 기기에만 저장됩니다.', 'Paste your venue’s performance calendar address and the shows come up as a list. The address is saved on this device only.'))}</div>
+      <div class="field" style="margin-bottom:8px"><label>${esc(T('공연장 일정 주소', 'Venue calendar address'))}</label>
+        <input id="venueUrlInput" value="${esc(venueSaved)}" placeholder="https://www.gumi.go.kr/reservation/www/arts/concert/calendar.do?key=87&amp;scCategory=0&amp;all=N" /></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+        <button class="btn sm" id="venuePrevBtn" type="button" title="${esc(T('이전 달', 'Previous month'))}">‹</button>
+        <span id="venueMonthLbl" style="font-weight:800;font-size:12.5px;min-width:96px;text-align:center"></span>
+        <button class="btn sm" id="venueNextBtn" type="button" title="${esc(T('다음 달', 'Next month'))}">›</button>
+        <button class="btn sm primary" id="venueLoadBtn" type="button">${esc(T('불러오기', 'Load'))}</button>
+        ${venueSaved ? `<button class="btn sm" id="venueForgetBtn" type="button">${esc(T('주소 지우기', 'Forget address'))}</button>` : ''}
+      </div>
+      <div id="venueList" style="max-height:44vh;overflow:auto"></div>
+    </div>
+    <div id="walIcsPane" style="display:none">
+      <div style="font-size:11.5px;color:var(--text-muted);line-height:1.65;margin-bottom:10px">${esc(T('구글 캘린더 → 설정 → 내 캘린더 → 캘린더 통합 → [iCal 형식의 비공개 주소]를 복사해 넣어 주세요. 주소는 이 기기에만 저장됩니다.', 'Google Calendar → Settings → your calendar → Integrate calendar → copy [Secret address in iCal format] and paste it here. The address is saved on this device only.'))}</div>
+      <div class="field"><label>iCal ${esc(T('주소', 'address'))}</label>
+        <input id="icalUrlInput" value="${esc(icsSaved)}" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics" /></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+        <button class="btn sm primary" id="icalLoadBtn" type="button">${esc(T('불러오기', 'Load'))}</button>
+        ${icsSaved ? `<button class="btn sm" id="icalForgetBtn" type="button">${esc(T('주소 지우기', 'Forget address'))}</button>` : ''}
+      </div>
+      <div id="icalList" style="max-height:44vh;overflow:auto"></div>
+    </div>
     <div class="modal-actions"><button class="btn" id="icalCloseBtn" type="button">${esc(T('닫기', 'Close'))}</button></div>
   `);
   document.getElementById('icalCloseBtn').onclick = closeModal;
+
+  /* ---------- 탭 전환 ---------- */
+  var panes = { venue: document.getElementById('walVenuePane'), ics: document.getElementById('walIcsPane') };
+  var tabBtns = document.querySelectorAll('[data-wal-tab]');
+  var showTab = function (name) {
+    tabBtns.forEach(function (b) {
+      var on = b.dataset.walTab === name;
+      b.classList.toggle('primary', on);
+    });
+    Object.keys(panes).forEach(function (k) { if (panes[k]) panes[k].style.display = (k === name) ? '' : 'none'; });
+  };
+  tabBtns.forEach(function (b) { b.onclick = function () { showTab(b.dataset.walTab); }; });
+
+  /* =====================================================
+     ① 공연장 홈페이지 일정
+     ===================================================== */
+  var vListEl = document.getElementById('venueList');
+  var vMonthLbl = document.getElementById('venueMonthLbl');
+  var vInput = document.getElementById('venueUrlInput');
+  var vDrawMonth = function () {
+    if (!vMonthLbl) return;
+    vMonthLbl.textContent = T(vYear + '년 ' + vMonth + '월', MONTH_EN[vMonth - 1] + ' ' + vYear);
+  };
+  var vPick = function (ev) {
+    closeModal();
+    try { if (typeof onPick === 'function') onPick(ev); } catch (err) {}
+  };
+  var vFetchDetailTime = async function (ev, btn) {
+    /* 목록에 시각이 없으면 상세 페이지에서 시작 시간만 보조로 받아 온다 */
+    if (!ev.detail) return '';
+    try {
+      if (btn) btn.dataset.waiting = '1';
+      var r = await fetch(WAL_VENUE_API, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: ev.detail, detail: true }), cache: 'no-store'
+      });
+      var j = await r.json();
+      if (j && j.ok && j.event) return j.event.time || '';
+    } catch (e) {}
+    return '';
+  };
+  var vRender = function () {
+    if (!vListEl) return;
+    vDrawMonth();
+    if (!vEvents.length) {
+      vListEl.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:8px">'
+        + esc(T('이 달에 잡힌 공연이 없어요. 다른 달을 눌러 보세요.', 'No shows this month — try another month.')) + '</div>';
+      return;
+    }
+    vListEl.innerHTML = vEvents.map(function (e, i) {
+      var when = e.date + (e.end && e.end !== e.date ? '~' + e.end.slice(5) : '') + (e.time ? ' ' + e.time : '');
+      return '<button type="button" class="btn" data-venue-idx="' + i + '" style="display:block;width:100%;text-align:left;margin-bottom:6px;padding:10px 12px">'
+        + '<span style="font-weight:800;font-size:13px">' + esc(e.title || T('(제목 없음)', '(no title)')) + '</span><br>'
+        + '<span style="font-size:11.5px;color:var(--text-muted)">' + esc(when) + (e.venue ? ' · ' + esc(e.venue) : '') + '</span></button>';
+    }).join('');
+    vListEl.querySelectorAll('[data-venue-idx]').forEach(function (b) {
+      b.onclick = async function () {
+        var ev = vEvents[Number(b.dataset.venueIdx)];
+        if (!ev) return;
+        var out = { title: ev.title || '', date: ev.date || '', time: ev.time || '', location: ev.venue || '' };
+        if (!out.time) {
+          b.style.opacity = '0.6';
+          b.innerHTML = b.innerHTML + '<br><span style="font-size:11px;color:var(--text-muted)">' + esc(T('시작 시간 확인 중…', 'Checking the start time…')) + '</span>';
+          var t = await vFetchDetailTime(ev, b);
+          if (t) out.time = t;
+        }
+        vPick(out);
+      };
+    });
+  };
+  var vLoad = async function (y, m) {
+    var u = String((document.getElementById('venueUrlInput') || {}).value || '').trim();
+    if (!u) return toast(T('공연장 일정 주소를 붙여넣어 주세요.', 'Paste the venue calendar address first.'));
+    walSetVenueUrl(u);
+    if (y) vYear = y;
+    if (m) vMonth = m;
+    vDrawMonth();
+    if (vLoading) return;
+    vLoading = true;
+    if (vListEl) vListEl.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:8px">' + esc(T('공연 목록을 불러오는 중…', 'Loading the shows…')) + '</div>';
+    try {
+      var r = await fetch(WAL_VENUE_API, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: u, year: vYear, month: vMonth }), cache: 'no-store'
+      });
+      var j = await r.json();
+      if (!j || !j.ok) throw new Error((j && j.message) || T('공연 목록을 불러오지 못했어요.', 'Could not load the shows.'));
+      vEvents = j.events || [];
+      vRender();
+      if (vEvents.length) toast(T('공연 ' + vEvents.length + '개를 불러왔어요.', vEvents.length + ' shows loaded.'));
+    } catch (err) {
+      if (vListEl) vListEl.innerHTML = '<div style="font-size:12px;color:var(--red);padding:8px;line-height:1.6">' + esc((err && err.message) || 'error') + '</div>';
+    } finally { vLoading = false; }
+  };
+  document.getElementById('venueLoadBtn').onclick = function () { vLoad(); };
+  var vPrev = document.getElementById('venuePrevBtn');
+  var vNext = document.getElementById('venueNextBtn');
+  if (vPrev) vPrev.onclick = function () {
+    var y = vYear, m = vMonth - 1;
+    if (m < 1) { m = 12; y -= 1; }
+    vLoad(y, m);
+  };
+  if (vNext) vNext.onclick = function () {
+    var y = vYear, m = vMonth + 1;
+    if (m > 12) { m = 1; y += 1; }
+    vLoad(y, m);
+  };
+  document.getElementById('venueForgetBtn')?.addEventListener('click', function () {
+    walSetVenueUrl('');
+    toast(T('저장된 공연장 주소를 지웠어요.', 'Venue address removed.'));
+    walCalendarPickModal(onPick);
+  });
+  if (vInput) vInput.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); vLoad(); } };
+  vDrawMonth();
+  if (venueSaved) { try { vLoad(); } catch (e) {} }
+
+  /* =====================================================
+     ② 구글 캘린더(.ics)
+     ===================================================== */
   document.getElementById('icalForgetBtn')?.addEventListener('click', function () {
     walSetIcalUrl('');
     toast(T('저장된 캘린더 주소를 지웠어요.', 'Calendar address removed.'));
@@ -11991,7 +12177,7 @@ function walCalendarPickModal(onPick) {
   document.getElementById('icalLoadBtn').onclick = load;
   var inp = document.getElementById('icalUrlInput');
   if (inp) inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); load(); } };
-  if (saved) { try { load(); } catch (e) {} }
+  if (icsSaved) { try { load(); } catch (e) {} }
 }
 
 /* =========================================================
@@ -12065,6 +12251,7 @@ function bindShareBarEvents() {
     if (act === 'link') { var p = activeProj(); if (p) openStaffShareModal(p); return; }
     if (act === 'editor') { openShareEditorModal(); return; }
     if (act === 'msg') { openShareMsgModal(b.dataset.cid || '', b.dataset.uname || ''); return; }
+    if (act === 'log') { openShareLogModal(); return; }
     if (act === 'disconnect') { openShareDisconnectModal(); return; }
   });
 }
@@ -12447,7 +12634,7 @@ function shareSendAck(m) {
       body: JSON.stringify({
         from_cid: shareClientId(), from_name: shareEditorId(),
         to_cid: m.from_cid, to_name: m.from_name || '',
-        text: '✓', ack: 1
+        text: '✓', ack: 1, ack_of: Number(m.id) || 0
       })
     }).then(function (r) { return r.json().catch(function () { return null; }); })
       .then(function (j) { if (j && j.message && j.message.id) SHARE.msgSeen[j.message.id] = 1; })
@@ -12598,6 +12785,174 @@ function sendShareMessage(toCid, toName, btn) {
     if (btn) { btn.disabled = false; btn.textContent = T('보내기', 'Send'); }
     toast(T('쪽지를 보내지 못했어요: ', 'Could not send the message: ') + (e && e.message ? e.message : ''));
   });
+}
+
+/* =========================================================
+   쪽지 기록 — 공유 방에서 오간 쪽지를 시간순으로 한눈에
+   ---------------------------------------------------------
+   Live 바의 [쪽지 기록] 을 누르면 최근 50건이 보낸 사람 ·
+   받는 사람 · 시각 · 내용 · 사진 썸네일/파일 · 확인 상태와
+   함께 뜨고, 아래에서 바로 새 쪽지나 전체 공지를 보낼 수 있다.
+   ========================================================= */
+function shareLogTimeText(ts) {
+  var n = Number(ts) || 0;
+  if (!n) return '';
+  var d = new Date(n);
+  var p2 = function (x) { return ('0' + x).slice(-2); };
+  return (d.getMonth() + 1) + '/' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+}
+function openShareLogModal() {
+  if (!SHARE.id) { toast(T('공유 링크가 있어야 쪽지 기록을 볼 수 있어요.', 'A share link is needed to see the message log.')); return; }
+  SHARE_MSG_ATT = null;
+  var me = shareClientId();
+  var users = (SHARE.users || []).filter(function (u) { return u && u.cid && u.cid !== me; });
+  var opts = '<option value="">' + esc(T('전체 공지 (접속한 모두에게)', 'Everyone (public notice)')) + '</option>';
+  opts += users.map(function (u) {
+    return '<option value="' + esc(u.cid) + '" data-uname="' + esc(u.name || '') + '">' + esc(shareEditorLabel(u.name || '')) + '</option>';
+  }).join('');
+  openModal(`
+    <div class="modal-title">${esc(T('쪽지 기록', 'Message Log'))}</div>
+    <div style="font-size:11.5px;color:var(--text-muted);line-height:1.65;margin-bottom:8px">${esc(T('이 공유 방에서 오간 최근 쪽지 50건입니다. 확인한 쪽지에는 ✓ 확인됨이 붙습니다.', 'The last 50 notes in this shared room. A note that was read is marked ✓ Read.'))}</div>
+    <div id="sbLogList" style="max-height:38vh;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:8px;background:var(--surface-2)"></div>
+    <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:9px">
+      <div class="field" style="margin-bottom:6px"><label>${esc(T('받는 사람', 'To'))}</label>
+        <select id="sbLogTo">${opts}</select></div>
+      <div class="field" style="margin-bottom:6px"><label>${esc(T('새 쪽지', 'New note'))}</label>
+        <textarea id="sbLogText" rows="2" maxlength="200" placeholder="${esc(T('예) 모니터 3번 볼륨 조금 올려 주세요', 'e.g. Please turn monitor 3 up a little'))}" style="width:100%;resize:vertical;min-height:56px"></textarea></div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+        <button class="btn sm" type="button" id="sbLogPickBtn">${esc(T('사진 · 파일 첨부', 'Photo / file'))}</button>
+        <span style="font-size:10.5px;color:var(--text-muted)">${esc(T('사진은 최대 1024px로 자동 축소 · 파일은 약 600KB까지', 'Photos shrink to 1024px · files up to about 600KB'))}</span>
+      </div>
+      <div id="sbLogAttPreview" class="sb-msg-preview" style="display:none"></div>
+      <input type="file" id="sbLogFile" style="display:none" accept="image/*,.pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.zip,.json" />
+      <div class="modal-actions" style="margin-top:8px">
+        <button class="btn" type="button" id="sbLogClose">${esc(T('닫기', 'Close'))}</button>
+        <button class="btn primary" type="button" id="sbLogSend">${esc(T('보내기', 'Send'))}</button>
+      </div>
+    </div>
+  `);
+  document.getElementById('sbLogClose').onclick = function () { SHARE_MSG_ATT = null; closeModal(); };
+
+  var listEl = document.getElementById('sbLogList');
+  var draw = function (messages) {
+    if (!listEl) return;
+    var ackedOf = {};
+    (messages || []).forEach(function (m) { if (m && m.ack && m.ack_of) ackedOf[Number(m.ack_of)] = m; });
+    var rows = (messages || []).filter(function (m) { return m && !(m.ack && m.ack_of); });
+    if (!rows.length) {
+      listEl.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:6px">' + esc(T('아직 오간 쪽지가 없어요. 아래에서 첫 쪽지를 보내 보세요.', 'No notes yet — send the first one below.')) + '</div>';
+      return;
+    }
+    listEl.innerHTML = rows.map(function (m) {
+      /* 확인(✓) 메시지는 원래 쪽지에 확인 표시를 붙이고, 연결이 없으면 시스템 줄로 보여 준다 */
+      if (m.ack && !m.ack_of) {
+        return '<div style="font-size:11px;color:var(--green);padding:3px 4px">✓ ' + esc(T(shareEditorLabel(m.from_name || '') + '님이 쪽지를 확인했습니다', shareEditorLabel(m.from_name || '') + ' read a note')) + '</div>';
+      }
+      var mine = m.from_cid && m.from_cid === me;
+      var from = shareEditorLabel(m.from_name || '') || T('이름 없음', 'No name');
+      var to = m.to_cid ? shareEditorLabel(m.to_name || '') : T('전체', 'Everyone');
+      var ack = ackedOf[m.id];
+      var head = '<div style="display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;margin-bottom:2px">'
+        + '<span style="font-weight:800;font-size:12px;color:' + (mine ? 'var(--green)' : 'var(--text)') + '">' + esc(from) + '</span>'
+        + '<span style="font-size:10.5px;color:var(--text-muted)">→ ' + esc(to) + '</span>'
+        + '<span style="font-size:10.5px;color:var(--text-muted);margin-left:auto">' + esc(shareLogTimeText(m.created_at)) + '</span>'
+        + (ack ? '<span style="font-size:10px;font-weight:800;color:var(--green);background:var(--green-dim);border-radius:6px;padding:1px 5px">✓ ' + esc(T('확인됨', 'Read')) + '</span>' : '')
+        + '</div>';
+      var body = '';
+      if (m.text && m.text !== '✓') body += '<div style="font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word">' + esc(m.text) + '</div>';
+      if (m.att_name) {
+        if (/^image\//i.test(m.att_type || '') && m.att_data) {
+          body += '<div style="margin-top:4px"><img src="' + esc(m.att_data) + '" alt="" data-sb-log-img="1" style="max-width:120px;max-height:90px;border-radius:8px;border:1px solid var(--border);cursor:zoom-in" /></div>';
+        } else {
+          body += '<div style="margin-top:4px"><button class="btn sm" type="button" data-sb-log-file="1"' + (m.att_data ? '' : ' disabled')
+            + ' data-name="' + esc(m.att_name) + '">' + esc(T('파일', 'File')) + ' · ' + esc(m.att_name) + (m.att_data ? '' : ' ' + T('(만료)', '(expired)')) + '</button></div>';
+        }
+      }
+      return '<div style="padding:7px 4px;border-bottom:1px solid var(--border)">' + head + body + '</div>';
+    }).join('');
+    listEl.querySelectorAll('[data-sb-log-img]').forEach(function (im) {
+      im.onclick = function () { shareShowImage(im.getAttribute('src')); };
+    });
+    listEl.querySelectorAll('[data-sb-log-file]').forEach(function (b) {
+      b.onclick = function () {
+        var tar = (messages || []).filter(function (m) { return m && m.att_name === b.dataset.name && m.att_data; })[0];
+        if (tar) shareSaveFile(tar.att_data, tar.att_name || 'file');
+      };
+    });
+  };
+  var loadLog = async function () {
+    try {
+      var r = await fetch(WAL_SHARE_API + '/api/share/' + encodeURIComponent(SHARE.id) + '/messages?limit=50', { cache: 'no-store' });
+      var j = await r.json();
+      if (!j || !j.ok) throw new Error((j && j.message) || 'error');
+      draw(j.messages || []);
+    } catch (e) {
+      if (listEl) listEl.innerHTML = '<div style="font-size:12px;color:var(--red);padding:6px">' + esc(T('쪽지 기록을 불러오지 못했어요.', 'Could not load the message log.')) + '</div>';
+    }
+  };
+  /* 첨부 */
+  var pick = document.getElementById('sbLogPickBtn');
+  var fileEl = document.getElementById('sbLogFile');
+  if (pick) pick.onclick = function () { if (fileEl) fileEl.click(); };
+  if (fileEl) fileEl.onchange = function () {
+    var f = fileEl.files && fileEl.files[0];
+    fileEl.value = '';
+    if (!f) return;
+    var box = document.getElementById('sbLogAttPreview');
+    if (box) { box.style.display = ''; box.textContent = T('첨부 준비 중…', 'Preparing attachment…'); }
+    sharePrepareAttachment(f, function (att, err) {
+      if (err || !att || att.data.length > SHARE_ATT_MAX) {
+        if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+        toast(T('첨부를 읽지 못했어요. 다른 파일로 해 보세요.', 'Could not read the attachment — try another file.'));
+        return;
+      }
+      SHARE_MSG_ATT = att;
+      if (box) {
+        box.style.display = '';
+        box.innerHTML = (/^image\//i.test(att.type))
+          ? '<img src="' + esc(att.data) + '" alt="" />'
+          : '<span>' + esc(att.name) + '</span>';
+        box.innerHTML += '<button class="btn sm" type="button" id="sbLogAttDel" style="margin-left:6px">' + esc(T('빼기', 'Remove')) + '</button>';
+        var del = document.getElementById('sbLogAttDel');
+        if (del) del.onclick = function () { SHARE_MSG_ATT = null; box.style.display = 'none'; box.innerHTML = ''; };
+      }
+    });
+  };
+  var sendBtn = document.getElementById('sbLogSend');
+  if (sendBtn) sendBtn.onclick = async function () {
+    var ta = document.getElementById('sbLogText');
+    var text = String((ta && ta.value) || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    if (!text && !SHARE_MSG_ATT) { toast(T('보낼 내용을 입력해 주세요.', 'Type something to send.')); return; }
+    var sel = document.getElementById('sbLogTo');
+    var toCid = sel ? sel.value : '';
+    var toName = '';
+    if (sel && sel.selectedIndex > 0 && sel.options[sel.selectedIndex]) toName = sel.options[sel.selectedIndex].dataset.uname || '';
+    sendBtn.disabled = true; sendBtn.textContent = T('보내는 중…', 'Sending…');
+    try {
+      var body = {
+        from_cid: me, from_name: shareEditorId(),
+        to_cid: toCid || '', to_name: toCid ? toName : '', text: text
+      };
+      if (SHARE_MSG_ATT) { body.att_name = SHARE_MSG_ATT.name; body.att_type = SHARE_MSG_ATT.type; body.att_data = SHARE_MSG_ATT.data; }
+      var r = await fetch(WAL_SHARE_API + '/api/share/' + encodeURIComponent(SHARE.id) + '/msg', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store'
+      });
+      var j = await r.json().catch(function () { return null; });
+      if (!r.ok || !j || !j.ok) throw new Error((j && j.message) || ('HTTP ' + r.status));
+      if (j.message && j.message.id) SHARE.msgSeen[j.message.id] = 1;
+      SHARE_MSG_ATT = null;
+      if (ta) ta.value = '';
+      var box = document.getElementById('sbLogAttPreview');
+      if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+      toast(toCid ? T(shareEditorLabel(toName) + '님에게 쪽지를 보냈어요', 'Note sent to ' + shareEditorLabel(toName)) : T('전체 공지를 보냈어요', 'Notice sent to everyone'));
+      loadLog();
+    } catch (e) {
+      toast(T('쪽지를 보내지 못했어요: ', 'Could not send the note: ') + (e && e.message ? e.message : ''));
+    } finally {
+      sendBtn.disabled = false; sendBtn.textContent = T('보내기', 'Send');
+    }
+  };
+  loadLog();
 }
 
 /* ---------- 내 이름 · 역할 바꾸기 ---------- */
