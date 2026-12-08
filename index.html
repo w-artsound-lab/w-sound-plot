@@ -364,11 +364,12 @@
   .plot-node .pi-badge svg { width:29px; height:29px; display:block; }
   .plot-node.has-icon { flex-direction:column; gap:3px; padding:0; min-width:0; width:66px; max-width:108px;
     background:transparent; border:none; box-shadow:none; overflow:visible; color:#cbd5e1; }
-  .plot-node.has-icon .plot-lbl { max-width:88px; white-space:normal; font-size:9px; font-weight:800; line-height:1.15;
-    color:#f3f6fc; padding:1.5px 5px; border-radius:6px; letter-spacing:-0.01em;
-    background:rgba(15,23,42,0.74); border:1px solid rgba(148,163,184,0.38);
-    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:keep-all; }
-  .plot-node.has-icon.has-sub .plot-sub { color:rgba(226,232,240,0.75); background:rgba(15,23,42,0.62); padding:0 4px; border-radius:5px; font-weight:400; }
+  .plot-node.has-icon .plot-cap { display:flex; flex-direction:column; align-items:center; gap:1px; max-width:96px;
+    padding:2px 6px 3px; border-radius:7px; background:rgba(15,23,42,0.74); border:1px solid rgba(148,163,184,0.38); }
+  .plot-node.has-icon .plot-lbl { max-width:100%; white-space:nowrap; font-size:9px; font-weight:800; line-height:1.25;
+    color:#f3f6fc; padding:0; border:none; background:none; letter-spacing:-0.01em;
+    overflow:hidden; text-overflow:ellipsis; word-break:keep-all; }
+  .plot-node.has-icon .plot-cap .plot-sub { color:rgba(226,232,240,0.78); background:none; padding:0; max-width:100%; font-weight:400; }
   .plot-node.has-icon.mic { color:#7dd3fc; }
   .plot-node.has-icon.inst { color:#fbbf24; }
   .plot-node.has-icon.keys { color:#c4b5fd; }
@@ -395,7 +396,8 @@
     .plot-node.has-icon { width:56px; max-width:84px; gap:2px; }
     .plot-node.has-icon .pi-badge { width:36px; height:36px; border-radius:10px; border-width:1.4px; }
     .plot-node.has-icon .pi-badge svg { width:23px; height:23px; }
-    .plot-node.has-icon .plot-lbl { max-width:72px; font-size:8px; padding:1px 3px; line-height:1.1; }
+    .plot-node.has-icon .plot-cap { max-width:78px; padding:1.5px 4px 2px; border-radius:6px; }
+    .plot-node.has-icon .plot-lbl { font-size:8px; line-height:1.2; }
     .plot-node { max-width:118px; font-size:9.5px; }
     .plot-node .plot-lbl { max-width:104px; }
     .plot-sub { max-width:104px; font-size:9px; }
@@ -4128,14 +4130,16 @@ function plotNodeHtml(n) {
   var label = esc(plotNodeLabel(n));
   var lblCls = 'plot-lbl' + (n.noI18n ? ' no-i18n' : '');
   var inner = '';
+  var subCls = 'plot-sub' + ((n.members && n.members.length > 2) ? ' is-group' : '');
   if (isCard) {
     inner += '<span class="pi-badge">' + stageIconSvg(stageCardIcon(n)) + '</span>'
-      + '<span class="' + lblCls + '">' + label + '</span>';
+      + '<span class="plot-cap"><span class="' + lblCls + '">' + label + '</span>'
+      + (model ? '<span class="' + subCls + '">' + esc(model) + '</span>' : '') + '</span>';
   } else {
     inner += '<span class="plot-head"><span class="pi-mini">' + stageIconSvg(stageTypeIconForNode(n)) + '</span>'
       + '<span class="' + lblCls + '">' + label + '</span></span>';
+    if (model) inner += '<span class="' + subCls + '">' + esc(model) + '</span>';
   }
-  if (model) inner += '<span class="plot-sub' + ((n.members && n.members.length > 2) ? ' is-group' : '') + '">' + esc(model) + '</span>';
   var title = (n.title || n.label || '') + (model ? ' · ' + model : '')
     + ((n.members && n.members.length) ? ' · ' + n.members.length + 'ch · 탭하면 세부 채널' : ' · 탭하면 정보');
   return '<div class="' + cls.join(' ') + '" data-nid="' + esc(n.id) + '" style="left:' + n.x + '%;top:' + n.y + '%" title="' + esc(title) + '">'
