@@ -1248,8 +1248,8 @@ input#plotBgOpacity::-moz-range-thumb { width: 12px; height: 12px; border-radius
 </div>
 <div class="toast" id="toast"></div>
 
-<input type="file" id="invFileInput" accept=".xlsx,.xls,.csv,.pdf,.doc,.docx,.pages,.gdoc,.gsheet,.txt" style="display:none" />
-<input type="file" id="riderFileInput" accept=".xlsx,.xls,.csv,.pdf,.doc,.docx,.pages,.gdoc,.gsheet,.txt,.png,.jpg,.jpeg,.webp" style="display:none" />
+<input type="file" id="invFileInput" style="display:none" />
+<input type="file" id="riderFileInput" style="display:none" />
 <input type="file" id="plotImportInput" accept=".pdf,.png,.jpg,.jpeg,.webp" style="display:none" />
 <input type="file" id="jsonImportInput" accept=".json" style="display:none" />
 
@@ -2317,6 +2317,19 @@ async function clientExtractLines(filename, arrayBuffer) {
   }
   if (ext === 'gdoc' || ext === 'gsheet' || ext === 'gslides') {
     throw new Error('구글 문서 바로가기 파일(.gdoc/.gsheet)은 보안상 직접 열 수 없어요. 구글 문서에서 [파일 → 다운로드 → PDF 또는 Word(.docx)/Excel(.xlsx)]로 저장한 파일을 올려 주세요!');
+  }
+  if (ext === 'pptx') {
+    /* 구글 프레젠테이션(Slides)이 .pptx로 내려온 경우 — 슬라이드별 글자를 줄 단위로 뽑는다 */
+    const files = await parseZipXmlInBrowser(arrayBuffer);
+    const slides = Object.keys(files).filter(k => /^ppt\/slides\/slide\d+\.xml$/i.test(k))
+      .sort((a, b) => parseInt((a.match(/slide(\d+)/) || [0, 0])[1], 10) - parseInt((b.match(/slide(\d+)/) || [0, 0])[1], 10));
+    const out = [];
+    slides.forEach(k => {
+      const doc = new DOMParser().parseFromString(files[k], 'application/xml');
+      const runs = Array.from(doc.getElementsByTagName('a:t')).map(el => (el.textContent || '').trim()).filter(Boolean);
+      if (runs.length) out.push(runs.join(' | '));
+    });
+    return out;
   }
   if (ext === 'pages') {
     const rawMap = await parseZipBytesInBrowser(arrayBuffer);
@@ -3783,8 +3796,8 @@ function renderOnboarding(root) {
             'Upload your venue gear list as <b>Excel (.xlsx/.xls/.csv)</b>, <b>PDF</b> or <b>Word (.doc/.docx)</b> — from then on, every rider you upload is auto-designed to fit your gear.')}
       </div>
       <div class="upload-box" id="obUploadInvBtn" data-drop="inventory" title="${T('클릭하거나 파일을 끌어다 놓으세요', 'Click or drag & drop a file')}">
-        <div class="upload-title">${T('보유 장비 리스트 파일 첨부하기 (Excel · PDF · Word)', 'Attach your gear list (Excel · PDF · Word)')}</div>
-        <div class="upload-sub">${T('클릭하거나 파일을 끌어다 놓으세요 (드래그 앤 드롭) — .xlsx, .xls, .csv, .pdf, .doc, .docx', 'Click or drag & drop a file — .xlsx, .xls, .csv, .pdf, .doc, .docx')}<br>${T('※ HWP 파일은 PDF로 변환 후 업로드 부탁드립니다.', '※ For HWP files, please convert to PDF before uploading.')}</div>
+        <div class="upload-title">${T('보유 장비 리스트 파일 첨부하기 (Excel · PDF · Word · Google Docs/Sheets/Slides)', 'Attach your gear list (Excel · PDF · Word · Google Docs/Sheets/Slides)')}</div>
+        <div class="upload-sub">${T('클릭하거나 파일을 끌어다 놓으세요 (드래그 앤 드롭) — .xlsx, .xls, .csv, .pdf, .doc, .docx, .pptx', 'Click or drag & drop a file — .xlsx, .xls, .csv, .pdf, .doc, .docx')}<br>${T('※ 구글 드라이브의 Google Docs · Sheets · Slides도 바로 골라 올릴 수 있어요.', '※ Google Docs / Sheets / Slides in Google Drive can be picked and uploaded directly.')}<br>${T('※ HWP 파일은 PDF로 변환 후 업로드 부탁드립니다.', '※ For HWP files, please convert to PDF before uploading.')}</div>
         ${(() => {
           const lf = readLastInvFile();
           if (!lf) return '';
@@ -3983,8 +3996,8 @@ function renderWorkspace(root) {
         </div>
         <div style="font-size:13px;font-weight:800;color:var(--text-muted);margin-bottom:6px">테크니컬 라이더 파일이 있는 경우</div>
         <div class="upload-box" id="wsUploadRiderEmpty" data-drop="rider">
-          <div class="upload-title" style="font-size:14px">테크니컬 라이더 업로드 (Excel · PDF · Word · Pages)</div>
-          <div class="upload-sub">기기 파일을 클릭하거나 끌어다 놓으면(드래그 앤 드롭) 패치와 배치도가 자동 생성돼요</div>
+          <div class="upload-title" style="font-size:14px">테크니컬 라이더 업로드 (Excel · PDF · Word · Pages · Google Docs/Sheets/Slides)</div>
+          <div class="upload-sub">기기 파일을 클릭하거나 끌어다 놓으면(드래그 앤 드롭) 패치와 배치도가 자동 생성돼요 · 구글 드라이브의 Google Docs/Sheets/Slides도 선택할 수 있어요</div>
         </div>
         ${IS_STANDALONE_DIST ? '' : '<button class="btn" id="wsDriveRiderEmpty" type="button" style="width:100%;margin-top:8px;justify-content:center">구글 드라이브에서 라이더 연결하기</button>'}
       </div>
@@ -4022,8 +4035,8 @@ function renderWorkspace(root) {
         </div>
         <div style="font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:6px">테크니컬 라이더 파일 반영</div>
         <div class="upload-box" id="wsUploadRiderBtn" style="padding:12px" data-drop="rider">
-          <div class="upload-title" style="font-size:13.5px">테크니컬 라이더 업로드 (Excel · PDF · Word · Pages)</div>
-          <div class="upload-sub">${proj.riderName ? '현재 반영된 파일: ' + esc(proj.riderName) : '기기 파일을 클릭하거나 끌어다 놓으면(드래그 앤 드롭) 자동 구성해요'}<br>※ HWP 파일은 PDF(또는 Word/Excel)로 저장 후 업로드 부탁드립니다.</div>
+          <div class="upload-title" style="font-size:13.5px">테크니컬 라이더 업로드 (Excel · PDF · Word · Pages · Google Docs/Sheets/Slides)</div>
+          <div class="upload-sub">${proj.riderName ? '현재 반영된 파일: ' + esc(proj.riderName) : '기기 파일을 클릭하거나 끌어다 놓으면(드래그 앤 드롭) 자동 구성해요'}<br>※ 구글 드라이브의 Google Docs/Sheets/Slides도 선택할 수 있어요.<br>※ HWP 파일은 PDF(또는 Word/Excel)로 저장 후 업로드 부탁드립니다.</div>
         </div>
         ${IS_STANDALONE_DIST ? '' : '<button class="btn sm" id="wsDriveRiderBtn" type="button" style="width:100%;margin-top:8px;justify-content:center">구글 드라이브에서 라이더 연결하기</button>'}
       </div>
@@ -8953,8 +8966,117 @@ function askNextStepAfterInventory() {
   };
 }
 
+/* =========================================================
+   파일 형식 알아내기 (구글 드라이브 · 안드로이드)
+   · 안드로이드 Google Drive에서 구글 문서(Docs/Sheets)를 고르면 파일명에
+     확장자가 없거나 'document'처럼 오고, MIME 타입만 맞게 옵니다.
+     → 확장자 · MIME 타입 · 파일 앞바이트(매그넥 넘버) 셋 다 보고 판단합니다.
+   ========================================================= */
+var WAL_KNOWN_EXT = ['pdf','docx','doc','xlsx','xls','xlsm','csv','tsv','txt','pages','hwpx','hwp','pptx','ppt','gdoc','gsheet','gslides','png','jpg','jpeg','webp','bmp','gif'];
+
+function walFileExt(name) {
+  var n = String(name || '');
+  if (n.indexOf('.') < 0) return '';
+  return n.toLowerCase().split('.').pop();
+}
+
+async function walSniffFormat(file) {
+  var head = new Uint8Array(0);
+  try { head = new Uint8Array(await file.slice(0, 4096).arrayBuffer()); } catch (e) { head = new Uint8Array(0); }
+  var H = head;
+  var dec = function (a, b) { return new TextDecoder('utf-8', { fatal: false }).decode(H.subarray(a, b)); };
+  /* 1) 바이너리 매그넥 넘버 */
+  if (H.length >= 4 && H[0] === 0x25 && H[1] === 0x50 && H[2] === 0x44 && H[3] === 0x46) return 'pdf';         /* %PDF */
+  if (H.length >= 4 && H[0] === 0x89 && H[1] === 0x50 && H[2] === 0x4E && H[3] === 0x47) return 'png';         /* ‰PNG */
+  if (H.length >= 3 && H[0] === 0xFF && H[1] === 0xD8 && H[2] === 0xFF) return 'jpg';
+  if (H.length >= 3 && H[0] === 0x47 && H[1] === 0x49 && H[2] === 0x46) return 'gif';
+  if (H.length >= 2 && H[0] === 0x42 && H[1] === 0x4D) return 'bmp';
+  if (H.length >= 12 && dec(0, 4) === 'RIFF' && dec(8, 12) === 'WEBP') return 'webp';
+  if (H.length >= 4 && H[0] === 0xD0 && H[1] === 0xCF && H[2] === 0x11 && H[3] === 0xE0) return 'xls';         /* OLE(구형 Excel/Word) */
+  /* 2) ZIP 계열(docx·xlsx·hwpx·pages) — 안쪽 구조로 구분 */
+  if (H.length >= 2 && H[0] === 0x50 && H[1] === 0x4B) {
+    try {
+      var buf = await readFileAsArrayBufferSafe(file);
+      var files = await parseZipBytesInBrowser(buf);
+      var keys = Object.keys(files || {});
+      if (keys.some(function (k) { return /^xl\/workbook\.xml$/i.test(k); })) return 'xlsx';
+      if (keys.some(function (k) { return /^word\/document\.xml$/i.test(k); })) return 'docx';
+      if (keys.some(function (k) { return /^ppt\/slides\/slide\d+\.xml$/i.test(k); })) return 'pptx';
+      if (keys.some(function (k) { return /^Contents\/section\d+\.xml$/i.test(k); })) return 'hwpx';
+      if (keys.some(function (k) { return /\.iwa$/i.test(k); })) return 'pages';
+      return 'xlsx';
+    } catch (e) { return 'xlsx'; }
+  }
+  /* 3) 글자 파일 — 구글 문서 바로가기(.gdoc/.gsheet) · CSV/TSV/TXT */
+  var t = dec(0, H.length);
+  if (t && /^\s*\{/.test(t) && /docs\.google\.com|drive\.google\.com/.test(t)) {
+    return /\/spreadsheets\//.test(t) ? 'gsheet' : 'gdoc';
+  }
+  if (t && t.trim()) {
+    if (t.indexOf('\t') >= 0) return 'tsv';
+    if (t.indexOf(',') >= 0) return 'csv';
+    return 'txt';
+  }
+  /* 4) MIME 타입 */
+  var mt = String(file.type || '').toLowerCase();
+  if (mt.indexOf('vnd.google-apps') >= 0) return mt.indexOf('spreadsheet') >= 0 ? 'gsheet' : 'gdoc';
+  if (mt.indexOf('pdf') >= 0) return 'pdf';
+  if (mt.indexOf('wordprocessingml') >= 0 || mt === 'application/msword') return 'docx';
+  if (mt.indexOf('spreadsheetml') >= 0 || mt === 'application/vnd.ms-excel') return 'xlsx';
+  if (mt.indexOf('presentationml') >= 0) return 'pptx';
+  if (mt.indexOf('image/png') >= 0) return 'png';
+  if (mt.indexOf('image/jpeg') >= 0) return 'jpg';
+  if (mt.indexOf('image/webp') >= 0) return 'webp';
+  if (mt.indexOf('text/') === 0) return 'txt';
+  return '';
+}
+
+/* 파일명에 쓸 만한 확장자가 없으면 알아낸 형식으로 이름을 붙여 돌려준다 */
+async function walNormalizeFile(file) {
+  if (!file) return file;
+  var name = String(file.name || '');
+  var ext = walFileExt(name);
+  if (ext && WAL_KNOWN_EXT.indexOf(ext) >= 0) return file;
+  var real = '';
+  try { real = await walSniffFormat(file); } catch (e) { real = ''; }
+  if (!real) return file;
+  var base = name.indexOf('.') > 0 ? name.replace(/\.[^.]*$/, '') : (name || 'file');
+  var newName = base + '.' + real;
+  try { return new File([file], newName, { type: file.type || '' }); } catch (e) { return file; }
+}
+
+function walIsGoogleShortcut(file) {
+  var ext = walFileExt(file && file.name);
+  return ext === 'gdoc' || ext === 'gsheet' || ext === 'gslides';
+}
+
+/* 구글 문서 바로가기(.gdoc/.gsheet) — 링크를 뽑아 안내한다 */
+async function walGoogleShortcutNotice(file) {
+  var url = '';
+  try {
+    var t = await file.text();
+    try { var j = JSON.parse(t); url = j.url || j.export_url || j.alternate_url || ''; } catch (e) {}
+    if (!url) { var m = t.match(/https?:\/\/[^\s"'<>]+/); if (m) url = m[0]; }
+  } catch (e) {}
+  var isSheet = walFileExt(file.name) === 'gsheet';
+  var kindTxt = isSheet ? 'Google Sheets' : 'Google Docs';
+  openModal(
+    '<div class="modal-title">' + esc(T('구글 문서는 바로 열 수 없어요', 'Google files cannot be opened directly')) + '</div>'
+    + '<div style="font-size:13.5px;line-height:1.75;margin-bottom:12px">'
+    + T('이 파일은 <b>' + kindTxt + '</b> 바로가기(.g' + (isSheet ? 'sheet' : 'doc') + ')라서 앱이 내용을 읽을 수 없습니다.<br>구글 드라이브나 문서 화면에서 <b>[파일 → 다운로드 → PDF(또는 Word/Excel)]</b>로 저장한 파일을 다시 올려 주세요.',
+        'This is a <b>' + kindTxt + '</b> shortcut (.g' + (isSheet ? 'sheet' : 'doc') + '), so the app cannot read its content.<br>In Drive or the document, use <b>[File → Download → PDF (or Word/Excel)]</b> and upload that file.')
+    + '</div>'
+    + (url ? '<div style="font-size:12px;word-break:break-all;margin-bottom:12px">' + esc(T('문서 링크', 'Document link')) + ': <a href="' + esc(url) + '" target="_blank" rel="noopener" style="color:var(--accent)">' + esc(url) + '</a></div>' : '')
+    + '<div class="modal-actions"><button class="btn primary" id="gdocOkBtn" type="button">' + esc(T('확인', 'OK')) + '</button></div>'
+  );
+  var b = document.getElementById('gdocOkBtn');
+  if (b) b.onclick = closeModal;
+}
+
 async function processInventoryFile(file) {
   if (!file) return;
+  file = await walNormalizeFile(file);
+  if (walIsGoogleShortcut(file)) { await walGoogleShortcutNotice(file); return; }
   showProgress('보유 장비 리스트 분석 중', file.name, 5);
   try {
     const res = await parseViaServerOrClient(file, 'inventory', (step, pct) => showProgress('보유 장비 리스트 분석 중', step, pct));
@@ -8987,6 +9109,8 @@ document.getElementById('invFileInput').onchange = (e) => {
 /* 테크니컬 라이더 파일 처리 — 클릭 선택과 드래그 앤 드롭이 같은 경로를 쓴다 */
 async function processRiderFile(file) {
   if (!file) return;
+  file = await walNormalizeFile(file);
+  if (walIsGoogleShortcut(file)) { await walGoogleShortcutNotice(file); return; }
   /* 이미지(PNG·JPG)는 텍스트 라이더가 아니라 무대 배치도다 → 배치도 자동 변환기로 넘긴다 */
   if (/\.(png|jpe?g|webp|bmp|gif)$/i.test(file.name || '') && typeof window.walPlotImportFile === 'function') {
     window.walPlotImportFile(file);
@@ -9027,8 +9151,8 @@ document.getElementById('riderFileInput').onchange = (e) => {
    · data-drop="rider"     → 작업 화면 테크니컬 라이더 업로드 박스
    ========================================================= */
 var WAL_DROP_ACCEPT = {
-  inventory: ['.xlsx', '.xls', '.csv', '.pdf', '.doc', '.docx', '.pages', '.gdoc', '.gsheet', '.txt'],
-  rider: ['.xlsx', '.xls', '.csv', '.pdf', '.doc', '.docx', '.pages', '.gdoc', '.gsheet', '.txt', '.png', '.jpg', '.jpeg', '.webp']
+  inventory: ['.xlsx', '.xls', '.csv', '.pdf', '.doc', '.docx', '.pages', '.pptx', '.gdoc', '.gsheet', '.txt'],
+  rider: ['.xlsx', '.xls', '.csv', '.pdf', '.doc', '.docx', '.pages', '.pptx', '.gdoc', '.gsheet', '.txt', '.png', '.jpg', '.jpeg', '.webp']
 };
 
 function walDropZone(el) {
@@ -9076,7 +9200,7 @@ document.addEventListener('dragleave', function (e) {
   }
 });
 
-document.addEventListener('drop', function (e) {
+document.addEventListener('drop', async function (e) {
   var z = walDropZone(e.target);
   if (!z) return;
   e.preventDefault(); e.stopPropagation();
@@ -9089,8 +9213,13 @@ document.addEventListener('drop', function (e) {
   var lower = String(file.name || '').toLowerCase();
   var okExt = accept.some(function (ext) { return lower.slice(-ext.length) === ext; });
   if (!okExt) {
-    toast('지원하지 않는 파일 형식이에요: ' + file.name + ' (' + accept.join(', ') + ')');
-    return;
+    /* 확장자가 없는 파일(구글 드라이브에서 끌어온 경우 등)은 내용으로 형식을 알아본다 */
+    var sniffed = '';
+    try { sniffed = await walSniffFormat(file); } catch (e) { sniffed = ''; }
+    if (!sniffed) {
+      toast('지원하지 않는 파일 형식이에요: ' + file.name + ' (' + accept.join(', ') + ')');
+      return;
+    }
   }
   if (files.length > 1) toast('파일 ' + files.length + '개 중 첫 번째 파일만 사용했어요: ' + file.name);
   if (kind === 'inventory') processInventoryFile(file);
