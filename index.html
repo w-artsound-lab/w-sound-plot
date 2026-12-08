@@ -171,12 +171,12 @@
   }
   /* ---- ☰ 메뉴 드롭다운 (상단을 밀지 않고 떠서 열린다) ---- */
   .topbar { position: relative; }
-  .menu-btn { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 9px; border-radius: 10px;
+  .menu-btn { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border-radius: 10px;
     border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-size: 12.5px;
-    font-weight: 800; cursor: pointer; white-space: nowrap; }
+    font-weight: 800; cursor: pointer; white-space: nowrap; flex: 0 0 auto; margin-left: auto; }
   .menu-btn:hover { border-color: var(--accent); color: var(--accent); }
   .menu-btn-ico { font-size: 14px; line-height: 1; }
-  @media (max-width: 420px) { .menu-btn-txt { display: none; } .menu-btn { padding: 0 8px; } }
+  @media (max-width: 360px) { .menu-btn { padding: 0 8px; } .menu-btn-txt { font-size: 11.5px; } }
   .menu-pop { position: absolute; right: 0; top: calc(100% - 4px); z-index: 130;
     width: min(268px, calc(100vw - 28px)); background: var(--surface); border: 1px solid var(--border);
     border-radius: 14px; box-shadow: 0 20px 46px rgba(2,6,23,0.42); padding: 8px; display: none; }
@@ -1468,7 +1468,7 @@ body.share-staff .home-bar, body.share-staff #homeStatsPanel { display: none; }
         <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
         <span class="theme-switch-ico">🌙</span>
         </button>
-        <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-haspopup="true" title="메뉴"><span class="menu-btn-ico">☰</span><span class="menu-btn-txt">메뉴</span></button>
+        <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-haspopup="true" aria-label="메뉴 열기" title="메뉴"><span class="menu-btn-ico">☰</span><span class="menu-btn-txt" id="menuBtnTxt">메뉴 열기</span></button>
       </div>
     </div>
     <div class="menu-pop" id="menuPop" role="menu"></div>
@@ -9331,18 +9331,27 @@ function walMenuHtml() {
   if (!btn || !pop) return;
   var paint = function () { pop.innerHTML = walMenuHtml(); };
   paint();
+  var txt = document.getElementById('menuBtnTxt');
+  var syncLabel = function (open) {
+    if (!txt) return;
+    txt.textContent = open ? T('메뉴 닫기', 'Close menu') : T('메뉴 열기', 'Menu');
+    btn.setAttribute('aria-label', txt.textContent);
+  };
+  syncLabel(false);
   try {
-    window.addEventListener('wal-lang-change', function () { setTimeout(paint, 0); });
+    window.addEventListener('wal-lang-change', function () { setTimeout(function () { paint(); syncLabel(pop.classList.contains('open')); }, 0); });
   } catch (e) {}
   var close = function () {
     pop.classList.remove('open');
     btn.setAttribute('aria-expanded', 'false');
+    syncLabel(false);
   };
   btn.onclick = function (e) {
     e.stopPropagation();
     var open = !pop.classList.contains('open');
     pop.classList.toggle('open', open);
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    syncLabel(open);
   };
   pop.addEventListener('click', function (e) {
     var it = e.target && e.target.closest ? e.target.closest('[data-menu-act]') : null;
