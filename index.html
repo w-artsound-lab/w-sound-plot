@@ -12010,7 +12010,10 @@ function walShowCountParts(proj) {
       var h = Math.floor(mins / 60), m = mins % 60;
       label = T('공연 시작 ' + h + '시간' + (m ? ' ' + m + '분' : '') + ' 전', 'Starts in ' + h + 'h' + (m ? ' ' + m + 'm' : ''));
     } else {
-      var days = Math.ceil(diff / 86400000);
+      /* 24시간 이상 — 날짜 차이(D-n)로 보여 준다 */
+      var t0 = new Date(); t0.setHours(0, 0, 0, 0);
+      var s0 = new Date(start.getTime()); s0.setHours(0, 0, 0, 0);
+      var days = Math.round((s0.getTime() - t0.getTime()) / 86400000);
       label = 'D-' + days + ' · ' + timeVal;
     }
   } else {
