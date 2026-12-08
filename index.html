@@ -6566,7 +6566,7 @@ function openChannelModal(proj, kind, existing) {
     <div class="field">
       <label>스탠드</label>
       <div style="display:flex;gap:6px;align-items:center">
-        ${standSelectHtml(existing || { name: '', mic: '', wireless: false }, 'id="cmStand"')}
+        ${standSelectHtml(existing || { name: '', mic: '', wireless: false }, { attr: 'id="cmStand"' })}
         <span id="cmStandHint" style="font-size:11px;color:var(--text-muted)">스탠드가 필요한 채널만 골라 주세요</span>
       </div>
     </div>` : ''}
