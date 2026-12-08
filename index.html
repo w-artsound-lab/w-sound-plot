@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="W Sound Plot" />
-<link rel="manifest" href="manifest.json" />
+<link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" type="image/svg+xml" href="icon.svg" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
@@ -1525,6 +1525,8 @@ body.share-staff .home-bar, body.share-staff #homeStatsPanel { display: none; }
       <button class="btn sm danger" id="topResetAllBtn" type="button" title="모든 공연·장비를 지웁니다">전체 초기화</button>
       <button class="btn sm" id="syncUpdateBtn" type="button" title="공유 상태 실시간 동기화/업데이트" style="display:none">업데이트</button>
       <span class="sb-badge" id="shareSyncBadge" style="display:none"></span>
+      <!-- 앱 설치(홈 화면에 추가) — PC 툴바 · 모바일은 ☰ 메뉴에서 같은 버튼을 누른다 -->
+      <button class="btn sm" id="installAppBtn" type="button" title="홈 화면에 추가 / 앱 설치" style="display:none">📲 앱 설치</button>
       <!-- 첫 화면·다른 곳에 이미 있는 기능 — 메뉴·버튼이 부르는 자리만 남겨 둔다 -->
       <button class="btn sm" id="newProjBtn" type="button" style="display:none"></button>
       <button class="btn sm" id="inventoryBtn" type="button" style="display:none"></button>
@@ -9498,6 +9500,7 @@ function walMenuHtml() {
     + row('profileBtn', '👤', '내 프로필', 'My profile')
     + row('openWhatsNewBtn', '🆕', '새 기능 안내', "What's New")
     + row('openGuideModalBtn', '❓', '설명서', 'Guide')
+    + (walInstallVisible() ? ('<div class="menu-sep"></div>' + row('installAppBtn', '📲', '앱 설치 · 홈 화면에 추가', 'Install app')) : '')
     + '<div class="menu-sep"></div>'
     + '<button class="menu-item danger" type="button" role="menuitem" data-menu-act="topResetRiderBtn"><span class="mi-ico">🧹</span><span class="mi-txt">' + esc(T('라이더 초기화', 'Reset rider')) + '</span></button>'
     + '<button class="menu-item danger" type="button" role="menuitem" data-menu-act="topResetAllBtn"><span class="mi-ico">⚠️</span><span class="mi-txt">' + esc(T('전체 초기화', 'Reset all')) + '</span></button>';
@@ -9547,6 +9550,108 @@ function walMenuHtml() {
   });
   try { window.addEventListener('wal-lang-change', function () { close(); }); } catch (e) {}
 })();
+
+/* =========================================================
+   앱 설치 (홈 화면에 추가 / 앱으로 설치)
+   ---------------------------------------------------------
+   · 안드로이드 크롬·삼성 인터넷, PC 크롬·엣지( beforeinstallprompt ):
+     버튼을 누르면 OS 설치 팝업이 바로 뜽니다.
+   · iOS 사파리·인앱 브라우저·기타: 공유 → ‘홈 화면에 추가’ 안내를 보여 줍니다.
+   · 이미 설치돼 standalone으로 실행 중이면 버튼을 자동으로 숨깁니다.
+   ========================================================= */
+var walInstallPrompt = null;
+function walIsStandalone() {
+  try {
+    return window.matchMedia('(display-mode: standalone)').matches
+      || window.matchMedia('(display-mode: minimal-ui)').matches
+      || window.navigator.standalone === true;
+  } catch (e) { return false; }
+}
+function walInstallVisible() { return !walIsStandalone(); }
+function walSyncInstallBtn() {
+  var b = document.getElementById('installAppBtn');
+  if (!b) return;
+  if (!walInstallVisible()) { b.style.display = 'none'; return; }
+  b.style.display = '';
+  b.textContent = T('📲 앱 설치', '📲 Install app');
+  b.title = T('홈 화면에 추가 / 앱 설치', 'Add to Home Screen / Install app');
+}
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  walInstallPrompt = e;
+  walSyncInstallBtn();
+});
+window.addEventListener('appinstalled', function () {
+  walInstallPrompt = null;
+  walSyncInstallBtn();
+});
+try {
+  var walMqStandalone = window.matchMedia('(display-mode: standalone)');
+  if (walMqStandalone.addEventListener) walMqStandalone.addEventListener('change', walSyncInstallBtn);
+} catch (e) {}
+window.addEventListener('wal-lang-change', function () { setTimeout(walSyncInstallBtn, 0); });
+
+function walOpenInstallGuide() {
+  var ua = navigator.userAgent || '';
+  var inApp = /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(|DaumApps|everytimeApp|Twitter|Snapchat|Pinterest/i.test(ua);
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var title, sub, items;
+  if (inApp) {
+    title = T('앱 안의 브라우저예요', 'You are inside another app’s browser');
+    sub = T('카카오톡·인스타그램 같은 앱 안에서 연 화면은 바로 설치할 수 없습니다.', 'Pages opened inside apps like KakaoTalk or Instagram cannot be installed directly.');
+    items = [
+      T('오른쪽 위 ⋮ (또는 공유 버튼)을 누릅니다.', 'Tap ⋮ (or the share button) at the top right.'),
+      T('‘다른 브라우저로 열기’를 고릅니다. (Chrome · Samsung Internet · Safari)', 'Choose “Open in another browser” (Chrome · Samsung Internet · Safari).'),
+      T('열린 브라우저에서 다시 ☰ 메뉴 → [📲 앱 설치]를 누릅니다.', 'In that browser, open ☰ menu → [📲 Install app] again.')
+    ];
+  } else if (isIOS) {
+    title = T('iPhone · iPad에서 추가하기', 'Add to Home Screen on iPhone · iPad');
+    sub = T('Safari의 공유 버튼으로 홈 화면에 추가할 수 있습니다.', 'Use Safari’s share button to add it to your Home Screen.');
+    items = [
+      T('하단(또는 상단)의 공유 버튼 □↑을 누릅니다.', 'Tap the Share button □↑ at the bottom (or top).'),
+      T('목록에서 ‘홈 화면에 추가’를 고릅니다.', 'Choose “Add to Home Screen”.'),
+      T('오른쪽 위 ‘추가’를 누르면 홈 화면에 앱이 생깁니다.', 'Tap “Add” and the app appears on your Home Screen.')
+    ];
+  } else {
+    title = T('브라우저에서 설치하기', 'Install from your browser');
+    sub = T('주소창 오른쪽의 설치 아이콘을 누르거나, 브라우저 메뉴를 이용하세요.', 'Tap the install icon at the right of the address bar, or use the browser menu.');
+    items = [
+      T('주소창 오른쪽의 설치 아이콘 ⊕ (또는 모니터 모양)을 누릅니다.', 'Tap the install icon ⊕ (or monitor icon) at the right of the address bar.'),
+      T('아이콘이 없으면 브라우저 메뉴 ⋮ → ‘앱 설치’ / ‘홈 화면에 추가’.', 'If there is no icon, open the browser menu ⋮ → “Install app” / “Add to Home Screen”.'),
+      T('설치하면 주소창 없이 앱처럼 열립니다.', 'Once installed it opens full screen, like an app.')
+    ];
+  }
+  openModal(`
+    <div class="modal-title">📲 ${esc(title)}</div>
+    <div class="fb-lead">${esc(sub)}</div>
+    <div style="display:grid;gap:8px;margin:4px 0 8px">
+      ${items.map(function (s, i) {
+        return '<div style="display:flex;gap:9px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:9px 10px;background:var(--surface-2)">'
+          + '<span style="flex:0 0 auto;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:800;background:var(--accent);color:#04121f;margin-top:1px">' + (i + 1) + '</span>'
+          + '<div style="min-width:0;font-size:12px;line-height:1.6;word-break:keep-all">' + esc(s) + '</div></div>';
+      }).join('')}
+    </div>
+    <div class="modal-actions">
+      <button class="btn primary" id="walInstOk" type="button">${esc(T('확인', 'Got it'))}</button>
+    </div>
+  `);
+  var ok = document.getElementById('walInstOk');
+  if (ok) ok.onclick = closeModal;
+}
+function walInstallNow() {
+  if (walInstallPrompt) {
+    var ev = walInstallPrompt;
+    walInstallPrompt = null;
+    try {
+      ev.prompt();
+      Promise.resolve(ev.userChoice).then(function () { walSyncInstallBtn(); }).catch(function () {});
+    } catch (e) { walOpenInstallGuide(); }
+    return;
+  }
+  walOpenInstallGuide();
+}
+document.getElementById('installAppBtn').onclick = walInstallNow;
+walSyncInstallBtn();
 document.getElementById('inventoryBtn').onclick = () => {
   viewMode = 'onboarding'; saveState(); render();
 };

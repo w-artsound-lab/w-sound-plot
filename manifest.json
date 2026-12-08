@@ -1,8 +1,9 @@
 {
+  "id": "./",
   "name": "W Sound Plot",
   "short_name": "W Sound Plot",
   "description": "무대 사운드 시스템 디자인 AI 플래너. 보유 장비 자동 매칭, 테크니컬 라이더 파일 자동 분석, 5단계 라이더 작성, INPUT/OUTPUT 패치, 인아웃 시트, 실시간 무대 배치도.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "display_override": [
