@@ -506,12 +506,12 @@
   body.plot-fs .stage-viewport {
     height: 100dvh; width: 100vw; border: 0; border-radius: 0;
     padding: calc(52px + env(safe-area-inset-top)) 0 0; box-sizing: border-box;
-    display: flex; align-items: center; justify-content: flex-start;
+    display: block;
     background:
       radial-gradient(circle at 50% 40%, rgba(56,189,248,0.10), transparent 60%),
       var(--stage-bg);
   }
-  body.plot-fs .stage-wrap { flex: 0 0 auto; margin: 0 auto; }
+  body.plot-fs .stage-wrap { margin: 0 auto; }
   body.plot-fs .plot-fs-bar { display: flex; }
   .plot-fs-bar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 80;
@@ -524,6 +524,16 @@
   .plot-fs-bar .fs-zoom { display: inline-flex; align-items: center; gap: 2px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 2px 4px; flex: 0 0 auto; }
   .plot-fs-bar .fs-zoom .mini-btn { border: none; }
   .plot-fs-bar .fs-snap { font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); min-width: 18px; text-align: center; }
+  /* 캔버스 바로 위에 붙는 그룹 묶기 줄 — 배치도를 보며 바로 누른다 */
+  .plot-grp-bar {
+    position: sticky; top: 0; z-index: 6;
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+    padding: 6px 8px; margin-bottom: 6px;
+    background: rgba(15,23,42,0.72); border: 1px solid var(--border); border-radius: 10px;
+    backdrop-filter: blur(6px);
+  }
+  .plot-grp-bar .btn { white-space: nowrap; }
+  body.plot-fs .plot-grp-bar { position: sticky; top: 0; margin: 0 8px 6px; }
 
   /* 1단계 업로드 박스 · 현재 반영된 파일 배지 */
   .inv-file-badge { display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:center;
@@ -4511,8 +4521,6 @@ function renderWorkspace(root) {
             <button class="mini-btn" type="button" id="zoomInBtn" style="border:none">➕</button>
           </div>
           <button class="btn sm" id="autoLayoutPlotBtn" type="button" title="현재 인풋·아웃풋 패치 기준으로 기본 위치 재정렬">기본 정렬</button>
-          <button class="btn sm plot-group-btn ${plotGroupMode ? 'on' : ''}" id="plotGroupModeBtn" type="button" title="${esc(T('여러 노드를 탭해 하나의 그룹으로 묶습니다', 'Tap several nodes to group them'))}">${esc(T('여러 개 탭해서 그룹 묶기', 'Select & Group Items'))}${plotMultiSel.length ? ' · ' + plotMultiSel.length : ''}</button>
-          ${plotMultiSel.length >= 2 ? `<button class="btn sm primary" id="makeGroupBtn" type="button">그룹으로 묶기 (${plotMultiSel.length}개)</button>` : ''}
           <button class="btn sm${(plotClip && plotClip.nodes && plotClip.nodes.length) ? ' is-ready' : ''}" id="plotPasteBtn" type="button"${(plotClip && plotClip.nodes && plotClip.nodes.length) ? '' : ' disabled'} title="${esc(T('복사한 요소를 붙여넣기 (Ctrl/⌘+V)', 'Paste the copied element (Ctrl/⌘+V)'))}">${esc(T('붙여넣기', 'Paste'))}</button>
           <button class="btn sm primary" id="addPlotBtn" type="button" title="${esc(T('무대 요소·사람을 골라 바로 추가', 'Add stage elements and people'))}">+ 아이콘</button>
           <button class="btn sm" id="plotFsBtn" type="button" title="${esc(T('헤더를 숨기고 배치도만 화면 가득 보기', 'Hide the header and view the plot full screen'))}">${esc(T('전체 화면', 'Fullscreen'))}</button>
@@ -4536,6 +4544,8 @@ function renderWorkspace(root) {
         <span class="fs-snap" id="fsSnapLabel">${Number(proj.activeSnapshot) || 1}</span>
         <button class="btn sm" id="fsSnapNext" type="button" title="${esc(T('다음 스냅샷', 'Next snapshot'))}">▶</button>
         <button class="btn sm" id="fsAutoBtn" type="button" title="${esc(T('패치 기준으로 기본 위치 재정렬', 'Auto layout by patch'))}">${esc(T('기본 정렬', 'Auto layout'))}</button>
+        <button class="btn sm plot-group-btn ${plotGroupMode ? 'on' : ''}" id="fsGroupBtn" type="button" title="${esc(T('여러 노드를 탭해 하나의 그룹으로 묶습니다', 'Tap several nodes to group them'))}">${esc(T('그룹 묶기', 'Group'))}${plotMultiSel.length ? ' · ' + plotMultiSel.length : ''}</button>
+        ${plotMultiSel.length >= 2 ? `<button class="btn sm primary" id="fsMakeGroupBtn" type="button">${esc(T('묶기', 'Group'))} (${plotMultiSel.length})</button>` : ''}
       </div>
       <div class="plot-shell">
         <div class="plot-snaps" title="${esc(T('스테이지별 배치를 SNAPSHOT으로 나누어 저장합니다(최대 99개 · PRO). 탭하면 전환, 길게 누르면 이름·비우기', 'Save each stage layout as a SNAPSHOT (up to 99 · PRO). Tap to switch, long-press to name or clear'))}">
@@ -4583,6 +4593,10 @@ function renderWorkspace(root) {
             <span class="plot-bg-empty">${esc(T('배경 도면 없음', 'No background plot'))}</span>
             <button class="btn sm primary" id="plotImportBtn" type="button" title="${esc(T('다른 앱에서 뽑은 배치도 PDF·이미지를 올리면 이 스냅샷의 배경 도면이 됩니다', 'Upload a plot PDF or image — it becomes the background of this snapshot'))}">${esc(T('+ 외부 도면 추가 (PDF·이미지)', '+ Add plot (PDF · Image)'))}</button>
           </div>`}
+        </div>
+        <div class="plot-grp-bar">
+          <button class="btn sm plot-group-btn ${plotGroupMode ? 'on' : ''}" id="plotGroupModeBtn" type="button" title="${esc(T('여러 노드를 탭해 하나의 그룹으로 묶습니다', 'Tap several nodes to group them'))}">${esc(T('여러 개 탭해서 그룹 묶기', 'Select & Group Items'))}${plotMultiSel.length ? ' · ' + plotMultiSel.length : ''}</button>
+          ${plotMultiSel.length >= 2 ? `<button class="btn sm primary" id="makeGroupBtn" type="button">${esc(T('그룹으로 묶기', 'Group'))} (${plotMultiSel.length})</button>` : ''}
         </div>
         <div class="stage-wrap" id="stageCanvas" style="width:${zoomPct}%">
           ${curPdfPlot ? `<img class="plot-bg-img" src="${esc(curPdfPlot.url)}" alt="${esc(curPdfPlot.title)}" style="width:100%;height:auto;display:block;border-radius:10px;pointer-events:none;user-select:none;opacity:${bgOpacity}" />` : renderStageCanvasBg(proj)}
@@ -6166,6 +6180,12 @@ function bindPlotHandlers(proj) {
     render();
   });
   document.getElementById('makeGroupBtn')?.addEventListener('click', () => makeStageGroup(proj));
+  document.getElementById('fsGroupBtn')?.addEventListener('click', () => {
+    plotGroupMode = !plotGroupMode;
+    if (!plotGroupMode) plotMultiSel = [];
+    render();
+  });
+  document.getElementById('fsMakeGroupBtn')?.addEventListener('click', () => makeStageGroup(proj));
   document.getElementById('clearPlotBtn').onclick = () => { proj.plot = []; proj.stageGroups = []; selectedPlotId = null; plotMultiSel = []; saveState(); render(); };
   document.querySelectorAll('[data-plot-page]').forEach(btn => {
     btn.onclick = () => { proj.activePlotIdx = Number(btn.dataset.plotPage); saveState(); render(); };
