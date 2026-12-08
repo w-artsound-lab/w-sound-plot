@@ -4980,7 +4980,10 @@ var STAGE_ICON_SVG = {
   wedge: "<path d=\"M16.6 8.4h9.2L28 24.8H4.2v-5.6z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M11.6 20.4h9.6\"/><path d=\"M4.2 24.8h23.8\"/>",
   iem: "<path d=\"M11.2 8.6a5 5 0 0 1 7.2 4.7l-.7 4.9a2.8 2.8 0 0 1-5.1 1.1l-2.1-4.6a5 5 0 0 1 .7-6.1z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M18.2 17.6c1.9 1.1 2.5 2.9 1.6 4.6\"/><path d=\"M13 19.9l-1.2 6.3\"/>",
   cabinet: "<rect x=\"7.6\" y=\"4.6\" width=\"16.8\" height=\"22.8\" rx=\"2.4\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"16\" cy=\"11.4\" r=\"3.4\"/><circle cx=\"16\" cy=\"20.6\" r=\"2.3\"/>",
-  power: "<rect x=\"7.4\" y=\"7.4\" width=\"17.2\" height=\"17.2\" rx=\"4\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"12.8\" cy=\"14.2\" r=\"1.7\"/><circle cx=\"19.2\" cy=\"14.2\" r=\"1.7\"/><path d=\"M16 18.2v2.6\"/><path d=\"M12.6 20.8h6.8\"/>"
+  power: "<rect x=\"7.4\" y=\"7.4\" width=\"17.2\" height=\"17.2\" rx=\"4\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"12.8\" cy=\"14.2\" r=\"1.7\"/><circle cx=\"19.2\" cy=\"14.2\" r=\"1.7\"/><path d=\"M16 18.2v2.6\"/><path d=\"M12.6 20.8h6.8\"/>",
+  drum_kit: "<ellipse cx=\"16\" cy=\"21\" rx=\"7\" ry=\"3.2\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M9.2 21v-2.6c0-1.7 3-3 6.8-3s6.8 1.3 6.8 3V21\"/><path d=\"M22.4 17.6l3.8-6.6\"/><ellipse cx=\"27.4\" cy=\"9.6\" rx=\"2.6\" ry=\"1.8\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M12.4 13.6V9.4M19.6 13.6V9.4\"/>",
+  chorus: "<circle cx=\"11\" cy=\"9.4\" r=\"2.6\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"21\" cy=\"9.4\" r=\"2.6\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M6.6 24.4v-4.2c0-2.5 2-4.5 4.4-4.5 1.3 0 2.5.6 3.3 1.5\"/><path d=\"M25.4 24.4v-4.2c0-2.5-2-4.5-4.4-4.5-1.3 0-2.5.6-3.3 1.5\"/><circle cx=\"16\" cy=\"8.4\" r=\"2.4\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M12.4 24.4v-4.4c0-2 1.6-3.6 3.6-3.6s3.6 1.6 3.6 3.6v4.4\"/>",
+  dancer: "<circle cx=\"16\" cy=\"7.4\" r=\"2.6\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M16 10.8v6.2\"/><path d=\"M16 13.4l-5.6-3.4M16 13.4l5.6-3.4\"/><path d=\"M16 17l-4.2 8.2M16 17l4.2 8.2\"/>",
 };
 
 /* 아이콘 SVG 마크업 (크기는 CSS 가 정한다) */
@@ -5292,11 +5295,11 @@ var STAGE_PRESET_GROUPS = [
     { ko: '포디움 · 사회석', en: 'MC Podium', type: 'other', icon: 'mc_podium' },
     { ko: '그랜드 피아노', en: 'Grand Piano', type: 'keys', icon: 'grand_piano' },
     { ko: '드럼 라이저', en: 'Drum Riser', type: 'inst', icon: 'drum_riser' },
+    { ko: '드럼 세트', en: 'Drum Kit', type: 'inst', icon: 'drum_kit' },
     { ko: '합창 라이저', en: 'Choir Riser', type: 'inst', icon: 'choir_riser' },
     { ko: '무대 계단 (좌)', en: 'Stage Stairs L', type: 'other', icon: 'stairs_l' },
     { ko: '무대 계단 (우)', en: 'Stage Stairs R', type: 'other', icon: 'stairs_r' },
     { ko: '카메라', en: 'Camera', type: 'other', icon: 'camera' },
-    { ko: '모니터 랙', en: 'Monitor Rack', type: 'other', icon: 'rack' },
     { ko: '스피커 스탠드', en: 'Speaker Stand', type: 'speaker', icon: 'speaker' },
     { ko: '악기 앰프', en: 'Instrument Amp', type: 'inst', icon: 'cabinet' },
     { ko: '전기 콘센트', en: 'Power Outlet', type: 'other', icon: 'power' }
@@ -5308,7 +5311,9 @@ var STAGE_PRESET_GROUPS = [
     { ko: '연주자', en: 'Musician', type: 'man', icon: 'musician' },
     { ko: '합창단', en: 'Choir', type: 'man', icon: 'choir' },
     { ko: '무대 스태프', en: 'Stage Crew', type: 'man', icon: 'crew' },
-    { ko: '촬영 스태프', en: 'Camera Crew', type: 'man', icon: 'camera_crew' }
+    { ko: '촬영 스태프', en: 'Camera Crew', type: 'man', icon: 'camera_crew' },
+    { ko: '코러스', en: 'Chorus', type: 'man', icon: 'chorus' },
+    { ko: '무용수', en: 'Dancer', type: 'man', icon: 'dancer' }
   ] }
 ];
 
