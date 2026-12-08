@@ -986,23 +986,27 @@ body.share-staff .project-strip { display: none; }
 }
 /* 캔버스 바로 위에 붙는 제어 바 — 폭은 캔버스 열에 맞춘다 */
 .plot-bg-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px 14px;
-  flex-wrap: wrap; width: 100%; box-sizing: border-box;
-  margin: 0 0 6px; padding: 5px 10px;
+  display: flex; flex-direction: column; gap: 6px; align-items: stretch;
+  width: 100%; box-sizing: border-box;
+  margin: 0 0 6px; padding: 6px 10px;
   border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2);
 }
-.plot-bg-bar .plot-bg-opacity { flex: 1 1 auto; justify-content: flex-end; min-width: 0; }
+.plot-bg-row { display: flex; align-items: center; gap: 8px; width: 100%; flex-wrap: wrap; min-width: 0; }
+.plot-bg-row .plot-bg-name { flex: 1 1 80px; }
+.plot-bg-row [id="plotImportBtn"] { flex: 0 0 auto; margin-left: auto; }
+.plot-bg-empty { flex: 1 1 auto; font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+.plot-bg-bar .plot-bg-opacity { flex: 1 1 auto; min-width: 0; }
 /* 복사·붙여넣기 버튼 — 복사된 요소가 있을 때만 또렷하게 */
 #plotPasteBtn:disabled { opacity: 0.45; cursor: default; }
 #plotPasteBtn.is-ready { border-color: var(--accent); color: var(--accent); font-weight: 800; }
-.plot-bg-bar input#plotBgOpacity { width: clamp(90px, 40vw, 260px); flex: 0 1 auto; }
+.plot-bg-bar input#plotBgOpacity { width: clamp(90px, 45vw, 300px); flex: 0 1 auto; }
 .plot-bg-name { flex: 1 1 120px; min-width: 0; font-size: 11px; font-weight: 700; color: var(--text-muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 720px) {
-  .plot-bg-bar { gap: 6px 10px; padding: 5px 8px; }
-  .plot-bg-bar .plot-bg-opacity { justify-content: space-between; width: 100%; }
+  .plot-bg-bar { padding: 6px 8px; }
   .plot-bg-bar input#plotBgOpacity { width: auto; flex: 1 1 auto; }
   .plot-bg-name { flex: 1 1 60px; font-size: 10.5px; }
+  .plot-bg-row [id="plotImportBtn"] { margin-left: 0; width: 100%; justify-content: center; }
 }
 .plot-bg-switch { padding: 0; gap: 6px; }
 .plot-bg-switch .plot-bg-label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
@@ -4109,7 +4113,6 @@ function renderWorkspace(root) {
             <button class="mini-btn" type="button" id="zoomResetBtn" style="border:none;font-family:var(--mono)">${zoomPct}%</button>
             <button class="mini-btn" type="button" id="zoomInBtn" style="border:none">➕</button>
           </div>
-          <button class="btn sm" id="importStagePlotBtn" type="button" title="${esc(T('다른 앱에서 뽑은 배치도 PDF·이미지를 올리면 소스·모니터와 패치 위치를 자동으로 만들어요', 'Upload a plot PDF or image from another app to build source/monitor channels and patch locations automatically'))}">${esc(T('외부 배치도 가져오기 (PDF·이미지)', 'Import Stage Plot (PDF · Image)'))}</button>
           <button class="btn sm" id="autoLayoutPlotBtn" type="button" title="현재 인풋·아웃풋 패치 기준으로 기본 위치 재정렬">기본 정렬</button>
           <button class="btn sm plot-group-btn ${plotGroupMode ? 'on' : ''}" id="plotGroupModeBtn" type="button" title="${esc(T('여러 노드를 탭해 하나의 그룹으로 묶습니다', 'Tap several nodes to group them'))}">${esc(T('여러 개 탭해서 그룹 묶기', 'Select & Group Items'))}${plotMultiSel.length ? ' · ' + plotMultiSel.length : ''}</button>
           ${plotMultiSel.length >= 2 ? `<button class="btn sm primary" id="makeGroupBtn" type="button">그룹으로 묶기 (${plotMultiSel.length}개)</button>` : ''}
@@ -4119,11 +4122,6 @@ function renderWorkspace(root) {
           <button class="btn sm danger" id="clearPlotBtn" type="button">아이콘 비우기</button>
         </div>
       </div>
-      ${plotPages.length ? `
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-          ${plotPages.map((pp, idx) => `<button class="btn sm ${activePlotIdx===idx?'primary':''}" type="button" data-plot-page="${idx}">${esc(pp.title)}</button>`).join('')}
-        </div>
-      ` : ''}
       <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">${plotGroupMode
         ? T('<b style="color:var(--accent)">선택 묶기 모드 — 묶을 노드를 2개 이상 탭하세요.</b>', '<b style="color:var(--accent)">Select & Group mode — tap two or more nodes.</b>')
         : T('파트별로 묶어 표시합니다. <b>노드를 짧게 탭하면 그 그룹의 세부 채널(CH·장비·패치 위치·48V)</b>이 열리고, <b>끌면 위치</b>를 옮길 수 있어요. <b>여러 개 탭해서 그룹 묶기</b>로 원하는 노드끼리 직접 묶고, 왼쪽 <b>SNAPSHOT</b>(+ 버튼)으로 스테이지별 배치를 나누어 저장하세요.', 'Nodes are grouped by part. <b>Tap a node to open its channels (CH · gear · patch loc · 48V)</b>, and <b>drag to move</b> it. Use <b>Select & Group Items</b> to group any nodes yourself, and keep a separate layout for each stage in the <b>SNAPSHOT</b> slots on the left (+ button).')}</div>
@@ -4152,19 +4150,28 @@ function renderWorkspace(root) {
           })()}
         </div>
         <div class="stage-viewport" id="stageViewport">
-        ${curPdfPlot ? `
-        <div class="plot-bg-bar" title="${esc(T('이 스냅샷에 깔린 배경 도면을 보이거나 숨기고 진하기를 조절합니다', 'Show, hide or fade the background plot of this snapshot'))}">
-          <button class="theme-switch plot-bg-switch ${bgShow ? 'is-on' : ''}" id="plotBgToggleBtn" type="button" role="switch" aria-checked="${bgShow ? 'true' : 'false'}">
-            <span class="plot-bg-label">${esc(T('배경 도면', 'Bg Plot'))}</span>
-            <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
-          </button>
-          <span class="plot-bg-name" title="${esc(bgTitle)}">${esc(bgTitle || T('가져온 도면', 'Imported plot'))}</span>
-          <span class="plot-bg-opacity">
-            <span class="plot-bg-op-label">${esc(T('투명도', 'Opacity'))}</span>
-            <input type="range" id="plotBgOpacity" min="0" max="100" step="5" value="${bgPct}" aria-label="${esc(T('배경 도면 투명도', 'Background plot opacity'))}">
-            <span class="plot-bg-op-val" id="plotBgOpacityVal">${bgPct}%</span>
-          </span>
-        </div>` : ''}
+        <div class="plot-bg-bar" title="${esc(T('이 스냅샷에 깔 배경 도면입니다. 스냅샷마다 따로 가져오거나 바꿀 수 있어요.', 'The background plot of this snapshot — each snapshot can have its own.'))}">
+          ${curPdfPlot ? `
+          <div class="plot-bg-row">
+            <button class="theme-switch plot-bg-switch ${bgShow ? 'is-on' : ''}" id="plotBgToggleBtn" type="button" role="switch" aria-checked="${bgShow ? 'true' : 'false'}">
+              <span class="plot-bg-label">${esc(T('배경 도면', 'Bg Plot'))}</span>
+              <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
+            </button>
+            <span class="plot-bg-name" title="${esc(bgTitle)}">${esc(bgTitle || T('가져온 도면', 'Imported plot'))}</span>
+            <button class="btn sm" id="plotImportBtn" type="button" title="${esc(T('이 스냅샷의 배경 도면을 다른 PDF·이미지로 바꿉니다', 'Replace this snapshot\'s background plot with another PDF or image'))}">${esc(T('도면 변경', 'Change plot'))}</button>
+          </div>
+          <div class="plot-bg-row">
+            <span class="plot-bg-opacity">
+              <span class="plot-bg-op-label">${esc(T('투명도', 'Opacity'))}</span>
+              <input type="range" id="plotBgOpacity" min="0" max="100" step="5" value="${bgPct}" aria-label="${esc(T('배경 도면 투명도', 'Background plot opacity'))}">
+              <span class="plot-bg-op-val" id="plotBgOpacityVal">${bgPct}%</span>
+            </span>
+          </div>` : `
+          <div class="plot-bg-row">
+            <span class="plot-bg-empty">${esc(T('배경 도면 없음', 'No background plot'))}</span>
+            <button class="btn sm primary" id="plotImportBtn" type="button" title="${esc(T('다른 앱에서 뽑은 배치도 PDF·이미지를 올리면 이 스냅샷의 배경 도면이 됩니다', 'Upload a plot PDF or image — it becomes the background of this snapshot'))}">${esc(T('+ 외부 도면 추가 (PDF·이미지)', '+ Add plot (PDF · Image)'))}</button>
+          </div>`}
+        </div>
         <div class="stage-wrap" id="stageCanvas" style="width:${zoomPct}%">
           ${curPdfPlot ? `<img class="plot-bg-img" src="${esc(curPdfPlot.url)}" alt="${esc(curPdfPlot.title)}" style="width:100%;height:auto;display:block;border-radius:10px;pointer-events:none;user-select:none;opacity:${bgOpacity}" />` : renderStageCanvasBg(proj)}
           ${(proj.plot || []).filter(n => !plotHiddenIds(proj).has(n.id)).map(n => `
@@ -5666,7 +5673,7 @@ function bindPlotHandlers(proj) {
   document.getElementById('zoomInBtn').onclick = () => setZoom(plotZoom + 0.35);
   document.getElementById('zoomOutBtn').onclick = () => setZoom(plotZoom - 0.35);
   document.getElementById('zoomResetBtn').onclick = () => setZoom(1);
-  document.getElementById('importStagePlotBtn')?.addEventListener('click', () => { if (typeof window.walPlotImportPick === 'function') window.walPlotImportPick(); });
+  document.getElementById('plotImportBtn')?.addEventListener('click', () => { if (typeof window.walPlotImportPick === 'function') window.walPlotImportPick(); });
   document.getElementById('autoLayoutPlotBtn')?.addEventListener('click', () => { syncPlotNodesFromPatch(proj, true); selectedPlotId = null; saveState(); render(); toast('패치 기준으로 무대 배치도를 기본 정렬했어요.'); });
   /* 배경 도면 표시 토글 · 투명도 슬라이더 */
   const bgToggleBtn = document.getElementById('plotBgToggleBtn');
