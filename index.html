@@ -1540,7 +1540,7 @@ body.share-staff .home-bar, body.share-staff #homeStatsPanel { display: none; }
     <div><b style="color:var(--text)">© W ArtSound Lab</b> · W Sound Plot</div>
     <div class="no-i18n" data-free-hint style="margin-top:4px;font-size:11px;opacity:0.72"></div>
     <div style="margin-top:8px">
-      <button class="btn sm" id="openWhatsNewBtn" type="button" title="이번 버전에 새로 들어간 기능을 다시 봅니다">🆕 <span data-i18n-ko>새 기능 안내</span><span class="i18n-en" style="display:none">What's New</span></button>
+      <button class="btn sm" id="openWhatsNewBtn" type="button" title="이번 버전에 새로 들어간 기능을 다시 봅니다">🆕 <span class="no-i18n" id="whatsNewBtnTxt">새 기능 안내</span></button>
       <button class="btn sm fb-open-btn" id="openFeedbackBtn" type="button" title="불편한 점·있었으면 하는 기능을 보내 주세요">피드백 · 제안하기</button>
     </div>
   </footer>
@@ -7402,7 +7402,16 @@ function openFeedbackModal(opts) {
 })();
 (function bindWhatsNewButton() {
   var b = document.getElementById('openWhatsNewBtn');
-  if (b) b.onclick = function () { walOpenWhatsNew(); };
+  if (!b) return;
+  b.onclick = function () { walOpenWhatsNew(); };
+  /* 푸터 버튼 글자는 자동 번역 사전에 맡기지 않고 언어에 맞춰 직접 바꾼다 */
+  var paint = function () {
+    var t = document.getElementById('whatsNewBtnTxt');
+    if (t) t.textContent = T('새 기능 안내', "What's New");
+    b.title = T('이번 버전에 새로 들어간 기능을 다시 봅니다', 'See what is new in this version again');
+  };
+  paint();
+  try { window.addEventListener('wal-lang-change', function () { setTimeout(paint, 0); }); } catch (e) {}
 })();
 
 /* =========================================================
