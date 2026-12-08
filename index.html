@@ -7178,7 +7178,8 @@ function ensureShowMeta(proj) {
   return proj;
 }
 
-function openProjInfoModal(proj) {
+function openProjInfoModal(proj, opts) {
+  opts = opts || {};
   const dt = splitDateTime(proj.date);
   let staff = staffListOf(proj);
   openModal(`
@@ -7231,7 +7232,10 @@ function openProjInfoModal(proj) {
     });
     staffInput.addEventListener('blur', commitStaffInput);
   }
-  document.getElementById('piCancel').onclick = closeModal;
+  document.getElementById('piCancel').onclick = () => {
+    closeModal();
+    if (typeof opts.onCancel === 'function') { try { opts.onCancel(); } catch (e) {} }
+  };
   document.getElementById('piSave').onclick = () => {
     commitStaffInput();
     proj.title = document.getElementById('piTitle').value.trim() || proj.title;
@@ -7241,6 +7245,7 @@ function openProjInfoModal(proj) {
     proj.staff = staff.slice();
     saveState(); closeModal(); render();
     toast(T('공연 정보를 저장했어요.', 'Show info saved.'));
+    if (typeof opts.afterSave === 'function') { try { opts.afterSave(); } catch (e) {} }
   };
 }
 
@@ -7487,8 +7492,9 @@ function statsDetailHtml(r) {
       <div class="stats-title" style="text-align:center">${esc(T('공연 세부 내용', 'Show details'))}</div>
       <button class="btn sm" data-st-act="close" type="button">${esc(T('닫기', 'Close'))}</button>
     </div>
-    <div class="stats-title" style="margin:2px 0 10px;font-size:15px">
-      <span class="no-i18n">${esc(r.title)}</span>
+    <div class="stats-title" style="margin:2px 0 10px;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span class="no-i18n" style="min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(r.title)}</span>
+      <button class="btn sm" data-st-act="edit" type="button">${esc(T('정보 수정', 'Edit info'))}</button>
     </div>
     <dl class="stats-kv">
       <dt>${esc(T('일시', 'Date'))}</dt><dd>${esc(r.date ? statsDateLabel(r.date) + (r.time ? ' ' + r.time : '') : T('날짜 미정', 'No date'))}</dd>
@@ -7569,6 +7575,20 @@ function bindStats(root) {
       return;
     }
     if (act === 'open') return statsOpenShow(STATS_STORE.openId);
+    if (act === 'edit') {
+      const eid = STATS_STORE.openId;
+      const ep = (projects || []).find(x => x.id === eid);
+      if (!ep) return;
+      /* 세부 내용에서 바로 공연 정보(이름·일시·장소·디자이너·스탭)를 고치고 돌아온다 */
+      openProjInfoModal(ep, {
+        onCancel: () => { openStatsDetail(eid); },
+        afterSave: () => {
+          if (STATS_STORE.target === 'home') { try { render(); } catch (e) {} }
+          openStatsDetail(eid);
+        }
+      });
+      return;
+    }
     if (act === 'csv') return statsExportCsv();
     if (act === 'copy') return statsCopyText();
     if (act === 'clear') { STATS_STORE.person = ''; statsRepaint(); return; }
