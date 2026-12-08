@@ -117,17 +117,33 @@
   .topbar-head {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
-  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .brand-badge {
-    width: 42px; height: 42px; border-radius: 12px;
+    width: 52px; height: 52px; border-radius: 14px;
     background: #030C29;
     border: 1px solid rgba(255,255,255,0.10);
-    box-shadow: 0 3px 12px rgba(3,12,41,0.55);
+    box-shadow: 0 3px 14px rgba(3,12,41,0.55);
     display: grid; place-items: center; flex-shrink: 0; padding: 0;
     overflow: hidden;
   }
-  .brand-title { font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
-  .brand-sub { font-size: 11px; color: var(--text-muted); font-family: var(--mono); }
+  /* 확대한 로고 아이콘 — 여백 비율 그대로 벡터로 또렷하게 채운다 */
+  .brand-badge svg { width: 100%; height: 100%; display: block; border-radius: 13px; }
+  /* 로고 52px 높이와 텍스트 2줄 블록의 수직 중심을 정확히 맞춘다 */
+  .brand-text {
+    display: flex; flex-direction: column; justify-content: center;
+    gap: 3px; min-width: 0; min-height: 52px;
+  }
+  .brand-line1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .brand-title { font-weight: 700; font-size: 17px; line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap; }
+  .brand-guide-btn {
+    flex-shrink: 0; margin: 0; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--accent);
+    font-family: inherit; font-size: 10.5px; font-weight: 700; line-height: 1.35;
+    cursor: pointer; white-space: nowrap;
+    transition: background .15s, border-color .15s;
+  }
+  .brand-guide-btn:hover { background: var(--surface-3); border-color: var(--accent); }
+  .brand-sub { font-size: 11.5px; line-height: 1.35; color: var(--text-muted); font-family: var(--mono); }
   .top-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
   .btn {
@@ -708,6 +724,11 @@ html[data-theme="light"], html[data-theme="paper"] {
   .topbar-tools .theme-switch.is-dark .theme-switch-thumb,
   .topbar-tools .theme-switch.is-en .theme-switch-thumb { transform: translateX(14px); }
 }
+
+/* 390px 폰에서 부제가 두 줄로 넘어가지 않게 살짝 줄인다(1줄 유지) */
+@media (max-width: 430px) {
+  .brand-sub { font-size: 10.5px; letter-spacing: -0.01em; }
+}
 </style>
 </head>
 <body>
@@ -716,11 +737,14 @@ html[data-theme="light"], html[data-theme="paper"] {
     <div class="topbar-head">
       <div class="brand" id="brandHomeBtn" style="cursor:pointer" title="초기 화면으로 돌아가기">
         <div class="brand-badge" aria-label="W ArtSound Lab 로고">
-          <svg viewBox="0 0 512 512" width="42" height="42" role="img" aria-label="W ArtSound Lab" style="display:block;border-radius:12px"><defs><linearGradient id="brandWg" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient></defs><rect width="512" height="512" rx="112.6" fill="#030C29"/><g transform="translate(76.43 172.74) scale(0.55404)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#brandWg)" stroke-width="45.00" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+          <svg viewBox="0 0 512 512" width="52" height="52" role="img" aria-label="W ArtSound Lab" style="display:block;border-radius:13px"><defs><linearGradient id="brandWg" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient></defs><rect width="512" height="512" rx="112.6" fill="#030C29"/><g transform="translate(76.43 172.74) scale(0.55404)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#brandWg)" stroke-width="45.00" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
         </div>
-        <div>
-          <div class="brand-title">W Sound Plot</div>
-          <div class="brand-sub" id="subStatus"><span id="brandSubText">사운드 시스템 디자인 AI 플래너 · by W ArtSound Lab</span> <button type="button" id="openGuideModalBtn" style="margin-left:6px;padding:2px 7px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);color:var(--accent);font-size:11px;font-weight:700;cursor:pointer">📖 설명서</button></div>
+        <div class="brand-text">
+          <div class="brand-line1">
+            <div class="brand-title">W Sound Plot</div>
+            <button type="button" class="brand-guide-btn" id="openGuideModalBtn">📖 설명서</button>
+          </div>
+          <div class="brand-sub" id="subStatus"><span id="brandSubText">사운드 시스템 디자인 AI 플래너 · by W ArtSound Lab</span></div>
         </div>
       </div>
       <div class="topbar-tools">
