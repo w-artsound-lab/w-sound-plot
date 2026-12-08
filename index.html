@@ -5612,11 +5612,11 @@ function gearChipHtml(cat, attr) {
     const g = groups.get(key);
     g.items.push({ ...t, brand: b });
   });
+  /* 브랜드 소제목은 알파벳 순(A→Z). 브랜드가 없는 태그 묶음은 맨 뒤. */
   const arr = [...groups.values()].sort((a, b) => {
     if (!a.brand) return 1;
     if (!b.brand) return -1;
-    if (b.items.length !== a.items.length) return b.items.length - a.items.length;
-    return String(a.brand).localeCompare(String(b.brand), 'en');
+    return String(a.brand).localeCompare(String(b.brand), 'en', { sensitivity: 'base' }) || String(a.brand).localeCompare(String(b.brand), 'en');
   });
   return arr.map(g => `
     <div class="chip-brand-group">
