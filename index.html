@@ -9403,7 +9403,9 @@ function shareDiffChannels(a, b, kind) {
     for (var k = 0; k < fields.length; k++) {
       var f = fields[k];
       if (shareEff(x, f) !== shareEff(y, f)) {
-        return { t: 'f', kind: (kind === 'out' ? 'out' : 'in'), ch: ch, f: f, v: withVal[f] ? shareEff(y, f) : '' };
+        var val = withVal[f] ? shareEff(y, f) : '';
+        if (f === 'stand' && val) { try { val = standLabel(val); } catch (e) {} }
+        return { t: 'f', kind: (kind === 'out' ? 'out' : 'in'), ch: ch, f: f, v: val };
       }
     }
   }
