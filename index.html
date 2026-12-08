@@ -782,6 +782,7 @@ html[data-theme="light"], html[data-theme="paper"] {
   <div id="mainView"></div>
   <footer style="margin-top:22px;padding-top:12px;border-top:1px solid var(--border);text-align:center;font-size:12px;color:var(--text-muted)">
     <div><b style="color:var(--text)">© W ArtSound Lab</b> · W Sound Plot</div>
+    <div class="no-i18n" data-free-hint style="margin-top:4px;font-size:11px;opacity:0.72"></div>
     <div style="margin-top:8px">
       <button class="btn sm fb-open-btn" id="openFeedbackBtn" type="button" title="불편한 점·있었으면 하는 기능을 보내 주세요">💬 피드백 · 제안하기</button>
     </div>
@@ -932,6 +933,29 @@ function walFreeOpenEnd() {
 function walFreeOpenActive() {
   var end = walFreeOpenEnd();
   return end > 0 && Date.now() <= end;
+}
+
+/* 남은 일수 카운팅 — 푸터·소개 모달에 매일 갱신해 보여 준다 */
+function walFreeDaysLeft() {
+  var end = walFreeOpenEnd();
+  if (!end) return 0;
+  return Math.max(0, Math.ceil((end - Date.now()) / 86400000));
+}
+function walFreeHintText() {
+  var en = (typeof walIsEn === 'function') ? walIsEn() : false;
+  if (!walFreeOpenActive()) {
+    return en ? 'Free open period ended · a license is required'
+              : '무료 오픈 기간 종료 · 정식 라이선스 필요';
+  }
+  var d = walFreeDaysLeft();
+  return en ? d + ' days left in Free Open (~Jan 8, 2027)'
+            : '무료 사용 ' + d + '일 남음 (D-' + d + ' · ~2027.01.08)';
+}
+function walFreeHintSync() {
+  var list = document.querySelectorAll('[data-free-hint]');
+  if (!list.length) return;
+  var txt = walFreeHintText();
+  for (var i = 0; i < list.length; i++) list[i].textContent = txt;
 }
 
 function walTier() {
@@ -3095,6 +3119,7 @@ function T(ko, en) { return walIsEn() ? en : ko; }
 window.addEventListener('wal-lang-change', function () {
   try { render(); } catch (e) {}
   try { walBadgeSync(); } catch (e) {}
+  try { walFreeHintSync(); } catch (e) {}
 });
 
 function render() {
@@ -6952,6 +6977,7 @@ function walOpenGuideModal(firstRun) {
       <button class="btn sm primary" id="gmTabGuide" type="button" style="flex:1">📖 사용 설명서</button>
     </div>
     <div id="guideModalBody" style="max-height:360px;overflow-y:auto"></div>
+    <div class="no-i18n" data-free-hint style="margin-top:8px;font-size:10.5px;text-align:center;opacity:0.72"></div>
     <div class="modal-actions">
       ${firstRun ? '<label class="gm-remember"><input type="checkbox" id="gmHideAgain" /> 다시 열지 않음</label>' : ''}
       <button class="btn" id="gmOpenPage" type="button">🌐 소개·설명서 전체 화면으로 보기</button><button class="btn primary" id="gmClose" type="button">닫기</button>
@@ -6970,6 +6996,7 @@ function walOpenGuideModal(firstRun) {
   };
   document.getElementById('gmOpenPage').onclick = () => { closeModal(); window.open('guide.html', '_blank'); };
   renderGuideBody();
+  try { walFreeHintSync(); } catch (e) {}
 }
 document.getElementById('openGuideModalBtn')?.addEventListener('click', (e) => {
   e.stopPropagation();
@@ -7391,6 +7418,8 @@ document.getElementById('jsonImportInput').onchange = async (e) => {
 loadState();
 render();
 walBadgeSync();
+walFreeHintSync();
+setInterval(function () { try { walFreeHintSync(); } catch (e) {} }, 60000);
 walBindGuide();
 
 /* 첫 실행 안내 — 소개·설명서 팝업 (다시 열지 않음 선택 가능) */
