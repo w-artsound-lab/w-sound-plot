@@ -5622,7 +5622,6 @@ function gearChipHtml(cat, attr) {
     const cls = 'model-chip' + (n ? ' is-owned' : (mine ? ' is-mine' : ''));
     return `<button type="button" ${attr}-brand="${esc(t.brand)}" ${attr}-model="${esc(t.model)}" class="${cls}"`
       + ` title="${mine ? T('내가 추가한 태그 · ', 'My tag · ') : (shared ? T('다른 사용자들도 쓰는 태그 · ', 'Used by other users · ') : '')}${esc(t.brand)} ${esc(t.model)}">`
-      + (mine ? '<span style="font-size:11px">⭐</span>' : '')
       + esc(t.model)
       + (shared && t.count > 1 ? `<span style="font-size:10px;font-weight:800;opacity:.65">${t.count > 99 ? '99+' : t.count}명</span>` : '')
       + (n ? `<span style="font-size:10.5px;font-weight:800">✓${n}</span>` : '')
