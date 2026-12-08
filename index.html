@@ -3603,7 +3603,6 @@ function renderOnboarding(root) {
         })()}
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-        <button class="btn sm primary" id="quickAddGearBtn" type="button" style="font-weight:800">${T('보유 장비 수동 추가', 'Add Gear Manually')}</button>
         <button class="btn sm" id="dlSampleCsvBtn" type="button">${T('장비 양식(.csv) 받기', 'Download gear template (.csv)')}</button>
         ${inventory.length ? `<button class="btn sm go-design-btn" id="goWorkspaceBtn" type="button">${T('사운드 시스템 디자인 화면으로 (' + inventory.length + '종) →', 'To Sound System Design (' + inventory.length + ' types) →')}</button>` : ''}
       </div>
@@ -3699,8 +3698,8 @@ function renderOnboarding(root) {
   document.getElementById('invTabListBtn')?.addEventListener('click', () => { invSubTab = 'list'; render(); });
   document.getElementById('invTabEditBtn')?.addEventListener('click', () => { invSubTab = 'edit'; render(); });
   document.getElementById('exportInvPdfBtn')?.addEventListener('click', exportInventoryPdf);
-  document.getElementById('addInvManualBtn')?.addEventListener('click', () => openGearQuickAdd());
-  document.getElementById('quickAddGearBtn')?.addEventListener('click', () => openGearQuickAdd());
+  document.getElementById('addInvManualBtn')?.addEventListener('click', () => openOnboardingGearQuickAdd());
+  document.getElementById('quickAddGearBtn')?.addEventListener('click', () => openOnboardingGearQuickAdd(true));
   root.querySelectorAll('[data-edit-inv]').forEach(b => b.onclick = () => {
     const it = inventory.find(x => x.id === b.dataset.editInv);
     if (it) openAddInventoryModal(it);
@@ -6180,23 +6179,41 @@ function onboardingGearQuickAddHtml() {
   const chips = gearChipHtml(obGearCat, 'data-ob');
 
   return `
-    <div class="card" style="margin-top:12px">
+    <div class="card" style="margin-top:12px" id="obGqaCard">
       <div class="section-bar" style="margin-top:0">
         <div class="section-title">보유 장비 수동으로 추가하기</div>
+        <button class="btn sm primary" id="quickAddGearBtn" type="button" style="font-weight:800"
+          aria-expanded="${obGqaOpen ? 'true' : 'false'}" aria-controls="obGqaBody"
+          title="${esc(T('누르면 아래에 카테고리·모델 태그·직접 입력 칸이 펼쳐집니다', 'Tap to open the categories, model tags and manual form'))}">${esc(T('보유 장비 수동 추가', 'Add Gear Manually'))} ${obGqaOpen ? '▴' : '▾'}</button>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:2px">${cats}</div>
-      <div class="cat-model-split"><span class="cat-model-label">표준 모델 태그 · 터치해서 추가 <span class="cat-model-note">(직접 추가한 장비는 공유 DB에 쌓여 다른 사용자들도 선택할 수 있습니다)</span></span></div>
-      <div id="obGearChipWrap" style="display:block;max-height:230px;overflow:auto;padding:2px 0">${chips}</div>
-      <div class="row2" style="margin-top:10px">
-        <div class="field"><label>브랜드</label><input id="obGqaBrand" placeholder="예: Shure" /></div>
-        <div class="field"><label>모델 / 장비명</label><input id="obGqaName" placeholder="예: Beta 58A" /></div>
+      <div id="obGqaBody" style="display:${obGqaOpen ? 'block' : 'none'}">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:2px">${cats}</div>
+        <div class="cat-model-split"><span class="cat-model-label">표준 모델 태그 · 터치해서 추가 <span class="cat-model-note">(직접 추가한 장비는 공유 DB에 쌓여 다른 사용자들도 선택할 수 있습니다)</span></span></div>
+        <div id="obGearChipWrap" style="display:block;max-height:230px;overflow:auto;padding:2px 0">${chips}</div>
+        <div class="row2" style="margin-top:10px">
+          <div class="field"><label>브랜드</label><input id="obGqaBrand" placeholder="예: Shure" /></div>
+          <div class="field"><label>모델 / 장비명</label><input id="obGqaName" placeholder="예: Beta 58A" /></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>수량</label><input id="obGqaQty" type="number" min="1" value="1" /></div>
+          <div class="field"><label>비고</label><input id="obGqaNote" placeholder="선택" /></div>
+        </div>
+        <button class="btn primary" id="obGqaAddBtn" type="button" style="width:100%;justify-content:center;text-align:center">목록에 추가</button>
       </div>
-      <div class="row2">
-        <div class="field"><label>수량</label><input id="obGqaQty" type="number" min="1" value="1" /></div>
-        <div class="field"><label>비고</label><input id="obGqaNote" placeholder="선택" /></div>
-      </div>
-      <button class="btn primary" id="obGqaAddBtn" type="button" style="width:100%;justify-content:center;text-align:center">목록에 추가</button>
     </div>`;
+}
+
+/* 보유 장비 수동 추가 접기/펼치기 — 기본은 접힘 */
+var obGqaOpen = false;
+function openOnboardingGearQuickAdd(toggle) {
+  /* toggle=true: 헤더 버튼이면 접기/펼치기, 없으면 무조건 펼침 */
+  obGqaOpen = toggle ? !obGqaOpen : true;
+  render();
+  if (!obGqaOpen) return;
+  const card = document.getElementById('obGqaCard');
+  if (card && card.scrollIntoView) {
+    try { card.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { card.scrollIntoView(); }
+  }
 }
 
 function bindOnboardingGearQuickAdd(root) {
