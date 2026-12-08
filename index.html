@@ -1097,6 +1097,7 @@ body.wal-free [data-pro-lock] { opacity: .92; }
 @media (max-width: 520px) { .share-qr svg { width: 112px; height: 112px; } }
 body.share-staff .top-actions { gap: 6px; }
 body.share-staff .project-strip, body.share-staff .step-heading { display: none; }
+body.share-staff .step-head-row { display: none !important; }
 /* 스태프 공유 화면에서는 감독 전용 기능을 숨긴다 (탭·인라인 수정·배치도 보기/드래그·복사는 유지) */
 body.share-staff #exportMenuBtn,
 body.share-staff #inventoryBtn,
@@ -3957,7 +3958,10 @@ function renderOnboarding(root) {
   }
   root.innerHTML = homeBarHtml() + recentShowsHtml() + `
     <div class="card">
-      <div style="font-size:17px;font-weight:800;margin-bottom:6px">${T('1단계 · 내 공연장/팀 보유 장비 세팅', 'STEP 1 · Set up your venue gear')}</div>
+      <div class="step-head-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+        <div style="font-size:17px;font-weight:800;min-width:0">${T('1단계 · 내 공연장/팀 보유 장비 세팅', 'STEP 1 · Set up your venue gear')}</div>
+        ${(projects || []).length ? `<button class="btn sm" id="toStep2Btn" type="button" style="flex:0 0 auto;white-space:nowrap">${esc(T('2단계 →', 'STEP 2 →'))}</button>` : ''}
+      </div>
       <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px">
         ${T('보유하고 계신 장비 리스트를 <b>Excel(.xlsx/.xls/.csv)</b>, <b>PDF</b>, <b>Word(.doc/.docx)</b>로 올리면, 이후 모든 공연의 테크니컬 라이더를 올릴 때 내 장비에 맞춰 자동으로 사운드 디자인을 만들어 드려요.',
             'Upload your venue gear list as <b>Excel (.xlsx/.xls/.csv)</b>, <b>PDF</b> or <b>Word (.doc/.docx)</b> — from then on, every rider you upload is auto-designed to fit your gear.')}
@@ -4062,6 +4066,7 @@ function renderOnboarding(root) {
   document.getElementById('obUploadInvBtn').onclick = () => document.getElementById('invFileInput').click();
   bindGLink('inventory', 'obInv');
   bindHome(root);
+  document.getElementById('toStep2Btn')?.addEventListener('click', walGoStep2);
   bindOnboardingGearQuickAdd(root);
   document.getElementById('dlSampleCsvBtn').onclick = downloadSampleInventoryCsv;
   document.getElementById('goWorkspaceBtn')?.addEventListener('click', () => {
@@ -4140,7 +4145,10 @@ function renderWorkspace(root) {
   const proj = activeProj();
   /* 2단계 화면 제목 — 1단계(renderOnboarding) 제목과 같은 스타일로 통일 */
   const stepHeadHtml = `
-    <div class="step-heading" style="font-size:17px;font-weight:800;margin-bottom:6px">${T('2단계 · 사운드 시스템 디자인', 'STEP 2 · Sound System Design')}</div>
+    <div class="step-head-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+      <div class="step-heading" style="font-size:17px;font-weight:800;min-width:0">${T('2단계 · 사운드 시스템 디자인', 'STEP 2 · Sound System Design')}</div>
+      <button class="btn sm" id="toStep1Btn" type="button" style="flex:0 0 auto;white-space:nowrap">${esc(T('← 1단계', '← STEP 1'))}</button>
+    </div>
   `;
   /* 공연 전환 탭 목록 대신, 지금 열린 공연 제목 한 줄만 (클릭하면 공연 정보 수정) */
   const stripDesigner = proj ? designerOf(proj) : '';
@@ -4184,6 +4192,7 @@ function renderWorkspace(root) {
       </div>
       ${gLinkRowHtml('rider', 'wsRiderEmpty')}
     `;
+    document.getElementById('toStep1Btn')?.addEventListener('click', walGoHome);
     document.getElementById('emptyStepBtn').onclick = () => openStepDesignWizard(null);
     bindGLink('rider', 'wsRiderEmpty');
     document.getElementById('emptyTextBtn').onclick = () => openTextDesignModal(null);
@@ -4596,6 +4605,7 @@ function renderWorkspace(root) {
     activeProjId = b.dataset.pid;
     saveState(); render();
   });
+  document.getElementById('toStep1Btn')?.addEventListener('click', walGoHome);
   root.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { currentTab = b.dataset.tab; render(); });
   root.querySelectorAll('[data-stats]').forEach(b => b.onclick = () => openStatsModal());
   document.getElementById('projMetaBtn')?.addEventListener('click', () => openProjInfoModal(proj));
@@ -10363,6 +10373,27 @@ function openShowFromHome(id) {
   saveState();
   render();
   try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+}
+function walGoHome() {
+  viewMode = 'onboarding';
+  saveState();
+  render();
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+function walGoStep2() {
+  const p = activeProj() || (projects || [])[0];
+  if (!p) {
+    const nb = document.getElementById('newProjBtn');
+    if (nb) nb.click();
+    return;
+  }
+  activeProjId = p.id;
+  viewMode = 'workspace';
+  currentTab = 'summary';
+  walTouchProject(p.id);
+  saveState();
+  render();
+  try { window.scrollTo(0, 0); } catch (e) {}
 }
 function bindHome(root) {
   if (!root) return;
