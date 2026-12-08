@@ -766,6 +766,10 @@
     border: 1px solid rgba(255,255,255,0.16);
   }
   .toast.show { opacity: 1; }
+  .toast.has-act { display: flex; align-items: center; gap: 10px; max-width: min(520px, calc(100vw - 32px)); text-align: left; }
+  .toast .toast-msg { flex: 1 1 auto; min-width: 0; line-height: 1.45; }
+  .toast .toast-act { flex: 0 0 auto; border: 1px solid var(--accent); background: var(--accent); color: #04121f;
+    font: inherit; font-size: 12px; font-weight: 800; padding: 6px 10px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
 
   /* 데스크톱에서도 기본은 1열(시트형). 2열 카드는 사용자가 토글로 고를 때만. */
   @media (min-width: 768px) {
@@ -1285,7 +1289,7 @@ html[data-theme="light"] .cat-badge, html[data-theme="paper"] .cat-badge { box-s
 .stats-q.on { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
 .stats-range-note { font-size: 11px; color: var(--text-muted); font-family: var(--mono); }
 .stats-cards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-bottom: 10px; }
-@media (min-width: 640px) { .stats-cards { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+@media (min-width: 640px) { .stats-cards { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 .stats-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; }
 .stats-card .k { font-size: 11px; font-weight: 700; color: var(--text-muted); }
 .stats-card .v { font-family: var(--mono); font-size: 20px; font-weight: 800; line-height: 1.25; color: var(--text); }
@@ -2208,9 +2212,29 @@ function esc(s) {
 }
 function toast(msg) {
   const t = document.getElementById('toast');
+  if (!t) return;
+  t.classList.remove('has-act');
+  t.innerHTML = '';
   t.textContent = msg;
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2300);
+  if (typeof walToastTimer !== 'undefined') clearTimeout(walToastTimer);
+  walToastTimer = setTimeout(() => t.classList.remove('show'), 2300);
+}
+/* 글자만으로는 누를 것이 없는 토스트에 단추 하나를 붙인다 (인식 오류 제보 등) */
+var walToastTimer = null;
+function walToastAction(msg, label, onTap) {
+  const t = document.getElementById('toast');
+  if (!t || !label) return toast(msg);
+  if (walToastTimer) clearTimeout(walToastTimer);
+  t.innerHTML = '<span class="toast-msg">' + esc(msg) + '</span>'
+    + '<button class="toast-act" type="button">' + esc(label) + '</button>';
+  t.classList.add('show', 'has-act');
+  const b = t.querySelector('.toast-act');
+  if (b) b.onclick = function () {
+    t.classList.remove('show');
+    try { onTap(); } catch (e) {}
+  };
+  walToastTimer = setTimeout(function () { t.classList.remove('show'); }, 9000);
 }
 
 function loadState() {
@@ -2572,17 +2596,9 @@ async function clientExtractLines(filename, arrayBuffer) {
     throw new Error('구글 문서 바로가기 파일(.gdoc/.gsheet)은 보안상 직접 열 수 없어요. 구글 문서에서 [파일 → 다운로드 → PDF 또는 Word(.docx)/Excel(.xlsx)]로 저장한 파일을 올려 주세요!');
   }
   if (ext === 'pptx') {
-    /* 구글 프레젠테이션(Slides)이 .pptx로 내려온 경우 — 슬라이드별 글자를 줄 단위로 뽑는다 */
-    const files = await parseZipXmlInBrowser(arrayBuffer);
-    const slides = Object.keys(files).filter(k => /^ppt\/slides\/slide\d+\.xml$/i.test(k))
-      .sort((a, b) => parseInt((a.match(/slide(\d+)/) || [0, 0])[1], 10) - parseInt((b.match(/slide(\d+)/) || [0, 0])[1], 10));
-    const out = [];
-    slides.forEach(k => {
-      const doc = new DOMParser().parseFromString(files[k], 'application/xml');
-      const runs = Array.from(doc.getElementsByTagName('a:t')).map(el => (el.textContent || '').trim()).filter(Boolean);
-      if (runs.length) out.push(runs.join(' | '));
-    });
-    return out;
+    /* 구글 프레젠테이션(Slides)이 .pptx로 내려온 경우 —
+       표는 행(<a:tr>)·열(<a:tc>) 단위로 읽어 칸 경계를 그대로 살리고, 글상자는 문단마다 한 줄로 뽑는다. */
+    return await clientPptxTables(arrayBuffer);
   }
   if (ext === 'pages') {
     const rawMap = await parseZipBytesInBrowser(arrayBuffer);
@@ -3073,13 +3089,394 @@ function clientParseInventory(filename, lines) {
   return { ok: true, filename, totalLines: lines.length, items, preview: lines.slice(0, 40) };
 }
 
+/* =========================================================
+   테크니컬 라이더 표(표) 파서 — 표의 행·열 경계를 그대로 살린다
+   ---------------------------------------------------------
+   · pptx(구글 프레젠테이션 포함)는 <a:tr>(행)·<a:tc>(열) 단위로 읽어
+     빈 칸도 자리를 지킨 채 한 줄로 잇는다. (칸 구분 WAL_TBL_SEP)
+   · txt 로만 받았을 때(구글 프레젠테이션 txt 내보내기)는 표 칸이
+     세로로 한 줄씩 풀려 나오므로, 열 이름과 값의 생김새로 어느 열인지
+     되짚어 표 행으로 되돌린다.
+   ========================================================= */
+var WAL_TBL_SEP = '\u0001';
+
+function walPptxCellText(tc) {
+  var parts = [];
+  var ps = tc.getElementsByTagName('a:p');
+  for (var i = 0; i < ps.length; i++) {
+    var ts = ps[i].getElementsByTagName('a:t');
+    var s = '';
+    for (var j = 0; j < ts.length; j++) s += (ts[j].textContent || '');
+    s = s.replace(/\s+/g, ' ').trim();
+    if (s) parts.push(s);
+  }
+  return parts.join(' / ').slice(0, 160);
+}
+
+/* pptx → 줄 목록. 표는 '칸\u0001칸' 형태의 한 줄, 글상자는 문단마다 한 줄 */
+async function clientPptxTables(arrayBuffer) {
+  var files = await parseZipXmlInBrowser(arrayBuffer);
+  var slides = Object.keys(files).filter(function (k) { return /^ppt\/slides\/slide\d+\.xml$/i.test(k); })
+    .sort(function (a, b) {
+      return parseInt((a.match(/slide(\d+)/) || [0, 0])[1], 10) - parseInt((b.match(/slide(\d+)/) || [0, 0])[1], 10);
+    });
+  var out = [];
+  slides.forEach(function (k) {
+    var doc;
+    try { doc = new DOMParser().parseFromString(files[k], 'application/xml'); } catch (e) { return; }
+    var tree = doc.getElementsByTagName('p:spTree')[0];
+    if (!tree) {
+      var runs = doc.getElementsByTagName('a:t');
+      var one = '';
+      for (var i0 = 0; i0 < runs.length; i0++) one += (runs[i0].textContent || '');
+      if (one.trim()) out.push(one.replace(/\s+/g, ' ').trim());
+      return;
+    }
+    var walk = function (node) {
+      var kids = node.childNodes || [];
+      for (var i = 0; i < kids.length; i++) {
+        var el = kids[i];
+        if (!el || el.nodeType !== 1) continue;
+        var nm = el.localName || '';
+        if (nm === 'grpSp') { walk(el); continue; }
+        var tbl = (nm === 'graphicFrame') ? (el.getElementsByTagName('a:tbl')[0] || null) : null;
+        if (tbl) {
+          var trs = tbl.getElementsByTagName('a:tr');
+          for (var r = 0; r < trs.length; r++) {
+            var tcs = trs[r].getElementsByTagName('a:tc');
+            var cells = [];
+            var any = false;
+            for (var c = 0; c < tcs.length; c++) {
+              var v = walPptxCellText(tcs[c]);
+              if (v) any = true;
+              cells.push(v);
+            }
+            if (any) out.push(cells.join(WAL_TBL_SEP));
+          }
+          continue;
+        }
+        var ps = el.getElementsByTagName('a:p');
+        for (var p = 0; p < ps.length; p++) {
+          var ts2 = ps[p].getElementsByTagName('a:t');
+          var s2 = '';
+          for (var q = 0; q < ts2.length; q++) s2 += (ts2[q].textContent || '');
+          s2 = s2.replace(/[ \t]+/g, ' ').trim();
+          if (s2) out.push(s2);
+        }
+      }
+    };
+    walk(tree);
+  });
+  return out;
+}
+
+/* 줄 목록에서 표 행(칸 배열)만 꺼낸다 */
+function walTableRowsOf(lines) {
+  var rows = [];
+  for (var i = 0; i < lines.length; i++) {
+    var ln = String(lines[i] == null ? '' : lines[i]);
+    if (ln.indexOf(WAL_TBL_SEP) < 0) continue;
+    rows.push(ln.split(WAL_TBL_SEP).map(function (s) { return String(s).replace(/\s+/g, ' ').trim(); }));
+  }
+  return rows;
+}
+
+/* 열 이름 → 역할 */
+var WAL_TBL_ROLE_WORDS = [
+  ['ch', /^(CH|CH#|CHNO|NO|CHANNEL|채널|채널번호)$/],
+  ['source', /^(SOURCE|SOURCES|SRC|SOURCENAME|INSTRUMENT|INSTRUMENTS|악기|소스|소스명|NAME|이름|INPUT|INPUTS|MICSOURCE)$/],
+  ['mic', /^(MIC|MICS|MIC\/INST|MIC\/INSTR|MICINST|MICROPHONE|마이크|마이크\/악기|MODEL|GEAR|장비|장비명|MICMODEL)$/],
+  ['acc', /^(ACC|ACCS|ACCESSORY|ACCESSORIES|STAND|STANDS|스탠드|STAND\/ACC)$/],
+  ['patch', /^(PATCH|PATCHES|PATCHING|PATCHLOC|LOC|LOCATION|패치|패치위치|PATCHPOINT)$/],
+  ['note', /^(NOTE|NOTES|REMARK|REMARKS|MEMO|메모|비고)$/],
+  ['qty', /^(QTY|EA|COUNT|수량|개수)$/],
+  ['send', /^(SEND|BUS|AUX|AUXSEND|MIX|MTX|GROUP|VCA)$/],
+  ['out', /^(OUT|OUTPUT|OUTPUTS|출력|DOUT)$/]
+];
+function walTblCellRole(cell) {
+  var u = String(cell == null ? '' : cell).toUpperCase().replace(/\s+/g, '').replace(/\.$/, '');
+  if (!u) return '';
+  if (/^SCENE/.test(u)) return 'scene';
+  for (var i = 0; i < WAL_TBL_ROLE_WORDS.length; i++) {
+    if (WAL_TBL_ROLE_WORDS[i][1].test(u)) return WAL_TBL_ROLE_WORDS[i][0];
+  }
+  return '';
+}
+function walTableHeaderRoles(cells) {
+  if (!cells || cells.length < 3) return null;
+  var roles = cells.map(walTblCellRole);
+  var known = 0, hasCh = false;
+  for (var i = 0; i < roles.length; i++) { if (roles[i]) known++; if (roles[i] === 'ch') hasCh = true; }
+  if (!hasCh || known < 2) return null;
+  /* 바로 뒤에 이름 없는 칸이 있으면 앞 칸(SOURCE)의 보조 칸으로 둔다 */
+  for (var j = 1; j < roles.length; j++) {
+    if (!roles[j] && roles[j - 1] === 'source') roles[j] = 'source2';
+  }
+  return roles;
+}
+
+/* 값의 생김새 — 마이크 모델 / 패치 주소 / 스탠드 */
+var WAL_MIC_RE = /^(SKM|UR\d|UR\dM|EW\s?\d|BETA\s?\d|SM\d|KM\s?\d|DPA|MKE|C\d{3}|TLM|KSM|AT\d{2,}|PM40|SR25|SR20|SM81|MD421|E9\d\d|KMS|M201|R121|WKD|D\s?112|D40|MKH|M88|RE20|PR40|NT\d|U87|U67|C414)/i;
+var WAL_PATCH_RE = /^(L-?\s?AES|AES|DANTE|DNT|BCP|CP\s?\d|CP\d|SDRACK|SD\s?RACK|RACK|STAGE\s?RACK|MADI|ADAT|OMNI|XLR|OPT|A\d+\s?-\s?\d+)/i;
+var WAL_STAND_RE = /^(LONG-?\s?T|SHORT-?\s?T|TALL-?\s?T|TABLE-?\s?T|I\s?STAND|CLIP|BOOM|⇣|⇡|↓|↑|▲|▼|—|--?)$/i;
+function walCellScore(v, role) {
+  var s = String(v || '');
+  if (!s) return 0;
+  var mic = WAL_MIC_RE.test(s), patch = WAL_PATCH_RE.test(s), stand = WAL_STAND_RE.test(s);
+  var num = /^\d+$/.test(s);
+  if (role === 'mic') return mic ? 5 : (patch ? -5 : (stand ? -4 : (num ? -1 : 0.5)));
+  if (role === 'acc') return stand ? 5 : (patch ? -5 : (mic ? -4 : (num ? -1 : 0)));
+  if (role === 'patch') return patch ? 5 : (mic ? -5 : (stand ? -4 : (num ? -1 : 0)));
+  if (role === 'source') return (mic || patch || stand || num) ? -2 : 2;
+  if (role === 'source2') return mic ? -3 : ((patch || stand) ? -2 : 1);
+  if (role === 'scene') return (patch || stand) ? -2 : 1;
+  if (role === 'send' || role === 'out') return /^(AUX|MTX|BUS|MIX|OUT|MAIN|ST|SUB|GROUP|VCA)/i.test(s) ? 4 : 0;
+  return 0;
+}
+/* 값들을 열에 차례로 배정한다(순서 유지). 잘 맞는 열을 골라 빈 칸을 비워 둔다 */
+function walBestAssign(values, roles) {
+  var n = values.length, m = roles.length;
+  if (!n) return [];
+  var best = null, bestScore = -1e9;
+  var assign = [];
+  var rec = function (start, depth, score) {
+    if (depth === n) {
+      if (score > bestScore) { bestScore = score; best = assign.slice(); }
+      return;
+    }
+    /* 이 값은 표에 안 맞는다고 보고 버리는 선택 */
+    assign.push(-1);
+    rec(start, depth + 1, score - 1.2);
+    assign.pop();
+    for (var c = start; c < m; c++) {
+      assign.push(c);
+      rec(c + 1, depth + 1, score + walCellScore(values[depth], roles[c]) - 0.15 * (c - start));
+      assign.pop();
+    }
+  };
+  rec(0, 0, 0);
+  return best || [];
+}
+
+/* 한 행의 값들을 열 수에 맞춰 칸 배열로 만든다 */
+function walRowToCells(ch, vals, roles, ncol, mode) {
+  var cells = [];
+  for (var i = 0; i < ncol; i++) cells.push('');
+  cells[0] = String(ch);
+  if (!vals.length) return cells;
+  if (mode === 'out' || !roles) {
+    for (var k = 0; k < vals.length && k + 1 < ncol; k++) cells[k + 1] = vals[k];
+    return cells;
+  }
+  var valueRoles = roles.slice(1);
+  while (valueRoles.length < ncol - 1) valueRoles.push('');
+  var assign = walBestAssign(vals, valueRoles.length ? valueRoles : ['source', 'mic', 'acc', 'patch']);
+  for (var a = 0; a < assign.length; a++) {
+    var col = assign[a] + 1;
+    if (col <= 0 || col >= ncol) continue;
+    cells[col] = cells[col] ? (cells[col] + ' ' + vals[a]) : vals[a];
+  }
+  return cells;
+}
+
+/* 구글 프레젠테이션 txt 내보내기의 세로 표 → 표 행 */
+function walSlidesTextRows(text) {
+  var lines = String(text || '').replace(/\u000b/g, '\n').replace(/\r/g, '\n').split('\n')
+    .map(function (s) { return String(s).replace(/\s+/g, ' ').trim(); });
+  var out = [];
+  var i = 0;
+  var blank = function (k) { return k >= lines.length || !lines[k]; };
+  while (i < lines.length) {
+    if (blank(i)) { i++; continue; }
+    /* 1) 열 이름 머리글 묶음 */
+    var hdr = [];
+    var j = i;
+    while (j < lines.length && !blank(j)) {
+      var role = walTblCellRole(lines[j]);
+      if (!role) break;
+      hdr.push(lines[j]);
+      j++;
+    }
+    var hdrHasCh = false;
+    for (var h = 0; h < hdr.length; h++) if (walTblCellRole(hdr[h]) === 'ch') hdrHasCh = true;
+    if (hdr.length >= 3 && hdrHasCh) {
+      var roles = walTableHeaderRoles(hdr);
+      out.push(hdr.join(WAL_TBL_SEP));
+      i = j;
+      var mode = 'in';
+      var ncol = hdr.length;
+      while (i < lines.length && !blank(i)) {
+        var ln = lines[i];
+        var up = ln.toUpperCase().replace(/\s+/g, '');
+        if (/^OUTPUTS?$/.test(up)) { out.push('OUTPUT'); mode = 'out'; i++; continue; }
+        if (/^\d{1,3}$/.test(ln)) {
+          var chNo = ln;
+          var vals = [];
+          i++;
+          while (i < lines.length && !blank(i) && vals.length < ncol - 1) {
+            var nx = lines[i];
+            if (/^\d{1,3}$/.test(nx)) break;
+            if (/^OUTPUTS?$/.test(nx.toUpperCase().replace(/\s+/g, ''))) break;
+            if (walTblCellRole(nx) && nx.toUpperCase().replace(/\s+/g, '') === 'CH') break;
+            vals.push(nx);
+            i++;
+          }
+          out.push(walRowToCells(chNo, vals, roles, ncol, mode).join(WAL_TBL_SEP));
+          continue;
+        }
+        break;   /* 머리글도 채널 번호도 아니면 표가 끝난 것 */
+      }
+      continue;
+    }
+    out.push(lines[i]);
+    i++;
+  }
+  return out;
+}
+
+/* 표 행 → INPUT / OUTPUT 채널 */
+function walParseTableRider(rows) {
+  var inMap = {}, outMap = {};
+  var roles = null, mode = 'in';
+  var weight = function (x) {
+    return (x.source ? 2 : 0) + (x.mic ? 2 : 0) + (x.patch ? 2 : 0) + (x.acc ? 1 : 0);
+  };
+  for (var r = 0; r < rows.length; r++) {
+    var cells = rows[r] || [];
+    var hdr = walTableHeaderRoles(cells);
+    if (hdr) { roles = hdr; mode = 'in'; continue; }
+    var firstUp = String(cells[0] || '').toUpperCase().replace(/\s+/g, '');
+    if (/^OUTPUTS?$/.test(firstUp) || firstUp === 'OUT') { mode = 'out'; roles = null; continue; }
+    var chRaw = String(cells[0] || '').trim();
+    if (!/^\d{1,3}$/.test(chRaw)) continue;
+    if (mode === 'out') {
+      var oRec = { ch: chRaw };
+      if (cells.length >= 6) {
+        oRec.send = String(cells[1] || '').trim();
+        oRec.dest = String(cells[2] || '').trim();
+        oRec.speaker = String(cells[3] || '').trim();
+        oRec.qty = String(cells[4] || '').trim();
+        oRec.patch = String(cells[5] || '').trim();
+      } else {
+        oRec.send = String(cells[1] || '').trim();
+        oRec.dest = String(cells[2] || cells[1] || '').trim();
+        oRec.speaker = String(cells[3] || '').trim();
+        oRec.patch = String(cells[4] || '').trim();
+      }
+      if (!oRec.dest && !oRec.speaker) continue;
+      var ok = String(parseInt(chRaw, 10));
+      if (!outMap[ok]) outMap[ok] = oRec;
+      continue;
+    }
+    var rec = { ch: chRaw, source: '', brand: '', mic: '', acc: '', patch: '', note: '', scene: '' };
+    if (roles) {
+      for (var i = 0; i < cells.length; i++) {
+        var v = String(cells[i] || '').trim();
+        if (!v) continue;
+        var role = roles[i] || '';
+        if (role === 'ch') continue;
+        if (role === 'source') rec.source = rec.source ? (rec.source + ' ' + v) : v;
+        else if (role === 'source2') { if (!rec.source) rec.source = v; else if (!rec.brand) rec.brand = v; }
+        else if (role === 'mic') rec.mic = v;
+        else if (role === 'acc') rec.acc = v;
+        else if (role === 'patch') rec.patch = v;
+        else if (role === 'note') rec.note = v;
+        else if (role === 'scene') { if (v !== '-' && v !== '⇣' && v !== '⇡') rec.scene = rec.scene ? (rec.scene + ' · ' + v) : v; }
+      }
+    } else {
+      rec.source = String(cells[1] || '').trim();
+      rec.mic = String(cells[2] || '').trim();
+      rec.acc = String(cells[3] || '').trim();
+      rec.patch = String(cells[4] || '').trim();
+    }
+    if (!rec.source && !rec.mic && !rec.acc && !rec.patch) continue;   /* 빈 채널은 건너뛴다 */
+    var key = String(parseInt(chRaw, 10));
+    var prev = inMap[key];
+    if (!prev || weight(rec) > weight(prev)) inMap[key] = rec;
+  }
+  var inputs = Object.keys(inMap).map(function (k) { return inMap[k]; })
+    .sort(function (a, b) { return parseInt(a.ch, 10) - parseInt(b.ch, 10); });
+  var outputs = Object.keys(outMap).map(function (k) { return outMap[k]; })
+    .sort(function (a, b) { return parseInt(a.ch, 10) - parseInt(b.ch, 10); });
+  return { inputs: inputs, outputs: outputs };
+}
+
+/* 라이더 본문에서 공연 정보(공연명·날짜·시간·장소·음향 명단)를 찾아낸다 */
+function walRiderMeta(lines) {
+  var plain = [];
+  for (var i = 0; i < lines.length; i++) {
+    var ln = String(lines[i] == null ? '' : lines[i]);
+    if (ln.indexOf(WAL_TBL_SEP) >= 0) continue;
+    var t = ln.replace(/\s+/g, ' ').trim();
+    if (t) plain.push(t);
+  }
+  var meta = { title: '', date: '', time: '', venue: '', designer: '', staff: [] };
+  var isJunk = function (s) {
+    return /^(채널시트|channel\s*sheet|사운드\s*디자인|sound\s*design|음향|음\s*향|staff|crew|index|목차|technical\s*rider|테크니컬\s*라이더)/i.test(s)
+      || /^(CH|SOURCE|MIC|ACC|PATCH|OUTPUT|OUT)$/i.test(s)
+      || /^\d{1,3}$/.test(s);
+  };
+  var dateRe = /(\d{4})[.\-\/년]\s*(\d{1,2})[.\-\/월]\s*(\d{1,2})/;
+  /* 공연명 — 앞쪽에서 처음 나오는 제목다운 줄 + 바로 뒤 부제(<...>) */
+  for (var a = 0; a < Math.min(plain.length, 12); a++) {
+    var s = plain[a];
+    if (isJunk(s) || dateRe.test(s)) continue;
+    if (s.length < 2) continue;
+    var title = s;
+    var nxt = plain[a + 1] || '';
+    if (/^[<「『"“【\[]/.test(nxt) && nxt.length <= 40) title += ' ' + nxt;
+    meta.title = title.slice(0, 80);
+    break;
+  }
+  /* 날짜 · 시간 */
+  for (var b = 0; b < Math.min(plain.length, 25); b++) {
+    var dm = plain[b].match(dateRe);
+    if (!dm) continue;
+    meta.date = dm[1] + '-' + ('0' + dm[2]).slice(-2) + '-' + ('0' + dm[3]).slice(-2);
+    var tm = plain[b].match(/(\d{1,2}):(\d{2})/);
+    if (tm) meta.time = ('0' + tm[1]).slice(-2) + ':' + tm[2];
+    break;
+  }
+  /* 장소 */
+  for (var c = 0; c < Math.min(plain.length, 25); c++) {
+    var v = plain[c];
+    if (!/(공연장|아트홀|아트센터|문화예술회관|예술회관|극장|체육관|시청|대학교|교회|성당|야외|광장|컨벤션)/.test(v)) continue;
+    if (/(일시|날짜|시간|date|time)/i.test(v)) continue;
+    if (v === meta.title) continue;
+    meta.venue = v.replace(/^(공연\s*)?(장소|venue)\s*[:：]?\s*/i, '').slice(0, 60);
+    break;
+  }
+  /* 음향 명단 — '음 향' 머리글 아래 이름들 */
+  for (var d = 0; d < plain.length; d++) {
+    if (!/^음\s*향$|^음향\s*(팀|스태프|staff)?$|^(staff|crew)$/i.test(plain[d])) continue;
+    var names = [];
+    for (var e = d + 1; e < Math.min(plain.length, d + 9); e++) {
+      var nm = plain[e];
+      if (isJunk(nm)) break;
+      if (!/^[가-힣]{2,4}(\s*[가-힣]{2,4})?$/.test(nm) && !/^[A-Za-z]{2,15}(\s+[A-Za-z]{2,15})?$/.test(nm)) break;
+      names.push(nm);
+    }
+    if (names.length) {
+      var me = '';
+      try { me = (walProfile().name || '').trim(); } catch (err) { me = ''; }
+      meta.designer = (me && names.indexOf(me) >= 0) ? me : names[0];
+      meta.staff = names.filter(function (x) { return x !== meta.designer; });
+      break;
+    }
+  }
+  return meta;
+}
+
 function clientParseRider(filename, lines) {
   const full = lines.join('\n');
   const low = full.toLowerCase();
-  let title = filename.replace(/\.[^.]+$/, '');
-  let date = '';
-  let venue = '';
+  const meta = walRiderMeta(lines);
+  let title = meta.title || filename.replace(/\.[^.]+$/, '');
+  let date = meta.date || '';
+  let venue = meta.venue || '';
   lines.slice(0, 20).forEach(ln => {
+    const isBoard = String(ln).indexOf(WAL_TBL_SEP) >= 0;
+    if (isBoard) return;
     if (/공연명|행사명|title/i.test(ln)) title = ln.replace(/^(?:공연명|행사명|title)\s*[:|]?\s*/i,'').trim() || title;
     if (!date && /20\d{2}[.\-/년\s]+\d{1,2}/.test(ln)) date = ln.replace(/^(?:공연\s*일시|일시|날짜|date)\s*[:|]?\s*/i,'').trim();
     if (!venue && /장소|공연장|극장|홀|venue/i.test(ln)) venue = ln.replace(/^(?:공연\s*장소|장소|venue)\s*[:|]?\s*/i,'').trim();
@@ -3098,9 +3495,28 @@ function clientParseRider(filename, lines) {
   const needsIem = /인이어|iem|in-ear|무선 모니터링/.test(low);
   const needsWedge = /웨지|wedge|모니터/.test(low) || !needsIem;
   const mcCount = /멘트|mc/.test(low) ? 2 : 0;
-  const notes = lines.filter(ln => /조율|442|의자|보면대|스탠딩|인이어|웨지|무선|특이사항|요청/i.test(ln)).slice(0, 12);
-  const { parsedInputs, parsedOutputs } = extractPatchRowsClient(lines);
-  return { ok: true, filename, title, date, venue, instruments, needsIem, needsWedge, mcCount, notes, inputs: parsedInputs.slice(0, 256), outputs: parsedOutputs.slice(0, 128), preview: lines.slice(0, 40) };
+  const notes = lines.filter(ln => String(ln).indexOf(WAL_TBL_SEP) < 0 && /조율|442|의자|보면대|스탠딩|인이어|웨지|무선|특이사항|요청/i.test(ln)).slice(0, 12);
+  /* 표(행·열)를 살려 읽는다 — 표가 없을 때만 기존 줄 기반 추출로 돌아간다 */
+  var tableRows = walTableRowsOf(lines);
+  var tableOut = tableRows.length ? walParseTableRider(tableRows) : null;
+  var parsedInputs, parsedOutputs;
+  if (tableOut && tableOut.inputs.length) {
+    parsedInputs = tableOut.inputs;
+    parsedOutputs = tableOut.outputs;
+  } else {
+    const legacy = extractPatchRowsClient(lines);
+    parsedInputs = legacy.parsedInputs;
+    parsedOutputs = legacy.parsedOutputs;
+  }
+  return {
+    ok: true, filename, title, date, time: meta.time || '', venue,
+    designer: meta.designer || '', staff: (meta.staff || []).slice(0, 12),
+    instruments, needsIem, needsWedge, mcCount, notes,
+    inputs: parsedInputs.slice(0, 256), outputs: parsedOutputs.slice(0, 128),
+    fallback: !(parsedInputs.length >= 4),
+    tableRows: tableRows.length,
+    preview: lines.slice(0, 40)
+  };
 }
 
 function extractPatchRowsClient(lines) {
@@ -3182,25 +3598,36 @@ function buildDesignFromRider(parsed) {
   proj.activePlotIdx = 0;
   proj.instruments = parsed.instruments || [];
   proj.notes = parsed.notes || [];
+  /* 라이더 안에 적힌 공연 정보(시간·장소·음향 명단)도 그대로 살린다 */
+  if (parsed.time) proj.time = String(parsed.time).slice(0, 12);
+  if (parsed.venue) proj.venue = String(parsed.venue).slice(0, 80);
+  if (parsed.designer) proj.designer = String(parsed.designer).slice(0, 24);
+  if (Array.isArray(parsed.staff) && parsed.staff.length) proj.staff = parsed.staff.slice(0, 12);
+  proj.riderFallback = !!parsed.fallback;   /* 표를 다 읽지 못해 기본 예시로 열렸는지 */
 
   // If the uploaded file contains an explicit multi-channel patch table (even 100+ channels), use all channels directly!
   if (Array.isArray(parsed.inputs) && parsed.inputs.length >= 4) {
     proj.inputs = parsed.inputs.map((it, idx) => {
       const mic = it.mic || '-';
       const src = it.source || `CH ${it.ch || (idx + 1)}`;
-      const brand = inferBrandFromModel(mic + ' ' + src);
+      const brand = it.brand || inferBrandFromModel(mic + ' ' + src);
+      const noteBits = [];
+      if (it.scene) noteBits.push('SCENE ' + it.scene);
+      if (it.note) noteBits.push(it.note);
+      if (it.group) noteBits.push(it.group);
       return {
         ch: it.ch || (idx + 1),
         name: src,
         brand,
         mic: mic,
         gear: mic,
+        stand: it.acc ? String(it.acc).slice(0, 16) : '',
         loc: it.patch || '-',
         patch: it.patch || '-',
         p48: !!it.phantom,
         phantom: !!it.phantom,
-        wireless: /skm|sk6212|ur1m|ur2|ur4d|ew|무선/i.test(mic + ' ' + src),
-        note: it.group || ''
+        wireless: /skm|sk6212|ur1m|ur2|ur4d|ew\s?\d|무선/i.test(mic + ' ' + src),
+        note: noteBits.join(' · ')
       };
     });
     if (Array.isArray(parsed.outputs) && parsed.outputs.length) {
@@ -3209,8 +3636,9 @@ function buildDesignFromRider(parsed) {
         name: ot.dest || `OUT ${idx + 1}`,
         gear: ot.speaker || '-',
         loc: ot.patch || '-',
+        send: ot.send || '',
         iem: /iem|인이어|ew\s?g4/i.test((ot.dest || '') + ' ' + (ot.speaker || '')),
-        note: ''
+        note: ot.qty ? String(ot.qty).slice(0, 12) : ''
       }));
     }
     proj.accessories = [{ id: uid(), name: '마이크 스탠드', qty: Math.max(2, Math.round(proj.inputs.length * 0.4)) }];
@@ -4090,6 +4518,7 @@ function renderOnboarding(root) {
       <div class="section-bar" style="margin-top:0">
         <div class="section-title">${T('등록된 보유 장비 (' + inventory.length + '종)', 'Registered gear (' + inventory.length + ')')}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn sm" id="invReportBtn" type="button" title="${esc(T('올린 장비 파일·추출 텍스트와 함께 제보', 'Send the uploaded gear file and extracted text with your report'))}">${esc(T('인식 오류 제보하기', 'Report'))}</button>
           <button class="btn sm primary" id="addInvManualBtn" type="button">보유 장비 수동 추가</button>
           <button class="btn sm danger" id="resetRiderObBtn" type="button">라이더 초기화</button>
           <button class="btn sm danger" id="resetAllObBtn" type="button">전체 초기화</button>
@@ -4178,6 +4607,7 @@ function renderOnboarding(root) {
   document.getElementById('invTabEditBtn')?.addEventListener('click', () => { invSubTab = 'edit'; render(); });
   document.getElementById('exportInvPdfBtn')?.addEventListener('click', exportInventoryPdf);
   document.getElementById('addInvManualBtn')?.addEventListener('click', () => openOnboardingGearQuickAdd());
+  document.getElementById('invReportBtn')?.addEventListener('click', () => walOpenImportReport('inventory'));
   document.getElementById('quickAddGearBtn')?.addEventListener('click', () => openOnboardingGearQuickAdd(true));
   root.querySelectorAll('[data-edit-inv]').forEach(b => b.onclick = () => {
     const it = inventory.find(x => x.id === b.dataset.editInv);
@@ -4395,9 +4825,15 @@ function renderWorkspace(root) {
       </tr>
     `).join('');
     bodyHtml = `
+      ${proj.riderFallback ? `<div class="card rider-fallback" style="padding:11px 12px;margin-bottom:10px;border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.08)">
+        <div style="font-size:12.5px;font-weight:800;color:var(--red);margin-bottom:4px">⚠ ${esc(T('양식을 자동으로 모두 읽지 못해 기본 예시로 열렸습니다', 'The format could not be fully read, so a basic example was opened'))}</div>
+        <div style="font-size:11.5px;color:var(--text-muted);line-height:1.6;margin-bottom:8px">${esc(T('올린 라이더의 표(채널시트)를 인식하지 못했습니다. 채널·마이크·패치를 직접 고쳐 쓰셔도 되고, 아래 버튼으로 파일을 그대로 보내 주시면 바로 잡겠습니다.', 'The channel sheet table in your rider was not recognised. You can edit the channels yourself, or send us the file with the button below to get it fixed.'))}</div>
+        <button class="btn sm danger" id="riderFallbackReportBtn" type="button">${esc(T('인식 오류 제보하기', 'Report a recognition error'))}</button>
+      </div>` : ''}
       <div class="section-bar">
         <div class="section-title">인아웃 시트 (IN ${proj.inputs.length} · OUT ${proj.outputs.length})</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn sm" id="riderReportBtn" type="button" title="${esc(T('올린 라이더 파일·추출 원문과 함께 제보', 'Send the rider file and extracted text with your report'))}">${esc(T('인식 오류 제보하기', 'Report'))}</button>
           <button class="btn sm" id="copyInOutSheetBtn" type="button">${esc(T('시트 내용 텍스트 복사', 'Copy Sheet Text'))}</button>
         </div>
       </div>
@@ -4810,8 +5246,7 @@ function renderWorkspace(root) {
     e.stopPropagation();
     copyTextValue(b.dataset.copyTxt);
   });
-  document.getElementById('copyInOutSheetBtn')?.addEventListener('click', () => {
-    const c = standCounts(proj);
+  document.getElementById('copyInOutSheetBtn')?.addEventListener('click', () => {    const c = standCounts(proj);
     const standTxt = STAND_DEFS.filter(d => d.key !== 'none' && c[d.key] > 0).map(d => `${T(d.ko, d.en)} ${c[d.key]}`).join(' · ');
     const lines = [`[${proj.title || '사운드 디자인'}] IN/OUT PATCH SHEET`, '', '--- INPUT ---'];
     (proj.inputs || []).forEach(c2 => lines.push(`CH ${c2.ch}\t${c2.name}\t${c2.mic||c2.gear||'-'}\t${T('스탠드', 'Stand')}: ${standLabel(standOf(c2))}\t${c2.loc||c2.patch||'-'}\t${c2.note||''}`));
@@ -4820,6 +5255,8 @@ function renderWorkspace(root) {
     (proj.outputs || []).forEach(c2 => lines.push(`OUT ${c2.ch}\t${c2.name}\t${c2.gear||'-'}\t${c2.loc||c2.patch||'-'}\t${c2.note||''}`));
     copyTextValue(lines.join('\n'));
   });
+  document.getElementById('riderReportBtn')?.addEventListener('click', () => walOpenImportReport('rider'));
+  document.getElementById('riderFallbackReportBtn')?.addEventListener('click', () => walOpenImportReport('rider'));
   function moveChannelGroup(list, selSet, dir) {
     const sorted = [...selSet].filter(i => i >= 0 && i < list.length).sort((a, b) => dir < 0 ? a - b : b - a);
     if (!sorted.length) return false;
@@ -4964,6 +5401,7 @@ var STAGE_ICON_SVG = {
   stairs_r: "<path d=\"M27 26.5h-5.2v-5.2h-5.2v-5.2h-5.2v-5.2H5v15.6z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M27 26.5h-5.2v-5.2h-5.2v-5.2h-5.2v-5.2H5\"/>",
   camera: "<path d=\"M7.4 12.4h12l1.6 0 1.6 1.6v5l-1.6 1.6H7.4l-1.6-1.6v-5z\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"21.4\" cy=\"16.5\" r=\"3.3\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M9.4 12.4v-2.2h4.2v2.2\"/><path d=\"M16 20.6v3.1\"/><path d=\"M16 23.7l-4.6 4.9M16 23.7l4.6 4.9\"/>",
   led_screen: "<rect x=\"3.6\" y=\"5.4\" width=\"24.8\" height=\"15.4\" rx=\"1.6\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M3.6 13.1h24.8M11.9 5.4v15.4M20.1 5.4v15.4\"/><path d=\"M12.4 20.8v5.4M19.6 20.8v5.4M8.4 26.2h15.2\"/>",
+  korean_perc: "<path d=\"M6.4 11.4h19.2l-9.6 4.6 9.6 4.6H6.4l9.6-4.6z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M12 20.6v4M20 20.6v4M8.6 24.6h14.8\"/><path d=\"M21.8 5.8l4.4 4\"/>",
   rack: "<rect x=\"7.5\" y=\"6.5\" width=\"17\" height=\"19\" rx=\"2.2\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M7.5 12.6h17M7.5 18.7h17\"/><path d=\"M16.6 15.2h4.6M16.6 21.3h4.6\"/><circle cx=\"10.6\" cy=\"9.5\" r=\".9\" fill=\"currentColor\"/><circle cx=\"10.6\" cy=\"15.6\" r=\".9\" fill=\"currentColor\"/><circle cx=\"10.6\" cy=\"21.7\" r=\".9\" fill=\"currentColor\"/>",
   foh: "<path d=\"M7.6 12.6h16.8l3.2 9.2H4.4z\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"9.6\" cy=\"15.4\" r=\"1\"/><circle cx=\"13.6\" cy=\"15.4\" r=\"1\"/><circle cx=\"17.6\" cy=\"15.4\" r=\"1\"/><circle cx=\"21.6\" cy=\"15.4\" r=\"1\"/><path d=\"M9.6 18.2v2.6M13.6 18.2v2.6M17.6 18.2v2.6M21.6 18.2v2.6\"/>",
   speaker: "<rect x=\"9.4\" y=\"5.4\" width=\"13.2\" height=\"9.8\" rx=\"1.6\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"16\" cy=\"8.6\" r=\"2\"/><circle cx=\"16\" cy=\"12.6\" r=\"1.2\"/><path d=\"M16 15.2v5.2\"/><path d=\"M16 20.4l-4.8 7.1M16 20.4l4.8 7.1M16 20.4v7.1\"/>",
@@ -5301,6 +5739,7 @@ var STAGE_PRESET_GROUPS = [
     { ko: '무대 계단 (좌)', en: 'Stage Stairs L', type: 'other', icon: 'stairs_l' },
     { ko: '무대 계단 (우)', en: 'Stage Stairs R', type: 'other', icon: 'stairs_r' },
     { ko: 'LED 스크린', en: 'LED Screen', type: 'other', icon: 'led_screen' },
+    { ko: '국악기', en: 'Korean Trad.', type: 'inst', icon: 'korean_perc' },
     { ko: '카메라', en: 'Camera', type: 'other', icon: 'camera' },
     { ko: '스피커 스탠드', en: 'Speaker Stand', type: 'speaker', icon: 'speaker' },
     { ko: '악기 앰프', en: 'Instrument Amp', type: 'inst', icon: 'cabinet' },
@@ -6674,15 +7113,19 @@ function sendFeedback(btn) {
   });
 }
 
-function openFeedbackModal() {
+function openFeedbackModal(opts) {
+  opts = opts || {};
   fbImageData = '';
+  var title = String(opts.title || '').trim();
+  var preset = String(opts.message || '');
   openModal(
-    '<div class="modal-title">피드백 · 제안하기</div>'
+    '<div class="modal-title">' + esc(title || '피드백 · 제안하기') + '</div>'
+    + (title ? '<div class="fb-lead">' + T('방금 올린 파일과 추출 원문이 함께 전송됩니다. 내용을 확인하고 보내 주세요.', 'The file you just uploaded and the extracted text are sent together. Check and send.') + '</div>' : '')
     + '<div class="fb-lead">' + T('소중한 피드백이 앱에 실제 반영될 경우, <b>향후 유료화 전환 시 선착순 10분께 정식 라이선스를 무료로</b> 드립니다.', 'The first 10 contributors whose feedback makes it into the app will receive a <b>free full license when paid plans launch.</b>') + '</div>'
     + '<div class="field"><label>연락처 (이메일 · 인스타 ID · 선택)</label>'
     + '<input id="fbContact" maxlength="120" placeholder="회신받을 연락처 (선택)" /></div>'
     + '<div class="field"><label>하실 말씀</label>'
-    + '<textarea id="fbMessage" class="fb-textarea" maxlength="2000" placeholder="불편한 점, 있었으면 하는 기능, 오류 화면 등을 자유롭게 적어 주세요."></textarea></div>'
+    + '<textarea id="fbMessage" class="fb-textarea" maxlength="2000" placeholder="불편한 점, 있었으면 하는 기능, 오류 화면 등을 자유롭게 적어 주세요.">' + esc(preset) + '</textarea></div>'
     + '<div class="field"><label>이미지 첨부 (선택 · 1장)</label>'
     + '<input type="file" id="fbImageInput" accept="image/*" style="display:none" />'
     + '<button type="button" class="btn sm" id="fbPickImage">이미지 선택</button>'
@@ -6738,11 +7181,15 @@ function openFeedbackModal() {
     if (prevEl) prevEl.removeAttribute('src');
   };
   if (sendBtn) sendBtn.onclick = function () { sendFeedback(sendBtn); };
+  /* 인식 오류 제보 — 열자마자 한 번에 전송한다 (사용자가 복붙할 필요 없이 버튼 클릭 한 번) */
+  if (opts.autoSend && preset.trim().length >= 2 && sendBtn) {
+    setTimeout(function () { try { if (document.getElementById('fbSendBtn') === sendBtn) sendFeedback(sendBtn); } catch (e) {} }, 260);
+  }
 }
 
 (function bindFeedbackButton() {
   var b = document.getElementById('openFeedbackBtn');
-  if (b) b.onclick = openFeedbackModal;
+  if (b) b.onclick = function () { openFeedbackModal(); };
 })();
 
 /* =========================================================
@@ -7640,8 +8087,6 @@ function statsBodyHtml(rows, undated, isHome) {
     <div class="stats-cards">
       <div class="stats-card"><div class="k">${esc(T('총 공연', 'Shows'))}</div><div class="v">${rows.length}</div><div class="u">${esc(T('건', 'shows'))}</div></div>
       <div class="stats-card"><div class="k">${esc(T('참여 인원', 'People'))}</div><div class="v">${sum.people}</div><div class="u">${esc(T('명', 'people'))}</div></div>
-      <div class="stats-card"><div class="k">INPUT</div><div class="v">${sum.inTot}</div><div class="u">ch</div></div>
-      <div class="stats-card"><div class="k">OUTPUT</div><div class="v">${sum.outTot}</div><div class="u">ch</div></div>
     </div>
     <div class="stats-people">
       <div class="stats-people-box">
@@ -10069,6 +10514,7 @@ async function processInventoryFile(file) {
   try {
     const res = await parseViaServerOrClient(file, 'inventory', (step, pct) => showProgress('보유 장비 리스트 분석 중', step, pct));
     hideProgress();
+    if (res && res.ok) walNoteImportResult('inventory', res);
     if (res.ok && res.items && res.items.length) {
       if (inventory.length > 0) {
         openInventoryUpdateDiffModal(res.items, file.name);
@@ -10081,6 +10527,7 @@ async function processInventoryFile(file) {
       }
     } else {
       toast('장비 항목을 찾지 못했어요. 양식 CSV를 참고해 보세요.');
+      walToastAction(T('장비를 읽지 못했어요. 제보해 주시겠어요?', 'We could not read the gear list. Report it?'), T('인식 오류 제보하기', 'Report'), function () { walOpenImportReport('inventory'); });
     }
   } catch(err) {
     hideProgress();
@@ -10110,15 +10557,25 @@ async function processRiderFile(file) {
     const res = await parseViaServerOrClient(file, 'rider', (step, pct) => showProgress('테크니컬 라이더 분석 및 디자인 생성', step, pct));
     hideProgress();
     if (res.ok) {
+      /* 제보용으로 방금 올린 파일 정보를 남긴다 (추출 원문은 parseViaServerOrClient 결과에 없으면 파일명만) */
+      if (!WAL_LAST_IMPORT.rider || WAL_LAST_IMPORT.rider.filename !== file.name) {
+        walNoteImport('rider', { filename: file.name, format: (String(file.name).split('.').pop() || '').toLowerCase(), lines: (res.preview || []) });
+      }
+      walNoteImportResult('rider', res);
       const p = buildDesignFromRider(res);
       projects.unshift(p);
       activeProjId = p.id;
       viewMode = 'workspace';
       currentTab = 'inout';
       saveState(); render();
-      toast(`"${p.title}" 생성 완료! (IN ${p.inputs.length}ch · OUT ${p.outputs.length}ch)`);
+      if (res.fallback) {
+        walToastAction(T('양식을 자동으로 모두 읽지 못해 기본 예시로 열렸습니다.', 'Could not read the whole format — opened with the basic example.'), T('인식 오류 제보하기', 'Report'), function () { walOpenImportReport('rider'); });
+      } else {
+        toast(`"${p.title}" 생성 완료! (IN ${p.inputs.length}ch · OUT ${p.outputs.length}ch)`);
+      }
     } else {
       toast('라이더 분석에 실패했어요.');
+      walToastAction(T('라이더 분석에 실패했어요. 제보해 주시겠어요?', 'Rider analysis failed. Report it?'), T('인식 오류 제보하기', 'Report'), function () { walOpenImportReport('rider'); });
     }
   } catch(err) {
     hideProgress();
@@ -10167,9 +10624,87 @@ function walGoogleLinkKind(url) {
   return k === 'document' ? 'docs' : (k === 'spreadsheets' ? 'sheets' : 'slides');
 }
 function walGoogleLinkName(j) {
-  const head = j && j.kind === 'sheet' ? 'Google-Sheets' : (j && j.kind === 'slides' ? 'Google-Slides' : 'Google-Docs');
-  const tail = String((j && j.id) || '').slice(0, 6) || 'link';
-  return head + '-' + tail + (j && j.kind === 'sheet' ? '.csv' : '.txt');
+  /* 응답에 실제 문서 제목(title)이 있으면 그것을 먼저 쓴다 — Google-Slides-1CI4eV 같은 ID가 보이지 않게 */
+  var docTitle = String((j && j.title) || '').replace(/[\\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
+  var ext = (j && j.kind === 'sheet') ? '.csv' : ((j && j.kind === 'slides') ? '.txt' : '.txt');
+  if (docTitle) return docTitle.slice(0, 80) + ext;
+  var head = j && j.kind === 'sheet' ? 'Google-Sheets' : (j && j.kind === 'slides' ? 'Google-Slides' : 'Google-Docs');
+  var tail = String((j && j.id) || '').slice(0, 6) || 'link';
+  return head + '-' + tail + ext;
+}
+function walBase64ToArrayBuffer(b64) {
+  var bin = atob(String(b64 || ''));
+  var u8 = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return u8.buffer;
+}
+
+/* =========================================================
+   인식 오류 제보 — 방금 올린 파일·추출 원문을 그대로 첨부한다
+   ---------------------------------------------------------
+   사용자가 복사·붙이기를 할 필요 없이 버튼 하나로 제보되도록,
+   파일명·형식·인식 결과 요약·추출 원문 앞부분(최대 1500자)을 담는다.
+   ========================================================= */
+var WAL_LAST_IMPORT = { rider: null, inv: null };
+try {
+  var __lastImp = JSON.parse(localStorage.getItem('wal_last_import_v1') || 'null');
+  if (__lastImp && typeof __lastImp === 'object') {
+    WAL_LAST_IMPORT.rider = __lastImp.rider || null;
+    WAL_LAST_IMPORT.inv = __lastImp.inv || null;
+  }
+} catch (e) {}
+function walSaveLastImport() {
+  try { localStorage.setItem('wal_last_import_v1', JSON.stringify(WAL_LAST_IMPORT)); } catch (e) {}
+}
+function walNoteImport(kind, info) {
+  var key = (kind === 'inventory') ? 'inv' : 'rider';
+  WAL_LAST_IMPORT[key] = {
+    filename: String((info && info.filename) || ''),
+    format: String((info && info.format) || ''),
+    textHead: String((info && info.lines ? info.lines.join('\n') : (info && info.text)) || '').slice(0, 1500),
+    summary: String((info && info.summary) || ''),
+    at: Date.now()
+  };
+  walSaveLastImport();
+}
+function walNoteImportResult(kind, parsed) {
+  var key = (kind === 'inventory') ? 'inv' : 'rider';
+  var r = WAL_LAST_IMPORT[key];
+  if (!r) return;
+  var p = parsed || {};
+  if (key === 'rider') {
+    r.summary = 'IN ' + ((p.inputs || []).length) + 'ch · OUT ' + ((p.outputs || []).length) + 'ch'
+      + (p.fallback ? ' · 표를 다 읽지 못해 기본 예시로 대체됨' : '');
+  } else {
+    r.summary = '장비 ' + ((p.items || []).length) + '종';
+  }
+  walSaveLastImport();
+}
+function walImportReportText(kind) {
+  var key = (kind === 'inventory') ? 'inv' : 'rider';
+  var tag = (key === 'inv') ? '[장비 인식 제보]' : '[라이더 인식 제보]';
+  var r = WAL_LAST_IMPORT[key];
+  var L = [tag];
+  if (!r) {
+    L.push('파일: (이번 화면에서 올린 파일 정보가 없습니다)');
+    return L.join('\n');
+  }
+  if (r.filename) L.push('파일: ' + r.filename + (r.format ? ' (' + r.format + ')' : ''));
+  if (r.summary) L.push('인식 결과: ' + r.summary);
+  if (r.textHead) {
+    L.push('');
+    L.push('--- 추출 원문 앞부분 ---');
+    L.push(String(r.textHead).slice(0, 1500));
+  }
+  return L.join('\n');
+}
+function walOpenImportReport(kind) {
+  var isInv = (kind === 'inventory');
+  openFeedbackModal({
+    title: isInv ? '장비 인식 제보' : '라이더 인식 제보',
+    message: walImportReportText(kind).slice(0, 2000),
+    autoSend: true
+  });
 }
 function walGLinkError(msg) {
   openModal(`
@@ -10199,7 +10734,14 @@ function applyImportedRider(parsed, name) {
   currentTab = 'inout';
   saveState();
   render();
-  toast(`"${p.title}" 생성 완료! (IN ${p.inputs.length}ch · OUT ${p.outputs.length}ch)`);
+  if (res.fallback) {
+    walToastAction(T('양식을 자동으로 모두 읽지 못해 기본 예시로 열렸습니다.', 'Could not read the whole format — opened with the basic example.'), T('인식 오류 제보하기', 'Report'), function () { walOpenImportReport('rider'); });
+  } else {
+    const bits = [`IN ${p.inputs.length}ch · OUT ${p.outputs.length}ch`];
+    if (p.designer) bits.push(T('디자이너 ', 'Designer ') + p.designer);
+    if ((p.staff || []).length) bits.push(T('스탭 ', 'Staff ') + p.staff.length + T('명', ''));
+    toast(`"${p.title}" 생성 완료! (${bits.join(' · ')})`);
+  }
 }
 function applyImportedInventory(parsed, name) {
   const items = (parsed && parsed.items) || [];
@@ -10237,11 +10779,29 @@ async function walImportGoogleLink(kind, rawUrl) {
     try { j = await r.json(); } catch (e) { j = null; }
     if (!j) throw new Error(T('불러오기 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.', 'Could not reach the import server. Check your connection and try again.'));
     if (!j.ok) throw new Error(j.message || T('문서를 불러오지 못했어요.', 'Could not load the document.'));
-    const text = String(j.text || '');
-    if (!text.trim()) throw new Error(T('문서에서 읽을 내용을 찾지 못했습니다. 비어 있는 문서이거나 열람 권한이 없을 수 있습니다.', 'Nothing to read — the file may be empty or not shared for viewing.'));
     const name = walGoogleLinkName(j);
-    const lines = text.split(/\r?\n/).map(s => String(s).replace(/,/g, ' | ').trim()).filter(Boolean);
+    let lines = [];
+    let fmt = 'txt';
+    /* 구글 프레젠테이션은 pptx 를 함께 받아 온다 — 표의 행·열 경계가 그대로 살아 있다 */
+    if (j.kind === 'slides' && j.pptxBase64) {
+      try {
+        showProgress(
+          isInv ? T('보유 장비 리스트 분석 중', 'Analyzing your gear list') : T('테크니컬 라이더 분석 및 디자인 생성', 'Analyzing the technical rider'),
+          T('슬라이드 표 구조 읽는 중...', 'Reading the slide tables...'), 55
+        );
+        lines = await clientPptxTables(walBase64ToArrayBuffer(j.pptxBase64));
+        fmt = 'pptx';
+      } catch (e) { lines = []; }
+    }
+    if (!lines.length) {
+      const text = String(j.text || '');
+      if (!text.trim()) throw new Error(T('문서에서 읽을 내용을 찾지 못했습니다. 비어 있는 문서이거나 열람 권한이 없을 수 있습니다.', 'Nothing to read — the file may be empty or not shared for viewing.'));
+      lines = (j.kind === 'slides')
+        ? walSlidesTextRows(text)
+        : text.split(/\r?\n/).map(s => String(s).replace(/,/g, ' | ').trim()).filter(Boolean);
+    }
     if (!lines.length) throw new Error(T('문서에서 읽을 내용을 찾지 못했습니다.', 'Nothing to read in the file.'));
+    walNoteImport(isInv ? 'inventory' : 'rider', { filename: name, format: fmt, lines: lines });
     showProgress(
       isInv ? T('보유 장비 리스트 분석 중', 'Analyzing your gear list') : T('테크니컬 라이더 분석 및 디자인 생성', 'Analyzing the technical rider'),
       T('문서 내용 분석 중...', 'Analyzing the content...'), 70
@@ -10261,6 +10821,7 @@ async function walImportGoogleLink(kind, rawUrl) {
     } catch (e) { parsed = null; }
     if (!parsed) parsed = isInv ? clientParseInventory(name, lines) : clientParseRider(name, lines);
     hideProgress();
+    walNoteImportResult(isInv ? 'inventory' : 'rider', parsed);
     if (isInv) applyImportedInventory(parsed, name);
     else applyImportedRider(parsed, name);
   } catch (err) {
