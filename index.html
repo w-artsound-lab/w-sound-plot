@@ -864,6 +864,45 @@ body.wal-free [data-pro-lock] { opacity: .92; }
 @media (max-width: 430px) {
   .brand-sub { font-size: 10.5px; letter-spacing: -0.01em; }
 }
+
+/* ===== 실시간 공유 바 (감독 ↔ 스태프) ===== */
+.share-bar { display: none; }
+.share-bar.on {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  background: var(--accent-dim); border: 1px solid rgba(56,189,248,0.38); border-radius: 12px;
+  padding: 7px 10px; margin: 8px 0 10px; font-size: 12px;
+}
+.share-bar .sb-left { display: flex; align-items: center; gap: 7px; min-width: 0; flex-wrap: wrap; }
+.share-bar .sb-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex: 0 0 auto;
+  animation: sbDot 2.2s ease-out infinite;
+}
+@keyframes sbDot { 0% { box-shadow: 0 0 0 0 rgba(52,211,153,0.55); } 70% { box-shadow: 0 0 0 7px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
+.share-bar .sb-text { font-weight: 800; color: var(--text); }
+.share-bar .sb-time { font-family: var(--mono); font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+.share-bar .sb-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.share-bar .btn { white-space: nowrap; }
+.btn.sb-dirty {
+  background: var(--accent) !important; color: #04121f !important; border-color: transparent !important; font-weight: 800 !important;
+  animation: sbPulse 1.8s ease-out infinite;
+}
+@keyframes sbPulse { 0% { box-shadow: 0 0 0 0 rgba(56,189,248,0.55); } 70% { box-shadow: 0 0 0 8px rgba(56,189,248,0); } 100% { box-shadow: 0 0 0 0 rgba(56,189,248,0); } }
+.sb-badge {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700;
+  padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); white-space: nowrap;
+}
+.sb-badge.ok { color: var(--green); border-color: rgba(52,211,153,0.5); background: var(--green-dim); }
+.sb-badge.warn { color: var(--amber); border-color: rgba(251,191,36,0.5); background: var(--amber-dim); }
+.share-url-row { display: flex; gap: 6px; align-items: center; margin: 10px 0 6px; }
+.share-url-row input {
+  flex: 1; min-width: 0; font-family: var(--mono); font-size: 11.5px; padding: 9px 10px; border-radius: 9px;
+  border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text);
+}
+.share-qr-wrap { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 10px 0 4px; }
+.share-qr { background: #fff; padding: 8px; border-radius: 12px; line-height: 0; flex: 0 0 auto; }
+.share-qr svg { display: block; width: 132px; height: 132px; }
+@media (max-width: 520px) { .share-qr svg { width: 112px; height: 112px; } }
+body.share-staff .top-actions { gap: 6px; }
 </style>
 </head>
 <body>
@@ -899,6 +938,7 @@ body.wal-free [data-pro-lock] { opacity: .92; }
       <button class="btn sm" id="undoBtn" type="button" title="실행 취소 (Undo)">↩</button>
       <button class="btn sm" id="redoBtn" type="button" title="다시 실행 (Redo)">↪</button>
       <button class="btn sm" id="syncUpdateBtn" type="button" title="공유 상태 실시간 동기화/업데이트">업데이트</button>
+      <span class="sb-badge" id="shareSyncBadge" style="display:none"></span>
       <button class="btn sm primary" id="saveProjectBtn" data-pro-lock type="button" title="현재 공연을 공연명_사운드디자인.json 파일로 저장">프로젝트 저장</button>
       <button class="btn sm" id="saveAsProjectBtn" data-pro-lock type="button" title="파일 이름을 직접 정해서 프로젝트 저장">다른 이름으로 저장</button>
       <button class="btn sm" id="loadProjectBtn" type="button" title="저장된 프로젝트(.json) 파일 불러오기">프로젝트 불러오기</button>
@@ -911,6 +951,7 @@ body.wal-free [data-pro-lock] { opacity: .92; }
     </div>
   </div>
 
+  <div class="share-bar" id="shareBar"></div>
   <div id="mainView"></div>
   <footer style="margin-top:22px;padding-top:12px;border-top:1px solid var(--border);text-align:center;font-size:12px;color:var(--text-muted)">
     <div><b style="color:var(--text)">© W ArtSound Lab</b> · W Sound Plot</div>
@@ -1097,6 +1138,8 @@ function walTier() {
 }
 
 function walIsPro() {
+  /* 공유 링크로 들어온 스태프 화면은 라이선스 없이도 편집·저장할 수 있다 */
+  if (typeof SHARE !== 'undefined' && SHARE.mode === 'staff') return true;
   var t = walTier();
   return t === 'pro' || t === 'beta' || t === 'open';
 }
@@ -1605,6 +1648,7 @@ function undoAction() {
   viewMode = prev.viewMode || 'workspace';
   lastSnapshotStr = snapshotNow();
   persistOnly();
+  if (typeof notifyLocalEdit === 'function') notifyLocalEdit();
   render();
   toast('실행 취소 (Undo)');
 }
@@ -1632,6 +1676,7 @@ function redoAction() {
   viewMode = next.viewMode || 'workspace';
   lastSnapshotStr = snapshotNow();
   persistOnly();
+  if (typeof notifyLocalEdit === 'function') notifyLocalEdit();
   render();
   toast('다시 실행 (Redo)');
 }
@@ -1713,6 +1758,8 @@ function loadState() {
 }
 
 function persistOnly() {
+  /* 공유 화면(스태프)에서는 내 브라우저 저장소를 건드리지 않는다 — 서버에만 저장 */
+  if (typeof SHARE !== 'undefined' && SHARE.mode === 'staff') { updateUndoRedoButtons(); return; }
   try {
     localStorage.setItem(LS_INV_KEY, JSON.stringify(inventory));
     localStorage.setItem(LS_PROJ_KEY, JSON.stringify(projects));
@@ -1725,6 +1772,7 @@ function persistOnly() {
 function saveState() {
   try { stageSnapshotAutoSave(); } catch (e) {}
   const cur = snapshotNow();
+  const __changed = (!lastSnapshotStr || cur !== lastSnapshotStr);
   if (lastSnapshotStr && cur !== lastSnapshotStr) {
     undoStack.push(lastSnapshotStr);
     if (undoStack.length > 30) undoStack.shift();
@@ -1732,7 +1780,7 @@ function saveState() {
   }
   lastSnapshotStr = cur;
   persistOnly();
-  if (typeof scheduleSyncPush === 'function') scheduleSyncPush();
+  if (typeof scheduleSyncPush === 'function') scheduleSyncPush(__changed);
 }
 
 function activeProj() {
@@ -3413,6 +3461,8 @@ function render() {
     renderWorkspace(root);
   }
   updateUndoRedoButtons();
+  /* 공연을 바꾸면 그 공연의 공유 상태를 화면에 반영한다 */
+  try { if (typeof adoptActiveShare === 'function') adoptActiveShare(); } catch (e) {}
 }
 
 function renderOnboarding(root) {
@@ -8256,7 +8306,17 @@ document.getElementById('jsonImportInput').onchange = async (e) => {
 };
 
 loadState();
-render();
+/* ?share=XXXXXX 로 들어오면 내 공연 대신 공유된 공연을 불러온다 */
+var WAL_SHARE_PARAM = '';
+try {
+  var __sm = /[?&]share=([A-Za-z0-9]{4,12})/.exec(location.search || '');
+  if (__sm) WAL_SHARE_PARAM = __sm[1].toUpperCase();
+} catch (e) {}
+if (WAL_SHARE_PARAM) {
+  document.getElementById('mainView').innerHTML = '<div class="card" style="text-align:center;padding:30px 16px;color:var(--text-muted);font-size:13px">실시간 공유 내용을 불러오는 중…</div>';
+} else {
+  render();
+}
 walBadgeSync();
 walFreeHintSync();
 setInterval(function () { try { walFreeHintSync(); } catch (e) {} }, 60000);
@@ -8274,6 +8334,7 @@ function walSetWelcomeGuideHidden(hide) {
   } catch (e) {}
 }
 (function () {
+  if (typeof WAL_SHARE_PARAM === 'string' && WAL_SHARE_PARAM) return;   /* 공유 화면에서는 안내 팝업을 띄우지 않는다 */
   if (walWelcomeGuideHidden()) return;
   setTimeout(function () {
     if (walWelcomeGuideHidden()) return;
@@ -8323,193 +8384,791 @@ if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.p
 }
 
 /* =========================================================
-   Shared Real-time Sync & Update Button
+   공유 링크 — 감독 ↔ 스태프 실시간 협업 (2026-12-08)
+   ---------------------------------------------------------
+   · 감독: [스태프와 공유하기] → 링크·QR 발급 → 고칠 때마다 1.2초 뒤 자동 업로드
+   · 스태프: ?share=XXXXXX 로 접속 → 같은 편집 화면에서 고치고 [업데이트] 로 저장
+   · 양쪽 모두 10초마다 서버의 updated_at 을 확인해 새 내용을 받아 온다.
    ========================================================= */
-const LS_SYNC_REV_KEY = 'sdt_sync_rev_v1';
-const LS_SYNC_SNAP_KEY = 'sdt_sync_snap_v1';
-let syncPushTimer = null;
-let syncDirty = false;
-let syncInFlight = false;
-let syncPendingPush = false;
+var WAL_SHARE_API = 'https://wal-license-api.gumiartsound.workers.dev';
+var WAL_SHARE_SITE = 'https://w-artsound-lab.github.io/w-sound-plot/';
 
-function getLocalSyncRev() {
-  return Number(localStorage.getItem(LS_SYNC_REV_KEY) || 0) || 0;
-}
-function setLocalSyncRev(rev) {
-  try { localStorage.setItem(LS_SYNC_REV_KEY, String(rev || 0)); } catch(_) {}
-}
-function getLastSyncedSnap() {
-  try { return localStorage.getItem(LS_SYNC_SNAP_KEY) || ''; } catch(_) { return ''; }
-}
-function setLastSyncedSnap(snap) {
-  try { localStorage.setItem(LS_SYNC_SNAP_KEY, snap || ''); } catch(_) {}
-}
-function hasUnsyncedLocalChanges() {
-  if (syncDirty) return true;
-  const synced = getLastSyncedSnap();
-  return !!synced && snapshotNow() !== synced;
-}
-function applySharedPayload(st, rev) {
-  if (!st || typeof st !== 'object') return false;
-  if (Array.isArray(st.inventory)) inventory = st.inventory;
-  if (Array.isArray(st.projects)) projects = st.projects;
-  if (st.activeProjId) activeProjId = st.activeProjId;
-  if (st.viewMode) viewMode = st.viewMode;
-  const snap = snapshotNow();
-  lastSnapshotStr = snap;
-  syncDirty = false;
-  persistOnly();
-  if (rev) setLocalSyncRev(rev);
-  setLastSyncedSnap(snap);
-  render();
-  return true;
-}
+var SHARE = {
+  mode: '',        /* '' | 'owner' | 'staff' */
+  id: '', token: '',
+  updatedAt: 0, lastPushAt: 0,
+  dirty: false, inFlight: false, timer: null, pollTimer: null,
+  remotePending: false, suspendAuto: false, pendingPush: false,
+  error: ''
+};
+
 function isAnyModalOpen() {
-  return document.getElementById('modalBackdrop')?.classList.contains('open') ||
-         document.getElementById('loadingBackdrop')?.classList.contains('open');
-}
-
-async function pushSyncState(isManual) {
-  if (IS_STANDALONE_DIST) return false;
-  if (syncInFlight) {
-    syncPendingPush = true;
-    return false;
-  }
-  syncInFlight = true;
   try {
-    const snap = snapshotNow();
-    const payload = { inventory, projects, activeProjId, viewMode };
-    const r = await fetch('api/sync-state', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ state: payload })
-    });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const j = await r.json();
-    if (j.ok) {
-      if (snapshotNow() === snap) syncDirty = false;
-      else syncPendingPush = true;
-      setLocalSyncRev(j.rev);
-      setLastSyncedSnap(snap);
-      if (isManual) toast('최신 내용으로 공유 업데이트 완료!');
-      return true;
-    }
-    throw new Error(j.error || 'sync_fail');
-  } catch (e) {
-    if (isManual) {
-      toast('보기 전용 링크에서는 수정이 저장되지 않아요. 피클 앱 "함께 사용하기"가 필요해요.');
-    }
-    return false;
-  } finally {
-    syncInFlight = false;
-    if (syncPendingPush) {
-      syncPendingPush = false;
-      setTimeout(() => pushSyncState(false), 120);
-    }
-  }
+    var mb = document.getElementById('modalBackdrop');
+    var lb = document.getElementById('loadingBackdrop');
+    return !!((mb && mb.classList.contains('open')) || (lb && lb.classList.contains('open')));
+  } catch (e) { return false; }
 }
-
-async function pullSyncState(isManual) {
-  if (IS_STANDALONE_DIST) return false;
-  if (syncInFlight) return false;
-  if (hasUnsyncedLocalChanges()) {
-    return await pushSyncState(isManual);
-  }
-  syncInFlight = true;
+function shareQueryId() {
   try {
-    const r = await fetch('api/sync-state');
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const j = await r.json();
-    if (!j.ok) throw new Error('sync_fail');
-    const serverRev = Number(j.rev || 0);
-    const localRev = getLocalSyncRev();
-    if (serverRev === 0 && (inventory.length > 0 || projects.length > 0)) {
-      syncInFlight = false;
-      return await pushSyncState(isManual);
-    }
-    if (j.state && serverRev > localRev) {
-      if (!isManual && isAnyModalOpen()) return false;
-      if (hasUnsyncedLocalChanges()) return false;
-      applySharedPayload(j.state, serverRev);
-      if (isManual) toast('최신 공유 내용을 불러왔어요!');
-      return true;
-    }
-    if (!getLastSyncedSnap() && (inventory.length > 0 || projects.length > 0)) {
-      setLastSyncedSnap(snapshotNow());
-    }
-    if (isManual) toast('이미 최신 상태예요!');
-    return true;
-  } catch (e) {
-    if (isManual) {
-      toast('보기 전용 링크에서는 실시간 동기화를 쓸 수 없어요. 새로고침으로 확인해 주세요.');
-    }
-    return false;
-  } finally {
-    syncInFlight = false;
-    if (syncPendingPush) {
-      syncPendingPush = false;
-      setTimeout(() => pushSyncState(false), 120);
-    }
-  }
+    var m = /[?&]share=([A-Za-z0-9]{4,12})/.exec(location.search || '');
+    return m ? m[1].toUpperCase() : '';
+  } catch (e) { return ''; }
 }
-
-function scheduleSyncPush() {
-  syncDirty = true;
-  if (syncPushTimer) clearTimeout(syncPushTimer);
-  syncPushTimer = setTimeout(() => {
-    pushSyncState(false);
-  }, 600);
-}
-
-document.getElementById('syncUpdateBtn')?.addEventListener('click', async () => {
-  const btn = document.getElementById('syncUpdateBtn');
-  if (btn) btn.textContent = '동기화 중...';
+function shareUrlOf(id) { return WAL_SHARE_SITE + '?share=' + encodeURIComponent(id); }
+function shareTimeText(ts) {
+  if (!ts) return '--:--:--';
   try {
-    if (hasUnsyncedLocalChanges()) {
-      await pushSyncState(true);
+    var d = new Date(Number(ts));
+    if (isNaN(d.getTime())) return '--:--:--';
+    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2);
+  } catch (e) { return '--:--:--'; }
+}
+function activeShareMeta() {
+  var p = (typeof activeProj === 'function') ? activeProj() : null;
+  return (p && p.share && p.share.id) ? p.share : null;
+}
+
+/* 서버로 보낼 공연 데이터 — 수정 토큰(share)은 절대 함께 보내지 않는다 */
+function sharePayloadOf(proj) {
+  var copy = JSON.parse(JSON.stringify(proj || {}));
+  delete copy.share;
+  var payload = { v: 1, app: 'w-sound-plot', savedAt: Date.now(), project: copy };
+  /* 배치도 원본 도면(큰 이미지) 때문에 900KB 를 넘으면 도면만 빼고 보낸다 */
+  if (JSON.stringify(payload).length > 850000 && Array.isArray(copy.plotPages) && copy.plotPages.length) {
+    copy.plotPages = [];
+    copy.activePlotIdx = 0;
+    payload.plotPagesDropped = true;
+  }
+  return payload;
+}
+async function sharePostJson(body, url) {
+  var r = await fetch(url || (WAL_SHARE_API + '/api/share'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    cache: 'no-store'
+  });
+  var j = null;
+  try { j = await r.json(); } catch (e) { j = null; }
+  if (!r.ok || !j || !j.ok) {
+    var err = new Error((j && j.message) || ('HTTP ' + r.status));
+    err.code = (j && j.code) || '';
+    throw err;
+  }
+  return j;
+}
+
+/* ---------- 공유 바 · 업데이트 버튼 상태 ---------- */
+function shareUpdateLabel() {
+  if (SHARE.inFlight) return T('업데이트 중…', 'Updating…');
+  if (SHARE.dirty) return T('업데이트 (변경됨)', 'Update (changed)');
+  return T('업데이트', 'Update');
+}
+function shareBadgeState() {
+  if (SHARE.inFlight) return { cls: '', txt: T('공유 동기화 중…', 'Syncing…') };
+  if (SHARE.error) return { cls: 'warn', txt: T('공유 연결 확인 필요', 'Share offline') };
+  if (SHARE.dirty) return { cls: 'warn', txt: T('변경 사항 저장 대기', 'Unsaved changes') };
+  return { cls: 'ok', txt: T('공유 동기화됨', 'Shared · synced') };
+}
+function shareBarHtml() {
+  var isStaff = SHARE.mode === 'staff';
+  var head = isStaff ? T('실시간 공유 보기', 'Live shared view') : T('공유 링크로 함께 편집 중', 'Editing together · shared link');
+  var time = T('마지막 업데이트', 'Last update') + ' ' + shareTimeText(SHARE.updatedAt);
+  var btns = '';
+  if (SHARE.remotePending) {
+    btns += '<button class="btn sm" type="button" data-sb="pull-new">' + esc(T('새 업데이트 불러오기', 'Load new update')) + '</button>';
+  }
+  if (isStaff) {
+    btns += '<button class="btn sm" type="button" data-sb="dupe">' + esc(T('내 작업으로 복제', 'Copy to my work')) + '</button>';
+  } else {
+    btns += '<button class="btn sm" type="button" data-sb="link">' + esc(T('링크 · QR', 'Link · QR')) + '</button>';
+  }
+  btns += '<button class="btn sm" type="button" data-sb="refresh">' + esc(T('수동 새로고침', 'Refresh')) + '</button>';
+  btns += '<button class="btn sm ' + (SHARE.dirty ? 'sb-dirty' : '') + '" type="button" data-sb="update"' + (SHARE.inFlight ? ' disabled' : '') + '>' + esc(shareUpdateLabel()) + '</button>';
+  return '<div class="sb-left"><span class="sb-dot"></span><span class="sb-text">' + esc(head) + '</span><span class="sb-time">· ' + esc(time) + '</span></div>'
+    + '<div class="sb-actions">' + btns + '</div>';
+}
+function refreshShareUI() {
+  var isStaff = SHARE.mode === 'staff';
+  var on = !!SHARE.id && (isStaff || !!activeShareMeta());
+  var bar = document.getElementById('shareBar');
+  if (bar) {
+    bar.classList.toggle('on', on);
+    if (on) bar.innerHTML = shareBarHtml();
+    else bar.innerHTML = '';
+    bindShareBarEvents();
+  }
+  var ub = document.getElementById('syncUpdateBtn');
+  if (ub) {
+    ub.style.display = (on && !isStaff) ? '' : 'none';
+    ub.textContent = shareUpdateLabel();
+    ub.classList.toggle('sb-dirty', !!SHARE.dirty && !SHARE.inFlight);
+    ub.disabled = !!SHARE.inFlight;
+    ub.title = T('공유 링크에 지금 내용을 올리고, 새 내용이 있으면 받아 옵니다', 'Upload the current content to the share link, or pull newer content');
+  }
+  var badge = document.getElementById('shareSyncBadge');
+  if (badge) {
+    if (!on || isStaff) {
+      badge.style.display = 'none';
     } else {
-      await pullSyncState(true);
-    }
-  } finally {
-    if (btn) btn.textContent = '업데이트';
-  }
-});
-
-// Initial sync from window.initialData (works in view-only link too) or backend
-(function initSync() {
-  const initData = window.initialData;
-  const hasLocalData = (inventory.length > 0 || projects.length > 0);
-  if (initData && initData.sharedState) {
-    const srvRev = Number(initData.syncRev || 0);
-    if (!hasLocalData || (getLocalSyncRev() > 0 && srvRev > getLocalSyncRev() && !hasUnsyncedLocalChanges())) {
-      applySharedPayload(initData.sharedState, srvRev);
+      var st = shareBadgeState();
+      badge.style.display = '';
+      badge.className = 'sb-badge ' + st.cls;
+      badge.textContent = st.txt;
+      badge.title = T('마지막 업데이트 ', 'Last update ') + shareTimeText(SHARE.updatedAt);
     }
   }
-  setTimeout(() => {
-    if (hasUnsyncedLocalChanges()) {
-      pushSyncState(false);
-    } else {
-      pullSyncState(false);
-    }
-  }, 400);
-})();
-
-// Near real-time polling every 5 seconds & on tab focus
-if (!IS_STANDALONE_DIST) {
-  setInterval(() => {
-    if (!document.hidden && !hasUnsyncedLocalChanges() && !isAnyModalOpen()) {
-      pullSyncState(false);
-    }
-  }, 5000);
 }
-
-if (!IS_STANDALONE_DIST) {
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && !hasUnsyncedLocalChanges() && !isAnyModalOpen()) {
-      pullSyncState(false);
-    }
+function bindShareBarEvents() {
+  var bar = document.getElementById('shareBar');
+  if (!bar || bar.dataset.bound === '1') return;
+  bar.dataset.bound = '1';
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sb]');
+    if (!b) return;
+    var act = b.dataset.sb;
+    if (act === 'update') { onShareUpdateClick(); return; }
+    if (act === 'refresh') { pullShare(true); return; }
+    if (act === 'pull-new') { applyPendingRemote(); return; }
+    if (act === 'dupe') { duplicateSharedToMine(); return; }
+    if (act === 'link') { var p = activeProj(); if (p) openStaffShareModal(p); return; }
   });
 }
+function setShareDirty(v) {
+  if (!SHARE.id) return;
+  var next = !!v;
+  if (SHARE.dirty === next) { return; }
+  SHARE.dirty = next;
+  refreshShareUI();
+}
+
+/* ---------- 저장(업로드) ---------- */
+function scheduleSharePush(changed) {
+  if (!SHARE.id) return;
+  if (changed === false) return;
+  if (SHARE.mode === 'staff') { setShareDirty(true); return; }   /* 스태프는 [업데이트]를 눌러야 저장 */
+  setShareDirty(true);
+  if (SHARE.suspendAuto) return;
+  if (SHARE.timer) clearTimeout(SHARE.timer);
+  SHARE.timer = setTimeout(function () { pushShare(false); }, 1200);
+}
+
+async function pushShare(manual) {
+  if (!SHARE.id) return false;
+  if (SHARE.mode === 'staff' && !manual) return false;
+  if (SHARE.inFlight) { SHARE.pendingPush = true; return false; }
+  var proj = activeProj();
+  if (!proj) { if (manual) toast(T('공연을 먼저 열어 주세요.', 'Open a show first.')); return false; }
+  SHARE.inFlight = true;
+  refreshShareUI();
+  var body = { payload: sharePayloadOf(proj) };
+  var url = WAL_SHARE_API + '/api/share/' + encodeURIComponent(SHARE.id);
+  if (SHARE.token) { body.id = SHARE.id; body.edit_token = SHARE.token; url = WAL_SHARE_API + '/api/share'; }
+  try {
+    var j = await sharePostJson(body, url);
+    SHARE.updatedAt = Number(j.updated_at) || Date.now();
+    SHARE.lastPushAt = Date.now();
+    SHARE.error = '';
+    var meta = activeShareMeta();
+    if (meta) { meta.updatedAt = SHARE.updatedAt; meta.savedAt = Date.now(); }
+    try { persistOnly(); } catch (e) {}
+    SHARE.dirty = false;
+    SHARE.remotePending = false;
+    if (manual) toast(T('공유 링크에 최신 내용을 반영했어요!', 'Shared the latest content!'));
+    return true;
+  } catch (e) {
+    SHARE.error = e.message || String(e);
+    SHARE.dirty = true;
+    toast(manual
+      ? T('공유 저장에 실패했어요: ', 'Could not save to the share link: ') + SHARE.error
+      : T('공유 저장에 실패했어요. 잠시 뒤 자동으로 다시 시도합니다.', 'Share save failed — will retry shortly.'));
+    return false;
+  } finally {
+    SHARE.inFlight = false;
+    refreshShareUI();
+    if (SHARE.pendingPush) {
+      SHARE.pendingPush = false;
+      setTimeout(function () { pushShare(false); }, 500);
+    }
+  }
+}
+
+/* ---------- 받기(폴링) ---------- */
+function remoteProjectOf(payload) {
+  if (!payload || typeof payload !== 'object') return null;
+  if (payload.project && payload.project.id) return payload.project;
+  if (payload.id) return payload;      /* 예전 형식: 프로젝트 자체를 저장한 경우 */
+  return null;
+}
+function applyRemotePayload(payload, srvUpdatedAt) {
+  var rp = remoteProjectOf(payload);
+  if (!rp) return false;
+  var meta = activeShareMeta();
+  var proj = JSON.parse(JSON.stringify(rp));
+  if (meta) proj.share = meta;        /* 원작자의 수정 토큰은 그대로 유지 */
+  try {
+    undoStack.push(snapshotNow());
+    if (undoStack.length > 30) undoStack.shift();
+    redoStack.length = 0;
+  } catch (e) {}
+  var idx = -1;
+  for (var i = 0; i < projects.length; i++) { if (projects[i] && projects[i].id === proj.id) { idx = i; break; } }
+  if (idx >= 0) projects[idx] = proj; else projects = [proj];
+  activeProjId = proj.id;
+  viewMode = 'workspace';
+  SHARE.updatedAt = Number(srvUpdatedAt) || SHARE.updatedAt;
+  if (meta) meta.updatedAt = SHARE.updatedAt;
+  SHARE.dirty = false;
+  SHARE.remotePending = false;
+  SHARE.error = '';
+  lastSnapshotStr = snapshotNow();
+  try { persistOnly(); } catch (e) {}
+  var sy = 0;
+  try { sy = window.scrollY; } catch (e) {}
+  render();
+  try { window.scrollTo(0, sy); } catch (e) {}
+  refreshShareUI();
+  return true;
+}
+function applyPendingRemote() {
+  if (!SHARE.remotePending) { pullShare(true); return; }
+  pullShare(true, true);
+}
+async function pullShare(manual, forceApply) {
+  if (!SHARE.id) return false;
+  if (SHARE.inFlight) {
+    if (manual) toast(T('지금 동기화 중이에요. 잠시만 기다려 주세요.', 'Syncing now — one moment.'));
+    return false;
+  }
+  SHARE.inFlight = true;
+  refreshShareUI();
+  try {
+    var r = await fetch(WAL_SHARE_API + '/api/share/' + encodeURIComponent(SHARE.id) + '?t=' + Date.now(), { cache: 'no-store' });
+    var j = null;
+    try { j = await r.json(); } catch (e) { j = null; }
+    if (!r.ok || !j || !j.ok) throw new Error((j && j.message) || ('HTTP ' + r.status));
+    var srv = Number(j.updated_at) || 0;
+    SHARE.error = '';
+    if (srv > SHARE.updatedAt + 5 || (forceApply && srv >= SHARE.updatedAt)) {
+      if (SHARE.dirty && !forceApply) {
+        SHARE.remotePending = true;
+        if (manual) toast(T('서버에 새 업데이트가 있어요 · [새 업데이트 불러오기]를 눌러 주세요.', 'A newer update is on the server · tap [Load new update].'));
+      } else {
+        var ok = applyRemotePayload(j.payload, srv);
+        if (ok) {
+          toast(SHARE.mode === 'staff'
+            ? T('감독님이 업데이트했습니다 · 최신 내용을 불러왔어요', 'The director updated the plot · loaded the latest')
+            : T('스태프 업데이트가 반영되었습니다', 'Staff update applied'));
+        }
+      }
+    } else {
+      if (srv && SHARE.updatedAt !== srv && !SHARE.dirty) { SHARE.updatedAt = srv; }
+      if (manual) toast(T('이미 최신 상태예요.', 'Already up to date.'));
+    }
+    return true;
+  } catch (e) {
+    SHARE.error = e.message || String(e);
+    if (manual) toast(T('공유 내용을 불러오지 못했어요: ', 'Could not load the shared plot: ') + SHARE.error);
+    return false;
+  } finally {
+    SHARE.inFlight = false;
+    refreshShareUI();
+  }
+}
+function onShareUpdateClick() {
+  if (!SHARE.id) return;
+  if (SHARE.dirty) pushShare(true);
+  else pullShare(true);
+}
+function startSharePolling() {
+  if (SHARE.pollTimer) return;
+  SHARE.pollTimer = setInterval(function () {
+    if (!SHARE.id || document.hidden || SHARE.inFlight) return;
+    if (Date.now() - SHARE.lastPushAt < 4000) return;
+    if (typeof isAnyModalOpen === 'function' && isAnyModalOpen()) return;
+    pullShare(false);
+  }, 10000);
+}
+
+/* ---------- 화면 모드 ---------- */
+function adoptActiveShare() {
+  if (SHARE.mode === 'staff') return;
+  var meta = activeShareMeta();
+  if (meta) {
+    if (SHARE.mode !== 'owner' || SHARE.id !== meta.id) {
+      SHARE.mode = 'owner';
+      SHARE.id = meta.id;
+      SHARE.token = meta.token || '';
+      SHARE.updatedAt = Number(meta.updatedAt) || SHARE.updatedAt;
+      SHARE.dirty = false;
+      startSharePolling();
+      refreshShareUI();
+    }
+  } else if (SHARE.mode === 'owner') {
+    SHARE.mode = ''; SHARE.id = ''; SHARE.token = ''; SHARE.updatedAt = 0; SHARE.dirty = false;
+    refreshShareUI();
+  }
+}
+function enterShareView(id) {
+  SHARE.mode = 'staff';
+  SHARE.id = String(id || '').toUpperCase();
+  SHARE.token = '';
+  SHARE.updatedAt = Number(SHARE.updatedAt) || 0;
+  try { document.body.classList.add('share-staff'); } catch (e) {}
+  ['saveProjectBtn', 'saveAsProjectBtn', 'loadProjectBtn', 'shareStaffBtn', 'inventoryBtn', 'topResetRiderBtn', 'topResetAllBtn', 'newProjBtn'].forEach(function (bid) {
+    var b = document.getElementById(bid);
+    if (b) b.style.display = 'none';
+  });
+  var head = T('공유 내용을 불러오는 중…', 'Loading the shared plot…');
+  var bar = document.getElementById('shareBar');
+  if (bar) {
+    bar.classList.add('on');
+    bar.innerHTML = '<div class="sb-left"><span class="sb-dot"></span><span class="sb-text">' + esc(head) + '</span></div>';
+    bindShareBarEvents();
+  }
+  var mv = document.getElementById('mainView');
+  if (mv) mv.innerHTML = '<div class="card" style="text-align:center;padding:30px 16px;color:var(--text-muted);font-size:13px">' + esc(head) + '</div>';
+  startSharePolling();
+  pullShare(false, true).then(function (ok) { if (!ok) renderShareLoadError(); });
+}
+function renderShareLoadError() {
+  var mv = document.getElementById('mainView');
+  if (!mv) return;
+  mv.innerHTML = '<div class="card" style="text-align:center;padding:26px 16px">'
+    + '<div style="font-size:14px;font-weight:800;margin-bottom:6px">' + esc(T('공유 내용을 불러오지 못했어요', 'Could not load the shared plot')) + '</div>'
+    + '<div style="font-size:12.5px;color:var(--text-muted);line-height:1.6;margin-bottom:10px">' + esc(SHARE.error || '') + '</div>'
+    + '<div style="font-size:11px;color:var(--text-muted);margin-bottom:14px;word-break:break-all">' + esc(shareUrlOf(SHARE.id)) + '</div>'
+    + '<button class="btn primary" type="button" id="shareRetryBtn">' + esc(T('다시 시도', 'Try again')) + '</button>'
+    + '</div>';
+  var b = document.getElementById('shareRetryBtn');
+  if (b) b.onclick = function () { enterShareView(SHARE.id); };
+  refreshShareUI();
+}
+function duplicateSharedToMine() {
+  var proj = activeProj();
+  if (!proj) return;
+  var copy = JSON.parse(JSON.stringify(proj));
+  copy.id = uid();
+  delete copy.share;
+  copy.title = (proj.title || '공연') + T(' (사본)', ' (copy)');
+  try {
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem(LS_PROJ_KEY) || '[]') || []; } catch (e) { list = []; }
+    list = [copy].concat(list.filter(function (p) { return p && p.id !== copy.id; }));
+    localStorage.setItem(LS_PROJ_KEY, JSON.stringify(list));
+    localStorage.setItem(LS_ACTIVE_KEY, copy.id);
+    localStorage.setItem(LS_VIEW_KEY, 'workspace');
+  } catch (e) {}
+  toast(T('내 작업으로 복제했어요 · 잠시 뒤 내 화면으로 이동합니다.', 'Copied to your work · opening your own copy shortly.'));
+  setTimeout(function () {
+    try { location.href = location.pathname; } catch (e) { location.reload(); }
+  }, 900);
+}
+
+/* ---------- QR (외부 라이브러리 없이 직접 그림) ---------- */
+/* W QR — 아주 작은 QR 코드 생성기 (바이트 모드 · 버전 1~10 · 오류정정 M)
+   외부 라이브러리 없이 공유 링크 QR 을 그리기 위해 직접 구현.
+   WQR.matrix(text) → 0/1 2차원 배열 (조용한 영역 없음) 또는 null
+   WQR.matrix(text, mask) → 마스크를 직접 지정
+*/
+
+var WQR = (function () {
+  var EC_PER_BLOCK = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
+  var BLOCKS = {
+    1: [[1, 16]], 2: [[1, 28]], 3: [[1, 44]], 4: [[2, 32]], 5: [[2, 43]],
+    6: [[4, 27]], 7: [[4, 31]], 8: [[2, 38], [2, 39]], 9: [[3, 36], [2, 37]], 10: [[4, 43], [1, 44]]
+  };
+  var ALIGN = {
+    1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30],
+    6: [6, 34], 7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50]
+  };
+
+  function utf8Bytes(str) {
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+      else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+        var c2 = str.charCodeAt(++i);
+        var cp = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);
+        out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+      } else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    }
+    return out;
+  }
+
+  function dataCapacity(ver) {
+    var total = 0;
+    BLOCKS[ver].forEach(function (g) { total += g[0] * g[1]; });
+    return total;
+  }
+
+  function pickVersion(byteLen) {
+    for (var v = 1; v <= 10; v++) {
+      var bits = 4 + (v >= 10 ? 16 : 8) + byteLen * 8;
+      if (bits <= dataCapacity(v) * 8) return v;
+    }
+    return 0;
+  }
+
+  var EXP = new Array(512), LOG = new Array(256);
+  (function () {
+    var x = 1;
+    for (var i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+    for (i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  })();
+  function gmul(a, b) { return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]]; }
+  function rsGenerator(n) {
+    var poly = [1];
+    for (var i = 0; i < n; i++) {
+      var next = new Array(poly.length + 1).fill(0);
+      for (var j = 0; j < poly.length; j++) {
+        next[j] ^= poly[j];
+        next[j + 1] ^= gmul(poly[j], EXP[i]);
+      }
+      poly = next;
+    }
+    return poly;
+  }
+  function rsEncode(data, ecLen) {
+    var gen = rsGenerator(ecLen);
+    var res = new Array(ecLen).fill(0);
+    for (var i = 0; i < data.length; i++) {
+      var factor = data[i] ^ res[0];
+      res.shift();
+      res.push(0);
+      for (var j = 0; j < gen.length - 1; j++) res[j] ^= gmul(gen[j + 1], factor);
+    }
+    return res;
+  }
+
+  function buildCodewords(bytes, ver) {
+    var cap = dataCapacity(ver);
+    var bits = [];
+    function push(val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); }
+    push(4, 4);
+    push(bytes.length, ver >= 10 ? 16 : 8);
+    for (var i = 0; i < bytes.length; i++) push(bytes[i], 8);
+    var maxBits = cap * 8;
+    for (i = 0; i < Math.min(4, maxBits - bits.length); i++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    var cw = [];
+    for (i = 0; i < bits.length; i += 8) {
+      var b = 0;
+      for (var j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+      cw.push(b);
+    }
+    var pad = [0xec, 0x11], k = 0;
+    while (cw.length < cap) cw.push(pad[k++ % 2]);
+
+    var blocks = [], pos = 0, ecLen = EC_PER_BLOCK[ver];
+    BLOCKS[ver].forEach(function (g) {
+      for (var n = 0; n < g[0]; n++) {
+        var d = cw.slice(pos, pos + g[1]);
+        pos += g[1];
+        blocks.push({ data: d, ec: rsEncode(d, ecLen) });
+      }
+    });
+    var out = [];
+    var maxData = Math.max.apply(null, blocks.map(function (x) { return x.data.length; }));
+    for (i = 0; i < maxData; i++) blocks.forEach(function (x) { if (i < x.data.length) out.push(x.data[i]); });
+    for (i = 0; i < ecLen; i++) blocks.forEach(function (x) { out.push(x.ec[i]); });
+    return out;
+  }
+
+  function makeMatrix(ver, codewords) {
+    var size = ver * 4 + 17;
+    var m = [], fn = [];
+    for (var r = 0; r < size; r++) { m.push(new Array(size).fill(0)); fn.push(new Array(size).fill(0)); }
+    function set(r, c, v) {
+      if (r < 0 || c < 0 || r >= size || c >= size) return;
+      m[r][c] = v ? 1 : 0; fn[r][c] = 1;
+    }
+    function finder(r0, c0) {
+      for (var dr = -1; dr <= 7; dr++) for (var dc = -1; dc <= 7; dc++) {
+        var r = r0 + dr, c = c0 + dc;
+        if (r < 0 || c < 0 || r >= size || c >= size) continue;
+        var on = (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) &&
+          ((dr === 0 || dr === 6 || dc === 0 || dc === 6) || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+        set(r, c, on);
+      }
+    }
+    finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+    for (var i = 8; i < size - 8; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    var al = ALIGN[ver];
+    al.forEach(function (r) {
+      al.forEach(function (c) {
+        if ((r === 6 && c === 6) || (r === 6 && c === size - 7) || (r === size - 7 && c === 6)) return;
+        for (var dr = -2; dr <= 2; dr++) for (var dc = -2; dc <= 2; dc++) {
+          set(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+        }
+      });
+    });
+    /* 포맷 정보 자리 (타이밍 줄 (8,6)·(6,8) 은 건드리지 않는다) */
+    for (i = 0; i <= 8; i++) {
+      if (i !== 6) set(8, i, 0);
+      if (i !== 6) set(i, 8, 0);
+    }
+    for (i = 0; i < 8; i++) { set(8, size - 1 - i, 0); set(size - 1 - i, 8, 0); }
+    set(size - 8, 8, 1);
+    /* 버전 정보 (v7+) */
+    if (ver >= 7) {
+      var rem = ver;
+      for (var k = 0; k < 12; k++) rem = (rem << 1) ^ ((rem >> 11) * 0x1f25);
+      var vinfo = (ver << 12) | (rem & 0xfff);
+      for (i = 0; i < 18; i++) {
+        var bit = (vinfo >> i) & 1;
+        set(Math.floor(i / 3), size - 11 + (i % 3), bit);
+        set(size - 11 + (i % 3), Math.floor(i / 3), bit);
+      }
+    }
+    /* 데이터 배치 (지그재그) */
+    var bits = [];
+    codewords.forEach(function (b) { for (var i = 7; i >= 0; i--) bits.push((b >> i) & 1); });
+    var idx = 0, up = true;
+    for (var col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col--;
+      for (var n = 0; n < size; n++) {
+        var row = up ? size - 1 - n : n;
+        for (var c2 = 0; c2 < 2; c2++) {
+          var cc = col - c2;
+          if (fn[row][cc]) continue;
+          m[row][cc] = idx < bits.length ? bits[idx] : 0;
+          idx++;
+        }
+      }
+      up = !up;
+    }
+    return { m: m, fn: fn, size: size };
+  }
+
+  function maskFn(id, r, c) {
+    switch (id) {
+      case 0: return (r + c) % 2 === 0;
+      case 1: return r % 2 === 0;
+      case 2: return c % 3 === 0;
+      case 3: return (r + c) % 3 === 0;
+      case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+      case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+      case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+      case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+    }
+    return false;
+  }
+
+  function putFormat(m, size, mask) {
+    var data = (0 << 3) | mask;          /* 오류정정 M = 00 */
+    var rem = data;
+    for (var i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >> 9) * 0x537);
+    var bits = ((data << 10) | (rem & 0x3ff)) ^ 0x5412;
+    function bit(i) { return (bits >> i) & 1; }
+    /* 첫 번째 사본 — bit14 가 (8,0) 쪽 */
+    for (i = 0; i <= 5; i++) m[8][i] = bit(14 - i);
+    m[8][7] = bit(8); m[8][8] = bit(7); m[7][8] = bit(6);
+    for (i = 0; i <= 5; i++) m[5 - i][8] = bit(5 - i);
+    /* 두 번째 사본 */
+    for (i = 0; i <= 6; i++) m[size - 1 - i][8] = bit(14 - i);
+    for (i = 0; i <= 7; i++) m[8][size - 8 + i] = bit(7 - i);
+    m[size - 8][8] = 1;
+  }
+
+  function penalty(m, size) {
+    var score = 0, r, c, i, run;
+    for (r = 0; r < size; r++) {
+      run = 1;
+      for (c = 1; c < size; c++) {
+        if (m[r][c] === m[r][c - 1]) run++;
+        else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+      }
+      if (run >= 5) score += 3 + (run - 5);
+    }
+    for (c = 0; c < size; c++) {
+      run = 1;
+      for (r = 1; r < size; r++) {
+        if (m[r][c] === m[r - 1][c]) run++;
+        else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+      }
+      if (run >= 5) score += 3 + (run - 5);
+    }
+    for (r = 0; r < size - 1; r++) for (c = 0; c < size - 1; c++) {
+      var v = m[r][c];
+      if (v === m[r][c + 1] && v === m[r + 1][c] && v === m[r + 1][c + 1]) score += 3;
+    }
+    var p1 = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
+    var p2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+    function countPat(line) {
+      var n = 0;
+      for (var s = 0; s <= line.length - 11; s++) {
+        var a = true, b = true;
+        for (var k = 0; k < 11; k++) {
+          if (line[s + k] !== p1[k]) a = false;
+          if (line[s + k] !== p2[k]) b = false;
+        }
+        if (a) n++;
+        if (b) n++;
+      }
+      return n;
+    }
+    for (r = 0; r < size; r++) score += 40 * countPat(m[r]);
+    for (c = 0; c < size; c++) {
+      var col = [];
+      for (r = 0; r < size; r++) col.push(m[r][c]);
+      score += 40 * countPat(col);
+    }
+    var dark = 0;
+    for (r = 0; r < size; r++) for (c = 0; c < size; c++) dark += m[r][c];
+    score += Math.floor(Math.abs(dark * 100 / (size * size) - 50) / 5) * 10;
+    return score;
+  }
+
+  function build(text, forcedMask) {
+    var bytes = utf8Bytes(String(text == null ? '' : text));
+    var ver = pickVersion(bytes.length);
+    if (!ver) return null;
+    var cw = buildCodewords(bytes, ver);
+    var base = makeMatrix(ver, cw);
+    var masks = (typeof forcedMask === 'number') ? [forcedMask] : [0, 1, 2, 3, 4, 5, 6, 7];
+    var best = null, bestScore = Infinity;
+    for (var k = 0; k < masks.length; k++) {
+      var mask = masks[k];
+      var m = base.m.map(function (row) { return row.slice(); });
+      for (var r = 0; r < base.size; r++) for (var c = 0; c < base.size; c++) {
+        if (!base.fn[r][c] && maskFn(mask, r, c)) m[r][c] ^= 1;
+      }
+      putFormat(m, base.size, mask);
+      var sc = penalty(m, base.size);
+      if (sc < bestScore) { bestScore = sc; best = m; }
+    }
+    return best;
+  }
+
+  return {
+    matrix: function (text, mask) { return build(text, mask); },
+    version: function (text) { return pickVersion(utf8Bytes(String(text == null ? '' : text)).length); },
+    utf8Length: function (text) { return utf8Bytes(String(text == null ? '' : text)).length; }
+  };
+})();
+
+function walQrSvg(text, px) {
+  var m = (typeof WQR !== 'undefined') ? WQR.matrix(String(text || '')) : null;
+  if (!m || !m.length) return '';
+  var n = m.length, q = 4, size = n + q * 2, path = '';
+  for (var y = 0; y < n; y++) {
+    for (var x = 0; x < n; x++) if (m[y][x]) path += 'M' + (x + q) + ' ' + (y + q) + 'h1v1h-1z';
+  }
+  return '<svg viewBox="0 0 ' + size + ' ' + size + '" width="' + (px || 132) + '" height="' + (px || 132) + '" shape-rendering="crispEdges" role="img" aria-label="QR">'
+    + '<rect width="' + size + '" height="' + size + '" fill="#ffffff"/>'
+    + '<path d="' + path + '" fill="#000000"/></svg>';
+}
+
+/* ---------- 스태프와 공유하기 (링크 발급 · 복사 · QR) ---------- */
+function copyShareUrl(url, btn) {
+  copyToClipboard(url).then(function (ok) {
+    if (ok) { toast(T('공유 링크를 복사했어요. 카톡·문자에 붙여 넣으세요!', 'Share link copied — paste it into KakaoTalk/SMS!')); return; }
+    var inp = document.getElementById('shareUrlInput');
+    if (inp) { try { inp.focus(); inp.select(); document.execCommand('copy'); toast(T('공유 링크를 복사했어요.', 'Share link copied.')); } catch (e) { toast(T('복사가 막혔어요. 링크를 길게 눌러 직접 복사해 주세요.', 'Copy blocked — long-press the link to copy it.')); } }
+  });
+}
+function openStaffShareModal(proj) {
+  var meta = proj && proj.share;
+  if (!meta || !meta.id) return;
+  var url = shareUrlOf(meta.id);
+  var qr = '';
+  try { qr = walQrSvg(url, 132); } catch (e) { qr = ''; }
+  openModal(
+    '<div class="modal-title">' + esc(T('스태프와 공유하기', 'Share with staff')) + '</div>'
+    + '<div style="font-size:12.5px;color:var(--text-muted);line-height:1.65;margin-bottom:6px">'
+    + T('아래 링크를 카톡·문자로 보내면 스태프가 <b>링크를 연 채로</b> INPUT · OUTPUT · 인아웃 시트 · 무대 배치도 · 체크리스트를 보고 고칠 수 있어요. 서로 고친 내용은 자동으로 오가고, 스태프가 <b>업데이트</b>를 누르면 이 화면에도 바로 반영됩니다.',
+      'Send this link to your staff. They open it and can see and edit INPUT · OUTPUT, the I/O sheet, stage plot and checklist. Changes flow both ways — when your staff taps <b>Update</b>, it shows up here too.')
+    + '</div>'
+    + '<div class="share-url-row"><input id="shareUrlInput" readonly value="' + esc(url) + '" onclick="this.select()"><button class="btn sm primary" id="shareCopyBtn" type="button">' + esc(T('링크 복사', 'Copy link')) + '</button></div>'
+    + (qr ? '<div class="share-qr-wrap"><div class="share-qr">' + qr + '</div><div style="font-size:11.5px;color:var(--text-muted);line-height:1.6;max-width:240px">' + esc(T('폰 카메라로 QR을 찍어도 열려요. 공연장에서 스태프에게 바로 보여 주세요.', 'Or scan the QR with a phone camera — handy at the venue.')) + '</div></div>' : '')
+    + '<div style="font-size:11.5px;color:var(--text-muted);border-top:1px dashed var(--border);margin-top:6px;padding-top:8px;line-height:1.6">'
+    + esc(T('링크를 아는 사람은 누구나 이 공연을 고칠 수 있으니 스태프에게만 보내 주세요. 같은 공유 ID는 계속 이어집니다.', 'Anyone with the link can edit this show, so share it only with your staff. The same share ID keeps working.'))
+    + '</div>'
+    + '<div class="modal-actions" style="flex-wrap:wrap">'
+    + '<button class="btn" type="button" onclick="closeModal()">' + esc(T('닫기', 'Close')) + '</button>'
+    + '<button class="btn" id="shareTextBtn" type="button">' + esc(T('텍스트 요약 복사', 'Copy text summary')) + '</button>'
+    + ((typeof navigator !== 'undefined' && navigator.share) ? '<button class="btn primary" id="shareNativeBtn" type="button">' + esc(T('카톡·문자로 보내기', 'Send via KakaoTalk / SMS')) + '</button>' : '')
+    + '</div>'
+  );
+  var cb = document.getElementById('shareCopyBtn');
+  if (cb) cb.onclick = function () { copyShareUrl(url, cb); };
+  var tb = document.getElementById('shareTextBtn');
+  if (tb) tb.onclick = function () {
+    var txt = buildStaffShareText(proj) + '\n\n' + T('실시간 공유 링크', 'Live share link') + ': ' + url;
+    copyToClipboard(txt).then(function (ok) { toast(ok ? T('텍스트 요약을 복사했어요.', 'Text summary copied.') : T('복사가 막혔어요.', 'Copy blocked.')); });
+  };
+  var nb = document.getElementById('shareNativeBtn');
+  if (nb) nb.onclick = function () {
+    try {
+      navigator.share({ title: (proj.title || 'W Sound Plot') + ' · ' + T('사운드 패치', 'Sound Patch'), text: T('실시간 공유 링크입니다. 열면 최신 패치·배치도가 보이고, 고친 뒤 [업데이트]를 누르면 서로 반영됩니다.', 'Live share link — the latest patch and stage plot, editable together.'), url: url })
+        .catch(function () {});
+    } catch (e) { copyShareUrl(url); }
+  };
+}
+
+async function shareWithStaff(proj) {
+  if (!proj) { toast(T('공연을 먼저 열어 주세요.', 'Open a show first.')); return; }
+  if (SHARE.mode === 'staff') { toast(T('공유 화면에서는 새 링크를 만들 수 없어요.', 'You cannot create a link from a shared view.')); return; }
+  if (proj.share && proj.share.id) {
+    SHARE.mode = 'owner';
+    SHARE.id = proj.share.id;
+    SHARE.token = proj.share.token || '';
+    SHARE.updatedAt = Number(proj.share.updatedAt) || SHARE.updatedAt;
+    refreshShareUI();
+    openStaffShareModal(proj);
+    return;
+  }
+  openModal('<div class="modal-title">' + esc(T('스태프와 공유하기', 'Share with staff')) + '</div>'
+    + '<div style="font-size:13px;color:var(--text-muted);padding:8px 0">' + esc(T('공유 링크를 만드는 중…', 'Creating the share link…')) + '</div>');
+  try {
+    var j = await sharePostJson({ payload: sharePayloadOf(proj) });
+    proj.share = { id: j.id, token: j.edit_token, updatedAt: Number(j.updated_at) || Date.now(), createdAt: Date.now() };
+    SHARE.mode = 'owner';
+    SHARE.id = j.id;
+    SHARE.token = j.edit_token || '';
+    SHARE.updatedAt = Number(j.updated_at) || Date.now();
+    SHARE.suspendAuto = true;
+    saveState();
+    SHARE.suspendAuto = false;
+    SHARE.dirty = false;
+    refreshShareUI();
+    openStaffShareModal(proj);
+    toast(T('공유 링크를 만들었어요. 스태프에게 보내세요!', 'Share link created — send it to your staff!'));
+  } catch (e) {
+    closeModal();
+    toast(T('공유 링크를 만들지 못했어요: ', 'Could not create the share link: ') + (e.message || ''));
+  }
+}
+
+/* 예전 이름 호환 — saveState() 가 부르던 함수 */
+function scheduleSyncPush(changed) { return scheduleSharePush(changed); }
+
+/* 되돌리기·다시 실행처럼 saveState() 를 거치지 않는 변경 */
+function notifyLocalEdit() {
+  if (!SHARE.id) return;
+  if (SHARE.mode === 'staff') { setShareDirty(true); return; }
+  scheduleSharePush(true);
+}
+
+/* 탭이 다시 보이면 바로 최신 내용 확인 */
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden || !SHARE.id || SHARE.inFlight) return;
+  if (typeof isAnyModalOpen === 'function' && isAnyModalOpen()) return;
+  pullShare(false);
+});
+
+/* 감독 화면에서 공유 프로젝트를 열면 자동 동기화 시작 */
+(function bootShareMode() {
+  var param = (typeof WAL_SHARE_PARAM === 'string') ? WAL_SHARE_PARAM : '';
+  if (param) { enterShareView(param); return; }
+  adoptActiveShare();
+  if (SHARE.id) startSharePolling();
+})();
+
 </script>
 <script>
 /* =========================================================
@@ -9434,6 +10093,37 @@ window.walPlotImportTest = {
     ['정품 인증하기', 'Activate License'],
     ['음성, 텍스트로 수정하기', 'Edit by Voice / Text'],
     ['스태프와 공유하기', 'Share with Staff'],
+    ['실시간 공유 보기', 'Live shared view'],
+    ['공유 링크로 함께 편집 중', 'Editing together · shared link'],
+    ['마지막 업데이트', 'Last update'],
+    ['수동 새로고침', 'Refresh'],
+    ['업데이트 (변경됨)', 'Update (changed)'],
+    ['업데이트 중…', 'Updating…'],
+    ['공유 동기화됨', 'Shared · synced'],
+    ['공유 동기화 중…', 'Syncing…'],
+    ['변경 사항 저장 대기', 'Unsaved changes'],
+    ['공유 연결 확인 필요', 'Share offline'],
+    ['새 업데이트 불러오기', 'Load new update'],
+    ['내 작업으로 복제', 'Copy to my work'],
+    ['링크 · QR', 'Link · QR'],
+    ['링크 복사', 'Copy link'],
+    ['링크·QR', 'Link · QR'],
+    ['텍스트 요약 복사', 'Copy text summary'],
+    ['카톡·문자로 보내기', 'Send via KakaoTalk / SMS'],
+    ['공유 내용을 불러오는 중…', 'Loading the shared plot…'],
+    ['실시간 공유 내용을 불러오는 중…', 'Loading the shared plot…'],
+    ['공유 내용을 불러오지 못했어요', 'Could not load the shared plot'],
+    ['공유 링크를 만드는 중…', 'Creating the share link…'],
+    ['다시 시도', 'Try again'],
+    ['스태프 업데이트가 반영되었습니다', 'Staff update applied'],
+    ['감독님이 업데이트했습니다 · 최신 내용을 불러왔어요', 'The director updated the plot · loaded the latest'],
+    ['이미 최신 상태예요.', 'Already up to date.'],
+    ['공유 링크를 복사했어요.', 'Share link copied.'],
+    ['공유 링크를 복사했어요. 카톡·문자에 붙여 넣으세요!', 'Share link copied — paste it into KakaoTalk/SMS!'],
+    ['공유 링크를 만들었어요. 스태프에게 보내세요!', 'Share link created — send it to your staff!'],
+    ['공유 링크에 최신 내용을 반영했어요!', 'Shared the latest content!'],
+    ['폰 카메라로 QR을 찍어도 열려요.', 'Or scan the QR with a phone camera.'],
+    ['업데이트', 'Update'],
     ['1개 키당 기기 2대까지', 'Up to 2 devices per key'],
     ['등록됩니다. (PC 1대 + 폰 1대처러 두 기기까지 사용 가능)', 'can be activated (e.g. a PC + a phone).'],
     ['기기를 바꾸셨거나 2대를 넘겨 등록이 막히면 위 메일로 기기 초기화를 요청해 주세요.', 'If you replaced a device, email us to reset the device slots.'],
