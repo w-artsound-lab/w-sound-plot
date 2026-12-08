@@ -1102,6 +1102,11 @@ body.wal-free [data-pro-lock] { opacity: .92; }
 
 /* 좁은 화면에서 배지·테마 버튼이 로고와 겹치지 않도록 */
 .topbar-head { flex-wrap: wrap; row-gap: 8px; }
+/* 모바일: 언어·테마·☰ 메뉴 줄이 화면 전체 폭을 차지하고, ☰ 는 오른쪽 끝에 붙는다 */
+@media (max-width: 768px) {
+  .topbar-tools { width: 100%; flex: 1 0 100%; justify-content: flex-start; }
+  .topbar-tools .menu-btn { margin-left: auto; }
+}
 
 /* 상단 헤더 오른쪽 도구줄 — 배지와 토글의 높이·수직 중심선 통일 */
 .topbar-tools {
