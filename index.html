@@ -482,7 +482,10 @@
     font-family: inherit; font-size: 13.5px;
   }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; align-items: center; }
+  .gm-remember { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; cursor: pointer;
+    font-size: 12px; color: var(--text-muted); user-select: none; }
+  .gm-remember input { width: 15px; height: 15px; accent-color: #0ea5e9; cursor: pointer; margin: 0; }
   .toast {
     position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
     transform: translateX(-50%); background: #1e293b; color: #fff;
@@ -6907,8 +6910,7 @@ document.getElementById('brandHomeBtn')?.addEventListener('click', () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
-document.getElementById('openGuideModalBtn')?.addEventListener('click', (e) => {
-  e.stopPropagation();
+function walOpenGuideModal(firstRun) {
   let gTab = 'guide';
   const renderGuideBody = () => {
     const bodyEl = document.getElementById('guideModalBody');
@@ -6950,13 +6952,28 @@ document.getElementById('openGuideModalBtn')?.addEventListener('click', (e) => {
       <button class="btn sm primary" id="gmTabGuide" type="button" style="flex:1">📖 사용 설명서</button>
     </div>
     <div id="guideModalBody" style="max-height:360px;overflow-y:auto"></div>
-    <div class="modal-actions"><button class="btn" id="gmOpenPage" type="button">🌐 소개·설명서 전체 화면으로 보기</button><button class="btn primary" id="gmClose" type="button">닫기</button></div>
+    <div class="modal-actions">
+      ${firstRun ? '<label class="gm-remember"><input type="checkbox" id="gmHideAgain" /> 다시 열지 않음</label>' : ''}
+      <button class="btn" id="gmOpenPage" type="button">🌐 소개·설명서 전체 화면으로 보기</button><button class="btn primary" id="gmClose" type="button">닫기</button>
+    </div>
   `);
   document.getElementById('gmTabIntro').onclick = () => { gTab = 'intro'; renderGuideBody(); };
   document.getElementById('gmTabGuide').onclick = () => { gTab = 'guide'; renderGuideBody(); };
-  document.getElementById('gmClose').onclick = closeModal;
+  var gmHide = document.getElementById('gmHideAgain');
+  if (gmHide) {
+    gmHide.checked = walWelcomeGuideHidden();
+    gmHide.onchange = function () { walSetWelcomeGuideHidden(gmHide.checked); };
+  }
+  document.getElementById('gmClose').onclick = function () {
+    if (gmHide) walSetWelcomeGuideHidden(gmHide.checked);
+    closeModal();
+  };
   document.getElementById('gmOpenPage').onclick = () => { closeModal(); window.open('guide.html', '_blank'); };
   renderGuideBody();
+}
+document.getElementById('openGuideModalBtn')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  walOpenGuideModal(false);
 });
 
 function openGoogleDriveRiderModal() {
@@ -7375,6 +7392,27 @@ loadState();
 render();
 walBadgeSync();
 walBindGuide();
+
+/* 첫 실행 안내 — 소개·설명서 팝업 (다시 열지 않음 선택 가능) */
+var WAL_WELCOME_KEY = 'wal_hide_welcome_guide_v1';
+function walWelcomeGuideHidden() {
+  try { return localStorage.getItem(WAL_WELCOME_KEY) === '1'; } catch (e) { return false; }
+}
+function walSetWelcomeGuideHidden(hide) {
+  try {
+    if (hide) localStorage.setItem(WAL_WELCOME_KEY, '1');
+    else localStorage.removeItem(WAL_WELCOME_KEY);
+  } catch (e) {}
+}
+(function () {
+  if (walWelcomeGuideHidden()) return;
+  setTimeout(function () {
+    if (walWelcomeGuideHidden()) return;
+    try { if (isAnyModalOpen()) return; } catch (e) {}
+    try { walOpenGuideModal(true); } catch (e) {}
+  }, 800);
+})();
+
 walServerCheckIn();
 walDailyPing();
 loadSharedGearTags();
@@ -7742,6 +7780,7 @@ if (!IS_STANDALONE_DIST) {
     ['✨ 앱 소개', '✨ Overview'],
     ['📖 사용 설명서', '📖 User Guide'],
     ['🌐 소개·설명서 전체 화면으로 보기', '🌐 Open Full Guide Page'],
+    ['다시 열지 않음', "Don't show again"],
     ['PRO 정품 인증 필요', 'PRO License Required'],
     ['지금 등급은', 'Current tier:'],
     ['입니다.', '.'],
