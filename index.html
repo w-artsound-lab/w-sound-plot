@@ -1056,7 +1056,7 @@ function walReadLicense() {
    저장/내보내기 · 스냅샷)을 그대로 씁니다. 기간이 지나면 자동으로 잠금이 돌아오고
    정식 라이선스 키가 필요합니다. */
 var WAL_FREE_OPEN_UNTIL = '2026-12-31T23:59:59+09:00';
-var WAL_FREE_OPEN_LABEL = '~2026.12.31';
+var WAL_FREE_OPEN_LABEL = '12월 31일까지';
 
 function walFreeOpenEnd() {
   var t = Date.parse(WAL_FREE_OPEN_UNTIL);
@@ -1077,12 +1077,11 @@ function walFreeDaysLeft() {
 function walFreeHintText() {
   var en = (typeof walIsEn === 'function') ? walIsEn() : false;
   if (!walFreeOpenActive()) {
-    return en ? 'Free open period ended · a license is required'
-              : '무료 오픈 기간 종료 · 정식 라이선스 필요';
+    return en ? 'Beta test period ended · a license is required'
+              : '베타 테스트 기간 종료 · 정식 라이선스 필요';
   }
-  var d = walFreeDaysLeft();
-  return en ? d + ' days left in Free Open (~Dec 31, 2026)'
-            : '무료 사용 ' + d + '일 남음 (D-' + d + ' · ~2026.12.31)';
+  return en ? 'Beta Test Period: Until Dec 31'
+            : '베타 테스트 기간 12월 31일까지';
 }
 function walFreeHintSync() {
   var list = document.querySelectorAll('[data-free-hint]');
@@ -1252,7 +1251,7 @@ function walProjectCount() {
 }
 
 function walFeatureHead(feature) {
-  if ((feature === 'badge' || !feature) && walTier() === 'open') return { title: '전 기능 무료 오픈 · ' + WAL_FREE_OPEN_LABEL, sub: 'FREE OPEN · UNTIL DEC 31, 2026' };
+  if ((feature === 'badge' || !feature) && walTier() === 'open') return { title: '베타 테스트 기간 ' + WAL_FREE_OPEN_LABEL, sub: 'BETA TEST · UNTIL DEC 31' };
   if (feature === 'limit') return { title: '무료 사용은 공연 2개까지', sub: 'FREE MODE LIMIT' };
   if (feature === 'rider') return { title: '라이더 파일 자동 분석은 PRO 기능', sub: 'PRO FEATURE' };
   if (feature === 'snapshot') return { title: '무대 배치도 SNAPSHOT은 PRO 기능', sub: 'PRO FEATURE · 2~99 SNAPSHOTS' };
@@ -1446,10 +1445,10 @@ function walBadgeSync() {
     else if (t === 'open') {
       b.className = 'lic-badge beta';
       b.style.borderColor = ''; b.style.color = '';
-      b.innerHTML = '무료 오픈 · ' + WAL_FREE_OPEN_LABEL;
-      b.title = '2026.12.31까지 모든 기능 무료 오픈 — 눌러서 자세히 보기';
+      b.innerHTML = '베타 테스트 기간 ' + WAL_FREE_OPEN_LABEL;
+      b.title = '베타 테스트 기간 12월 31일까지 — 눌러서 자세히 보기';
     }
-    else { b.className = 'lic-badge free'; b.style.borderColor = 'rgba(248,113,113,0.6)'; b.style.color = 'var(--red)'; b.innerHTML = '무료 오픈 종료 · 정품 인증'; b.title = '무료 오픈 기간(2026.12.31)이 종료되었습니다 — 정품 인증이 필요합니다'; }
+    else { b.className = 'lic-badge free'; b.style.borderColor = 'rgba(248,113,113,0.6)'; b.style.color = 'var(--red)'; b.innerHTML = '베타 테스트 기간 종료 · 정품 인증'; b.title = '베타 테스트 기간(2026.12.31)이 종료되었습니다 — 정품 인증이 필요합니다'; }
   }
 }
 
@@ -9265,11 +9264,11 @@ window.walPlotImportTest = {
     ['사운드시스템디자인 AI플래너', 'Sound System Design AI Planner'],
     ['설명서', 'Guide'],
     ['무료 오픈', 'Free Open'],
-    ['무료 오픈 · ~2026.12.31', 'Free open · until Dec 31, 2026'],
-    ['전 기능 무료 오픈 · ~2026.12.31', 'All features free · until Dec 31, 2026'],
-    ['2026.12.31까지 모든 기능 무료 오픈 — 눌러서 자세히 보기', 'All features free until Dec 31, 2026 — tap for details'],
-    ['무료 오픈 종료 · 정품 인증', 'Free open ended · Activate'],
-    ['무료 오픈 기간(2026.12.31)이 종료되었습니다 — 정품 인증이 필요합니다', 'The free open period ended on Dec 31, 2026 — a license is required'],
+    ['베타 테스트 기간 12월 31일까지', 'Beta Test Period: Until Dec 31'],
+    ['베타 테스트 기간 종료 · 정식 라이선스 필요', 'Beta test period ended · a license is required'],
+    ['베타 테스트 기간 12월 31일까지 — 눌러서 자세히 보기', 'Beta Test Period until Dec 31 — tap for details'],
+    ['베타 테스트 기간 종료 · 정품 인증', 'Beta test period ended · Activate'],
+    ['베타 테스트 기간(2026.12.31)이 종료되었습니다 — 정품 인증이 필요합니다', 'The beta test period ended on Dec 31, 2026 — a license is required'],
     ['PRO 정품 인증됨', 'PRO Licensed'],
     ['BETA 테스터', 'BETA Tester'],
     ['프로젝트 저장', 'Save Project'],
