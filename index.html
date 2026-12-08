@@ -42,6 +42,9 @@
     --stage-grid: rgba(255,255,255,0.06);
     --stage-text: #f8fafc;
     --stage-muted: #94a3b8;
+    --tab-bg: #1e293b;
+    --tab-border: #334155;
+    --tab-text: #e2e8f0;
   }
   @media (prefers-color-scheme: light) {
     :root {
@@ -68,6 +71,9 @@
       --stage-grid: rgba(15,23,42,0.06);
       --stage-text: #0f172a;
       --stage-muted: #475569;
+      --tab-bg: #f8fafc;
+      --tab-border: #cbd5e1;
+      --tab-text: #1e293b;
     }
   }
   html[data-theme="dark"] {
@@ -76,6 +82,7 @@
     --accent: #38bdf8; --accent-dim: rgba(56,189,248,0.16);
     --stage-bg: #0f172a; --stage-floor: rgba(30,41,59,0.55); --stage-border: #475569;
     --stage-grid: rgba(255,255,255,0.06); --stage-text: #f8fafc; --stage-muted: #94a3b8;
+    --tab-bg: #1e293b; --tab-border: #334155; --tab-text: #e2e8f0;
   }
   html[data-theme="light"] {
     --bg: #f1f5f9; --surface: #ffffff; --surface-2: #f8fafc; --surface-3: #e2e8f0;
@@ -83,6 +90,7 @@
     --accent: #0284c7; --accent-dim: rgba(2,132,199,0.12);
     --stage-bg: #f8fafc; --stage-floor: rgba(226,232,240,0.60); --stage-border: #94a3b8;
     --stage-grid: rgba(15,23,42,0.06); --stage-text: #0f172a; --stage-muted: #475569;
+    --tab-bg: #f8fafc; --tab-border: #cbd5e1; --tab-text: #1e293b;
   }
   html[data-theme="navy"] {
     --bg: #071324; --surface: #0d1f38; --surface-2: #132b4d; --surface-3: #1b3863;
@@ -90,6 +98,7 @@
     --accent: #60a5fa; --accent-dim: rgba(96,165,250,0.18);
     --stage-bg: #08182e; --stage-floor: rgba(19,43,77,0.65); --stage-border: #3b82f6;
     --stage-grid: rgba(147,197,253,0.08); --stage-text: #eff6ff; --stage-muted: #93c5fd;
+    --tab-bg: #132b4d; --tab-border: rgba(147,197,253,0.40); --tab-text: #dbeafe;
   }
   html[data-theme="paper"] {
     --bg: #f5f2eb; --surface: #fffdf8; --surface-2: #f3efe6; --surface-3: #e6dfd1;
@@ -97,6 +106,7 @@
     --accent: #b45309; --accent-dim: rgba(180,83,9,0.12);
     --stage-bg: #fdfbf7; --stage-floor: rgba(230,223,209,0.55); --stage-border: #a8a29e;
     --stage-grid: rgba(68,54,39,0.06); --stage-text: #292524; --stage-muted: #78716c;
+    --tab-bg: #f3efe6; --tab-border: #cfc6b6; --tab-text: #292524;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -194,24 +204,44 @@
   .proj-chip.active { background: var(--accent); border-color: transparent; color: #fff; }
 
   .tabs {
-    display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px;
-    background: var(--surface-2); padding: 5px; border-radius: 12px;
-    border: 1.5px solid rgba(148,163,184,0.28); margin-bottom: 12px;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+    background: var(--surface-2); padding: 6px; border-radius: 14px;
+    border: 1.5px solid var(--tab-border, var(--border)); margin-bottom: 12px;
   }
   .tab {
-    border: none; background: transparent; color: var(--text-muted);
+    border: 1.5px solid var(--tab-border, #334155); background: var(--tab-bg, #1e293b);
+    color: var(--tab-text, var(--text));
     padding: 8px 4px; border-radius: 9px; font-size: 12px; font-weight: 700;
     cursor: pointer; font-family: inherit; white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.06);
+    transition: background .15s, border-color .15s, color .15s;
   }
-  .tab.active { background: var(--accent); color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+  .tab:hover { border-color: var(--accent); color: var(--accent); }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(2,132,199,0.35); }
+  .tab .tab-count { display:inline-block; margin-left:5px; padding:0 5px; border-radius:999px;
+    font-family:var(--mono); font-size:10.5px; font-weight:800; line-height:1.55;
+    background:var(--accent-dim); color:var(--accent); }
+  .tab.active .tab-count { background:rgba(255,255,255,0.26); color:#fff; }
+  /* 무선 RF · IEM — 얇은 1줄 상태 배지 (탭 아래) */
+  .tab-pills { display:flex; align-items:center; gap:4px; flex-wrap:wrap; margin:-6px 0 10px; }
+  .tab-pill { display:inline-flex; align-items:center; gap:5px; padding:2px 9px; border-radius:999px;
+    border:1px solid var(--tab-border, var(--border)); background:var(--tab-bg, var(--surface-2));
+    color:var(--tab-text, var(--text)); font-family:inherit; font-size:11px; font-weight:700; cursor:pointer; }
+  .tab-pill b { font-family:var(--mono); font-size:11px; font-weight:800; color:var(--accent); }
+  .tab-pill:hover { border-color:var(--accent); color:var(--accent); }
+  .tab-pill-sep { color:var(--text-muted); opacity:0.6; font-size:11px; }
 
   .tab-btn {
-    border: none; background: transparent; color: var(--text-muted);
+    border: 1.5px solid var(--tab-border, #334155); background: var(--tab-bg, #1e293b);
+    color: var(--tab-text, var(--text));
     padding: 8px 6px; border-radius: 9px; font-size: 12px; font-weight: 700;
     cursor: pointer; font-family: inherit; white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.06);
+    transition: background .15s, border-color .15s, color .15s;
   }
-  .tab-btn.active { background: var(--accent); color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+  .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(2,132,199,0.35); }
 
   /* 모바일(≤640px): 작업 화면 6탭을 3열 × 2줄 대칭 정렬
      첫 줄 전체 · INPUT · OUTPUT / 둘째 줄 인아웃 시트 · 배치도 · 체크리스트 */
@@ -961,6 +991,9 @@ body.share-staff .project-strip { display: none; }
   border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2);
 }
 .plot-bg-bar .plot-bg-opacity { flex: 1 1 auto; justify-content: flex-end; min-width: 0; }
+/* 복사·붙여넣기 버튼 — 복사된 요소가 있을 때만 또렷하게 */
+#plotPasteBtn:disabled { opacity: 0.45; cursor: default; }
+#plotPasteBtn.is-ready { border-color: var(--accent); color: var(--accent); font-weight: 800; }
 .plot-bg-bar input#plotBgOpacity { width: clamp(90px, 40vw, 260px); flex: 0 1 auto; }
 .plot-bg-name { flex: 1 1 120px; min-width: 0; font-size: 11px; font-weight: 700; color: var(--text-muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1706,7 +1739,7 @@ function createEmptyProject(title, date, venue) {
 let inventory = [];
 let projects = [];
 let activeProjId = null;
-let currentTab = 'summary';
+let currentTab = 'inout';
 let invSubTab = 'list';
 let plotZoom = 1;
 let selectedPlotId = null;
@@ -3364,10 +3397,13 @@ function openStageGroupDetail(proj, gid) {
     + `<div class="plot-detail-wrap"><table class="plot-detail-tbl"><thead><tr><th>CH</th><th>${esc(T('소스 / 대상', 'Source / Target'))}</th><th>${esc(T('장비 · 마이크', 'Gear / Mic'))}</th><th>${esc(T('패치 위치', 'Patch Loc'))}</th></tr></thead><tbody>${body}</tbody></table></div>`
     + `<div class="lic-buy" style="border-top:1px dashed rgba(148,163,184,0.4);margin-top:12px;padding-top:10px;font-size:11.5px;color:var(--text-muted)">${esc(T('이 그룹에 묶인 노드들입니다. 그룹을 풀면 각 채널이 개별 노드로 돌아갑니다.', 'Nodes grouped here. Ungroup to bring each channel back as its own node.'))}</div>`
     + `<div class="modal-actions">`
+    + `<button class="btn primary" id="stageGroupCopyBtn" type="button">${esc(T('복사', 'Copy'))}</button>`
     + `<button class="btn danger" id="stageUngroupBtn" type="button" style="font-weight:800">${esc(T('그룹 해제', 'Ungroup'))}</button>`
     + `<button class="btn" type="button" onclick="closeModal()">${esc(T('닫기', 'Close'))}</button>`
     + `</div>`
   );
+  const gcopy = document.getElementById('stageGroupCopyBtn');
+  if (gcopy) gcopy.onclick = () => { if (plotCopyFromIds(proj, (g.nodeIds || []).slice(), [g.id])) closeModal(); };
   const ung = document.getElementById('stageUngroupBtn');
   if (ung) ung.onclick = () => {
     proj.stageGroups = plotGroupsOf(proj).filter(x => x.id !== gid);
@@ -3390,11 +3426,17 @@ function openPlotDetail(node, proj) {
         <div style="font-size:11.5px;color:var(--text-muted)">직접 추가한 아이콘</div></div>
       </div>
       <div class="modal-actions">
+        <button class="btn primary" type="button" id="plotCopyBtn">${esc(T('복사', 'Copy'))}</button>
+        <button class="btn" type="button" id="plotDupBtn">${esc(T('복제', 'Duplicate'))}</button>
         <button class="btn" type="button" id="plotIconBtn">${esc(T('아이콘 · 이모지 바꾸기', 'Change icon / emoji'))}</button>
         <button class="btn" type="button" onclick="closeModal()">닫기</button>
         <button class="btn danger" id="plotDelNodeBtn" type="button">이 아이콘 삭제</button>
       </div>
     `);
+    const copyBtn = document.getElementById('plotCopyBtn');
+    if (copyBtn) copyBtn.onclick = () => { if (plotCopyFromIds(proj, [node.id], [])) closeModal(); };
+    const dupBtn = document.getElementById('plotDupBtn');
+    if (dupBtn) dupBtn.onclick = () => plotDuplicateNode(proj, node);
     const iconBtn = document.getElementById('plotIconBtn');
     if (iconBtn) iconBtn.onclick = () => openNodeIconModal(node, proj);
     const delBtn = document.getElementById('plotDelNodeBtn');
@@ -4070,6 +4112,7 @@ function renderWorkspace(root) {
           <button class="btn sm" id="autoLayoutPlotBtn" type="button" title="현재 인풋·아웃풋 패치 기준으로 기본 위치 재정렬">기본 정렬</button>
           <button class="btn sm plot-group-btn ${plotGroupMode ? 'on' : ''}" id="plotGroupModeBtn" type="button" title="${esc(T('여러 노드를 탭해 하나의 그룹으로 묶습니다', 'Tap several nodes to group them'))}">${esc(T('여러 개 탭해서 그룹 묶기', 'Select & Group Items'))}${plotMultiSel.length ? ' · ' + plotMultiSel.length : ''}</button>
           ${plotMultiSel.length >= 2 ? `<button class="btn sm primary" id="makeGroupBtn" type="button">그룹으로 묶기 (${plotMultiSel.length}개)</button>` : ''}
+          <button class="btn sm${(plotClip && plotClip.nodes && plotClip.nodes.length) ? ' is-ready' : ''}" id="plotPasteBtn" type="button"${(plotClip && plotClip.nodes && plotClip.nodes.length) ? '' : ' disabled'} title="${esc(T('복사한 요소를 붙여넣기 (Ctrl/⌘+V)', 'Paste the copied element (Ctrl/⌘+V)'))}">${esc(T('붙여넣기', 'Paste'))}</button>
           <button class="btn sm primary" id="addPlotBtn" type="button" title="${esc(T('무대 요소·사람을 골라 바로 추가', 'Add stage elements and people'))}">+ 아이콘</button>
           <button class="btn sm" id="plotShotBtn" type="button" title="${esc(T('현재 배치도를 PNG 이미지로 저장·공유', 'Save or share the plot as a PNG'))}">${esc(T('배치도 이미지 · 공유', 'Save / Share Plot'))}</button>
           <button class="btn sm danger" id="clearPlotBtn" type="button">아이콘 비우기</button>
@@ -4165,19 +4208,18 @@ function renderWorkspace(root) {
 
   root.innerHTML = `
     ${stripHtml}
-    <div class="stats">
-      <div class="stat" data-tab="inputs" style="cursor:pointer" title="INPUT 탭으로 이동"><div class="stat-val">${proj.inputs.length}</div><div class="stat-lbl">INPUT ▸</div></div>
-      <div class="stat" data-tab="outputs" style="cursor:pointer" title="OUTPUT 탭으로 이동"><div class="stat-val">${proj.outputs.length}</div><div class="stat-lbl">OUTPUT ▸</div></div>
-      <div class="stat" data-tab="inputs" style="cursor:pointer" title="INPUT 탭으로 이동"><div class="stat-val">${rfCount}</div><div class="stat-lbl">무선 RF ▸</div></div>
-      <div class="stat" data-tab="outputs" style="cursor:pointer" title="OUTPUT 탭으로 이동"><div class="stat-val">${iemCount}</div><div class="stat-lbl">IEM ▸</div></div>
-    </div>
     <div class="tabs">
-      <button class="tab ${currentTab==='summary'?'active':''}" data-tab="summary">전체</button>
-      <button class="tab ${currentTab==='inputs'?'active':''}" data-tab="inputs">INPUT</button>
-      <button class="tab ${currentTab==='outputs'?'active':''}" data-tab="outputs">OUTPUT</button>
-      <button class="tab ${currentTab==='inout'?'active':''}" data-tab="inout">인아웃 시트</button>
-      <button class="tab ${currentTab==='plot'?'active':''}" data-tab="plot">배치도</button>
-      <button class="tab ${currentTab==='stage'?'active':''}" data-tab="stage">체크리스트</button>
+      <button class="tab ${currentTab==='inout'?'active':''}" data-tab="inout">${esc(T('인아웃 시트', 'I/O Sheet'))}</button>
+      <button class="tab ${currentTab==='inputs'?'active':''}" data-tab="inputs">INPUT <span class="tab-count">${(proj.inputs || []).length}</span></button>
+      <button class="tab ${currentTab==='outputs'?'active':''}" data-tab="outputs">OUTPUT <span class="tab-count">${(proj.outputs || []).length}</span></button>
+      <button class="tab ${currentTab==='plot'?'active':''}" data-tab="plot">${esc(T('배치도', 'Plot'))}</button>
+      <button class="tab ${currentTab==='stage'?'active':''}" data-tab="stage">${esc(T('체크리스트', 'Checklist'))}</button>
+      <button class="tab ${currentTab==='summary'?'active':''}" data-tab="summary">${esc(T('전체', 'All'))}</button>
+    </div>
+    <div class="tab-pills">
+      <button class="tab-pill" type="button" data-tab="inputs" title="${esc(T('무선 RF 채널 보기', 'View wireless RF channels'))}">${esc(T('무선 RF', 'Wireless RF'))} <b>${rfCount}</b></button>
+      <span class="tab-pill-sep">·</span>
+      <button class="tab-pill" type="button" data-tab="outputs" title="${esc(T('IEM 채널 보기', 'View IEM channels'))}">IEM <b>${iemCount}</b></button>
     </div>
     ${bodyHtml}
   `;
@@ -4926,6 +4968,145 @@ function openStageAddModal(proj) {
 var STAGE_SNAP_SLOTS = 99;
 
 /* ---------------------------------------------------------
+   배치도 요소 복사 · 붙여넣기
+   ---------------------------------------------------------
+   선택한 노드(또는 그룹)를 클립보드에 담아 두고, 붙여넣을 때마다
+   살짝 어긋난 위치에 라벨·색·이모지·아이콘이 같은 새 노드를 만든다.
+   Ctrl/⌘ + C · V 로도 같게 동작한다(입력란에 포커스가 있을 때는 제외).
+--------------------------------------------------------- */
+var plotClip = null;
+
+function refreshPlotPasteBtn() {
+  var b = document.getElementById('plotPasteBtn');
+  if (!b) return;
+  var on = !!(plotClip && plotClip.nodes && plotClip.nodes.length);
+  b.disabled = !on;
+  b.classList.toggle('is-ready', on);
+}
+
+/* 노드(들) + 그룹을 클립보드에 복사 */
+function plotCopyFromIds(proj, ids, groupIds) {
+  proj = proj || activeProj();
+  if (!proj) return 0;
+  var nodes = (ids || []).map(function (id) {
+    return (proj.plot || []).find(function (n) { return n.id === id; });
+  }).filter(Boolean).map(function (n) { return JSON.parse(JSON.stringify(n)); });
+  var groups = (groupIds || []).map(function (id) {
+    return plotGroupsOf(proj).find(function (g) { return g.id === id; });
+  }).filter(Boolean).map(function (g) { return JSON.parse(JSON.stringify(g)); });
+  if (!nodes.length) {
+    toast(T('복사할 요소를 먼저 탭해 선택하세요.', 'Tap an element to select it first.'));
+    return 0;
+  }
+  plotClip = { nodes: nodes, groups: groups, pastes: 0 };
+  refreshPlotPasteBtn();
+  toast(nodes.length > 1
+    ? T(nodes.length + '개 요소를 복사했어요.', 'Copied ' + nodes.length + ' elements.')
+    : T('복사했어요.', 'Copied.'));
+  return nodes.length;
+}
+
+/* 지금 선택된 것(다중 선택 · 그룹 · 단일 노드)을 복사 */
+function plotCopySelection(proj) {
+  proj = proj || activeProj();
+  if (!proj) return 0;
+  var ids = (plotMultiSel || []).slice();
+  var gids = [];
+  if (!ids.length && selectedPlotId) {
+    var g = plotGroupsOf(proj).find(function (x) { return x.id === selectedPlotId; });
+    if (g) { ids = (g.nodeIds || []).slice(); gids = [g.id]; }
+    else ids = [selectedPlotId];
+  }
+  if (!ids.length) {
+    toast(T('복사할 요소를 먼저 탭해 선택하세요.', 'Tap an element to select it first.'));
+    return 0;
+  }
+  return plotCopyFromIds(proj, ids, gids);
+}
+
+/* 복사본을 캔버스에 새로 만든다 (step 만큼씩 어긋남) */
+function plotAddCopies(proj, srcNodes, srcGroups, step) {
+  if (!proj || !srcNodes || !srcNodes.length) return [];
+  if (!Array.isArray(proj.plot)) proj.plot = [];
+  var off = 3 * (Number(step) || 1);
+  var idMap = {}, created = [];
+  srcNodes.forEach(function (src) {
+    var n = JSON.parse(JSON.stringify(src));
+    var oldId = n.id;
+    n.id = uid();
+    idMap[oldId] = n.id;
+    n.x = Math.max(4, Math.min(96, Math.round((Number(n.x) || 50) + off)));
+    n.y = Math.max(6, Math.min(92, Math.round((Number(n.y) || 50) + off + 1)));
+    proj.plot.push(n);
+    created.push(n.id);
+  });
+  (srcGroups || []).forEach(function (g) {
+    var ng = JSON.parse(JSON.stringify(g));
+    ng.id = uid();
+    ng.nodeIds = (g.nodeIds || []).map(function (id) { return idMap[id]; }).filter(Boolean);
+    if (!ng.nodeIds.length) return;
+    if (!Array.isArray(proj.stageGroups)) proj.stageGroups = [];
+    ng.x = Math.max(2, Math.min(98, Math.round((Number(g.x) || 50) + off)));
+    ng.y = Math.max(4, Math.min(96, Math.round((Number(g.y) || 50) + off + 1)));
+    proj.stageGroups.push(ng);
+  });
+  return created;
+}
+
+/* 붙여넣기 */
+function plotPasteClipboard(proj) {
+  proj = proj || activeProj();
+  if (!proj) return false;
+  if (!plotClip || !plotClip.nodes || !plotClip.nodes.length) {
+    toast(T('먼저 요소를 탭해 복사하세요.', 'Tap an element and copy it first.'));
+    return false;
+  }
+  plotClip.pastes = (plotClip.pastes || 0) + 1;
+  pushHistory();
+  var created = plotAddCopies(proj, plotClip.nodes, plotClip.groups, plotClip.pastes);
+  plotMultiSel = created.slice();
+  selectedPlotId = (created.length === 1) ? created[0] : null;
+  plotGroupMode = false;
+  saveState(); render();
+  toast(created.length > 1
+    ? T(created.length + '개 요소를 붙여넣었어요.', 'Pasted ' + created.length + ' elements.')
+    : T('붙여넣었어요.', 'Pasted.'));
+  return true;
+}
+
+/* 바로 복제 (복사 → 붙여넣기 한 번에) */
+function plotDuplicateNode(proj, node) {
+  if (!proj || !node) return;
+  pushHistory();
+  var created = plotAddCopies(proj, [node], [], 1);
+  plotMultiSel = created.slice();
+  selectedPlotId = created[0] || null;
+  closeModal();
+  saveState(); render();
+  toast(T('복제했어요.', 'Duplicated.'));
+}
+
+/* PC 단축키 — Ctrl/⌘ + C · V (배치도 탭 · 입력란 밖에서만) */
+document.addEventListener('keydown', function (e) {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  var k = String(e.key || '').toLowerCase();
+  if (k !== 'c' && k !== 'v') return;
+  if (viewMode !== 'workspace' || currentTab !== 'plot') return;
+  var ae = document.activeElement;
+  if (ae) {
+    var tag = String(ae.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || ae.isContentEditable) return;
+  }
+  var proj = activeProj();
+  if (!proj) return;
+  if (k === 'c') {
+    if (plotCopySelection(proj)) e.preventDefault();
+  } else {
+    if (plotClip && plotClip.nodes && plotClip.nodes.length) { e.preventDefault(); plotPasteClipboard(proj); }
+  }
+});
+
+/* ---------------------------------------------------------
    스냅샷(씬)별 배경 도면 설정
    ---------------------------------------------------------
    어느 도면을 깔지(pageIdx) · 보이기(show) · 진하기(opacity)를
@@ -5532,6 +5713,9 @@ function bindPlotHandlers(proj) {
     btn.onclick = () => { proj.activePlotIdx = Number(btn.dataset.plotPage); saveState(); render(); };
   });
   document.getElementById('addPlotBtn').onclick = () => openStageAddModal(proj);
+  /* 복사한 요소 붙여넣기 (Ctrl/⌘+V 와 같음) */
+  const pasteBtn = document.getElementById('plotPasteBtn');
+  if (pasteBtn) { pasteBtn.onclick = () => plotPasteClipboard(proj); refreshPlotPasteBtn(); }
   document.getElementById('plotShotBtn')?.addEventListener('click', () => shareStagePlot(proj));
   bindStageSnapshotBar(proj);
 
@@ -7640,7 +7824,7 @@ function generateDesignFromSpec(spec, targetProjId) {
     activeProjId = proj.id;
   }
   viewMode = 'workspace';
-  currentTab = 'summary';
+  currentTab = 'inout';
   saveState();
   render();
   toast(`${proj.title}: ${inputs.length}ch 입력 · ${outputs.length}ch 출력 라이더가 자동 작성됐어요!`);
@@ -8456,7 +8640,7 @@ function openGoogleDriveRiderModal() {
             projects.unshift(p);
             activeProjId = p.id;
             viewMode = 'workspace';
-            currentTab = 'summary';
+            currentTab = 'inout';
             saveState();
             closeProgressModal();
             render();
@@ -8567,7 +8751,7 @@ function askNextStepAfterInventory() {
       activeProjId = p.id;
     }
     viewMode = 'workspace';
-    currentTab = 'summary';
+    currentTab = 'inout';
     saveState(); closeModal(); render();
     toast(T('다음 단계(공연 디자인)로 넘어갑니다.', 'Moving on to Show Design.'));
   };
@@ -8622,7 +8806,7 @@ async function processRiderFile(file) {
       projects.unshift(p);
       activeProjId = p.id;
       viewMode = 'workspace';
-      currentTab = 'summary';
+      currentTab = 'inout';
       saveState(); render();
       toast(`"${p.title}" 생성 완료! (IN ${p.inputs.length}ch · OUT ${p.outputs.length}ch)`);
     } else {
