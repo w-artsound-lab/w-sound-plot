@@ -1150,33 +1150,45 @@ body.wal-free [data-pro-lock] { opacity: .92; }
 /* 접속자 이름 칩 — 내 칩은 (나), 남의 칩은 누르면 쪽지 */
 .share-bar .sb-users { display: inline-flex; gap: 4px; flex-wrap: wrap; align-items: center; min-width: 0; }
 .share-bar .sb-user {
-  display: inline-flex; align-items: center; gap: 3px; max-width: 130px;
+  display: inline-flex; align-items: center; gap: 3px; max-width: 260px;
   border: 1px solid rgba(56,189,248,0.45); background: rgba(56,189,248,0.10); color: var(--text);
-  border-radius: 999px; padding: 1px 8px; font-family: inherit; font-size: 11px; font-weight: 800;
-  line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+  border-radius: 999px; padding: 1px 9px; font-family: inherit; font-size: 11px; font-weight: 800;
+  line-height: 1.5; white-space: nowrap; overflow: visible; text-overflow: clip; cursor: pointer;
 }
 .share-bar .sb-user:hover { border-color: var(--accent); background: rgba(56,189,248,0.18); }
 .share-bar .sb-user.me { border-color: var(--accent); background: var(--accent); color: #04121f; }
 .share-bar .sb-user i { font-style: normal; font-size: 9.5px; font-weight: 900; opacity: 0.75; }
 .share-bar .sb-user.more { border-style: dashed; cursor: default; color: var(--text-muted); background: transparent; }
 
-/* ===== 공유 쪽지 알림 배너 (화면 상단 중앙) ===== */
+/* ===== 공유 쪽지 알림 — 화면 정가운데 큰 카드 (확인할 때까지 빨간 테두리 깜박임) ===== */
 .sb-msg-banner {
-  display: none; position: fixed; z-index: 9990; left: 50%; top: 10px; transform: translate(-50%, -16px);
-  width: min(420px, calc(100vw - 20px)); padding: 12px 14px;
-  background: var(--surface, #0f172a); color: var(--text, #e2e8f0);
-  border: 1.5px solid var(--accent, #38bdf8); border-radius: 14px;
-  box-shadow: 0 14px 40px rgba(2,12,27,0.55), 0 0 0 4px rgba(56,189,248,0.16);
-  opacity: 0; transition: opacity .18s ease, transform .18s ease;
+  display: none; position: fixed; inset: 0; z-index: 9990;
+  background: rgba(2,6,23,0.66); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  padding: 18px; opacity: 0; transition: opacity .16s ease;
 }
-.sb-msg-banner.on { display: block; opacity: 1; transform: translate(-50%, 0); }
-.sb-msg-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
-.sb-msg-who { font-size: 13px; font-weight: 900; color: var(--accent, #38bdf8); }
-.sb-msg-time { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted, #94a3b8); }
-.sb-msg-text { font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
-.sb-msg-att { margin-top: 8px; }
-.sb-msg-img { display: block; max-width: 100%; max-height: 220px; border-radius: 10px; cursor: zoom-in; border: 1px solid var(--border, #334155); }
-.sb-msg-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+.sb-msg-banner.on { display: flex; align-items: center; justify-content: center; opacity: 1; }
+.sb-msg-card {
+  width: min(560px, 100%); max-height: calc(100vh - 36px); overflow: auto;
+  padding: 18px 18px 16px; border-radius: 20px; color: #f8fafc;
+  background: linear-gradient(158deg, #06263d 0%, #0a3752 52%, #04182a 100%);
+  border: 3px solid #ef4444;
+  box-shadow: 0 26px 70px rgba(0,0,0,0.72), 0 0 0 5px rgba(239,68,68,0.20), 0 0 26px rgba(239,68,68,0.55);
+  animation: sbMsgPulse 1.05s ease-in-out infinite;
+}
+@keyframes sbMsgPulse {
+  0%, 100% { border-color: #ef4444; box-shadow: 0 26px 70px rgba(0,0,0,0.72), 0 0 0 4px rgba(239,68,68,0.18), 0 0 18px rgba(239,68,68,0.45); }
+  50%      { border-color: #ff6b6b; box-shadow: 0 26px 70px rgba(0,0,0,0.72), 0 0 0 9px rgba(239,68,68,0.34), 0 0 44px rgba(239,68,68,0.85); }
+}
+@media (prefers-reduced-motion: reduce) { .sb-msg-card { animation: none; } }
+.sb-msg-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.sb-msg-who { font-size: 17px; font-weight: 900; color: #7dd3fc; letter-spacing: .01em; }
+.sb-msg-time { font-family: var(--mono); font-size: 12px; color: #cbd5e1; white-space: nowrap; }
+.sb-msg-text { font-size: clamp(20px, 6.4vw, 26px); line-height: 1.4; font-weight: 800; color: #ffffff;
+  white-space: pre-wrap; word-break: break-word; letter-spacing: -0.01em; }
+.sb-msg-att { margin-top: 10px; }
+.sb-msg-img { display: block; max-width: 100%; max-height: 240px; border-radius: 12px; cursor: zoom-in; border: 1px solid rgba(255,255,255,0.25); }
+.sb-msg-actions { display: flex; justify-content: stretch; margin-top: 14px; }
+.sb-msg-actions .btn { width: 100%; min-height: 52px; font-size: 17px; font-weight: 900; border-radius: 12px; }
 .sb-lightbox { display: none; position: fixed; inset: 0; z-index: 9995; background: rgba(2,6,23,0.9); align-items: center; justify-content: center; padding: 14px; cursor: zoom-out; }
 .sb-lightbox.on { display: flex; }
 .sb-lightbox img { max-width: 100%; max-height: 100%; border-radius: 10px; }
@@ -11272,7 +11284,7 @@ function walOpenProfileModal(opts) {
     if (hasCustom() && !customRole) return toast(T('직접 입력할 역할을 적어 주세요.', 'Please type your custom role.'));
     var saved = walSaveProfile({ name: name, roles: picked.slice(), customRole: customRole });
     /* 옛 공유 이름 칸(wal_share_editor_v1)도 같은 값으로 맞춰 두면 다른 화면과 어긋나지 않는다 */
-    try { localStorage.setItem(SHARE_EDITOR_KEY, walProfileChip(saved, 24)); } catch (e) {}
+    try { localStorage.setItem(SHARE_EDITOR_KEY, walProfileChip(saved, 40)); } catch (e) {}
     closeModal();
     try { refreshShareUI(); } catch (e) {}
     try { sharePresencePing(); } catch (e) {}
@@ -11518,11 +11530,11 @@ var SHARE_EDITOR_KEY = 'wal_share_editor_v1';
 function shareEditorId() {
   /* 내 프로필(이름·역할)이 있으면 그것을 먼저 쓴다 — 공유 이름 칩과 최근 수정 기록이 통일된다.
      역할이 여러 개면 24자 안에 들어오도록 짧은 이름으로 줄여 중간에서 잘리지 않게 한다. */
-  var chip = walProfileChip(null, 24);
-  if (chip) return chip.slice(0, 24);
+  var chip = walProfileChip(null, 40);
+  if (chip) return chip.slice(0, 40);
   var v = '';
   try { v = localStorage.getItem(SHARE_EDITOR_KEY) || ''; } catch (e) { v = ''; }
-  v = String(v).replace(/[\r\n\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 16);
+  v = String(v).replace(/[\r\n\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
   if (v) return v;
   return SHARE.mode === 'staff' ? 'staff' : 'director';
 }
@@ -11535,7 +11547,7 @@ function shareEditorLabel(id) {
 function shareSavedEditorName() {
   var v = '';
   try { v = localStorage.getItem(SHARE_EDITOR_KEY) || ''; } catch (e) { v = ''; }
-  return String(v).replace(/[\r\n\t]/g, ' ').trim().slice(0, 16);
+  return String(v).replace(/[\r\n\t]/g, ' ').trim().slice(0, 40);
 }
 
 /* ---------- 최근 수정 한 줄 (누가 · 무엇을) ---------- */
@@ -12206,7 +12218,7 @@ function shareShowNextMessage() {
   }
   html += '<div class="sb-msg-actions"><button class="btn sm primary" type="button" data-msg-ok="1">'
     + esc(T('확인', 'OK')) + '</button></div>';
-  el.innerHTML = html;
+  el.innerHTML = '<div class="sb-msg-card">' + html + '</div>';
   el.classList.add('on');
   var ok = el.querySelector('[data-msg-ok]');
   if (ok) ok.onclick = function () {
