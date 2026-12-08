@@ -404,7 +404,7 @@
     overflow: hidden; user-select: none;
   }
   .plot-node {
-    position: absolute; transform: translate(-50%, -50%);
+    position: absolute; transform: translate(-50%, -50%) scale(var(--plot-node-scale, 1));
     display: flex; align-items: center; justify-content: center;
     cursor: grab; touch-action: none; z-index: 2;
     padding: 6px 9px; min-width: 44px; max-width: 150px;
@@ -485,8 +485,36 @@
     .pi-mini svg { width:11px; height:11px; }
     .plot-node.has-sub { padding:3px 5px; }
     .plot-node.has-sub .plot-lbl { font-size:9.5px; }
+    /* 폰 폭에서는 노드를 65%로 줄여 30채널 이상도 서로 덜 덮이게 한다 (확대/축소로 조절 가능) */
+    :root { --plot-node-scale: 0.65; }
   }
   .plot-hint { font-size: 11.5px; color: var(--text-muted); margin-bottom: 8px; }
+
+  /* ===== 무대 배치도 전체 화면 ===== */
+  .plot-fs-bar { display: none; }
+  body.plot-fs .topbar, body.plot-fs .share-bar, body.plot-fs footer,
+  body.plot-fs .step-head-row, body.plot-fs .project-strip,
+  body.plot-fs .tabs, body.plot-fs .tab-pills,
+  body.plot-fs .section-bar, body.plot-fs .plot-hint,
+  body.plot-fs .plot-snaps, body.plot-fs .plot-bg-bar { display: none !important; }
+  body.plot-fs .plot-shell { position: fixed; inset: 0; z-index: 78; display: block; margin: 0; padding: 0; background: var(--stage-bg); }
+  body.plot-fs .stage-viewport {
+    height: 100dvh; width: 100vw; border: 0; border-radius: 0;
+    padding: calc(44px + env(safe-area-inset-top)) 0 0; box-sizing: border-box;
+  }
+  body.plot-fs .stage-wrap { margin: 0 auto; }
+  body.plot-fs .plot-fs-bar { display: flex; }
+  .plot-fs-bar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 80;
+    align-items: center; gap: 6px; padding: 6px 8px;
+    padding-top: calc(6px + env(safe-area-inset-top));
+    background: rgba(9,14,24,0.94); border-bottom: 1px solid var(--border);
+    overflow-x: auto; white-space: nowrap;
+  }
+  .plot-fs-bar .btn { white-space: nowrap; }
+  .plot-fs-bar .fs-zoom { display: inline-flex; align-items: center; gap: 2px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 2px 4px; flex: 0 0 auto; }
+  .plot-fs-bar .fs-zoom .mini-btn { border: none; }
+  .plot-fs-bar .fs-snap { font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); min-width: 18px; text-align: center; }
 
   /* 1단계 업로드 박스 · 현재 반영된 파일 배지 */
   .inv-file-badge { display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:center;
@@ -3909,6 +3937,10 @@ window.addEventListener('wal-lang-change', function () {
 
 function render() {
   const root = document.getElementById('mainView');
+  /* 배치도 전체 화면은 배치도 탭에서만 유지한다 */
+  try {
+    if (currentTab !== 'plot' || viewMode !== 'workspace') document.body.classList.remove('plot-fs');
+  } catch (e) {}
   const __scroll = captureScrollPos();
   if (viewMode === 'onboarding') {
     renderOnboarding(root);
@@ -4474,6 +4506,7 @@ function renderWorkspace(root) {
           ${plotMultiSel.length >= 2 ? `<button class="btn sm primary" id="makeGroupBtn" type="button">그룹으로 묶기 (${plotMultiSel.length}개)</button>` : ''}
           <button class="btn sm${(plotClip && plotClip.nodes && plotClip.nodes.length) ? ' is-ready' : ''}" id="plotPasteBtn" type="button"${(plotClip && plotClip.nodes && plotClip.nodes.length) ? '' : ' disabled'} title="${esc(T('복사한 요소를 붙여넣기 (Ctrl/⌘+V)', 'Paste the copied element (Ctrl/⌘+V)'))}">${esc(T('붙여넣기', 'Paste'))}</button>
           <button class="btn sm primary" id="addPlotBtn" type="button" title="${esc(T('무대 요소·사람을 골라 바로 추가', 'Add stage elements and people'))}">+ 아이콘</button>
+          <button class="btn sm" id="plotFsBtn" type="button" title="${esc(T('헤더를 숨기고 배치도만 화면 가득 보기', 'Hide the header and view the plot full screen'))}">${esc(T('전체 화면', 'Fullscreen'))}</button>
           <button class="btn sm" id="plotShotBtn" type="button" title="${esc(T('현재 배치도를 PNG 이미지로 저장·공유', 'Save or share the plot as a PNG'))}">${esc(T('배치도 이미지 · 공유', 'Save / Share Plot'))}</button>
           <button class="btn sm danger" id="clearPlotBtn" type="button">아이콘 비우기</button>
         </div>
@@ -4483,6 +4516,18 @@ function renderWorkspace(root) {
         : (plotGroupMode
         ? T('<b style="color:var(--accent)">선택 묶기 모드 — 묶을 노드를 2개 이상 탭하세요.</b>', '<b style="color:var(--accent)">Select & Group mode — tap two or more nodes.</b>')
         : T('파트별로 묶어 표시합니다. <b>노드를 짧게 탭하면 그 그룹의 세부 채널(CH·장비·패치 위치·48V)</b>이 열리고, <b>끌면 위치</b>를 옮길 수 있어요. <b>여러 개 탭해서 그룹 묶기</b>로 원하는 노드끼리 직접 묶고, 왼쪽 <b>SNAPSHOT</b>(+ 버튼)으로 스테이지별 배치를 나누어 저장하세요.', 'Nodes are grouped by part. <b>Tap a node to open its channels (CH · gear · patch loc · 48V)</b>, and <b>drag to move</b> it. Use <b>Select & Group Items</b> to group any nodes yourself, and keep a separate layout for each stage in the <b>SNAPSHOT</b> slots on the left (+ button).'))}</div>
+      <div class="plot-fs-bar" id="plotFsBar">
+        <button class="btn sm" id="fsExitBtn" type="button" title="${esc(T('전체 화면 나가기 (Esc)', 'Exit fullscreen (Esc)'))}">✕ ${esc(T('나가기', 'Exit'))}</button>
+        <span class="fs-zoom">
+          <button class="mini-btn" type="button" id="fsZoomOutBtn" title="${esc(T('축소', 'Zoom out'))}">➖</button>
+          <button class="mini-btn" type="button" id="fsZoomResetBtn" style="font-family:var(--mono);min-width:46px">${zoomPct}%</button>
+          <button class="mini-btn" type="button" id="fsZoomInBtn" title="${esc(T('확대', 'Zoom in'))}">➕</button>
+        </span>
+        <button class="btn sm" id="fsSnapPrev" type="button" title="${esc(T('이전 스냅샷', 'Previous snapshot'))}">◀</button>
+        <span class="fs-snap" id="fsSnapLabel">${Number(proj.activeSnapshot) || 1}</span>
+        <button class="btn sm" id="fsSnapNext" type="button" title="${esc(T('다음 스냅샷', 'Next snapshot'))}">▶</button>
+        <button class="btn sm" id="fsAutoBtn" type="button" title="${esc(T('패치 기준으로 기본 위치 재정렬', 'Auto layout by patch'))}">${esc(T('기본 정렬', 'Auto layout'))}</button>
+      </div>
       <div class="plot-shell">
         <div class="plot-snaps" title="${esc(T('스테이지별 배치를 SNAPSHOT으로 나누어 저장합니다(최대 99개 · PRO). 탭하면 전환, 길게 누르면 이름·비우기', 'Save each stage layout as a SNAPSHOT (up to 99 · PRO). Tap to switch, long-press to name or clear'))}">
           <div class="plot-snaps-title">SNAPSHOT</div>
@@ -6033,10 +6078,39 @@ function copyPlotImage(blob, fname) {
 function bindPlotHandlers(proj) {
   const canvas = document.getElementById('stageCanvas');
   const setZoom = z => {
-    plotZoom = Math.max(1, Math.min(3.0, Math.round(z * 100) / 100));
+    plotZoom = Math.max(0.6, Math.min(3.0, Math.round(z * 100) / 100));
     canvas.style.width = Math.round(plotZoom * 100) + '%';
-    document.getElementById('zoomResetBtn').textContent = Math.round(plotZoom * 100) + '%';
+    const zr = document.getElementById('zoomResetBtn');
+    if (zr) zr.textContent = Math.round(plotZoom * 100) + '%';
+    const zf = document.getElementById('fsZoomResetBtn');
+    if (zf) zf.textContent = Math.round(plotZoom * 100) + '%';
   };
+  /* 전체 화면 배치도 — 헤더를 감추고 화면 전체를 쓴다 */
+  const fsSnapStep = (dir) => {
+    const snaps = (proj.stageSnapshots && typeof proj.stageSnapshots === 'object') ? proj.stageSnapshots : {};
+    let keys = Object.keys(snaps).map(Number).filter(n => n >= 1 && n <= STAGE_SNAP_SLOTS).sort((a, b) => a - b);
+    if (!keys.length) keys = [1];
+    let idx = keys.indexOf(Number(proj.activeSnapshot) || keys[0]);
+    if (idx < 0) idx = 0;
+    const next = keys[(idx + dir + keys.length) % keys.length];
+    if (next) stageSnapshotSwitch(proj, next);
+  };
+  document.getElementById('plotFsBtn')?.addEventListener('click', () => {
+    document.body.classList.add('plot-fs');
+    try { window.scrollTo(0, 0); } catch (e) {}
+  });
+  document.getElementById('fsExitBtn')?.addEventListener('click', () => { document.body.classList.remove('plot-fs'); });
+  document.getElementById('fsZoomInBtn')?.addEventListener('click', () => setZoom(plotZoom + 0.25));
+  document.getElementById('fsZoomOutBtn')?.addEventListener('click', () => setZoom(plotZoom - 0.25));
+  document.getElementById('fsZoomResetBtn')?.addEventListener('click', () => setZoom(1));
+  document.getElementById('fsSnapPrev')?.addEventListener('click', () => fsSnapStep(-1));
+  document.getElementById('fsSnapNext')?.addEventListener('click', () => fsSnapStep(1));
+  document.getElementById('fsAutoBtn')?.addEventListener('click', () => {
+    syncPlotNodesFromPatch(proj, true);
+    selectedPlotId = null;
+    saveState(); render();
+    toast(T('패치 기준으로 무대 배치도를 기본 정렬했어요.', 'Auto-laid out the plot by patch.')); 
+  });
   document.getElementById('zoomInBtn').onclick = () => setZoom(plotZoom + 0.35);
   document.getElementById('zoomOutBtn').onclick = () => setZoom(plotZoom - 0.35);
   document.getElementById('zoomResetBtn').onclick = () => setZoom(1);
@@ -7666,6 +7740,12 @@ function paintStatsModal() {
   bindStats(mb);
   if (wasOpen) mb.scrollTop = y;
 }
+
+window.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && document.body.classList.contains('plot-fs')) {
+    document.body.classList.remove('plot-fs');
+  }
+});
 
 function openStatsModal() {
   STATS_STORE.target = 'modal';
