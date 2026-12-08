@@ -261,6 +261,7 @@
   }
 
   .ch-list { display: flex; flex-direction: column; gap: 8px; }
+  /* 2열 카드 모드에서도 모바일은 1열 */
   .ch-card {
     background: var(--surface); border: 1px solid var(--border);
     border-radius: 13px; padding: 11px 12px;
@@ -559,10 +560,56 @@
   }
   .toast.show { opacity: 1; }
 
+  /* 데스크톱에서도 기본은 1열(시트형). 2열 카드는 사용자가 토글로 고를 때만. */
   @media (min-width: 768px) {
-    .ch-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ch-list.ch-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .modal-backdrop { align-items: center; }
   }
+
+  /* ===== 1열 시트형 채널 리스트 ===== */
+  .ch-list.ch-sheet { gap: 5px; }
+  .ch-list.ch-sheet .ch-card { padding: 6px 8px; border-radius: 9px; align-items: center; gap: 7px; }
+  .ch-list.ch-sheet .ch-left { flex-direction: row; align-items: center; gap: 4px; }
+  .ch-list.ch-sheet .ch-num { min-width: 40px; height: 24px; font-size: 11px; border-radius: 6px; }
+  .ch-list.ch-sheet .ch-dup-btn { min-width: 34px; height: 18px; font-size: 9.5px; border-radius: 5px; }
+  .ch-list.ch-sheet .ch-name { font-size: 12.5px; }
+  .ch-list.ch-sheet .ch-meta { margin-top: 1px; font-size: 11px; }
+  .ch-list.ch-sheet .ch-top { gap: 5px; }
+  .ch-list.ch-sheet .icon-btn { width: 26px; height: 26px; font-size: 11px; }
+  .sheet-head { display: flex; align-items: center; gap: 7px; font-size: 10.5px; font-weight: 800; color: var(--text-muted); padding: 0 9px 4px; }
+  .sheet-head .sheet-h-ch { min-width: 74px; }
+  .ch-view-toggle { display: inline-flex; gap: 2px; padding: 2px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); }
+  .ch-view-toggle button { border: none; background: transparent; color: var(--text-muted); font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer; font-family: inherit; }
+  .ch-view-toggle button.on { background: var(--accent); color: #fff; }
+
+  /* ===== 스탠드 지정 ===== */
+  .stand-sel { font-family: inherit; font-size: 10.5px; font-weight: 700; padding: 3px 4px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text); max-width: 104px; cursor: pointer; }
+  .stand-sel.is-auto { border-style: dashed; color: var(--text-muted); }
+  .stand-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 7px 9px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border); font-size: 11.5px; margin: 6px 0 9px; }
+  .stand-bar .sb-title { font-weight: 800; color: var(--accent); letter-spacing: .01em; }
+  .stand-pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text); white-space: nowrap; }
+  .stand-pill b { color: var(--accent); font-family: var(--mono); }
+  .stand-total { font-size: 11.5px; font-weight: 800; color: var(--green); margin-left: auto; white-space: nowrap; }
+
+  /* ===== 인아웃 시트 인라인 편집 ===== */
+  .io-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; min-width: 528px; }
+  .io-table th { padding: 4px 4px 6px; font-size: 10.5px; color: var(--text-muted); border-bottom: 2px solid var(--border); white-space: nowrap; }
+  .io-table td { padding: 1px 3px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .io-table tr:nth-child(even) td { background: rgba(148,163,184,0.06); }
+  .io-ch { font-family: var(--mono); font-weight: 800; color: var(--accent); padding: 4px 4px !important; white-space: nowrap; }
+  .io-ch.out { color: var(--green); }
+  .io-in { width: 100%; min-width: 54px; box-sizing: border-box; background: transparent; border: 1px solid transparent;
+    border-radius: 5px; padding: 4px 4px; font-family: inherit; font-size: 11.5px; font-weight: 600; color: var(--text); }
+  .io-in:hover { border-color: rgba(148,163,184,0.5); }
+  .io-in:focus { outline: none; border-color: var(--accent); background: var(--surface-2); }
+  .io-in.name { font-weight: 700; }
+  .io-in.dim { color: var(--text-muted); font-weight: 500; }
+  .io-in.saved { border-color: rgba(34,197,94,0.75); background: rgba(34,197,94,0.10); }
+  .io-table .stand-sel { max-width: none; width: 100%; }
+  .io-empty { padding: 12px; color: var(--text-muted); text-align: center; font-size: 12px; }
 </style>
 <style>
 /* ===== 보유 장비 수동 추가 — 카테고리 탭 / 모델 태그 시각 구분 ===== */
@@ -665,6 +712,23 @@ html[data-theme="light"], html[data-theme="paper"] {
 .model-chip.is-mine { border-color: rgba(251,191,36,0.9); background: var(--amber-dim); color: var(--amber); }
 .model-chip.is-owned { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
 .model-empty { font-size: 12px; color: var(--text-muted); line-height: 1.6; padding: 6px 2px; }
+
+/* 모델 태그 — 브랜드별 소제목으로 문단 구분 */
+.chip-brand-group { margin: 0 0 10px; }
+.chip-brand-group:last-child { margin-bottom: 2px; }
+.chip-brand-head {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 10.5px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--text); opacity: .82; margin: 0 0 5px;
+  padding-left: 6px; border-left: 3px solid var(--model-chip-hover-bd);
+}
+.chip-brand-head .chip-brand-count {
+  font-size: 9.5px; font-weight: 800; letter-spacing: 0; text-transform: none;
+  padding: 1px 5px; border-radius: 999px; background: var(--cat-tab-bg);
+  border: 1px solid var(--cat-tab-bd); color: var(--text-muted); opacity: .95;
+}
+.chip-brand-head .chip-brand-sub { font-size: 9.5px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text-muted); opacity: .8; }
+.chip-brand-body { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* 카테고리 추가 입력창 */
 .catdlg-back {
@@ -3244,6 +3308,79 @@ function walIsEn() {
   return document.documentElement.lang === 'en';
 }
 function T(ko, en) { return walIsEn() ? en : ko; }
+
+/* =========================================================
+   스탠드(마이크 받침) — 인풋 채널별 지정 · 합계
+   ========================================================= */
+const STAND_DEFS = [
+  { key: 'boom_long', ko: '대형 붐', en: 'Tall Boom', short: '대형 붐', icon: '🎙️' },
+  { key: 'boom_short', ko: '쇼트 붐', en: 'Short Boom', short: '쇼트 붐', icon: '🎤' },
+  { key: 'straight', ko: '스트레이트', en: 'Straight', short: '스트레이트', icon: '🧍' },
+  { key: 'clip', ko: '클립/홀더', en: 'Clip / Holder', short: '클립', icon: '📎' },
+  { key: 'none', ko: '없음/DI', en: 'None / DI', short: 'DI', icon: '🔌' }
+];
+function standDef(key) { return STAND_DEFS.find(d => d.key === key) || STAND_DEFS[0]; }
+function standLabel(key) { const d = standDef(key); return T(d.ko, d.en); }
+function standOptionsList() { return STAND_DEFS.map(d => ({ key: d.key, label: T(d.ko, d.en) })); }
+
+/* 채널명·장비명으로 스탠드를 추론한다 (사용자가 고른 값이 있으면 그 값을 우선) */
+function inferStandForChannel(ch) {
+  if (!ch) return 'boom_long';
+  const t = `${ch.name || ''} ${ch.mic || ch.gear || ''} ${ch.note || ''}`.toLowerCase();
+  if (/\bdi\b|di ?box|di-?box|direct|radial|ar-?133|\bbss\b|klark|dn100|dn200|다이렉트/.test(t)) return 'none';
+  if (ch.wireless || /\brf\b|무선|wireless|bodypack|바디팩/.test(t)) return 'none';
+  if (/kick|snare|\btom\b|\boh\b|overhead|amp|cab|앰프|스네어|킥|탐|베이스\s*드럼/.test(t)) return 'boom_short';
+  if (/색소폰|sax|트럼펫|trumpet|트롬본|trombone|플루트|flute|클라리넷|clarinet|바이올린|violin|비올라|viola|첼로|cello|관악|호른|horn|오보에|oboe|바순|bassoon|가야금|거문고|해금|대금|피리|소금|아쟁|태평소/.test(t)) return 'clip';
+  return 'boom_long';
+}
+function standOf(ch) { return (ch && ch.stand) ? ch.stand : inferStandForChannel(ch); }
+function standCounts(proj) {
+  const c = { boom_long: 0, boom_short: 0, straight: 0, clip: 0, none: 0 };
+  (proj && proj.inputs ? proj.inputs : []).forEach(ch => { const k = standOf(ch); c[k] = (c[k] || 0) + 1; });
+  c.total = c.boom_long + c.boom_short + c.straight + c.clip;
+  return c;
+}
+function standBarInnerHtml(proj) {
+  const c = standCounts(proj);
+  const pills = STAND_DEFS.filter(d => d.key !== 'none' && c[d.key] > 0)
+    .map(d => `<span class="stand-pill">${d.icon} ${esc(T(d.short, d.en))} <b>${c[d.key]}</b></span>`).join('');
+  const total = `<span class="stand-total">${esc(T('총 스탠드', 'Stands total'))} ${c.total}${esc(T('개', ''))}</span>`;
+  return `<span class="sb-title">${esc(T('🎙️ 스탠드 합계', '🎙️ Stand Total'))}</span>${pills || `<span class="stand-pill">${esc(T('지정된 스탠드 없음', 'No stands set'))}</span>`}${total}`;
+}
+function standBarHtml(proj) { return `<div class="stand-bar" data-stand-bar>${standBarInnerHtml(proj)}</div>`; }
+function refreshStandBars(proj) {
+  document.querySelectorAll('[data-stand-bar]').forEach(el => { el.innerHTML = standBarInnerHtml(proj); });
+}
+function standSelectHtml(ch, opts) {
+  const cur = standOf(ch);
+  const auto = !(ch && ch.stand);
+  const cls = 'stand-sel' + (auto ? ' is-auto' : '');
+  const extra = opts && opts.attr ? opts.attr : '';
+  const title = auto ? T('이름·장비로 자동 지정된 값이에요 (눌러서 변경)', 'Auto-picked from the name/gear (tap to change)')
+    : T('직접 지정한 스탠드예요', 'Stand you picked');
+  return `<select class="${cls}" ${extra} title="${esc(title)}">`
+    + STAND_DEFS.map(d => `<option value="${d.key}" ${cur === d.key ? 'selected' : ''}>${d.icon} ${esc(T(d.ko, d.en))}</option>`).join('')
+    + `</select>`;
+}
+
+/* 인풋 채널 보기 방식 — 'sheet'(1열 시트형) | 'card'(2열 카드) */
+const LS_CH_VIEW_KEY = 'wal_ch_view_v1';
+let chViewMode = 'sheet';
+try { const v = localStorage.getItem(LS_CH_VIEW_KEY); if (v === 'card' || v === 'sheet') chViewMode = v; } catch (e) {}
+function chListClass() { return 'ch-list ' + (chViewMode === 'card' ? 'ch-2col' : 'ch-sheet'); }
+function setChViewMode(mode) {
+  chViewMode = (mode === 'card') ? 'card' : 'sheet';
+  try { localStorage.setItem(LS_CH_VIEW_KEY, chViewMode); } catch (e) {}
+  const sy = window.scrollY;
+  render();
+  window.scrollTo(0, sy);
+}
+function chViewToggleHtml() {
+  return `<div class="ch-view-toggle" title="${esc(T('채널 목록 보기 방식', 'Channel list layout'))}">`
+    + `<button type="button" class="${chViewMode === 'sheet' ? 'on' : ''}" data-ch-view="sheet">${esc(T('1열 리스트', '1-Column'))}</button>`
+    + `<button type="button" class="${chViewMode === 'card' ? 'on' : ''}" data-ch-view="card">${esc(T('2열 카드', '2-Column'))}</button>`
+    + `</div>`;
+}
 /* 토글을 누르면 화면을 다시 그려서 문장이 통째로 바뀌게 한다 (한영 짬뽕 방지) */
 window.addEventListener('wal-lang-change', function () {
   try { render(); } catch (e) {}
@@ -3548,49 +3685,63 @@ function renderWorkspace(root) {
       </div>
     `;
   } else if (currentTab === 'inout') {
-    const inRows = (proj.inputs || []).map((ch, idx) => `
-      <tr style="background:${idx%2?'var(--surface-2)':'transparent'}">
-        <td style="font-family:var(--mono);font-weight:800;color:var(--accent);padding:6px 5px;border-bottom:1px solid var(--border);white-space:nowrap">${esc(ch.ch)}</td>
-        <td style="font-weight:700;padding:6px 5px;border-bottom:1px solid var(--border);word-break:keep-all">${esc(ch.name || '-')}</td>
-        <td style="padding:6px 5px;border-bottom:1px solid var(--border);font-size:11px;color:var(--text-muted);word-break:keep-all">${esc(ch.mic || ch.gear || '-')}</td>
-        <td style="padding:6px 5px;border-bottom:1px solid var(--border);font-size:11px;color:var(--text-muted);word-break:keep-all">${esc(ch.loc || ch.patch || '-')}${ch.note ? ' · ' + esc(ch.note) : ''}</td>
+    const ioIn = (field, chNo, val, extra) => `<input class="io-in ${field === 'name' ? 'name' : ''} ${extra || ''}" data-io-kind="input" data-io-ch="${esc(chNo)}" data-io-field="${field}" value="${esc(val == null ? '' : val)}" placeholder="${field === 'name' ? esc(T('소스명', 'Source')) : ''}" />`;
+    const ioOut = (field, chNo, val, extra) => `<input class="io-in ${field === 'name' ? 'name' : ''} ${extra || ''}" data-io-kind="output" data-io-ch="${esc(chNo)}" data-io-field="${field}" value="${esc(val == null ? '' : val)}" placeholder="${field === 'name' ? esc(T('출력명', 'Output')) : ''}" />`;
+    const inRows = (proj.inputs || []).map(ch => `
+      <tr>
+        <td class="io-ch">CH ${esc(ch.ch)}</td>
+        <td>${ioIn('name', ch.ch, ch.name)}</td>
+        <td>${ioIn('mic', ch.ch, ch.mic || ch.gear || '', 'dim')}</td>
+        <td>${standSelectHtml(ch, { attr: `data-stand-io="${esc(ch.ch)}"` })}</td>
+        <td>${ioIn('loc', ch.ch, ch.loc || ch.patch || '', 'dim')}</td>
+        <td>${ioIn('note', ch.ch, ch.note || '', 'dim')}</td>
       </tr>
     `).join('');
-    const outRows = (proj.outputs || []).map((ch, idx) => `
-      <tr style="background:${idx%2?'var(--surface-2)':'transparent'}">
-        <td style="font-family:var(--mono);font-weight:800;color:var(--accent);padding:6px 5px;border-bottom:1px solid var(--border);white-space:nowrap">${esc(ch.ch)}</td>
-        <td style="font-weight:700;padding:6px 5px;border-bottom:1px solid var(--border);word-break:keep-all">${esc(ch.name || '-')}</td>
-        <td style="padding:6px 5px;border-bottom:1px solid var(--border);font-size:11px;color:var(--text-muted);word-break:keep-all">${esc(ch.gear || '-')}</td>
-        <td style="padding:6px 5px;border-bottom:1px solid var(--border);font-size:11px;color:var(--text-muted);word-break:keep-all">${esc(ch.loc || ch.patch || '-')}${ch.note ? ' · ' + esc(ch.note) : ''}</td>
+    const outRows = (proj.outputs || []).map(ch => `
+      <tr>
+        <td class="io-ch out">OUT ${esc(ch.ch)}</td>
+        <td>${ioOut('name', ch.ch, ch.name)}</td>
+        <td>${ioOut('gear', ch.ch, ch.gear || '', 'dim')}</td>
+        <td>${ioOut('loc', ch.ch, ch.loc || ch.patch || '', 'dim')}</td>
+        <td>${ioOut('note', ch.ch, ch.note || '', 'dim')}</td>
       </tr>
     `).join('');
     bodyHtml = `
       <div class="section-bar">
         <div class="section-title">📄 인아웃 시트 (IN ${proj.inputs.length} · OUT ${proj.outputs.length})</div>
-        <button class="btn sm" id="copyInOutSheetBtn" type="button">📋 시트 복사</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn sm" id="copyInOutSheetBtn" type="button">📋 시트 복사</button>
+        </div>
       </div>
+      <div style="font-size:11.5px;color:var(--text-muted);margin:-2px 0 8px">${esc(T('표 안의 칸을 바로 눌러 고칠 수 있어요 — 고치면 배치도·장비 목록에 바로 반영되고, 되돌리기(Undo)도 돼요.', 'Tap any cell to edit it — changes apply to the stage plot and gear list right away, and can be undone.'))}</div>
+      ${standBarHtml(proj)}
       <div class="card" style="padding:10px;margin-bottom:12px;overflow-x:auto">
         <div style="font-size:12.5px;font-weight:800;color:var(--accent);margin-bottom:6px">🎤 INPUT PATCH (${proj.inputs.length} ch)</div>
-        <table style="width:100%;border-collapse:collapse;font-size:12px;text-align:left">
+        <table class="io-table">
           <thead>
-            <tr style="border-bottom:2px solid var(--border);color:var(--text-muted);font-size:11px">
-              <th style="padding:5px">CH</th><th style="padding:5px">소스(명칭)</th><th style="padding:5px">마이크/장비</th><th style="padding:5px">위치·비고</th>
+            <tr>
+              <th>CH</th><th>${esc(T('소스(명칭)', 'Source'))}</th><th>${esc(T('마이크/장비', 'Mic / Gear'))}</th><th>${esc(T('스탠드', 'Stand'))}</th><th>${esc(T('위치', 'Position'))}</th><th>${esc(T('메모', 'Note'))}</th>
             </tr>
           </thead>
-          <tbody>${inRows || '<tr><td colspan="4" style="padding:10px;color:var(--text-muted);text-align:center">등록된 INPUT이 없어요.</td></tr>'}</tbody>
+          <tbody>${inRows || `<tr><td colspan="6" class="io-empty">${esc(T('등록된 INPUT이 없어요.', 'No inputs yet.'))}</td></tr>`}</tbody>
         </table>
       </div>
       <div class="card" style="padding:10px;overflow-x:auto">
         <div style="font-size:12.5px;font-weight:800;color:var(--accent);margin-bottom:6px">🔊 OUTPUT PATCH (${proj.outputs.length} ch)</div>
-        <table style="width:100%;border-collapse:collapse;font-size:12px;text-align:left">
+        <table class="io-table">
           <thead>
-            <tr style="border-bottom:2px solid var(--border);color:var(--text-muted);font-size:11px">
-              <th style="padding:5px">CH</th><th style="padding:5px">출력(명칭)</th><th style="padding:5px">스피커/IEM</th><th style="padding:5px">위치·비고</th>
+            <tr>
+              <th>CH</th><th>${esc(T('출력(명칭)', 'Output'))}</th><th>${esc(T('스피커/IEM', 'Speaker / IEM'))}</th><th>${esc(T('위치', 'Position'))}</th><th>${esc(T('메모', 'Note'))}</th>
             </tr>
           </thead>
-          <tbody>${outRows || '<tr><td colspan="4" style="padding:10px;color:var(--text-muted);text-align:center">등록된 OUTPUT이 없어요.</td></tr>'}</tbody>
+          <tbody>${outRows || `<tr><td colspan="5" class="io-empty">${esc(T('등록된 OUTPUT이 없어요.', 'No outputs yet.'))}</td></tr>`}</tbody>
         </table>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+          <button class="btn sm" id="addInBtnSheet" type="button">+ ${esc(T('INPUT 추가', 'Add INPUT'))}</button>
+          <button class="btn sm" id="addOutBtnSheet" type="button">+ ${esc(T('OUTPUT 추가', 'Add OUTPUT'))}</button>
+        </div>
       </div>
+      ${standBarHtml(proj)}
     `;
   } else if (currentTab === 'inputs') {
     selectedInIdxs = new Set([...selectedInIdxs].filter(i => i >= 0 && i < proj.inputs.length));
@@ -3600,11 +3751,13 @@ function renderWorkspace(root) {
     bodyHtml = `
       <div class="section-bar">
         <div class="section-title">INPUT 패치 (${proj.inputs.length} ch)</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          ${chViewToggleHtml()}
           <button class="btn sm" id="voiceEditInBtn" type="button" title="말하거나 글자로 채널을 한번에 수정합니다">🎙️ 음성, 텍스트로 수정하기</button>
           <button class="btn sm primary" id="addInBtn" type="button">+ 채널 추가</button>
         </div>
       </div>
+      ${standBarHtml(proj)}
       ${inSelArr.length > 0 ? `
         <div class="group-bar">
           <span><strong>${inSelArr.length}개</strong> 선택됨</span>
@@ -3615,7 +3768,8 @@ function renderWorkspace(root) {
           </div>
         </div>
       ` : `<div style="font-size:11.5px;color:var(--text-muted);margin:-4px 0 8px">패치 행을 여러 개 탭해 선택하면 한꺼번에 위·아래로 이동할 수 있어요</div>`}
-      <div class="ch-list">
+      ${chViewMode === 'sheet' ? `<div class="sheet-head"><span class="sheet-h-ch">CH</span><span>${esc(T('소스 · 장비 · 위치 · 스탠드', 'Source · Gear · Position · Stand'))}</span></div>` : ''}
+      <div class="${chListClass()}">
         ${proj.inputs.map((ch, idx) => {
           const isSel = selectedInIdxs.has(idx);
           const upDis = isSel ? !inCanUp : idx === 0;
@@ -3631,6 +3785,7 @@ function renderWorkspace(root) {
                 <span class="ch-name">${esc(ch.name)}</span>
                 ${ch.wireless ? '<span class="pill rf">RF</span>' : ''}
                 ${ch.p48 ? '<span class="pill p48">48V</span>' : ''}
+                ${standSelectHtml(ch, { attr: `data-stand-in="${idx}"` })}
               </div>
               <div class="ch-meta" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
                 <span>${esc(ch.mic || ch.gear || '-')}</span>
@@ -3657,7 +3812,8 @@ function renderWorkspace(root) {
     bodyHtml = `
       <div class="section-bar">
         <div class="section-title">OUTPUT / 모니터 (${proj.outputs.length} ch)</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          ${chViewToggleHtml()}
           <button class="btn sm" id="voiceEditOutBtn" type="button" title="말하거나 글자로 출력 채널을 한번에 수정합니다">🎙️ 음성, 텍스트로 수정하기</button>
           <button class="btn sm primary" id="addOutBtn" type="button">+ 출력 추가</button>
         </div>
@@ -3672,7 +3828,8 @@ function renderWorkspace(root) {
           </div>
         </div>
       ` : `<div style="font-size:11.5px;color:var(--text-muted);margin:-4px 0 8px">패치 행을 여러 개 탭해 선택하면 한꺼번에 위·아래로 이동할 수 있어요</div>`}
-      <div class="ch-list">
+      ${chViewMode === 'sheet' ? `<div class="sheet-head"><span class="sheet-h-ch">OUT</span><span>${esc(T('출력 · 스피커 · 위치', 'Output · Speaker · Position'))}</span></div>` : ''}
+      <div class="${chListClass()}">
         ${proj.outputs.map((ch, idx) => {
           const isSel = selectedOutIdxs.has(idx);
           const upDis = isSel ? !outCanUp : idx === 0;
@@ -3851,6 +4008,63 @@ function renderWorkspace(root) {
   }));
   document.getElementById('addInBtn')?.addEventListener('click', () => openChannelModal(proj, 'input', null));
   document.getElementById('addOutBtn')?.addEventListener('click', () => openChannelModal(proj, 'output', null));
+  document.getElementById('addInBtnSheet')?.addEventListener('click', () => openChannelModal(proj, 'input', null));
+  document.getElementById('addOutBtnSheet')?.addEventListener('click', () => openChannelModal(proj, 'output', null));
+  root.querySelectorAll('[data-ch-view]').forEach(b => b.onclick = () => setChViewMode(b.dataset.chView));
+
+  /* 스탠드 지정 (INPUT 탭 · 인아웃 시트) */
+  const applyStand = (kind, chNo, value, el) => {
+    const list = kind === 'input' ? proj.inputs : proj.outputs;
+    const ch = list.find(x => String(x.ch) === String(chNo));
+    if (!ch) return;
+    pushHistory();
+    ch.stand = value;
+    if (el) el.classList.remove('is-auto');
+    try { syncPlotNodesFromPatch(proj, false); } catch (e) {}
+    saveState();
+    refreshStandBars(proj);
+    toast(T('스탠드를 ' + standLabel(value) + '로 지정했어요', 'Stand set to ' + standLabel(value)));
+  };
+  root.querySelectorAll('[data-stand-in]').forEach(sel => {
+    sel.onclick = (e) => e.stopPropagation();
+    sel.onchange = () => {
+      const ch = proj.inputs[Number(sel.dataset.standIn)];
+      if (ch) applyStand('input', ch.ch, sel.value, sel);
+    };
+  });
+  root.querySelectorAll('[data-stand-io]').forEach(sel => {
+    sel.onclick = (e) => e.stopPropagation();
+    sel.onchange = () => applyStand('input', sel.dataset.standIo, sel.value, sel);
+  });
+
+  /* 인아웃 시트 인라인 편집 — 고치면 바로 저장 + 배치도 반영 + Undo 가능 */
+  const ioCommit = (el) => {
+    const kind = el.dataset.ioKind;
+    const field = el.dataset.ioField;
+    const list = kind === 'input' ? proj.inputs : proj.outputs;
+    const target = list.find(x => String(x.ch) === String(el.dataset.ioCh));
+    if (!target) return;
+    const val = String(el.value || '').trim();
+    const cur = field === 'mic' ? String(target.mic || target.gear || '')
+      : field === 'loc' ? String(target.loc || target.patch || '')
+        : String(target[field] || '');
+    if (cur === val) return;
+    pushHistory();
+    if (field === 'mic') { target.mic = val; target.gear = val; }
+    else if (field === 'loc') { target.loc = val; if ('patch' in target) target.patch = val; }
+    else target[field] = val;
+    try { syncPlotNodesFromPatch(proj, false); } catch (e) {}
+    saveState();
+    el.classList.add('saved');
+    setTimeout(() => el.classList.remove('saved'), 700);
+    refreshStandBars(proj);
+  };
+  root.querySelectorAll('[data-io-field]').forEach(el => {
+    el.addEventListener('change', () => ioCommit(el));
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); el.blur(); }
+    });
+  });
   document.getElementById('voiceEditInBtn')?.addEventListener('click', () => openVoiceEditModal('input', proj));
   document.getElementById('voiceEditOutBtn')?.addEventListener('click', () => openVoiceEditModal('output', proj));
   root.querySelectorAll('[data-copy-txt]').forEach(b => b.onclick = (e) => {
@@ -3858,10 +4072,13 @@ function renderWorkspace(root) {
     copyTextValue(b.dataset.copyTxt);
   });
   document.getElementById('copyInOutSheetBtn')?.addEventListener('click', () => {
+    const c = standCounts(proj);
+    const standTxt = STAND_DEFS.filter(d => d.key !== 'none' && c[d.key] > 0).map(d => `${T(d.ko, d.en)} ${c[d.key]}`).join(' · ');
     const lines = [`[${proj.title || '사운드 디자인'}] IN/OUT PATCH SHEET`, '', '--- INPUT ---'];
-    (proj.inputs || []).forEach(c => lines.push(`CH ${c.ch}\t${c.name}\t${c.mic||c.gear||'-'}\t${c.loc||c.patch||'-'}`));
+    (proj.inputs || []).forEach(c2 => lines.push(`CH ${c2.ch}\t${c2.name}\t${c2.mic||c2.gear||'-'}\t${T('스탠드', 'Stand')}: ${standLabel(standOf(c2))}\t${c2.loc||c2.patch||'-'}\t${c2.note||''}`));
+    lines.push(`\t\t\t${T('스탠드 합계', 'Stand total')}: ${standTxt || '-'} · ${T('총 스탠드', 'Stands total')} ${c.total}${T('개', '')}`);
     lines.push('', '--- OUTPUT ---');
-    (proj.outputs || []).forEach(c => lines.push(`OUT ${c.ch}\t${c.name}\t${c.gear||'-'}\t${c.loc||c.patch||'-'}`));
+    (proj.outputs || []).forEach(c2 => lines.push(`OUT ${c2.ch}\t${c2.name}\t${c2.gear||'-'}\t${c2.loc||c2.patch||'-'}\t${c2.note||''}`));
     copyTextValue(lines.join('\n'));
   });
   function moveChannelGroup(list, selSet, dir) {
@@ -3887,7 +4104,7 @@ function renderWorkspace(root) {
     return true;
   }
   root.querySelectorAll('[data-sel-in]').forEach(el => el.onclick = (e) => {
-    if (e.target.closest('button')) return;
+    if (e.target.closest('button,select,input,label,option,textarea')) return;
     const idx = Number(el.dataset.selIn);
     if (selectedInIdxs.has(idx)) selectedInIdxs.delete(idx);
     else selectedInIdxs.add(idx);
@@ -3896,7 +4113,7 @@ function renderWorkspace(root) {
     window.scrollTo(0, sy);
   });
   root.querySelectorAll('[data-sel-out]').forEach(el => el.onclick = (e) => {
-    if (e.target.closest('button')) return;
+    if (e.target.closest('button,select,input,label,option,textarea')) return;
     const idx = Number(el.dataset.selOut);
     if (selectedOutIdxs.has(idx)) selectedOutIdxs.delete(idx);
     else selectedOutIdxs.add(idx);
@@ -5361,13 +5578,15 @@ function gearChipList(cat) {
   return out;
 }
 
-/* attr 는 'data-ob' 또는 'data-gqa' — 버튼에 brand/model 을 실어 준다 */
+/* attr 는 'data-ob' 또는 'data-gqa' — 버튼에 brand/model 을 실어 준다
+   같은 브랜드 태그끼리 소제목(문단)으로 묶고, 브랜드가 비어 있는 공유 태그는
+   모델명에서 브랜드를 추정해 자연스럽게 분류한다. */
 function gearChipHtml(cat, attr) {
   const list = gearChipList(cat);
   if (!list.length) {
     return '<div class="model-empty">이 카테고리에 미리 준비된 모델 태그가 없어요.<br>아래에 브랜드 · 모델을 직접 입력해 추가해 주세요.</div>';
   }
-  return list.map(t => {
+  const chipHtml = (t) => {
     const n = (inventory || []).filter(x => String(x.name || '').trim().toLowerCase() === String(t.model || '').trim().toLowerCase() && String(x.brand || '').trim().toLowerCase() === String(t.brand || '').trim().toLowerCase())
       .reduce((sum, x) => sum + Math.max(1, Number(x.qty) || 1), 0);
     const mine = t.src === 'local';
@@ -5376,12 +5595,33 @@ function gearChipHtml(cat, attr) {
     return `<button type="button" ${attr}-brand="${esc(t.brand)}" ${attr}-model="${esc(t.model)}" class="${cls}"`
       + ` title="${mine ? T('내가 추가한 태그 · ', 'My tag · ') : (shared ? T('다른 사용자들도 쓰는 태그 · ', 'Used by other users · ') : '')}${esc(t.brand)} ${esc(t.model)}">`
       + (mine ? '<span style="font-size:11px">⭐</span>' : '')
-      + (t.brand ? `<b style="font-weight:700;opacity:.72;font-size:11px">${esc(t.brand)}</b> ` : '')
       + esc(t.model)
       + (shared && t.count > 1 ? `<span style="font-size:10px;font-weight:800;opacity:.65">${t.count > 99 ? '99+' : t.count}명</span>` : '')
       + (n ? `<span style="font-size:10.5px;font-weight:800">✓${n}</span>` : '')
       + '</button>';
-  }).join('');
+  };
+  /* 브랜드별 묶음 */
+  const groups = new Map();
+  list.forEach(t => {
+    let b = String(t.brand || '').trim();
+    if (!b) b = String(inferBrandFromModel(t.model) || '').trim();
+    const key = b ? b.toLowerCase() : '__none';
+    if (!groups.has(key)) groups.set(key, { brand: b, items: [], firstSeen: groups.size });
+    const g = groups.get(key);
+    g.items.push({ ...t, brand: b });
+  });
+  const arr = [...groups.values()].sort((a, b) => {
+    if (!a.brand) return 1;
+    if (!b.brand) return -1;
+    if (b.items.length !== a.items.length) return b.items.length - a.items.length;
+    return String(a.brand).localeCompare(String(b.brand), 'en');
+  });
+  return arr.map(g => `
+    <div class="chip-brand-group">
+      <div class="chip-brand-head">${esc(g.brand || T('브랜드 미지정', 'No brand'))}<span class="chip-brand-count">${g.items.length}</span>${g.brand ? '' : `<span class="chip-brand-sub">${esc(T('이름만 등록된 태그', 'Name-only tags'))}</span>`}</div>
+      <div class="chip-brand-body">${g.items.map(chipHtml).join('')}</div>
+    </div>
+  `).join('');
 }
 
 /* 공유 태그를 받아오면 열려 있는 칩 목록만 다시 그린다 (입력 중인 값은 건드리지 않음) */
@@ -5448,7 +5688,7 @@ function onboardingGearQuickAddHtml() {
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:2px">${cats}</div>
       <div class="cat-model-split"><span class="cat-model-label">표준 모델 태그 · 터치해서 추가 <span class="cat-model-note">(직접 추가한 장비는 공유 DB에 쌓여 다른 사용자들도 선택할 수 있습니다)</span></span></div>
-      <div id="obGearChipWrap" style="display:flex;gap:6px;flex-wrap:wrap;max-height:190px;overflow:auto;padding:2px 0">${chips}</div>
+      <div id="obGearChipWrap" style="display:block;max-height:230px;overflow:auto;padding:2px 0">${chips}</div>
       <div class="row2" style="margin-top:10px">
         <div class="field"><label>브랜드</label><input id="obGqaBrand" placeholder="예: Shure" /></div>
         <div class="field"><label>모델 / 장비명</label><input id="obGqaName" placeholder="예: Beta 58A" /></div>
@@ -5513,7 +5753,7 @@ function openGearQuickAdd() {
     + '</div>'
     + '<div id="gqaCats" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:2px"></div>'
     + '<div class="cat-model-split"><span class="cat-model-label">표준 모델 태그 · 터치해서 추가 <span class="cat-model-note">(직접 추가한 장비는 공유 DB에 쌓여 다른 사용자들도 선택할 수 있습니다)</span></span></div>'
-    + '<div id="gqaChips" style="display:flex;gap:6px;flex-wrap:wrap;max-height:34vh;overflow:auto;padding:2px 0"></div>'
+    + '<div id="gqaChips" style="display:block;max-height:38vh;overflow:auto;padding:2px 0"></div>'
     + '<div style="border-top:1px dashed var(--border);margin-top:12px;padding-top:10px">'
     + '<div class="row2">'
     + '<div class="field"><label>브랜드</label><input id="gqaBrand" placeholder="예: Shure" /></div>'
@@ -6259,6 +6499,16 @@ function openChannelModal(proj, kind, existing) {
         </div>
       </div>
     </div>
+    ${isEdit ? '' : `
+    <div class="field">
+      <label>수량 일괄 추가</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        ${[1, 2, 4, 6, 8].map(n => `<button type="button" class="btn sm" data-cm-qty="${n}" style="min-width:38px;justify-content:center">${n}</button>`).join('')}
+        <input id="cmQty" type="number" min="1" max="64" value="1" style="width:66px;text-align:center" />
+        <span style="font-size:11.5px;color:var(--text-muted)">개</span>
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:5px;line-height:1.5">수량을 2개 이상으로 하면 이름 뒤에 번호가 붙어요. (예: 웨지 × 4 → 웨지 1 · 웨지 2 · 웨지 3 · 웨지 4)<br>CH 번호는 입력한 번호부터 1씩 이어서 붙고, 기존 채널은 겹치지 않게 뒤로 밀려요.</div>
+    </div>`}
     <div class="field">
       <label>브랜드 선택 (모델명 입력 시 자동 인식 · 직접 입력 가능)</label>
       <select id="cmBrandSel">
@@ -6277,6 +6527,14 @@ function openChannelModal(proj, kind, existing) {
       </div>
       <div id="cmInvPicker" style="display:none;margin-top:6px;max-height:150px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);padding:6px"></div>
     </div>
+    ${kind === 'input' ? `
+    <div class="field">
+      <label>스탠드</label>
+      <div style="display:flex;gap:6px;align-items:center">
+        ${standSelectHtml(existing || { name: '', mic: '', wireless: false }, 'id="cmStand"')}
+        <span id="cmStandHint" style="font-size:11px;color:var(--text-muted)">이름·장비에 맞춰 자동으로 골라 둡니다</span>
+      </div>
+    </div>` : ''}
     <div class="row2">
       <div class="field"><label>위치</label><input id="cmLoc" value="${esc(rawExistingLoc)}" /></div>
       <div class="field"><label>메모</label><input id="cmNote" value="${esc(existing?.note || '')}" /></div>
@@ -6332,50 +6590,112 @@ function openChannelModal(proj, kind, existing) {
   };
   document.getElementById('cmCopyGearBtn').onclick = () => copyTextValue(gInput.value);
   document.getElementById('cmCancel').onclick = closeModal;
+  /* 수량 일괄 추가 */
+  const qtyInput = document.getElementById('cmQty');
+  document.querySelectorAll('[data-cm-qty]').forEach(b => {
+    if (String(b.dataset.cmQty) === '1') b.classList.add('primary');
+    b.onclick = () => {
+      qtyInput.value = b.dataset.cmQty;
+      document.querySelectorAll('[data-cm-qty]').forEach(x => x.classList.toggle('primary', x === b));
+    };
+  });
+  if (qtyInput) qtyInput.oninput = () => {
+    document.querySelectorAll('[data-cm-qty]').forEach(x => x.classList.toggle('primary', x.dataset.cmQty === String(qtyInput.value)));
+  };
+  /* 스탠드 — 사용자가 직접 고르기 전까지는 이름·장비로 자동 추정 */
+  const standSelEl = document.getElementById('cmStand');
+  let standTouched = false;
+  if (standSelEl) {
+    standSelEl.onchange = () => { standTouched = true; standSelEl.classList.remove('is-auto'); };
+    const syncStand = () => {
+      if (standTouched) return;
+      standSelEl.value = inferStandForChannel({ name: document.getElementById('cmName').value, mic: document.getElementById('cmGear').value, wireless: !!existing?.wireless });
+    };
+    document.getElementById('cmName').addEventListener('input', syncStand);
+    document.getElementById('cmGear').addEventListener('input', syncStand);
+  }
   document.getElementById('cmSave').onclick = () => {
     let chVal = document.getElementById('cmCh').value.trim() || String(nextCh);
-    const nameVal = document.getElementById('cmName').value.trim() || 'Channel';
+    const baseName = document.getElementById('cmName').value.trim() || 'Channel';
     const brandVal = bSel.value === '__custom__' ? bCust.value.trim() : bSel.value;
     const rawGear = document.getElementById('cmGear').value.trim() || '-';
     const gearVal = brandVal && !rawGear.toLowerCase().includes(brandVal.toLowerCase()) ? `${brandVal} ${rawGear}` : rawGear;
     const locVal = document.getElementById('cmLoc').value.trim() || '-';
     const noteVal = document.getElementById('cmNote').value.trim();
-    const obj = kind === 'input'
-      ? { ch: chVal, name: nameVal, mic: gearVal, loc: locVal, p48: !!existing?.p48, wireless: !!existing?.wireless, note: noteVal }
-      : { ch: chVal, name: nameVal, gear: gearVal, loc: locVal, iem: !!existing?.iem, note: noteVal };
-    const chChanged = isEdit && String(existing?.ch) !== String(chVal);
-    if (isEdit && !chChanged) {
-      Object.assign(existing, obj);
-    } else {
-      if (isEdit) {
+    const standVal = (standTouched && standSelEl) ? standSelEl.value : '';
+    const makeObj = (chNo, nm) => {
+      const o = kind === 'input'
+        ? { ch: chNo, name: nm, mic: gearVal, loc: locVal, p48: !!existing?.p48, wireless: !!existing?.wireless, note: noteVal }
+        : { ch: chNo, name: nm, gear: gearVal, loc: locVal, iem: !!existing?.iem, note: noteVal };
+      if (kind === 'input') {
+        if (standVal) o.stand = standVal;
+        else if (existing && existing.stand) o.stand = existing.stand;
+      }
+      return o;
+    };
+    const qty = isEdit ? 1 : Math.max(1, Math.min(64, parseInt(qtyInput?.value, 10) || 1));
+    const label = kind === 'input' ? 'CH' : 'OUT';
+
+    if (isEdit) {
+      const obj = makeObj(chVal, baseName);
+      const chChanged = String(existing?.ch) !== String(chVal);
+      if (!chChanged) {
+        Object.assign(existing, obj);
+      } else {
         const oldIdx = list.indexOf(existing);
         if (oldIdx >= 0) list.splice(oldIdx, 1);
-      }
-      const dupIdx = list.findIndex(x => String(x.ch) === String(chVal));
-      if (dupIdx >= 0) {
-        list.splice(dupIdx, 0, obj);
-        for (let k = dupIdx + 1; k < list.length; k++) {
-          const prevNum = Number(list[k - 1].ch);
-          const curNum = Number(list[k].ch);
-          if (String(list[k].ch) === String(list[k - 1].ch) || (Number.isFinite(prevNum) && Number.isFinite(curNum) && curNum <= prevNum)) {
-            list[k].ch = Number.isFinite(prevNum) ? String(prevNum + 1) : `${list[k].ch}_2`;
+        const dupIdx = list.findIndex(x => String(x.ch) === String(chVal));
+        if (dupIdx >= 0) {
+          list.splice(dupIdx, 0, obj);
+          for (let k = dupIdx + 1; k < list.length; k++) {
+            const prevNum = Number(list[k - 1].ch);
+            const curNum = Number(list[k].ch);
+            if (String(list[k].ch) === String(list[k - 1].ch) || (Number.isFinite(prevNum) && Number.isFinite(curNum) && curNum <= prevNum)) {
+              list[k].ch = Number.isFinite(prevNum) ? String(prevNum + 1) : `${list[k].ch}_2`;
+            }
+          }
+          toast(`${label} ${chVal} 위치로 이동하고 기존 채널을 뒤로 밀었어요.`);
+        } else {
+          const chNum = Number(chVal);
+          if (Number.isFinite(chNum) && chNum > 0) {
+            const insertAt = list.findIndex(x => Number.isFinite(Number(x.ch)) && Number(x.ch) > chNum);
+            if (insertAt >= 0) list.splice(insertAt, 0, obj);
+            else list.push(obj);
+          } else {
+            list.push(obj);
           }
         }
-        toast(`${kind === 'input' ? 'CH' : 'OUT'} ${chVal} 위치${isEdit ? '로 이동' : '에 추가'}하고 기존 채널을 뒤로 밀었어요.`);
-      } else {
-        const chNum = Number(chVal);
-        if (Number.isFinite(chNum) && chNum > 0) {
-          const insertAt = list.findIndex(x => Number.isFinite(Number(x.ch)) && Number(x.ch) > chNum);
-          if (insertAt >= 0) list.splice(insertAt, 0, obj);
-          else list.push(obj);
-        } else {
-          list.push(obj);
-        }
+      }
+      const sy0 = window.scrollY;
+      saveState(); closeModal(); render();
+      window.scrollTo(0, sy0);
+      return;
+    }
+
+    /* ===== 추가: 수량만큼 한 번에 ===== */
+    const maxChNum = list.reduce((m, x) => Math.max(m, Number(x.ch) || 0), 0);
+    let startNum = Number(chVal);
+    if (!Number.isFinite(startNum) || startNum <= 0) startNum = maxChNum + 1;
+    const block = [];
+    for (let i = 0; i < qty; i++) {
+      block.push(makeObj(String(startNum + i), qty > 1 ? `${baseName} ${i + 1}` : baseName));
+    }
+    let insAt = list.findIndex(x => Number.isFinite(Number(x.ch)) && Number(x.ch) >= startNum);
+    if (insAt < 0) insAt = list.length;
+    list.splice(insAt, 0, ...block);
+    for (let k = insAt + block.length; k < list.length; k++) {
+      const prevNum = Number(list[k - 1].ch);
+      const curNum = Number(list[k].ch);
+      if (String(list[k].ch) === String(list[k - 1].ch) || (Number.isFinite(prevNum) && Number.isFinite(curNum) && curNum <= prevNum)) {
+        list[k].ch = Number.isFinite(prevNum) ? String(prevNum + 1) : `${list[k].ch}_2`;
       }
     }
     const sy = window.scrollY;
     saveState(); closeModal(); render();
     window.scrollTo(0, sy);
+    toast(qty > 1
+      ? T(`${label} ${qty}개를 한 번에 추가했어요 (${baseName} 1 ~ ${baseName} ${qty})`, `Added ${qty} ${label === 'CH' ? 'input' : 'output'} channels at once (${baseName} 1 – ${baseName} ${qty})`)
+      : T(`${label} ${startNum} 에 ${baseName} 추가됐어요`, `Added ${baseName} at ${label} ${startNum}`));
   };
 }
 
@@ -6895,9 +7215,26 @@ function openStepDesignWizard(targetProjId) {
     ['buk', '북 / 모듬북', 'num'], ['choir', '합창단', 'num'],
     ['mtr', 'MTR', 'mtr'], ['mr', 'MR/노트북', 'num']
   ];
+  /* 악기 영문명 — 영문 모드에서 알파벳 순 정렬·표시에 쓴다 */
+  const INST_EN = {
+    drum: 'Acoustic Drums', percussion: 'Percussion', bass: 'Bass', egtr: 'Electric Guitar',
+    agtr: 'Acoustic Guitar', keys: 'Keyboard', piano: 'Grand Piano', sax: 'Saxophone',
+    trumpet: 'Trumpet', trombone: 'Trombone', mtr: 'MTR', mr: 'MR / Laptop',
+    violin: 'Violin', viola: 'Viola', cello: 'Cello', contrabass: 'Contrabass',
+    flute: 'Flute', oboe: 'Oboe', clarinet: 'Clarinet', bassoon: 'Bassoon', horn: 'Horn',
+    tuba: 'Tuba', timpani: 'Timpani', choir: 'Choir',
+    gayageum: 'Gayageum', geomungo: 'Geomungo', haegeum: 'Haegeum', daegeum: 'Daegeum',
+    sogeum: 'Sogeum', piri: 'Piri', taepyeongso: 'Taepyeongso', ajaeng: 'Ajaeng',
+    janggu: 'Janggu', buk: 'Buk / Drums'
+  };
+  const INST_EN_BY_KO = {};
+  Object.keys(ALL_INST).forEach(g => (ALL_INST[g] || []).forEach(([k, lbl]) => { if (INST_EN[k]) INST_EN_BY_KO[lbl] = INST_EN[k]; }));
+  ALL_COMBINED.forEach(([k, lbl]) => { if (INST_EN[k]) INST_EN_BY_KO[lbl] = INST_EN[k]; });
+  /* 한국어 모드는 가나다 순, 영문 모드는 알파벳 순 */
+  const instSortLabel = (ko) => walIsEn() ? (INST_EN_BY_KO[ko] || ko) : ko;
+
   const stepTitles = [
-    '1/5 · 공연 일반 현황',
-    '2/5 · 공연 장르 선택',
+    '1/5 · 공연 일반 현황', '2/5 · 공연 장르 선택',
     '3/5 · 사용하는 악기 선택',
     '4/5 · 사용하는 채널 수',
     '5/5 · 아웃풋 종류 선택'
@@ -6940,7 +7277,7 @@ function openStepDesignWizard(targetProjId) {
     if (st.mtr) list.push([`MTR`, st.mtr]);
     if (st.mr) list.push(['MR/노트북', typeof st.mr === 'number' ? st.mr : 2]);
     (st.customInstText || '').split(',').map(s => s.trim()).filter(Boolean).forEach(ci => list.push([ci, 1]));
-    return list;
+    return list.sort((a, b) => String(instSortLabel(a[0])).localeCompare(String(instSortLabel(b[0])), walIsEn() ? 'en' : 'ko'));
   };
   const calcInstChannels = () => getSelectedInstSummary().reduce((s, x) => s + x[1], 0);
   const renderWiz = () => {
@@ -6948,9 +7285,11 @@ function openStepDesignWizard(targetProjId) {
     const savedGridScroll = prevGrid ? prevGrid.scrollTop : 0;
     const prevModal = document.querySelector('.modal');
     const savedModalScroll = prevModal ? prevModal.scrollTop : 0;
-    const instItems = (st.genre === 'fusion' || st.genre === 'custom')
+    const baseInstItems = (st.genre === 'fusion' || st.genre === 'custom')
       ? ALL_COMBINED
       : (ALL_INST[st.genre] || ALL_COMBINED);
+    const instItems = baseInstItems.map(([k, lbl, tp]) => ({ k, ko: lbl, en: INST_EN[k] || lbl, tp }))
+      .sort((a, b) => (walIsEn() ? a.en.localeCompare(b.en, 'en') : a.ko.localeCompare(b.ko, 'ko')));
     let body = '';
     if (st.step === 1) {
       const dt = splitDateTime(st.date);
@@ -6985,7 +7324,8 @@ function openStepDesignWizard(targetProjId) {
       body = `
         <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px"><b>${esc(st.genreLabel)}</b> 맞춤 악기 목록이에요. 악기를 눌러 선택/해제하고 - / + 로 채널 수를 조절하세요.</div>
         <div id="wzInstGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:240px;overflow-y:auto;margin-bottom:10px">
-          ${instItems.map(([k, lbl, tp]) => {
+          ${instItems.map(it => {
+            const k = it.k, lbl = T(it.ko, it.en), tp = it.tp;
             const on = (st[k] || 0) > 0;
             const dispVal = on ? st[k] : (INST_DEFAULT_CH[k] || 1);
             return `
@@ -7018,7 +7358,7 @@ function openStepDesignWizard(targetProjId) {
             <span style="font-size:12px;font-weight:700">총 합계 ${autoTotal}ch</span>
           </div>
           ${instSummary.length
-            ? `<div style="display:flex;flex-wrap:wrap;gap:5px;max-height:92px;overflow-y:auto">${instSummary.map(([nm, chs]) => `<span class="pill" style="background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:11.5px">${esc(nm)} (${chs}ch)</span>`).join('')}</div>`
+            ? `<div style="display:flex;flex-wrap:wrap;gap:5px;max-height:92px;overflow-y:auto">${instSummary.map(([nm, chs]) => `<span class="pill" style="background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:11.5px">${esc(T(nm, INST_EN_BY_KO[nm] || nm))} (${chs}ch)</span>`).join('')}</div>`
             : `<div style="font-size:12px;color:var(--text-muted)">선택된 악기가 없어요.</div>`}
         </div>
         <div style="font-size:12.5px;font-weight:700;margin-bottom:6px">전체 채널 규모 (프리셋 / 직접 선택)</div>
@@ -8958,6 +9298,16 @@ window.walPlotImportTest = {
     ['+ 아이콘', '+ Icon'],
     ['아이콘 비우기', 'Clear Icons'],
     ['+ 채널 추가', '+ Add Channel'],
+    ['수량 일괄 추가', 'Add Multiple at Once'],
+    ['스탠드 합계', 'Stand Total'],
+    ['대형 붐', 'Tall Boom'],
+    ['쇼트 붐', 'Short Boom'],
+    ['스트레이트', 'Straight'],
+    ['클립/홀더', 'Clip / Holder'],
+    ['없음/DI', 'None / DI'],
+    ['총 스탠드', 'Stands total'],
+    ['1열 리스트', '1-Column List'],
+    ['2열 카드', '2-Column Cards'],
     ['+ 출력 추가', '+ Add Output'],
     ['장비 추가', 'Add Gear'],
     ['장비 리스트', 'Gear List'],
