@@ -1263,14 +1263,14 @@ function walFeatureBody(feature) {
   if (feature === 'snapshot') {
     return '<div class="lic-panel">무대 배치도를 <b>여러 개의 스냅샷(최대 99개)</b>으로 나누어 저장하는 기능입니다.<br>'
       + '스테이지 구성이 바뀌는 공연에서 <b>1번 · 2번 · 3번…</b> 배치를 바로 전환해 쓸 수 있습니다.<br>'
-      + '<span style="color:var(--text-muted)">무료 오픈 기간(2026.12.31까지)과 PRO 정품 인증에서 모두 사용할 수 있습니다.</span></div>'
+      + '<span style="color:var(--text-muted)">베타 테스트 기간(2026.12.31까지)과 PRO 정품 인증에서 모두 사용할 수 있습니다.</span></div>'
       + '<div class="lic-panel" style="margin-top:8px;font-size:11.5px;color:var(--text-muted)">'
-      + '<b>EN</b> Save the stage plot as multiple snapshots (up to 99) and switch between stage layouts instantly. Available during the free open period (until Dec 31, 2026) and with a PRO license.</div>';
+      + '<b>EN</b> Save the stage plot as multiple snapshots (up to 99) and switch between stage layouts instantly. Available during the beta test period (until Dec 31, 2026) and with a PRO license.</div>';
   }
   if (feature === 'limit') {
     var n = walProjectCount();
     return '<div class="lic-panel"><b>지금 ' + n + '개 / 무료 사용 최대 ' + WAL_FREE_PROJECT_LIMIT + '개</b>의 공연이 만들어져 있습니다.<br>'
-      + '무료 오픈 기간(2026.12.31까지)이 끝나면 새 공연을 ' + WAL_FREE_PROJECT_LIMIT + '개까지 만들 수 있습니다. '
+      + '베타 테스트 기간(2026.12.31까지)이 끝나면 새 공연을 ' + WAL_FREE_PROJECT_LIMIT + '개까지 만들 수 있습니다. '
       + '기존 공연은 그대로 열어서 보고 고칠 수 있습니다.</div>'
       + '<ul class="lic-list">'
       + '<li><b>무제한 공연 프로젝트</b> — 공연마다 따로 저장·관리</li>'
@@ -1308,7 +1308,7 @@ function walFeatureBody(feature) {
       + '<div class="lic-mini">다른 키로 바꾸려면 아래에 새 키를 입력하세요. (기기를 옮길 때 같은 키를 다시 입력해도 됩니다.)</div>';
   }
   if (walTier() === 'open') {
-    return '<div class="lic-panel"><b>무료 오픈 · 향후 유료 전환 예정</b><br>'
+    return '<div class="lic-panel"><b>베타 테스트 기간 · 향후 유료 전환 예정</b><br>'
       + '<b>2026.12.31까지</b> 모든 기능을 무료로 사용하실 수 있습니다.<br>'
       + '소중한 피드백이 앱에 실제 반영될 경우, <b>향후 유료화 전환 시 선착순 10분께 정식 라이선스를 무료로</b> 드립니다.</div>'
       + '<ul class="lic-list">'
@@ -1316,11 +1316,11 @@ function walFeatureBody(feature) {
       + '<li>프로젝트 저장 · 다운로드·내보내기 · 무대 배치도 SNAPSHOT</li>'
       + '</ul>'
       + '<div class="lic-panel" style="margin-top:8px;font-size:11.5px;color:var(--text-muted)">'
-      + '<b>EN</b> Free Open · Paid Plan Coming Soon — everything is free until Dec 31, 2026. '
+      + '<b>EN</b> Beta Test Period · Paid Plan Coming Soon — everything is free until Dec 31, 2026. '
       + 'The first 10 contributors whose feedback makes it into the app will receive a <b>free full license when paid plans launch.</b></div>'
-      + '<div class="lic-mini">의견은 앱 아래 <b>피드백 · 제안하기</b>로 보내 주세요. 정식 라이선스 키가 이미 있으시면 아래에 입력해 두시면 무료 오픈 기간이 끝난 뒤에도 그대로 쓰실 수 있습니다.</div>';
+      + '<div class="lic-mini">의견은 앱 아래 <b>피드백 · 제안하기</b>로 보내 주세요. 정식 라이선스 키가 이미 있으시면 아래에 입력해 두시면 베타 테스트 기간이 끝난 뒤에도 그대로 쓰실 수 있습니다.</div>';
   }
-  return '<div class="lic-panel">지금은 정품 인증 전 상태입니다. 무료 오픈 기간이 끝나 정식 라이선스 키를 입력하면 모든 기능이 열립니다.</div>'
+  return '<div class="lic-panel">지금은 정품 인증 전 상태입니다. 베타 테스트 기간이 끝나 정식 라이선스 키를 입력하면 모든 기능이 열립니다.</div>'
     + '<ul class="lic-list">'
     + '<li>무제한 공연 프로젝트</li>'
     + '<li>테크니컬 라이더 파일 자동 분석</li>'
@@ -1347,7 +1347,7 @@ function walOpenProModal(feature) {
     + '</div>'
     + (openMode
       ? '<div class="lic-buy">'
-        + '<b>앞으로</b> — 무료 오픈은 <b>2026.12.31</b>에 종료되고, 그 뒤에는 정식 라이선스가 필요한 유료 버전으로 전환될 예정입니다. (기기 수·가격 등 자세한 안내는 전환 시점에 앱과 협회 공지로 다시 알려 드리겠습니다.)<br>'
+        + '<b>앞으로</b> — 베타 테스트 기간은 <b>2026.12.31</b>에 종료되고, 그 뒤에는 정식 라이선스가 필요한 유료 버전으로 전환될 예정입니다. (기기 수·가격 등 자세한 안내는 전환 시점에 앱과 협회 공지로 다시 알려 드리겠습니다.)<br>'
         + '<b>1개 키당 기기 2대까지</b> 등록됩니다. (PC 1대 + 폰 1대처럼 두 기기까지 사용 가능)'
         + (lic ? '<div class="lic-mini">현재 인증: ' + lic.key + '</div>' : '')
         + '</div>'
@@ -9264,6 +9264,7 @@ window.walPlotImportTest = {
     ['사운드시스템디자인 AI플래너', 'Sound System Design AI Planner'],
     ['설명서', 'Guide'],
     ['무료 오픈', 'Free Open'],
+    ['베타 테스트 기간', 'Beta Test Period'],
     ['베타 테스트 기간 12월 31일까지', 'Beta Test Period: Until Dec 31'],
     ['베타 테스트 기간 종료 · 정식 라이선스 필요', 'Beta test period ended · a license is required'],
     ['베타 테스트 기간 12월 31일까지 — 눌러서 자세히 보기', 'Beta Test Period until Dec 31 — tap for details'],
@@ -9644,6 +9645,7 @@ window.walPlotImportTest = {
     ['저장 · 다른 이름으로 저장 · 다운로드·내보내기(인쇄 포함)</b>는 PRO 라이선스에서 열립니다.', 'Save · Save As · Export (incl. print)</b> require a PRO license.'],
     ['무료 모드에서도 화면에서 패치와 배치도를 모두 확인할 수 있어요.', 'You can still view the patch and stage plot in free mode.'],
     ['무료 오픈 기간이 끝나면 새 공연을', 'After the free open period you can create up to'],
+    ['베타 테스트 기간이 끝나면 새 공연을', 'After the beta test period you can create up to'],
     ['기존 공연은 그대로 열어서 보고 고칠 수 있습니다.', 'Existing shows stay open for viewing and edits.'],
     ['공연명·일시·장소와 전체 INPUT/OUTPUT 패치를 정리했습니다. 복사해서 카톡·문자로 보내거나, 프로젝트 파일(.json)을 그대로 공유하세요.', 'Here is the show title, date/venue and the full INPUT/OUTPUT patch. Copy it to KakaoTalk/SMS, or share the .json project file.'],
     ['공연명·일시·장소와 전체 INPUT/OUTPUT 패치를 텍스트로 정리해 스태프에게 보냅니다', 'Builds a text summary of the show and full patch to send to staff'],
@@ -9721,6 +9723,9 @@ window.walPlotImportTest = {
     ['베타 테스터', 'Beta Tester'],
     ['무료 사용은 공연 2개까지', 'Free mode: 2 shows'],
     ['무료 오픈 기간(2026.12.31까지)이 끝나면 새 공연을', 'After the free open period (until Dec 31, 2026) you can create up to'],
+    ['베타 테스트 기간(2026.12.31까지)이 끝나면 새 공연을', 'After the beta test period (until Dec 31, 2026) you can create up to'],
+    ['베타 테스트 기간(2026.12.31까지)과 PRO 정품 인증에서 모두 사용할 수 있습니다.', 'Available during the beta test period (until Dec 31, 2026) and with a PRO license.'],
+    ['베타 테스트 기간 · 향후 유료 전환 예정', 'Beta Test Period · Paid Plan Coming Soon'],
     ['라이선스 키가 이미 있으신가요?', 'Already have a license key?'],
     ['피드백 · 제안하기', 'Feedback'],
     ['불편한 점·있었으면 하는 기능을 보내 주세요', 'Send us bugs or feature ideas'],
