@@ -586,6 +586,46 @@
   .plot-preset-hint { font-size:12px; color:var(--text-muted); line-height:1.6; margin-bottom:4px; }
   .plot-preset-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
   @media (max-width:560px) { .plot-preset-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; } }
+  /* + 아이콘 모달 — 이름칸 옆 컴팩트 색상 선택기 */
+  .stage-name-row { display: flex; gap: 6px; align-items: center; }
+  .stage-name-row input { flex: 1 1 auto; min-width: 0; }
+  .stage-color-wrap { position: relative; flex: 0 0 auto; }
+  .stage-color-btn {
+    display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 9px;
+    border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text); font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit;
+    white-space: nowrap; max-width: 108px;
+  }
+  .stage-color-btn #stageColorName { overflow: hidden; text-overflow: ellipsis; }
+  .stage-color-caret { font-size: 9px; color: var(--text-muted); }
+  .stage-color-dot {
+    width: 13px; height: 13px; border-radius: 50%; flex: 0 0 auto;
+    background: #94a3b8; box-shadow: 0 0 0 2px rgba(148,163,184,0.25);
+  }
+  .stage-color-dot.man { background: #cbd5e1; box-shadow: 0 0 0 2px rgba(203,213,225,0.25); }
+  .stage-color-dot.other { background: #94a3b8; box-shadow: 0 0 0 2px rgba(148,163,184,0.25); }
+  .stage-color-dot.mic { background: #38bdf8; box-shadow: 0 0 0 2px rgba(56,189,248,0.25); }
+  .stage-color-dot.inst { background: #fbbf24; box-shadow: 0 0 0 2px rgba(251,191,36,0.25); }
+  .stage-color-dot.keys { background: #a78bfa; box-shadow: 0 0 0 2px rgba(167,139,250,0.25); }
+  .stage-color-dot.strings { background: #34d399; box-shadow: 0 0 0 2px rgba(52,211,153,0.25); }
+  .stage-color-dot.wedge { background: #2dd4bf; box-shadow: 0 0 0 2px rgba(45,212,191,0.25); }
+  .stage-color-dot.iem { background: #c084fc; box-shadow: 0 0 0 2px rgba(192,132,252,0.25); }
+  .stage-color-dot.speaker { background: #f87171; box-shadow: 0 0 0 2px rgba(248,113,113,0.25); }
+  .stage-color-pop {
+    display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 8;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 7px; min-width: 148px; box-shadow: 0 12px 30px rgba(0,0,0,0.38);
+  }
+  .stage-color-pop.open { display: block; }
+  .stage-color-opt {
+    display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 8px;
+    border: 1px solid transparent; border-radius: 9px; background: transparent;
+    color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+    font-family: inherit; text-align: left;
+  }
+  .stage-color-opt:hover { background: var(--surface-2); }
+  .stage-color-opt.on { border-color: var(--accent); background: var(--accent-dim); font-weight: 800; }
+
   .plot-preset-chip { display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center;
     border:1.5px solid rgba(148,163,184,0.35); background:var(--surface-2); color:var(--text);
     border-radius:12px; padding:9px 4px 8px; font-size:11px; font-weight:800; font-family:inherit; cursor:pointer;
@@ -5350,10 +5390,20 @@ function openStageAddModal(proj) {
     + '<div class="plot-preset-hint">' + esc(T('이름을 고르면 배치도에 바로 추가됩니다. 여러 개를 연달아 놓아도 됩니다.', 'Tap a name to place it on the plot right away — you can add several in a row.')) + '</div>'
     + groupsHtml
     + '<div class="plot-preset-sec">' + esc(T('직접 입력', 'Custom')) + '</div>'
-    + '<div class="field"><input id="stageNodeName" maxlength="40" placeholder="' + esc(T('이름 (예: 지휘자 단상)', 'Name (e.g. Conductor Podium)')) + '" /></div>'
+    + '<div class="field"><label>' + esc(T('이름', 'Name')) + '</label>'
+    + '<div class="stage-name-row">'
+    + '<input id="stageNodeName" maxlength="40" placeholder="' + esc(T('이름 (예: 지휘자 단상)', 'Name (e.g. Conductor Podium)')) + '" />'
+    + '<div class="stage-color-wrap">'
+    + '<button type="button" class="stage-color-btn" id="stageColorBtn" title="' + esc(T('무대 위 색 고르기', 'Pick a stage colour')) + '"><span class="stage-color-dot" id="stageColorDot"></span><span id="stageColorName"></span><span class="stage-color-caret">▾</span></button>'
+    + '<div class="stage-color-pop" id="stageColorPop">'
+    + PLOT_TYPE_CHOICES.map(function (c) {
+        return '<button type="button" class="stage-color-opt' + (c[0] === 'man' ? ' on' : '') + '" data-ptype="' + esc(c[0]) + '"><span class="stage-color-dot ' + esc(c[0]) + '"></span><span>' + esc(T(c[1], c[2])) + '</span></button>';
+      }).join('')
+    + '</div>'
+    + '</div>'
+    + '</div></div>'
     + '<div class="plot-emoji-label">' + esc(T('아이콘 선택', 'Icon')) + '<span>' + esc(T('이모지를 고르면 기본 그림 대신 크게 보입니다', 'A picked emoji is drawn large in place of the default icon')) + '</span></div>'
     + plotEmojiPickerHtml('')
-    + '<div class="plot-color-row">' + colorHtml + '</div>'
     + '<div class="modal-actions">'
     + '<button class="btn" id="stageAddClose" type="button">' + esc(T('닫기', 'Close')) + '</button>'
     + '<button class="btn primary" id="stageAddCustom" type="button">' + esc(T('+ 무대에 추가', '+ Add to stage')) + '</button>'
@@ -5361,12 +5411,43 @@ function openStageAddModal(proj) {
   );
 
   var chosenType = 'man';
-  document.querySelectorAll('#modalBody .plot-color-chip').forEach(function (b) {
-    b.onclick = function () {
-      chosenType = b.dataset.ptype;
-      document.querySelectorAll('#modalBody .plot-color-chip').forEach(function (x) { x.classList.toggle('on', x === b); });
+  /* 이름칸 옆 색상 선택기 — 점 색과 이름이 함께 바뀐다 */
+  var colorBtn = document.getElementById('stageColorBtn');
+  var colorDot = document.getElementById('stageColorDot');
+  var colorName = document.getElementById('stageColorName');
+  var colorPop = document.getElementById('stageColorPop');
+  var plotTypeLabel = function (key) {
+    for (var i = 0; i < PLOT_TYPE_CHOICES.length; i++) {
+      if (PLOT_TYPE_CHOICES[i][0] === key) return T(PLOT_TYPE_CHOICES[i][1], PLOT_TYPE_CHOICES[i][2]);
+    }
+    return '';
+  };
+  var paintColor = function () {
+    if (colorDot) colorDot.className = 'stage-color-dot ' + chosenType;
+    if (colorName) colorName.textContent = plotTypeLabel(chosenType);
+    document.querySelectorAll('#stageColorPop .stage-color-opt').forEach(function (x) {
+      x.classList.toggle('on', x.dataset.ptype === chosenType);
+    });
+  };
+  paintColor();
+  if (colorBtn && colorPop) {
+    colorBtn.onclick = function (e) {
+      e.stopPropagation();
+      colorPop.classList.toggle('open');
     };
-  });
+    colorPop.querySelectorAll('.stage-color-opt').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        chosenType = b.dataset.ptype;
+        paintColor();
+        colorPop.classList.remove('open');
+      };
+    });
+    document.addEventListener('click', function closeColorPop() {
+      if (!document.getElementById('stageColorPop')) { document.removeEventListener('click', closeColorPop); return; }
+      colorPop.classList.remove('open');
+    });
+  }
   document.querySelectorAll('#modalBody .plot-preset-chip').forEach(function (b) {
     b.onclick = function () { addStageNode(proj, T(b.dataset.ko, b.dataset.en), b.dataset.ptype, b.dataset.ko, b.dataset.en, b.dataset.icon); };
   });
