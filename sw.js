@@ -1,0 +1,80 @@
+/* W ArtSound Lab · 서비스 워커 (PWA 오프라인 캐시)
+   앱을 수정해 배포할 때마다 아래 CACHE_VERSION 을 올려 주세요.
+   (예: 'wal-pro-v7' → 'wal-pro-v8') 그래야 고객 화면에 새 버전이 뜹니다.
+
+   - 화면(HTML)은 '네트워크 우선': 인터넷이 있으면 항상 최신 화면을 보여 주고,
+     오프라인일 때만 캐시를 씁니다. (예전 화면이 남는 문제 방지)
+   - 아이콘·매니페스트 같은 고정 파일은 '캐시 우선': 빠르고 오프라인에서도 동작.
+*/
+const CACHE_VERSION = 'wal-pro-v42';
+const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
+
+const PRECACHE = [
+  './',
+  './index.html',
+  './guide.html',
+  './manifest.json',
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => Promise.all(PRECACHE.map((u) => cache.add(u).catch(() => null))))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+function isDocumentRequest(req, url) {
+  if (req.mode === 'navigate') return true;
+  const p = url.pathname;
+  return p.endsWith('/') || p.endsWith('/index.html') || p.endsWith('/guide.html');
+}
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  let url;
+  try { url = new URL(req.url); } catch (e) { return; }
+  if (url.origin !== self.location.origin) return;
+
+  // 1) 화면(HTML) — 네트워크 우선, 실패하면 캐시
+  if (isDocumentRequest(req, url)) {
+    event.respondWith(
+      fetch(req, { cache: 'no-store' })
+        .then((res) => {
+          if (res && res.ok && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // 2) 그 밖의 파일 — 캐시 우선, 없으면 네트워크
+  event.respondWith(
+    caches.match(req).then((hit) => {
+      if (hit) return hit;
+      return fetch(req).then((res) => {
+        if (res && res.ok && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      }).catch(() => caches.match('./index.html'));
+    })
+  );
+});

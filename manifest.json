@@ -1,0 +1,61 @@
+{
+  "name": "W Sound Plot",
+  "short_name": "W Sound Plot",
+  "description": "무대 사운드 시스템 디자인 AI 플래너. 보유 장비 자동 매칭, 테크니컬 라이더 파일 자동 분석, 5단계 라이더 작성, INPUT/OUTPUT 패치, 인아웃 시트, 실시간 무대 배치도.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
+  "orientation": "any",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "lang": "ko",
+  "dir": "ltr",
+  "categories": [
+    "productivity",
+    "music",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "사용 설명서",
+      "short_name": "설명서",
+      "url": "./guide.html#manual"
+    },
+    {
+      "name": "제품 소개",
+      "short_name": "소개",
+      "url": "./guide.html"
+    }
+  ]
+}
