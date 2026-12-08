@@ -160,7 +160,36 @@
   }
   .brand-guide-btn:hover { background: var(--surface-3); border-color: var(--accent); }
   .brand-sub { font-size: 11.5px; line-height: 1.35; color: var(--text-muted); font-family: var(--mono); }
-  .top-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  /* ---- PC : 한 줄 툴바 / 모바일 : ☰ 드롭다운 ---- */
+  .desk-actions { display: none; }
+  @media (min-width: 769px) {
+    .desk-actions { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+    .desk-actions .btn { flex: 0 0 auto; white-space: nowrap; height: 32px; }
+    .desk-actions .da-sep { flex: 0 0 auto; width: 1px; height: 18px; background: var(--border); margin: 0 3px; }
+    .menu-btn { display: none; }
+  }
+  /* ---- ☰ 메뉴 드롭다운 (상단을 밀지 않고 떠서 열린다) ---- */
+  .topbar { position: relative; }
+  .menu-btn { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 9px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-size: 12.5px;
+    font-weight: 800; cursor: pointer; white-space: nowrap; }
+  .menu-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .menu-btn-ico { font-size: 14px; line-height: 1; }
+  @media (max-width: 420px) { .menu-btn-txt { display: none; } .menu-btn { padding: 0 8px; } }
+  .menu-pop { position: absolute; right: 0; top: calc(100% - 4px); z-index: 130;
+    width: min(268px, calc(100vw - 28px)); background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; box-shadow: 0 20px 46px rgba(2,6,23,0.42); padding: 8px; display: none; }
+  .menu-pop.open { display: block; }
+  .mp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .menu-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px; border-radius: 10px;
+    border: 0; background: transparent; color: var(--text); font: inherit; font-size: 13px; font-weight: 700;
+    text-align: left; cursor: pointer; line-height: 1.25; }
+  .menu-item:hover, .menu-item:active { background: var(--surface-2); }
+  .menu-item .mi-ico { width: 18px; flex: 0 0 18px; text-align: center; font-size: 13px; opacity: .9; }
+  .menu-item .mi-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .menu-item.danger { color: var(--red); }
+  .menu-item.danger .mi-ico { opacity: 1; }
+  .menu-sep { height: 1px; background: var(--border); margin: 7px 4px; }
 
   /* ===== 상단 헤더 접기 · 펼치기 ===== */
   .topbar-toggle {
@@ -1437,27 +1466,31 @@ body.share-staff .home-bar, body.share-staff #homeStatsPanel { display: none; }
         <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
         <span class="theme-switch-ico">🌙</span>
         </button>
+        <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-haspopup="true" title="메뉴"><span class="menu-btn-ico">☰</span><span class="menu-btn-txt">메뉴</span></button>
       </div>
-      <button class="topbar-toggle" id="topbarToggleBtn" type="button" aria-expanded="true" title="상단 메뉴 감추기">
-        <span id="topbarToggleLabel">▴ 메뉴 감추기</span>
-      </button>
     </div>
-    <div class="top-actions">
+    <div class="menu-pop" id="menuPop" role="menu"></div>
+    <!-- PC(769px~) : 상단 한 줄 툴바 · 모바일(~768px) : ☰ 메뉴에서 같은 동작 -->
+    <div class="desk-actions" id="deskActions">
       <button class="btn sm" id="undoBtn" type="button" title="실행 취소 (Undo)">↩</button>
       <button class="btn sm" id="redoBtn" type="button" title="다시 실행 (Redo)">↪</button>
-      <button class="btn sm" id="syncUpdateBtn" type="button" title="공유 상태 실시간 동기화/업데이트">업데이트</button>
-      <span class="sb-badge" id="shareSyncBadge" style="display:none"></span>
+      <span class="da-sep"></span>
       <button class="btn sm primary" id="saveProjectBtn" data-pro-lock type="button" title="현재 공연을 공연명_사운드디자인.json 파일로 저장">프로젝트 저장</button>
       <button class="btn sm" id="saveAsProjectBtn" data-pro-lock type="button" title="파일 이름을 직접 정해서 프로젝트 저장">다른 이름으로 저장</button>
-      <button class="btn sm" id="loadProjectBtn" type="button" title="저장된 프로젝트(.json) 파일 불러오기">프로젝트 불러오기</button>
-      <button class="btn sm" id="shareStaffBtn" type="button" title="공연명·일시·장소와 전체 INPUT/OUTPUT 패치를 텍스트로 정리해 스태프에게 보냅니다">스태프와 공유하기</button>
-      <button class="btn sm" id="inventoryBtn" type="button">내 보유 장비</button>
-      <button class="btn sm" id="statsBtn" type="button" title="기간별 전체 공연 · 디자이너 · 스탭 집계">공연 통계</button>
-      <button class="btn sm" id="profileBtn" type="button" title="내 이름 · 역할">내 프로필</button>
-      <button class="btn sm" id="exportMenuBtn" data-pro-lock type="button">다운로드·내보내기</button>
-      <button class="btn sm danger" id="topResetRiderBtn" type="button">라이더 초기화</button>
-      <button class="btn sm danger" id="topResetAllBtn" type="button">전체 초기화</button>
-      <button class="btn sm primary" id="newProjBtn" type="button">+ 새 공연</button>
+      <button class="btn sm" id="loadProjectBtn" type="button" title="저장된 프로젝트(.json) 파일 불러오기">불러오기</button>
+      <span class="da-sep"></span>
+      <button class="btn sm" id="shareStaffBtn" type="button" title="공연명·일시·장소와 전체 INPUT/OUTPUT 패치를 텍스트로 정리해 스태프에게 보냅니다">스태프 공유</button>
+      <button class="btn sm" id="exportMenuBtn" data-pro-lock type="button">내보내기</button>
+      <span class="da-sep"></span>
+      <button class="btn sm danger" id="topResetRiderBtn" type="button" title="현재 공연의 라이더·채널만 비웁니다">라이더 초기화</button>
+      <button class="btn sm danger" id="topResetAllBtn" type="button" title="모든 공연·장비를 지웁니다">전체 초기화</button>
+      <button class="btn sm" id="syncUpdateBtn" type="button" title="공유 상태 실시간 동기화/업데이트" style="display:none">업데이트</button>
+      <span class="sb-badge" id="shareSyncBadge" style="display:none"></span>
+      <!-- 첫 화면·다른 곳에 이미 있는 기능 — 메뉴·버튼이 부르는 자리만 남겨 둔다 -->
+      <button class="btn sm" id="newProjBtn" type="button" style="display:none"></button>
+      <button class="btn sm" id="inventoryBtn" type="button" style="display:none"></button>
+      <button class="btn sm" id="statsBtn" type="button" style="display:none"></button>
+      <button class="btn sm" id="profileBtn" type="button" style="display:none"></button>
     </div>
   </div>
 
@@ -9251,19 +9284,81 @@ function applyTopbarCollapsed(collapsed, persist) {
   syncTopbarToggle();
 }
 (function initTopbar() {
-  var saved = '';
-  try { saved = localStorage.getItem(LS_TOPBAR_KEY) || ''; } catch (e) { saved = ''; }
-  var startCollapsed = (saved === '1') ? true : (saved === '0') ? false : !!topbarShareParam();
-  applyTopbarCollapsed(startCollapsed, false);
-  var btn = document.getElementById('topbarToggleBtn');
-  if (btn) btn.onclick = function () { applyTopbarCollapsed(!document.body.classList.contains('topbar-collapsed'), true); };
+  /* 헤더를 접는 '메뉴 감추기'는 ☰ 드롭다운 메뉴로 바뀌었다 — 접힌 상태를 쓰지 않는다 */
+  try { document.body.classList.remove('topbar-collapsed'); } catch (e) {}
 })();
 try { window.addEventListener('wal-lang-change', function () { setTimeout(syncTopbarToggle, 0); }); } catch (e) {}
 
 document.getElementById('undoBtn').onclick = undoAction;
 document.getElementById('redoBtn').onclick = redoAction;
-document.getElementById('topResetRiderBtn').onclick = openResetRiderModal;
-document.getElementById('topResetAllBtn').onclick = openResetConfirmModal;
+
+/* =========================================================
+   ☰ 메뉴 — 상단을 밀지 않고 떠서 열리는 드롭다운
+   ---------------------------------------------------------
+   항목은 숨겨 둔 실제 버튼을 눌러 준다(권한·잠금 처리를 그대로 쓴다).
+   바깥을 누르거나 항목을 고르면 닫힌다.
+   ========================================================= */
+function walMenuHtml() {
+  var row = function (act, ico, ko, en) {
+    return '<button class="menu-item" type="button" role="menuitem" data-menu-act="' + act + '">'
+      + '<span class="mi-ico">' + ico + '</span><span class="mi-txt">' + esc(T(ko, en)) + '</span></button>';
+  };
+  return ''
+    + '<div class="mp-row">'
+    +   row('undoBtn', '↩', '실행 취소', 'Undo')
+    +   row('redoBtn', '↪', '다시 실행', 'Redo')
+    + '</div>'
+    + '<div class="menu-sep"></div>'
+    + row('saveProjectBtn', '💾', '프로젝트 저장', 'Save project')
+    + row('saveAsProjectBtn', '🗂', '다른 이름으로 저장', 'Save as')
+    + row('loadProjectBtn', '📂', '프로젝트 불러오기', 'Open project')
+    + '<div class="menu-sep"></div>'
+    + row('shareStaffBtn', '📣', '스태프와 공유하기', 'Share with staff')
+    + row('exportMenuBtn', '⬇️', '다운로드 · 내보내기', 'Download · Export')
+    + '<div class="menu-sep"></div>'
+    + row('statsBtn', '📊', '공연 통계', 'Show stats')
+    + row('profileBtn', '👤', '내 프로필', 'My profile')
+    + row('openGuideModalBtn', '❓', '설명서', 'Guide')
+    + '<div class="menu-sep"></div>'
+    + '<button class="menu-item danger" type="button" role="menuitem" data-menu-act="topResetRiderBtn"><span class="mi-ico">🧹</span><span class="mi-txt">' + esc(T('라이더 초기화', 'Reset rider')) + '</span></button>'
+    + '<button class="menu-item danger" type="button" role="menuitem" data-menu-act="topResetAllBtn"><span class="mi-ico">⚠️</span><span class="mi-txt">' + esc(T('전체 초기화', 'Reset all')) + '</span></button>';
+}
+(function initTopMenu() {
+  var btn = document.getElementById('menuBtn');
+  var pop = document.getElementById('menuPop');
+  if (!btn || !pop) return;
+  var paint = function () { pop.innerHTML = walMenuHtml(); };
+  paint();
+  try {
+    window.addEventListener('wal-lang-change', function () { setTimeout(paint, 0); });
+  } catch (e) {}
+  var close = function () {
+    pop.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+  };
+  btn.onclick = function (e) {
+    e.stopPropagation();
+    var open = !pop.classList.contains('open');
+    pop.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+  pop.addEventListener('click', function (e) {
+    var it = e.target && e.target.closest ? e.target.closest('[data-menu-act]') : null;
+    if (!it) return;
+    close();
+    var target = document.getElementById(it.getAttribute('data-menu-act'));
+    if (target) { try { target.click(); } catch (err) {} }
+  });
+  document.addEventListener('click', function (e) {
+    if (!pop.classList.contains('open')) return;
+    if (pop.contains(e.target) || btn.contains(e.target)) return;
+    close();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && pop.classList.contains('open')) close();
+  });
+  try { window.addEventListener('wal-lang-change', function () { close(); }); } catch (e) {}
+})();
 document.getElementById('inventoryBtn').onclick = () => {
   viewMode = 'onboarding'; saveState(); render();
 };
