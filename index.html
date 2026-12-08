@@ -903,6 +903,7 @@ body.wal-free [data-pro-lock] { opacity: .92; }
 .share-qr svg { display: block; width: 132px; height: 132px; }
 @media (max-width: 520px) { .share-qr svg { width: 112px; height: 112px; } }
 body.share-staff .top-actions { gap: 6px; }
+body.share-staff .project-strip { display: none; }
 </style>
 </head>
 <body>
@@ -8650,13 +8651,16 @@ async function pullShare(manual, forceApply) {
     if (!r.ok || !j || !j.ok) throw new Error((j && j.message) || ('HTTP ' + r.status));
     var srv = Number(j.updated_at) || 0;
     SHARE.error = '';
+    var firstLoad = !SHARE.updatedAt;
     if (srv > SHARE.updatedAt + 5 || (forceApply && srv >= SHARE.updatedAt)) {
       if (SHARE.dirty && !forceApply) {
         SHARE.remotePending = true;
         if (manual) toast(T('서버에 새 업데이트가 있어요 · [새 업데이트 불러오기]를 눌러 주세요.', 'A newer update is on the server · tap [Load new update].'));
       } else {
         var ok = applyRemotePayload(j.payload, srv);
-        if (ok) {
+        if (ok && firstLoad) {
+          toast(T('공유된 공연을 불러왔어요 · 스태프와 함께 고칠 수 있어요', 'Shared show loaded · you can edit it together'));
+        } else if (ok) {
           toast(SHARE.mode === 'staff'
             ? T('감독님이 업데이트했습니다 · 최신 내용을 불러왔어요', 'The director updated the plot · loaded the latest')
             : T('스태프 업데이트가 반영되었습니다', 'Staff update applied'));
@@ -8686,7 +8690,6 @@ function startSharePolling() {
   SHARE.pollTimer = setInterval(function () {
     if (!SHARE.id || document.hidden || SHARE.inFlight) return;
     if (Date.now() - SHARE.lastPushAt < 4000) return;
-    if (typeof isAnyModalOpen === 'function' && isAnyModalOpen()) return;
     pullShare(false);
   }, 10000);
 }
@@ -8702,9 +8705,9 @@ function adoptActiveShare() {
       SHARE.token = meta.token || '';
       SHARE.updatedAt = Number(meta.updatedAt) || SHARE.updatedAt;
       SHARE.dirty = false;
-      startSharePolling();
-      refreshShareUI();
     }
+    startSharePolling();
+    refreshShareUI();
   } else if (SHARE.mode === 'owner') {
     SHARE.mode = ''; SHARE.id = ''; SHARE.token = ''; SHARE.updatedAt = 0; SHARE.dirty = false;
     refreshShareUI();
@@ -9135,6 +9138,7 @@ async function shareWithStaff(proj) {
     saveState();
     SHARE.suspendAuto = false;
     SHARE.dirty = false;
+    startSharePolling();
     refreshShareUI();
     openStaffShareModal(proj);
     toast(T('공유 링크를 만들었어요. 스태프에게 보내세요!', 'Share link created — send it to your staff!'));
@@ -9157,7 +9161,6 @@ function notifyLocalEdit() {
 /* 탭이 다시 보이면 바로 최신 내용 확인 */
 document.addEventListener('visibilitychange', function () {
   if (document.hidden || !SHARE.id || SHARE.inFlight) return;
-  if (typeof isAnyModalOpen === 'function' && isAnyModalOpen()) return;
   pullShare(false);
 });
 
