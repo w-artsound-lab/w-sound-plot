@@ -1216,6 +1216,16 @@ input#plotBgOpacity::-moz-range-thumb { width: 12px; height: 12px; border-radius
   .plot-bg-ctrl { gap: 8px; }
 }
 
+/* ===== 분류 배지 (무대 배치도 색과 통일) ===== */
+.cat-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10.5px; font-weight: 800; line-height: 1.2;
+  padding: 2.5px 8px; border-radius: 999px;
+  border: 1px solid transparent; color: #f8fafc !important;
+  white-space: nowrap; letter-spacing: -0.01em;
+}
+html[data-theme="light"] .cat-badge, html[data-theme="paper"] .cat-badge { box-shadow: 0 1px 2px rgba(15,23,42,0.16); }
+
 /* ===== 공연 통계 (Show Stats) ===== */
 .modal.modal-wide { max-width: 920px; }
 @media (max-width: 767px) {
@@ -4068,7 +4078,7 @@ function renderOnboarding(root) {
             <tbody>
               ${inventory.map(item => `
                 <tr style="border-bottom:1px solid var(--border)">
-                  <td style="padding:6px 10px;color:var(--text-muted);white-space:nowrap">${esc(catLabel(item.category))}</td>
+                  <td style="padding:6px 10px;color:var(--text-muted);white-space:nowrap">${catBadgeHtml(catLabel(item.category), item.category, item.name)}</td>
                   <td class="no-i18n" style="padding:6px 10px;font-family:var(--mono);font-size:11.5px;white-space:nowrap">${esc(item.brand || '-')}</td>
                   <td class="no-i18n" style="padding:6px 10px;font-weight:600;white-space:nowrap">${esc(item.name)}</td>
                   <td style="padding:6px 6px;text-align:center;white-space:nowrap">
@@ -4097,7 +4107,7 @@ function renderOnboarding(root) {
             <div class="inv-item">
               <div class="inv-item-main">
                 <div class="inv-item-name no-i18n">${item.brand ? `<span class="pill" style="margin-right:4px">${esc(item.brand)}</span>` : ''}${esc(item.name)} ${item.badge === 'new' ? '<span class="pill iem">NEW</span>' : item.badge === 'updated' ? '<span class="pill p48">변경</span>' : ''}</div>
-                <div class="inv-item-cat">${esc(catLabel(item.category))} · 수량 ${item.qty}${item.prevQty != null && item.prevQty !== item.qty ? ` (이전 ${item.prevQty})` : ''}</div>
+                <div class="inv-item-cat" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${catBadgeHtml(catLabel(item.category), item.category, item.name)} <span>· 수량 ${item.qty}${item.prevQty != null && item.prevQty !== item.qty ? ` (이전 ${item.prevQty})` : ''}</span></div>
               </div>
               <div class="acc-ctrl">
                 <button class="mini-btn" data-inv-dec="${esc(item.id)}">-</button>
@@ -4297,7 +4307,7 @@ function renderWorkspace(root) {
                   <span style="user-select:text;-webkit-user-select:text">${esc(g.name)}</span>
                   <button type="button" class="icon-btn txt" style="height:24px;font-size:10.5px;padding:0 6px;flex-shrink:0;font-weight:700" title="모델명 복사" data-copy-txt="${esc(g.name)}">복사</button>
                 </div>
-                <div class="gear-summary-meta">${esc(g.cat)} · ${esc(g.chs.join(', '))}</div>
+                <div class="gear-summary-meta" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${catBadgeHtml(g.cat, g.cat, g.name)} <span>· ${esc(g.chs.join(', '))}</span></div>
               </div>
             </div>
             <span class="qty-pill">${g.count}${unitForGear(g.name, g.cat)}</span>
@@ -4929,7 +4939,8 @@ var STAGE_ICON_SVG = {
   keys: "<rect x=\"4.8\" y=\"10.8\" width=\"22.4\" height=\"11.6\" rx=\"2\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M9.4 22.4V10.8M14 22.4V10.8M18.6 22.4V10.8M23.2 22.4V10.8\"/><path d=\"M8 10.8h2.8v6.2H8zM12.6 10.8h2.8v6.2h-2.8zM17.2 10.8h2.8v6.2h-2.8zM21.8 10.8h2.8v6.2h-2.8z\" fill=\"currentColor\" fill-opacity=\".55\"/>",
   wedge: "<path d=\"M16.6 8.4h9.2L28 24.8H4.2v-5.6z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M11.6 20.4h9.6\"/><path d=\"M4.2 24.8h23.8\"/>",
   iem: "<path d=\"M11.2 8.6a5 5 0 0 1 7.2 4.7l-.7 4.9a2.8 2.8 0 0 1-5.1 1.1l-2.1-4.6a5 5 0 0 1 .7-6.1z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M18.2 17.6c1.9 1.1 2.5 2.9 1.6 4.6\"/><path d=\"M13 19.9l-1.2 6.3\"/>",
-  cabinet: "<rect x=\"7.6\" y=\"4.6\" width=\"16.8\" height=\"22.8\" rx=\"2.4\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"16\" cy=\"11.4\" r=\"3.4\"/><circle cx=\"16\" cy=\"20.6\" r=\"2.3\"/>"
+  cabinet: "<rect x=\"7.6\" y=\"4.6\" width=\"16.8\" height=\"22.8\" rx=\"2.4\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"16\" cy=\"11.4\" r=\"3.4\"/><circle cx=\"16\" cy=\"20.6\" r=\"2.3\"/>",
+  power: "<rect x=\"7.4\" y=\"7.4\" width=\"17.2\" height=\"17.2\" rx=\"4\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"12.8\" cy=\"14.2\" r=\"1.7\"/><circle cx=\"19.2\" cy=\"14.2\" r=\"1.7\"/><path d=\"M16 18.2v2.6\"/><path d=\"M12.6 20.8h6.8\"/>"
 };
 
 /* 아이콘 SVG 마크업 (크기는 CSS 가 정한다) */
@@ -5237,49 +5248,30 @@ function stageIconImage(id, color, px) {
 
 var STAGE_PRESET_GROUPS = [
   { title: ['무대 요소', 'Stage elements'], items: [
-    { ko: '지휘자 단상', en: 'Conductor Podium', type: 'other' },
-    { ko: '포디움 · 사회석', en: 'MC Podium', type: 'other' },
-    { ko: '그랜드 피아노', en: 'Grand Piano', type: 'keys' },
-    { ko: '드럼 라이저', en: 'Drum Riser', type: 'inst' },
-    { ko: '합창 라이저', en: 'Choir Riser', type: 'inst' },
-    { ko: '무대 계단 (좌)', en: 'Stage Stairs L', type: 'other' },
-    { ko: '무대 계단 (우)', en: 'Stage Stairs R', type: 'other' },
-    { ko: '카메라', en: 'Camera', type: 'other' },
-    { ko: '모니터 랙', en: 'Monitor Rack', type: 'other' },
-    { ko: 'FOH 콘솔', en: 'FOH Console', type: 'other' },
-    { ko: '스피커 스탠드', en: 'Speaker Stand', type: 'speaker' },
-    { ko: '케이블 브릿지', en: 'Cable Bridge', type: 'other' }
+    { ko: '지휘자 단상', en: 'Conductor Podium', type: 'other', icon: 'podium' },
+    { ko: '포디움 · 사회석', en: 'MC Podium', type: 'other', icon: 'mc_podium' },
+    { ko: '그랜드 피아노', en: 'Grand Piano', type: 'keys', icon: 'grand_piano' },
+    { ko: '드럼 라이저', en: 'Drum Riser', type: 'inst', icon: 'drum_riser' },
+    { ko: '합창 라이저', en: 'Choir Riser', type: 'inst', icon: 'choir_riser' },
+    { ko: '무대 계단 (좌)', en: 'Stage Stairs L', type: 'other', icon: 'stairs_l' },
+    { ko: '무대 계단 (우)', en: 'Stage Stairs R', type: 'other', icon: 'stairs_r' },
+    { ko: '카메라', en: 'Camera', type: 'other', icon: 'camera' },
+    { ko: '모니터 랙', en: 'Monitor Rack', type: 'other', icon: 'rack' },
+    { ko: '스피커 스탠드', en: 'Speaker Stand', type: 'speaker', icon: 'speaker' },
+    { ko: '케이블 브릿지', en: 'Cable Bridge', type: 'other', icon: 'cable_bridge' },
+    { ko: '악기 앰프', en: 'Instrument Amp', type: 'inst', icon: 'cabinet' },
+    { ko: '전기 콘센트', en: 'Power Outlet', type: 'other', icon: 'power' }
   ] },
   { title: ['사람', 'People'], items: [
-    { ko: '지휘자', en: 'Conductor', type: 'man' },
-    { ko: '사회자 · MC', en: 'MC · Host', type: 'man' },
-    { ko: '보컬', en: 'Vocalist', type: 'man' },
-    { ko: '연주자', en: 'Musician', type: 'man' },
-    { ko: '합창단', en: 'Choir', type: 'man' },
-    { ko: '무대 스태프', en: 'Stage Crew', type: 'man' },
-    { ko: '촬영 스태프', en: 'Camera Crew', type: 'man' }
+    { ko: '지휘자', en: 'Conductor', type: 'man', icon: 'conductor' },
+    { ko: '사회자 · MC', en: 'MC · Host', type: 'man', icon: 'mc' },
+    { ko: '보컬', en: 'Vocalist', type: 'man', icon: 'vocal' },
+    { ko: '연주자', en: 'Musician', type: 'man', icon: 'musician' },
+    { ko: '합창단', en: 'Choir', type: 'man', icon: 'choir' },
+    { ko: '무대 스태프', en: 'Stage Crew', type: 'man', icon: 'crew' },
+    { ko: '촬영 스태프', en: 'Camera Crew', type: 'man', icon: 'camera_crew' }
   ] }
 ];
-/* 프리셋마다 아이콘을 붙인다 (아이콘 세트 키) */
-STAGE_PRESET_GROUPS[0].items[0].icon = 'podium';
-STAGE_PRESET_GROUPS[0].items[1].icon = 'mc_podium';
-STAGE_PRESET_GROUPS[0].items[2].icon = 'grand_piano';
-STAGE_PRESET_GROUPS[0].items[3].icon = 'drum_riser';
-STAGE_PRESET_GROUPS[0].items[4].icon = 'choir_riser';
-STAGE_PRESET_GROUPS[0].items[5].icon = 'stairs_l';
-STAGE_PRESET_GROUPS[0].items[6].icon = 'stairs_r';
-STAGE_PRESET_GROUPS[0].items[7].icon = 'camera';
-STAGE_PRESET_GROUPS[0].items[8].icon = 'rack';
-STAGE_PRESET_GROUPS[0].items[9].icon = 'foh';
-STAGE_PRESET_GROUPS[0].items[10].icon = 'speaker';
-STAGE_PRESET_GROUPS[0].items[11].icon = 'cable_bridge';
-STAGE_PRESET_GROUPS[1].items[0].icon = 'conductor';
-STAGE_PRESET_GROUPS[1].items[1].icon = 'mc';
-STAGE_PRESET_GROUPS[1].items[2].icon = 'vocal';
-STAGE_PRESET_GROUPS[1].items[3].icon = 'musician';
-STAGE_PRESET_GROUPS[1].items[4].icon = 'choir';
-STAGE_PRESET_GROUPS[1].items[5].icon = 'crew';
-STAGE_PRESET_GROUPS[1].items[6].icon = 'camera_crew';
 
 var PLOT_TYPE_CHOICES = [
   ['man', '사람', 'Person'], ['other', '기타', 'Other'], ['mic', '마이크', 'Mic'], ['inst', '악기 / 라이저', 'Instrument / Riser'],
@@ -6373,6 +6365,36 @@ function allCategories() {
   });
 }
 /* 화면에 보여 줄 분류명 (한글 기본 · 영문은 언어 토글이 번역) */
+/* 분류 배지 색 — 무대 배치도 노드(.plot-node)의 분류 색과 같은 계열로 통일 */
+var CAT_COLORS = {
+  mic:      { bg: '#075985', bd: '#38bdf8' },
+  speaker:  { bg: '#7f1d1d', bd: '#f87171' },
+  monitor:  { bg: '#134e4a', bd: '#2dd4bf' },
+  wireless: { bg: '#3b0764', bd: '#c084fc' },
+  di:       { bg: '#78350f', bd: '#fbbf24' },
+  inst:     { bg: '#065f46', bd: '#34d399' },
+  other:    { bg: '#334155', bd: '#94a3b8' }
+};
+function catColorKey(cat, name) {
+  var c = String(cat || '').toLowerCase();
+  var s = (String(name || '') + ' ' + c).toLowerCase();
+  if (/iem|인이어/.test(s)) return 'wireless';
+  if (/무선|wireless|ulxd|skm|bodypack|핸드/.test(s)) return 'wireless';
+  if (/모니터|wedge|웨지|m12|side ?fill|사이드/.test(s)) return 'monitor';
+  if (/스피커|speaker|kara|line ?array|서브|sub|main|프론트|front/.test(s)) return 'speaker';
+  if (/마이크|mic|sm5[78]|c414|dpa|beta|km184/.test(s)) return 'mic';
+  if (/di ?box|radial|j48/.test(s)) return 'di';
+  if (/기타|guitar|bass|amp|앰프|피아노|piano|키보드|keyboard|strings|현악/.test(s)) return 'inst';
+  if (/입력|input/.test(c)) return 'mic';
+  if (/출력|output/.test(c)) return 'speaker';
+  return 'other';
+}
+/* label: 화면에 보일 분류명 · cat: 분류 키 · name: 색을 고를 때 참고할 장비명 */
+function catBadgeHtml(label, cat, name) {
+  var col = CAT_COLORS[catColorKey(cat, name)] || CAT_COLORS.other;
+  return '<span class="cat-badge" style="background:' + col.bg + ';border-color:' + col.bd + '">' + esc(label || '') + '</span>';
+}
+
 function catLabel(key) {
   if (CAT_LABELS[key]) return CAT_LABELS[key];
   const c = loadCustomCategories().find(x => x.key === key);
