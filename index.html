@@ -10811,6 +10811,7 @@ function shareBarButtonsHtml() {
   }
   btns += '<button class="btn sm" type="button" data-sb="refresh">' + esc(T('수동 새로고침', 'Refresh')) + '</button>';
   btns += '<button class="btn sm ' + (SHARE.dirty ? 'sb-dirty' : '') + '" type="button" data-sb="update"' + (SHARE.inFlight ? ' disabled' : '') + '>' + esc(shareUpdateLabel()) + '</button>';
+  btns += '<button class="btn sm danger" type="button" data-sb="disconnect">' + esc(T('연결 끊기', 'Disconnect')) + '</button>';
   return btns;
 }
 function shareBarHtml() {
@@ -10874,8 +10875,62 @@ function bindShareBarEvents() {
     if (act === 'link') { var p = activeProj(); if (p) openStaffShareModal(p); return; }
     if (act === 'editor') { openShareEditorModal(); return; }
     if (act === 'msg') { openShareMsgModal(b.dataset.cid || '', b.dataset.uname || ''); return; }
+    if (act === 'disconnect') { openShareDisconnectModal(); return; }
   });
 }
+/* 실시간 공유 연결 끊기 — 확인 후 폴링·연동을 정리하고 로컬 모드로 돌아간다 */
+function openShareDisconnectModal() {
+  const isStaff = SHARE.mode === 'staff';
+  openModal(`
+    <div class="modal-title">${esc(T('실시간 공유 연결 끊기', 'Disconnect live sharing'))}</div>
+    <div style="font-size:13px;line-height:1.75;margin-bottom:14px;white-space:pre-line">${esc(T('실시간 공유 연결을 끊으시겠습니까?\n현재 작업 내용은 기기에 그대로 유지됩니다.', 'Disconnect the live sharing?\nYour current work stays on this device.'))}</div>
+    ${isStaff ? `<div style="font-size:11.5px;color:var(--text-muted);line-height:1.6;margin-bottom:14px">${esc(T('이 화면의 내용은 그대로 두고, 주소의 공유 링크만 정리합니다.', 'This screen stays as it is — only the shared link is cleared from the address.'))}</div>` : ''}
+    <div class="modal-actions">
+      <button class="btn" id="sbDiscCancel" type="button">${esc(T('취소', 'Cancel'))}</button>
+      <button class="btn danger" id="sbDiscOk" type="button">${esc(T('연결 끊기', 'Disconnect'))}</button>
+    </div>
+  `);
+  document.getElementById('sbDiscCancel').onclick = closeModal;
+  document.getElementById('sbDiscOk').onclick = () => { closeModal(); doShareDisconnect(); };
+}
+function doShareDisconnect() {
+  const isStaff = SHARE.mode === 'staff';
+  /* 1) 폴링 · 자동 저장 예약을 모두 멈춘다 (접속자 수에서도 곧 빠진다) */
+  if (SHARE.pollTimer) { try { clearInterval(SHARE.pollTimer); } catch (e) {} SHARE.pollTimer = null; }
+  if (SHARE.timer) { try { clearTimeout(SHARE.timer); } catch (e) {} SHARE.timer = null; }
+  if (isStaff) {
+    /* 2) 스태프 화면: 주소에서 share 파라미터만 정리하고 화면 내용은 남긴다 */
+    try {
+      const u = new URL(location.href);
+      u.searchParams.delete('share');
+      const qs = u.searchParams.toString();
+      history.replaceState(null, '', u.pathname + (qs ? '?' + qs : '') + (u.hash || ''));
+    } catch (e) {}
+    SHARE.mode = '';
+    SHARE.id = '';
+    SHARE.token = '';
+    try { saveState(); } catch (e) {}
+  } else {
+    /* 2) 감독 화면: 지금 공연의 공유 연동(shareId · token)을 떼어 낸다 */
+    const proj = activeProj();
+    if (proj && proj.share) { try { delete proj.share; } catch (e) { proj.share = null; } }
+    SHARE.mode = '';
+    SHARE.id = '';
+    SHARE.token = '';
+    try { saveState(); } catch (e) {}
+  }
+  SHARE.online = 0;
+  SHARE.users = [];
+  SHARE.dirty = false;
+  SHARE.inFlight = false;
+  SHARE.remotePending = false;
+  SHARE.error = '';
+  SHARE.updatedAt = 0;
+  try { refreshShareUI(); } catch (e) {}
+  try { render(); } catch (e) {}
+  toast(T('실시간 공유 연결을 끊었습니다. 작업 내용은 기기에 그대로 있습니다.', 'Live sharing disconnected. Your work stays on this device.'));
+}
+
 function setShareDirty(v) {
   if (!SHARE.id) return;
   var next = !!v;
