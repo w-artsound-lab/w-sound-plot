@@ -748,7 +748,7 @@ html[data-theme="light"], html[data-theme="paper"] {
         </div>
       </div>
       <div class="topbar-tools">
-        <button class="lic-badge free" id="licBadge" type="button" title="베타 테스터 체험 중 — 눌러서 정품 인증">🧪 베타 테스터</button>
+        <button class="lic-badge beta" id="licBadge" type="button" title="2027.01.08까지 모든 기능 무료 오픈 — 눌러서 자세히 보기">🧪 무료 오픈 · ~2027.01.08</button>
         <button class="theme-switch" id="langBtn" type="button" role="switch" aria-checked="false" aria-label="한영 전환" title="한국어 / English 전환">
           <span class="theme-switch-ico" style="font-size:10.5px;font-weight:800">KOR</span>
           <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
@@ -915,40 +915,32 @@ function walReadLicense() {
   return { key: p.key, tier: p.tier, at: o.at || '', buyer: o.buyer || '' };
 }
 
-var WAL_TRIAL_KEY = 'wal_trial_start_v1';
-var WAL_TRIAL_DAYS = 7;
+/* ---------- 한시적 전 기능 무료 오픈 (2027-01-08 23:59:59 KST 까지) ----------
+   이 기간에는 라이선스 키 없이도 모든 PRO 기능(공연 수 제한 없음 · 라이더 자동 분석 ·
+   저장/내보내기 · 스냅샷)을 그대로 씁니다. 기간이 지나면 자동으로 잠금이 돌아오고
+   정식 라이선스 키가 필요합니다. */
+var WAL_FREE_OPEN_UNTIL = '2027-01-08T23:59:59+09:00';
+var WAL_FREE_OPEN_LABEL = '~2027.01.08';
 
-function walTrialInfo() {
-  var start = 0;
-  try {
-    var raw = localStorage.getItem(WAL_TRIAL_KEY);
-    if (raw) start = Number(raw) || 0;
-    if (!start) {
-      start = Date.now();
-      localStorage.setItem(WAL_TRIAL_KEY, String(start));
-    }
-  } catch (e) {
-    if (!window.__walTrialStart) window.__walTrialStart = Date.now();
-    start = window.__walTrialStart;
-  }
-  var elapsedMs = Math.max(0, Date.now() - start);
-  var totalMs = WAL_TRIAL_DAYS * 24 * 60 * 60 * 1000;
-  var remainMs = Math.max(0, totalMs - elapsedMs);
-  var active = remainMs > 0;
-  var daysLeft = active ? Math.max(1, Math.ceil(remainMs / (24 * 60 * 60 * 1000))) : 0;
-  var daysUsed = Math.min(WAL_TRIAL_DAYS, Math.floor(elapsedMs / (24 * 60 * 60 * 1000)) + 1);
-  return { active: active, daysLeft: daysLeft, daysUsed: daysUsed, start: start };
+function walFreeOpenEnd() {
+  var t = Date.parse(WAL_FREE_OPEN_UNTIL);
+  return isNaN(t) ? 0 : t;
+}
+
+function walFreeOpenActive() {
+  var end = walFreeOpenEnd();
+  return end > 0 && Date.now() <= end;
 }
 
 function walTier() {
   var l = walReadLicense();
   if (l) return l.tier;
-  return walTrialInfo().active ? 'trial' : 'free';
+  return walFreeOpenActive() ? 'open' : 'free';
 }
 
 function walIsPro() {
   var t = walTier();
-  return t === 'pro' || t === 'beta' || t === 'trial';
+  return t === 'pro' || t === 'beta' || t === 'open';
 }
 
 function walActivate(raw, buyer) {
@@ -1101,7 +1093,8 @@ function walProjectCount() {
 }
 
 function walFeatureHead(feature) {
-  if (feature === 'limit') return { icon: '📁', title: '베타 테스터 체험은 공연 2개까지', sub: 'FREE TRIAL LIMIT' };
+  if ((feature === 'badge' || !feature) && walTier() === 'open') return { icon: '🧪', title: '전 기능 무료 오픈 · ' + WAL_FREE_OPEN_LABEL, sub: 'FREE OPEN · UNTIL JAN 8, 2027' };
+  if (feature === 'limit') return { icon: '📁', title: '무료 사용은 공연 2개까지', sub: 'FREE MODE LIMIT' };
   if (feature === 'rider') return { icon: '📄', title: '라이더 파일 자동 분석은 PRO 기능', sub: 'PRO FEATURE' };
   if (feature === 'snapshot') return { icon: '📸', title: '무대 배치도 SNAPSHOT은 PRO 기능', sub: 'PRO FEATURE · 2~99 SNAPSHOTS' };
   if (feature === 'export') return { icon: '💾', title: '저장 · 내보내기는 PRO 기능', sub: 'PRO FEATURE' };
@@ -1112,14 +1105,14 @@ function walFeatureBody(feature) {
   if (feature === 'snapshot') {
     return '<div class="lic-panel">무대 배치도를 <b>여러 개의 스냅샷(최대 99개)</b>으로 나누어 저장하는 기능입니다.<br>'
       + '스테이지 구성이 바뀌는 공연에서 <b>1번 · 2번 · 3번…</b> 배치를 바로 전환해 쓸 수 있습니다.<br>'
-      + '<span style="color:var(--text-muted)">베타 테스터(체험 기간)와 PRO 정품 인증에서 모두 사용할 수 있습니다.</span></div>'
+      + '<span style="color:var(--text-muted)">무료 오픈 기간(2027.01.08까지)과 PRO 정품 인증에서 모두 사용할 수 있습니다.</span></div>'
       + '<div class="lic-panel" style="margin-top:8px;font-size:11.5px;color:var(--text-muted)">'
-      + '<b>EN</b> Save the stage plot as multiple snapshots (up to 99) and switch between stage layouts instantly. Available with a beta tester key or a PRO license.</div>';
+      + '<b>EN</b> Save the stage plot as multiple snapshots (up to 99) and switch between stage layouts instantly. Available during the free open period (until Jan 8, 2027) and with a PRO license.</div>';
   }
   if (feature === 'limit') {
     var n = walProjectCount();
-    return '<div class="lic-panel"><b>지금 ' + n + '개 / 무료 체험 최대 ' + WAL_FREE_PROJECT_LIMIT + '개</b>의 공연이 만들어져 있습니다.<br>'
-      + '베타 테스터 체험 기간에는 새 공연을 ' + WAL_FREE_PROJECT_LIMIT + '개까지 만들 수 있어요. '
+    return '<div class="lic-panel"><b>지금 ' + n + '개 / 무료 사용 최대 ' + WAL_FREE_PROJECT_LIMIT + '개</b>의 공연이 만들어져 있습니다.<br>'
+      + '무료 오픈 기간(2027.01.08까지)이 끝나면 새 공연을 ' + WAL_FREE_PROJECT_LIMIT + '개까지 만들 수 있습니다. '
       + '기존 공연은 그대로 열어서 보고 고칠 수 있습니다.</div>'
       + '<ul class="lic-list">'
       + '<li><b>무제한 공연 프로젝트</b> — 공연마다 따로 저장·관리</li>'
@@ -1138,7 +1131,7 @@ function walFeatureBody(feature) {
   }
   if (feature === 'export') {
     return '<div class="lic-panel"><b>저장 · 다른 이름으로 저장 · 다운로드·내보내기(인쇄 포함)</b>는 PRO 라이선스에서 열립니다.<br>'
-      + '무료 체험에서도 화면에서 패치와 배치도를 모두 확인할 수 있어요.</div>'
+      + '무료 모드에서도 화면에서 패치와 배치도를 모두 확인할 수 있어요.</div>'
       + '<ul class="lic-list">'
       + '<li>프로젝트 .json 저장 · 다른 이름으로 저장 · 불러오기</li>'
       + '<li>인쇄 / PDF 리포트, 독립 웹파일(.html) 내보내기</li>'
@@ -1156,7 +1149,19 @@ function walFeatureBody(feature) {
       + '</div>'
       + '<div class="lic-mini">다른 키로 바꾸려면 아래에 새 키를 입력하세요. (기기를 옮길 때 같은 키를 다시 입력해도 됩니다.)</div>';
   }
-  return '<div class="lic-panel">지금 등급은 <b>🧪 베타 테스터</b>입니다. 정품 라이선스 키를 입력하면 모든 기능이 열립니다.</div>'
+  if (walTier() === 'open') {
+    return '<div class="lic-panel">현재 약 한 달간(<b>2027.01.08까지</b>) 모든 기능을 무료로 사용하실 수 있으며, 이후 <b>유료 버전</b>으로 전환될 예정입니다.<br>'
+      + '소중한 피드백이 앱에 반영되면 <b>선착순 10분</b>께 정식 라이선스를 무료로 드립니다.</div>'
+      + '<ul class="lic-list">'
+      + '<li>무제한 공연 프로젝트 · 테크니컬 라이더 파일 자동 분석</li>'
+      + '<li>프로젝트 저장 · 다운로드·내보내기 · 무대 배치도 SNAPSHOT</li>'
+      + '</ul>'
+      + '<div class="lic-panel" style="margin-top:8px;font-size:11.5px;color:var(--text-muted)">'
+      + '<b>EN</b> Everything is free for about a month, until Jan 8, 2027. A paid version will follow. '
+      + 'The first 10 people whose feedback makes it into the app receive a free PRO license.</div>'
+      + '<div class="lic-mini">의견은 앱 아래 <b>💬 피드백 · 제안하기</b>로 보내 주세요. 정식 라이선스 키가 이미 있으시면 아래에 입력해 두시면 무료 오픈 기간이 끝난 뒤에도 그대로 쓰실 수 있습니다.</div>';
+  }
+  return '<div class="lic-panel">지금은 정품 인증 전 상태입니다. 무료 오픈 기간이 끝나 정식 라이선스 키를 입력하면 모든 기능이 열립니다.</div>'
     + '<ul class="lic-list">'
     + '<li>무제한 공연 프로젝트</li>'
     + '<li>테크니컬 라이더 파일 자동 분석</li>'
@@ -1168,25 +1173,32 @@ function walOpenProModal(feature) {
   walPending = feature || null;
   var h = walFeatureHead(feature);
   var lic = walReadLicense();
+  var openMode = walTier() === 'open';
   openModal(
     '<div class="lic-head"><span class="lic-icon">' + h.icon + '</span>'
     + '<div><div class="lic-title">' + h.title + '</div><div class="lic-sub">' + h.sub + '</div></div></div>'
     + walFeatureBody(feature)
-    + '<div class="field" style="margin-top:12px"><label>라이선스 키 입력</label>'
+    + '<div class="field" style="margin-top:12px"><label>' + (openMode ? '라이선스 키가 이미 있으신가요?' : '라이선스 키 입력') + '</label>'
     + '<input class="lic-input" id="licKeyInput" type="text" inputmode="text" autocomplete="off" spellcheck="false" '
     + 'placeholder="WAL-XXXX-XXXX-CCCC / BETA-XXXX-XXXX-CCCC" /></div>'
     + '<div class="lic-msg" id="licMsg"></div>'
     + '<div class="modal-actions">'
-    + '<button class="btn" id="licCancel" type="button">나중에</button>'
+    + '<button class="btn" id="licCancel" type="button">' + (openMode ? '닫기' : '나중에') + '</button>'
     + '<button class="btn primary" id="licActivate" type="button">✅ 정품 인증하기</button>'
     + '</div>'
-    + '<div class="lic-buy">'
-    + '<b>구매 안내</b> — 정식 라이선스 키를 입력하면 무제한 프로젝트 · 라이더 파일 자동 분석 · 내보내기가 영구 해제됩니다. (1회 구매 · 평생 이용)<br>'
-    + '구매 · 문의 : <span class="lic-mail">gumiartsound@gmail.com</span><br>'
-    + '<b>1개 키당 기기 2대까지</b> 등록됩니다. (PC 1대 + 폰 1대처럼 두 기기까지 사용 가능)<br>'
-    + '기기를 바꾸셨거나 2대를 넘겨 등록이 막히면 위 메일로 기기 초기화를 요청해 주세요.'
-    + (lic ? '<div class="lic-mini">현재 인증: ' + lic.key + '</div>' : '')
-    + '</div>'
+    + (openMode
+      ? '<div class="lic-buy">'
+        + '<b>앞으로</b> — 무료 오픈은 <b>2027.01.08</b>에 종료되고, 그 뒤에는 정식 라이선스가 필요한 유료 버전으로 전환될 예정입니다. (기기 수·가격 등 자세한 안내는 전환 시점에 앱과 협회 공지로 다시 알려 드리겠습니다.)<br>'
+        + '<b>1개 키당 기기 2대까지</b> 등록됩니다. (PC 1대 + 폰 1대처럼 두 기기까지 사용 가능)'
+        + (lic ? '<div class="lic-mini">현재 인증: ' + lic.key + '</div>' : '')
+        + '</div>'
+      : '<div class="lic-buy">'
+        + '<b>구매 안내</b> — 정식 라이선스 키를 입력하면 무제한 프로젝트 · 라이더 파일 자동 분석 · 내보내기가 영구 해제됩니다. (1회 구매 · 평생 이용)<br>'
+        + '구매 · 문의 : <span class="lic-mail">gumiartsound@gmail.com</span><br>'
+        + '<b>1개 키당 기기 2대까지</b> 등록됩니다. (PC 1대 + 폰 1대처럼 두 기기까지 사용 가능)<br>'
+        + '기기를 바꾸셨거나 2대를 넘겨 등록이 막히면 위 메일로 기기 초기화를 요청해 주세요.'
+        + (lic ? '<div class="lic-mini">현재 인증: ' + lic.key + '</div>' : '')
+        + '</div>')
   );
   var inp = document.getElementById('licKeyInput');
   setTimeout(function () { if (inp) { inp.focus(); inp.select(); } }, 60);
@@ -1270,14 +1282,13 @@ function walBadgeSync() {
   if (b) {
     if (t === 'pro') { b.className = 'lic-badge pro'; b.innerHTML = '👑 PRO 정품 인증됨'; b.title = 'PRO 정품 인증됨 — 눌러서 라이선스 정보 보기'; }
     else if (t === 'beta') { b.className = 'lic-badge beta'; b.innerHTML = '🧪 BETA 테스터'; b.title = '베타 테스터 인증됨 — 눌러서 라이선스 정보 보기'; }
-    else if (t === 'trial') {
-      var ti = walTrialInfo();
-      b.className = 'lic-badge free';
+    else if (t === 'open') {
+      b.className = 'lic-badge beta';
       b.style.borderColor = ''; b.style.color = '';
-      b.innerHTML = '🧪 베타 테스터 · ' + ti.daysUsed + '/' + WAL_TRIAL_DAYS + '일';
-      b.title = '베타 테스터 체험 기간 (' + ti.daysUsed + '/' + WAL_TRIAL_DAYS + '일 · ' + ti.daysLeft + '일 남음) — 눌러서 정품 인증';
+      b.innerHTML = '🧪 무료 오픈 · ' + WAL_FREE_OPEN_LABEL;
+      b.title = '2027.01.08까지 모든 기능 무료 오픈 — 눌러서 자세히 보기';
     }
-    else { b.className = 'lic-badge free'; b.style.borderColor = 'rgba(248,113,113,0.6)'; b.style.color = 'var(--red)'; b.innerHTML = '🔒 체험 만료 · 정품 인증'; b.title = '7일 무료 체험이 만료되었습니다 — 눌러서 정품 인증'; }
+    else { b.className = 'lic-badge free'; b.style.borderColor = 'rgba(248,113,113,0.6)'; b.style.color = 'var(--red)'; b.innerHTML = '🔒 무료 오픈 종료 · 정품 인증'; b.title = '무료 오픈 기간(2027.01.08)이 종료되었습니다 — 정품 인증이 필요합니다'; }
   }
 }
 
@@ -7604,13 +7615,14 @@ if (!IS_STANDALONE_DIST) {
     ['사운드 시스템 디자인 AI 플래너 · by W ArtSound Lab', 'Sound System Design AI Planner · by W ArtSound Lab'],
     ['사운드시스템디자인 AI플래너', 'Sound System Design AI Planner'],
     ['📖 설명서', '📖 Guide'],
-    ['🔓 무료 체험', '🔓 Free Trial'],
-    ['⏳ 7일 무료 체험 ·', '⏳ 7-Day Trial ·'],
-    ['일째', 'd'],
-    ['🔒 체험 만료 · 정품 인증', '🔒 Trial Expired · Activate'],
+    ['🔓 무료 오픈', '🔓 Free Open'],
+    ['🧪 무료 오픈 · ~2027.01.08', '🧪 Free Beta · Until Jan 8'],
+    ['전 기능 무료 오픈 · ~2027.01.08', 'All features free · until Jan 8, 2027'],
+    ['2027.01.08까지 모든 기능 무료 오픈 — 눌러서 자세히 보기', 'All features free until Jan 8, 2027 — tap for details'],
+    ['🔒 무료 오픈 종료 · 정품 인증', '🔒 Free open ended · Activate'],
+    ['무료 오픈 기간(2027.01.08)이 종료되었습니다 — 정품 인증이 필요합니다', 'The free open period ended on Jan 8, 2027 — a license is required'],
     ['👑 PRO 정품 인증됨', '👑 PRO Licensed'],
     ['🧪 BETA 테스터', '🧪 BETA Tester'],
-    ['무료 체험 중 — 눌러서 정품 인증', 'Free Trial — Tap to Activate'],
     ['💾 프로젝트 저장', '💾 Save Project'],
     ['📝 다른 이름으로 저장', '📝 Save As'],
     ['📂 프로젝트 불러오기', '📂 Load Project'],
@@ -7732,7 +7744,6 @@ if (!IS_STANDALONE_DIST) {
     ['🌐 소개·설명서 전체 화면으로 보기', '🌐 Open Full Guide Page'],
     ['PRO 정품 인증 필요', 'PRO License Required'],
     ['지금 등급은', 'Current tier:'],
-    ['무료 체험', 'Free Trial'],
     ['입니다.', '.'],
     ['모든 인풋·아웃풋 소스를 손가락/마우스로 드래그해 무대 위 원하는 위치에 자유롭게 배치할 수 있어요.', 'Drag any Input/Output icon freely onto the stage to arrange your plot.'],
     ['※ HWP 파일은 PDF(또는 Word/Excel)로 저장 후 업로드 부탁드립니다.', '※ For HWP files, please export to PDF/Word/Excel first.'],
@@ -7931,8 +7942,8 @@ if (!IS_STANDALONE_DIST) {
     ['파트별로 묶어 표시합니다. 노드를 짧게 탭하면 그 그룹의 세부 채널(CH·장비·위치·48V)이 열리고, 끌면 위치를 옮길 수 있어요.', 'Grouped by part. Tap a node to see its channels (CH · gear · position · 48V); drag to move it.'],
     ['테크니컬 라이더 파일 자동 분석</b>은 PRO 라이선스에서 열립니다.', 'Rider auto-analysis</b> requires a PRO license.'],
     ['저장 · 다른 이름으로 저장 · 다운로드·내보내기(인쇄 포함)</b>는 PRO 라이선스에서 열립니다.', 'Save · Save As · Export (incl. print)</b> require a PRO license.'],
-    ['무료 체험에서도 화면에서 패치와 배치도를 모두 확인할 수 있어요.', 'You can still view the patch and stage plot in the free trial.'],
-    ['무료 체험에서는 새 공연을', 'In the free trial you can create up to'],
+    ['무료 모드에서도 화면에서 패치와 배치도를 모두 확인할 수 있어요.', 'You can still view the patch and stage plot in free mode.'],
+    ['무료 오픈 기간이 끝나면 새 공연을', 'After the free open period you can create up to'],
     ['기존 공연은 그대로 열어서 보고 고칠 수 있습니다.', 'Existing shows stay open for viewing and edits.'],
     ['공연명·일시·장소와 전체 INPUT/OUTPUT 패치를 정리했습니다. 복사해서 카톡·문자로 보내거나, 프로젝트 파일(.json)을 그대로 공유하세요.', 'Here is the show title, date/venue and the full INPUT/OUTPUT patch. Copy it to KakaoTalk/SMS, or share the .json project file.'],
     ['공연명·일시·장소와 전체 INPUT/OUTPUT 패치를 텍스트로 정리해 스태프에게 보냅니다', 'Builds a text summary of the show and full patch to send to staff'],
@@ -8006,13 +8017,11 @@ if (!IS_STANDALONE_DIST) {
     ['내가 추가한 카테고리', 'My category'],
     ['직접 분류', 'Custom'],
 
-    /* 베타 테스터 배지 · 피드백 모달 */
-    ['🧪 베타 테스터 ·', '🧪 Beta Tester · Day '],
-    ['/7일', '/7'],
+    /* 무료 오픈 배지 · 베타 테스터 배지 · 피드백 모달 */
     ['🧪 베타 테스터', '🧪 Beta Tester'],
-    ['베타 테스터 체험 중 — 눌러서 정품 인증', 'Beta tester period — tap to activate'],
-    ['베타 테스터 체험은 공연 2개까지', 'Beta tester period: 2 shows'],
-    ['베타 테스터 체험 기간에는 새 공연을', 'During the beta tester period you can create up to'],
+    ['무료 사용은 공연 2개까지', 'Free mode: 2 shows'],
+    ['무료 오픈 기간(2027.01.08까지)이 끝나면 새 공연을', 'After the free open period (until Jan 8, 2027) you can create up to'],
+    ['라이선스 키가 이미 있으신가요?', 'Already have a license key?'],
     ['💬 피드백 · 제안하기', '💬 Feedback'],
     ['불편한 점·있었으면 하는 기능을 보내 주세요', 'Send us bugs or feature ideas'],
     ['소중한 피드백을 남겨주시면 정식 라이선스 혜택을 드려요!', 'Leave feedback and we will thank you with a license perk!'],
