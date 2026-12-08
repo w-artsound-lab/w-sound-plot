@@ -1144,8 +1144,8 @@ input#plotBgOpacity::-moz-range-thumb { width: 12px; height: 12px; border-radius
         <span class="theme-switch-ico">🌙</span>
         </button>
       </div>
-      <button class="topbar-toggle" id="topbarToggleBtn" type="button" aria-expanded="true" title="상단 메뉴 접기">
-        <span id="topbarToggleLabel">▴ 접기</span>
+      <button class="topbar-toggle" id="topbarToggleBtn" type="button" aria-expanded="true" title="상단 메뉴 감추기">
+        <span id="topbarToggleLabel">▴ 메뉴 감추기</span>
       </button>
     </div>
     <div class="top-actions">
@@ -7708,9 +7708,9 @@ function syncTopbarToggle() {
   if (!btn) return;
   var col = document.body.classList.contains('topbar-collapsed');
   var label = document.getElementById('topbarToggleLabel');
-  if (label) label.textContent = col ? T('▾ 펼치기', '▾ Expand') : T('▴ 접기', '▴ Collapse');
+  if (label) label.textContent = col ? T('▾ 메뉴 보기', '▾ Show Menu') : T('▴ 메뉴 감추기', '▴ Hide Menu');
   btn.setAttribute('aria-expanded', col ? 'false' : 'true');
-  btn.title = col ? T('상단 메뉴 펼치기', 'Show the top menu') : T('상단 메뉴 접기', 'Hide the top menu');
+  btn.title = col ? T('상단 메뉴 보기', 'Show the top menu') : T('상단 메뉴 감추기', 'Hide the top menu');
 }
 function applyTopbarCollapsed(collapsed, persist) {
   document.body.classList.toggle('topbar-collapsed', !!collapsed);
@@ -9256,9 +9256,7 @@ function setShareOnline(n) {
   }
 }
 function shareBarHeadText() {
-  return SHARE.mode === 'staff'
-    ? T('실시간 공유 보기', 'Live shared view')
-    : T('공유 링크로 함께 편집 중', 'Editing together · shared link');
+  return T('Live 활성화 중', 'Live Active');
 }
 function shareBarTimeText() {
   return T('마지막 업데이트', 'Last update') + ' ' + shareTimeText(SHARE.updatedAt);
@@ -10928,8 +10926,7 @@ window.walPlotImportTest = {
     ['정품 인증하기', 'Activate License'],
     ['음성, 텍스트로 수정하기', 'Edit by Voice / Text'],
     ['스태프와 공유하기', 'Share with Staff'],
-    ['실시간 공유 보기', 'Live shared view'],
-    ['공유 링크로 함께 편집 중', 'Editing together · shared link'],
+    ['Live 활성화 중', 'Live Active'],
     ['마지막 업데이트', 'Last update'],
     ['수동 새로고침', 'Refresh'],
     ['업데이트 (변경됨)', 'Update (changed)'],
@@ -11333,7 +11330,11 @@ window.walPlotImportTest = {
     ['초기화했어요.', 'reset.'],
     ['모델 / 장비명을 입력해 주세요.', 'Please enter a model / gear name.'],
     ['공연장', 'Venue'],
-    ['장비 양식', 'Gear template']
+    ['장비 양식', 'Gear template'],
+    ['▴ 메뉴 감추기', '▴ Hide Menu'],
+    ['▾ 메뉴 보기', '▾ Show Menu'],
+    ['상단 메뉴 감추기', 'Hide the top menu'],
+    ['상단 메뉴 보기', 'Show the top menu']
   ];
 
   /* 앱이 시작 전에 등록해 둔 추가 번역(사용자 커스텀 카테고리 등) */
