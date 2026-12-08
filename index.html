@@ -8061,14 +8061,27 @@ function wpiBuildModel(merged, opts) {
   var hasPieces = inLabels.some(function (f) { return pieceKeys[f.rule.key]; });
   var used = {};
   var inputs = [];
+  /* 보유 장비에 맞는 모델이 없을 때 쓸 일반 이름 (키워드를 그대로 노출하지 않는다) */
+  var IN_FALLBACK = {
+    kick: 'Kick Mic', snare: 'Snare Mic', hat: 'HH Mic', tom: 'Tom Mic', oh: 'OH Mic',
+    drumkit: 'Drum Mic', vocal: 'Wireless Handheld', bass: 'DI Box', guitar: 'DI / Amp Mic',
+    piano: 'Piano Mic Pair', keys: 'DI Box', acc: 'DI Box', strings: 'Clip Mic',
+    gugak: 'Clip Mic', brass: 'Dynamic Mic', playback: 'DI Box', cond: 'Condenser Mic'
+  };
   var addInput = function (name, rule, f, extra) {
-    var key = rule.gear.join(' ');
-    var had = (typeof findGear === 'function') ? findGear('wired', rule.gear, '') : '';
-    var gear = had;
-    if (rule.key === 'vocal') gear = findGear('wireless', rule.gear, 'Wireless Handheld');
-    else if (rule.key === 'bass' || rule.key === 'guitar' || rule.key === 'keys' || rule.key === 'acc' || rule.key === 'playback') gear = findGear('accessories', rule.gear, 'DI Box');
-    else if (rule.key === 'strings' || rule.key === 'gugak') gear = findGear('wireless', rule.gear, 'Wireless Bodypack + Clip');
-    if (!gear) gear = (rule.gear || []).join(' ');
+    var gear = '';
+    if (typeof findGear === 'function') {
+      if (rule.key === 'vocal' || rule.key === 'strings' || rule.key === 'gugak') {
+        gear = findGear('wireless', rule.gear, '');
+        if (!gear) gear = findGear('wired', rule.gear, '');
+      } else if (rule.key === 'bass' || rule.key === 'guitar' || rule.key === 'keys' || rule.key === 'acc' || rule.key === 'playback') {
+        gear = findGear('accessories', rule.gear, '');
+        if (!gear) gear = findGear('wired', rule.gear, '');
+      } else {
+        gear = findGear('wired', rule.gear, '');
+      }
+    }
+    if (!gear) gear = IN_FALLBACK[rule.key] || 'Mic';
     var p48 = /piano|keys|acc|strings|gugak|playback|choir/.test(rule.key);
     inputs.push(Object.assign({
       name: name,
@@ -8109,13 +8122,16 @@ function wpiBuildModel(merged, opts) {
   /* ---- OUTPUT ---- */
   var outLabels = labels.filter(function (f) { return f.rule.kind === 'out'; });
   var outputs = [];
+  var OUT_FALLBACK = { iem: 'Wireless IEM', wedge: 'Floor Wedge', side: 'Side Fill', front: 'Front Fill', sub: 'Subwoofer', main: 'Main PA' };
   var addOut = function (name, rule, f, extra) {
-    var gear;
-    if (rule.out === 'iem') gear = findGear('wireless', rule.gear, 'Wireless IEM');
-    else gear = findGear('speakers', rule.gear, rule.name);
+    var gear = '';
+    if (typeof findGear === 'function') {
+      gear = findGear(rule.out === 'iem' ? 'wireless' : 'speakers', rule.gear, '');
+    }
+    if (!gear) gear = OUT_FALLBACK[rule.out] || rule.name;
     outputs.push(Object.assign({
       name: name,
-      gear: gear || rule.name,
+      gear: gear,
       loc: zoneOf(f, true),
       iem: rule.out === 'iem',
       note: wpiT('외부 배치도 인식', 'from imported plot'),
