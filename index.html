@@ -7334,6 +7334,8 @@ function statsBuild() {
   });
   rows.sort((a, b) => (a.date === b.date ? String(a.title).localeCompare(String(b.title)) : (a.date < b.date ? 1 : -1)));
   undated.sort((a, b) => String(a.title).localeCompare(String(b.title)));
+  /* 기간을 비우면(전체 기간) 날짜 없는 공연도 집계·목록에 함께 넣는다 */
+  if (!STATS_STORE.from && !STATS_STORE.to) return { rows: rows.concat(undated), undated: [] };
   return { rows: rows, undated: undated };
 }
 function statsSummary(rows) {
