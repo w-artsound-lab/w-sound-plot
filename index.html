@@ -479,6 +479,48 @@
   .plot-color-chip { border:1.5px solid rgba(148,163,184,0.35); background:var(--surface-2); color:var(--text);
     border-radius:999px; padding:6px 10px; font-size:11.5px; font-weight:800; font-family:inherit; cursor:pointer; }
   .plot-color-chip.on { box-shadow:0 0 0 3px rgba(56,189,248,0.3); border-color:var(--accent); }
+
+  /* ---------- 무대 배치도 · 직접 추가 모달의 이모지(아이콘) 선택 ---------- */
+  .plot-emoji-label { display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; margin-top:10px;
+    font-size:12px; font-weight:800; color:var(--text); }
+  .plot-emoji-label span { font-size:11px; font-weight:500; color:var(--text-muted); }
+  .plot-emoji-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; }
+  .plot-emoji-chip { min-width:40px; height:40px; padding:0 7px; border-radius:11px; cursor:pointer;
+    border:1.5px solid rgba(148,163,184,0.35); background:var(--surface-2); color:var(--text);
+    font-size:21px; line-height:1; display:inline-flex; align-items:center; justify-content:center;
+    font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif; }
+  .plot-emoji-chip:active { transform:scale(0.94); }
+  .plot-emoji-chip.on { border-color:var(--accent); background:var(--accent-dim);
+    box-shadow:0 0 0 3px rgba(56,189,248,0.30); }
+  .plot-emoji-chip.none { font-family:inherit; font-size:11.5px; font-weight:800; color:var(--text-muted); padding:0 10px; }
+  .plot-emoji-chip.none.on { color:var(--text); }
+  .plot-emoji-custom { display:flex; align-items:center; gap:7px; margin-top:7px; }
+  .plot-emoji-input { flex:1 1 auto; min-width:0; padding:8px 10px; border-radius:10px;
+    border:1px solid var(--border); background:var(--surface-2); color:var(--text);
+    font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; font-size:16px; }
+  .plot-emoji-preview { flex:0 0 auto; min-width:46px; height:40px; padding:0 8px; border-radius:11px;
+    display:inline-flex; align-items:center; justify-content:center; font-size:21px; line-height:1;
+    border:1.5px dashed rgba(148,163,184,0.50); background:var(--surface-2);
+    font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif; }
+  .plot-emoji-preview.empty { font-family:inherit; font-size:10.5px; font-weight:700; color:var(--text-muted); }
+  @media (max-width:560px) {
+    .plot-emoji-chip { min-width:36px; height:36px; font-size:19px; border-radius:10px; }
+    .plot-emoji-chip.none { font-size:11px; padding:0 8px; }
+    .plot-emoji-preview { min-width:40px; height:36px; font-size:19px; border-radius:10px; }
+  }
+
+  /* 배치도 노드 — 이모지를 고른 노드는 기본 SVG 대신 이모지를 크게 그린다 */
+  .plot-node .pi-badge.pi-emoji { font-size:27px; line-height:1; letter-spacing:0;
+    background:rgba(15,23,42,0.90); border-color:currentColor;
+    font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,0.55)); }
+  .plot-node .pi-mini.pi-emoji { font-size:12.5px; line-height:1; background:rgba(0,0,0,0.32);
+    font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif; }
+  .plot-node .pi-mini.pi-emoji svg { display:none; }
+  @media (max-width:560px) {
+    .plot-node .pi-badge.pi-emoji { font-size:22px; }
+    .plot-node .pi-mini.pi-emoji { font-size:11px; }
+  }
   .plot-color-chip.man { border-left:6px solid #cbd5e1; }
   .plot-color-chip.other { border-left:6px solid #94a3b8; }
   .plot-color-chip.mic { border-left:6px solid #38bdf8; }
@@ -910,6 +952,23 @@ body.share-staff .project-strip { display: none; }
   display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap;
   padding: 3px 9px 3px 7px; border: 1px solid var(--border); border-radius: 9px;
   background: var(--surface-2);
+}
+/* 캔버스 바로 위에 붙는 제어 바 — 폭은 캔버스 열에 맞춘다 */
+.plot-bg-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 14px;
+  flex-wrap: wrap; width: 100%; box-sizing: border-box;
+  margin: 0 0 6px; padding: 5px 10px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2);
+}
+.plot-bg-bar .plot-bg-opacity { flex: 1 1 auto; justify-content: flex-end; min-width: 0; }
+.plot-bg-bar input#plotBgOpacity { width: clamp(90px, 40vw, 260px); flex: 0 1 auto; }
+.plot-bg-name { flex: 1 1 120px; min-width: 0; font-size: 11px; font-weight: 700; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 720px) {
+  .plot-bg-bar { gap: 6px 10px; padding: 5px 8px; }
+  .plot-bg-bar .plot-bg-opacity { justify-content: space-between; width: 100%; }
+  .plot-bg-bar input#plotBgOpacity { width: auto; flex: 1 1 auto; }
+  .plot-bg-name { flex: 1 1 60px; font-size: 10.5px; }
 }
 .plot-bg-switch { padding: 0; gap: 6px; }
 .plot-bg-switch .plot-bg-label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
@@ -1627,6 +1686,9 @@ function createEmptyProject(title, date, venue) {
     inputs: [],
     outputs: [],
     plot: [],
+    plotPages: [],
+    activePlotIdx: 0,
+    plotBg: { show: true, opacity: 0.35 },
     accessories: [
       { id: 'a1', name: '마이크 스탠드', qty: 4 },
       { id: 'a2', name: 'DI Box', qty: 2 }
@@ -3320,16 +3382,21 @@ function openPlotDetail(node, proj) {
   if (!node) return;
   const members = Array.isArray(node.members) ? node.members : [];
   if (!members.length) {
+    const em = stageEmojiForNode(node);
     openModal(`
       <div class="lic-head" style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
+        ${em ? `<div style="width:44px;height:44px;border-radius:12px;background:rgba(15,23,42,0.9);border:1.5px solid rgba(148,163,184,0.45);display:grid;place-items:center;font-size:24px;line-height:1">${esc(em)}</div>` : ''}
         <div><div style="font-weight:800;font-size:15px">${esc(node.label || '아이콘')}</div>
         <div style="font-size:11.5px;color:var(--text-muted)">직접 추가한 아이콘</div></div>
       </div>
       <div class="modal-actions">
+        <button class="btn" type="button" id="plotIconBtn">${esc(T('아이콘 · 이모지 바꾸기', 'Change icon / emoji'))}</button>
         <button class="btn" type="button" onclick="closeModal()">닫기</button>
         <button class="btn danger" id="plotDelNodeBtn" type="button">이 아이콘 삭제</button>
       </div>
     `);
+    const iconBtn = document.getElementById('plotIconBtn');
+    if (iconBtn) iconBtn.onclick = () => openNodeIconModal(node, proj);
     const delBtn = document.getElementById('plotDelNodeBtn');
     if (delBtn) delBtn.onclick = () => {
       if (proj && Array.isArray(proj.plot)) proj.plot = proj.plot.filter(n => n.id !== node.id);
@@ -3990,6 +4057,7 @@ function renderWorkspace(root) {
     const bgAlpha = (typeof bgOpt.opacity === 'number') ? Math.max(0, Math.min(1, bgOpt.opacity)) : 0.35;
     const bgPct = Math.round(bgAlpha * 100);
     const bgOpacity = bgShow ? bgAlpha : 0;
+    const bgTitle = curPdfPlot ? String(curPdfPlot.title || '') : '';
     bodyHtml = `
       <div class="section-bar">
         <div class="section-title">무대 배치도 ${curPdfPlot ? '(라이더 원본 도면)' : '(자유 배치 모드)'}</div>
@@ -4001,18 +4069,6 @@ function renderWorkspace(root) {
           </div>
           <button class="btn sm" id="importStagePlotBtn" type="button" title="${esc(T('다른 앱에서 뽑은 배치도 PDF·이미지를 올리면 소스·모니터와 패치 위치를 자동으로 만들어요', 'Upload a plot PDF or image from another app to build source/monitor channels and patch locations automatically'))}">${esc(T('외부 배치도 가져오기 (PDF·이미지)', 'Import Stage Plot (PDF · Image)'))}</button>
           <button class="btn sm" id="autoLayoutPlotBtn" type="button" title="현재 인풋·아웃풋 패치 기준으로 기본 위치 재정렬">기본 정렬</button>
-          ${curPdfPlot ? `
-          <div class="plot-bg-ctrl" title="${esc(T('가져온 배경 도면을 보이거나 숨기고 진하기를 조절합니다', 'Show, hide or fade the imported background plot'))}">
-            <button class="theme-switch plot-bg-switch ${bgShow ? 'is-on' : ''}" id="plotBgToggleBtn" type="button" role="switch" aria-checked="${bgShow ? 'true' : 'false'}">
-              <span class="plot-bg-label">${esc(T('배경 도면', 'Bg Plot'))}</span>
-              <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
-            </button>
-            <span class="plot-bg-opacity">
-              <span class="plot-bg-op-label">${esc(T('투명도', 'Opacity'))}</span>
-              <input type="range" id="plotBgOpacity" min="0" max="100" step="5" value="${bgPct}" aria-label="${esc(T('배경 도면 투명도', 'Background plot opacity'))}">
-              <span class="plot-bg-op-val" id="plotBgOpacityVal">${bgPct}%</span>
-            </span>
-          </div>` : ''}
           <button class="btn sm plot-group-btn ${plotGroupMode ? 'on' : ''}" id="plotGroupModeBtn" type="button" title="${esc(T('여러 노드를 탭해 하나의 그룹으로 묶습니다', 'Tap several nodes to group them'))}">${esc(T('여러 개 탭해서 그룹 묶기', 'Select & Group Items'))}${plotMultiSel.length ? ' · ' + plotMultiSel.length : ''}</button>
           ${plotMultiSel.length >= 2 ? `<button class="btn sm primary" id="makeGroupBtn" type="button">그룹으로 묶기 (${plotMultiSel.length}개)</button>` : ''}
           <button class="btn sm primary" id="addPlotBtn" type="button" title="${esc(T('무대 요소·사람을 골라 바로 추가', 'Add stage elements and people'))}">+ 아이콘</button>
@@ -4023,7 +4079,6 @@ function renderWorkspace(root) {
       ${plotPages.length ? `
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
           ${plotPages.map((pp, idx) => `<button class="btn sm ${activePlotIdx===idx?'primary':''}" type="button" data-plot-page="${idx}">${esc(pp.title)}</button>`).join('')}
-          <button class="btn sm ${activePlotIdx===-1?'primary':''}" type="button" data-plot-page="-1">자유 배치 도면</button>
         </div>
       ` : ''}
       <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">${plotGroupMode
@@ -4040,7 +4095,10 @@ function renderWorkspace(root) {
             let out = keys.map(n => {
               const s = snaps[String(n)];
               const nm = (s && s.name) ? ' · ' + s.name : '';
-              return `<button type="button" class="snap-btn filled${act === n ? ' active' : ''}" data-snap="${n}" title="${esc(T('스냅샷 ' + n + '번', 'Snapshot ' + n) + nm)}">${n}</button>`;
+              const bgIdx = (s && s.bg && Number.isInteger(s.bg.pageIdx)) ? s.bg.pageIdx : null;
+              const bgPg = (bgIdx != null && Array.isArray(proj.plotPages)) ? proj.plotPages[bgIdx] : null;
+              const bgNm = (bgPg && bgPg.title) ? ' · ' + bgPg.title : '';
+              return `<button type="button" class="snap-btn filled${act === n ? ' active' : ''}" data-snap="${n}" title="${esc(T('스냅샷 ' + n + '번', 'Snapshot ' + n) + nm + bgNm)}">${n}</button>`;
             }).join('');
             const nextN = Math.min(STAGE_SNAP_SLOTS, Math.max.apply(null, keys) + 1);
             if (keys.length < STAGE_SNAP_SLOTS) {
@@ -4051,6 +4109,19 @@ function renderWorkspace(root) {
           })()}
         </div>
         <div class="stage-viewport" id="stageViewport">
+        ${curPdfPlot ? `
+        <div class="plot-bg-bar" title="${esc(T('이 스냅샷에 깔린 배경 도면을 보이거나 숨기고 진하기를 조절합니다', 'Show, hide or fade the background plot of this snapshot'))}">
+          <button class="theme-switch plot-bg-switch ${bgShow ? 'is-on' : ''}" id="plotBgToggleBtn" type="button" role="switch" aria-checked="${bgShow ? 'true' : 'false'}">
+            <span class="plot-bg-label">${esc(T('배경 도면', 'Bg Plot'))}</span>
+            <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
+          </button>
+          <span class="plot-bg-name" title="${esc(bgTitle)}">${esc(bgTitle || T('가져온 도면', 'Imported plot'))}</span>
+          <span class="plot-bg-opacity">
+            <span class="plot-bg-op-label">${esc(T('투명도', 'Opacity'))}</span>
+            <input type="range" id="plotBgOpacity" min="0" max="100" step="5" value="${bgPct}" aria-label="${esc(T('배경 도면 투명도', 'Background plot opacity'))}">
+            <span class="plot-bg-op-val" id="plotBgOpacityVal">${bgPct}%</span>
+          </span>
+        </div>` : ''}
         <div class="stage-wrap" id="stageCanvas" style="width:${zoomPct}%">
           ${curPdfPlot ? `<img class="plot-bg-img" src="${esc(curPdfPlot.url)}" alt="${esc(curPdfPlot.title)}" style="width:100%;height:auto;display:block;border-radius:10px;pointer-events:none;user-select:none;opacity:${bgOpacity}" />` : renderStageCanvasBg(proj)}
           ${(proj.plot || []).filter(n => !plotHiddenIds(proj).has(n.id)).map(n => `
@@ -4428,6 +4499,160 @@ function stageTypeIconForNode(n) {
 }
 
 /* ---------------------------------------------------------
+   이모지(아이콘) 직접 선택 — 직접 추가 모달의 칩 목록
+   ---------------------------------------------------------
+   노드에 emoji 가 있으면 기본 SVG 아이콘 대신 그 이모지를 크게 그린다.
+   한글·영문·숫자가 섞인 입력은 이모지로 보지 않고 걸러 낸다.
+   --------------------------------------------------------- */
+var PLOT_EMOJI_CHOICES = [
+  '🎤', '🎸', '🎹', '🥁', '🎷', '🎺', '🎻', '🪕', '🪘', '🎼',
+  '🎚️', '🎛️', '🎙️', '🔊', '📡', '📢', '🔔',
+  '🧍', '🧑‍🎤', '🕺', '👏', '🪑',
+  '📋', '📦', '💡', '🔦', '📍', '🎬', '📹', '🖥️'
+];
+
+/* 문자열을 글자(그래핌) 단위로 나눈다 — ZWJ 이모지(🧑‍🎤)가 쪼개지지 않게 */
+function plotEmojiGraphemes(s) {
+  var t = String(s == null ? '' : s);
+  try {
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+      var seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+      return Array.from(seg.segment(t), function (x) { return x.segment; });
+    }
+  } catch (e) {}
+  /* Segmenter 가 없는 예전 브라우저용 — ZWJ·변형선택자·피부톤·지역문자 짝을 붙여 둔다 */
+  var chars = Array.from(t), out = [], i = 0;
+  var skin = function (c) { var cp = c.codePointAt(0); return cp >= 0x1F3FB && cp <= 0x1F3FF; };
+  var ri = function (c) { var cp = c.codePointAt(0); return cp >= 0x1F1E6 && cp <= 0x1F1FF; };
+  while (i < chars.length) {
+    var g = chars[i]; i++;
+    while (i < chars.length) {
+      var nx = chars[i];
+      if (nx === '\u200D') { g += nx + (chars[i + 1] || ''); i += 2; continue; }
+      if (nx === '\uFE0F' || nx === '\u20E3' || skin(nx) || (ri(g) && ri(nx))) { g += nx; i++; continue; }
+      break;
+    }
+    out.push(g);
+  }
+  return out;
+}
+
+/* 한 글자가 이모지·그림 기호인지 (코드포인트 범위로 판별) */
+function plotIsEmojiCluster(g) {
+  var cps = Array.from(String(g || '')).map(function (ch) { return ch.codePointAt(0); });
+  return cps.some(function (cp) {
+    return (cp >= 0x1F000 && cp <= 0x1FAFF) || (cp >= 0x1F1E6 && cp <= 0x1F1FF) ||
+      (cp >= 0x2600 && cp <= 0x27BF) || (cp >= 0x2B00 && cp <= 0x2BFF) ||
+      (cp >= 0x2300 && cp <= 0x23FF) || (cp >= 0x2190 && cp <= 0x21FF) ||
+      cp === 0xFE0F || cp === 0x20E3 || (cp >= 0x1F3FB && cp <= 0x1F3FF);
+  });
+}
+
+/* 입력값에서 이모지만 추려 최대 2개까지 돌려준다 (없으면 '') */
+function plotCleanEmoji(v) {
+  var t = String(v == null ? '' : v);
+  if (!t.trim()) return '';
+  var out = [];
+  plotEmojiGraphemes(t).forEach(function (g) {
+    if (!g.trim()) return;
+    if (plotIsEmojiCluster(g)) out.push(g);
+  });
+  return out.slice(0, 2).join('');
+}
+
+/* 노드에 지정된 이모지 */
+function stageEmojiForNode(n) {
+  if (!n || !n.emoji) return '';
+  return String(n.emoji).slice(0, 16);
+}
+
+/* 이모지 선택 UI 마크업 — '없음' + 칩 목록 + 직접 입력 + 미리보기 */
+function plotEmojiPickerHtml(current) {
+  var cur = plotCleanEmoji(current);
+  var inList = PLOT_EMOJI_CHOICES.indexOf(cur) >= 0;
+  var chips = PLOT_EMOJI_CHOICES.map(function (e) {
+    return '<button type="button" class="plot-emoji-chip' + (e === cur ? ' on' : '') + '" data-emoji="' + esc(e) + '" aria-label="' + esc(e) + '">' + esc(e) + '</button>';
+  }).join('');
+  return '<div class="plot-emoji-pick">'
+    + '<div class="plot-emoji-row">'
+    + '<button type="button" class="plot-emoji-chip none' + (cur ? '' : ' on') + '" data-emoji="">' + esc(T('없음', 'None')) + '</button>'
+    + chips
+    + '</div>'
+    + '<div class="plot-emoji-custom">'
+    + '<input type="text" class="plot-emoji-input" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(cur && !inList ? cur : '') + '" placeholder="' + esc(T('직접 입력 (예: 🎬)', 'Type your own (e.g. 🎬)')) + '" />'
+    + '<span class="plot-emoji-preview' + (cur ? '' : ' empty') + '">' + esc(cur || T('기본 아이콘', 'Default icon')) + '</span>'
+    + '</div></div>';
+}
+
+/* 이모지 선택 UI 동작 연결 — 고를 때마다 cb(이모지 또는 '') */
+function bindPlotEmojiPicker(root, cb) {
+  if (!root) return;
+  var chips = root.querySelectorAll('.plot-emoji-chip');
+  var input = root.querySelector('.plot-emoji-input');
+  var preview = root.querySelector('.plot-emoji-preview');
+  var setPreview = function (em) {
+    if (!preview) return;
+    preview.textContent = em || T('기본 아이콘', 'Default icon');
+    preview.classList.toggle('empty', !em);
+  };
+  var markChips = function (em) {
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle('on', (chips[i].dataset.emoji || '') === (em || ''));
+    }
+  };
+  for (var i = 0; i < chips.length; i++) {
+    (function (chip) {
+      chip.onclick = function () {
+        var em = chip.dataset.emoji || '';
+        if (input) input.value = (em && PLOT_EMOJI_CHOICES.indexOf(em) < 0) ? em : '';
+        markChips(em); setPreview(em);
+        if (cb) cb(em);
+      };
+    })(chips[i]);
+  }
+  if (input) {
+    input.oninput = function () {
+      var em = plotCleanEmoji(input.value);
+      if (input.value !== em) input.value = em;
+      markChips(em); setPreview(em);
+      if (cb) cb(em);
+    };
+  }
+  markChips(''); setPreview('');
+  /* 모달을 열 때 이미 골라져 있던 값(칩의 on 또는 직접 입력값)에서 시작한다 */
+  var initial = '';
+  for (var j = 0; j < chips.length; j++) {
+    if (chips[j].classList.contains('on')) { initial = chips[j].dataset.emoji || ''; break; }
+  }
+  if (!initial && input && input.value) initial = plotCleanEmoji(input.value);
+  markChips(initial); setPreview(initial);
+  if (cb) cb(initial);
+}
+
+/* 기존 배치도 노드의 아이콘 · 이모지를 바꾸는 모달 */
+function openNodeIconModal(node, proj) {
+  if (!node) return;
+  var picked = stageEmojiForNode(node);
+  openModal(
+    '<div class="modal-title">' + esc(T('아이콘 · 이모지 바꾸기', 'Change icon / emoji')) + '</div>'
+    + '<div class="plot-preset-hint">' + esc(T('이모지를 고르면 무대 배치도에서 그 이모지가 크게 보입니다. ‘없음’을 고르면 이름에 맞는 기본 그림으로 돌아갑니다.', 'Pick an emoji to show it large on the stage plot. “None” returns the default icon for the name.')) + '</div>'
+    + '<div class="plot-emoji-label">' + esc(node.label || T('아이콘', 'Icon')) + '</div>'
+    + plotEmojiPickerHtml(picked)
+    + '<div class="modal-actions">'
+    + '<button class="btn" id="nodeIconCancel" type="button">' + esc(T('취소', 'Cancel')) + '</button>'
+    + '<button class="btn primary" id="nodeIconSave" type="button">' + esc(T('적용', 'Apply')) + '</button>'
+    + '</div>'
+  );
+  bindPlotEmojiPicker(document.getElementById('modalBody'), function (em) { picked = em; });
+  document.getElementById('nodeIconCancel').onclick = function () { closeModal(); };
+  document.getElementById('nodeIconSave').onclick = function () {
+    if (picked) node.emoji = picked; else delete node.emoji;
+    saveState(); closeModal(); render();
+    toast(picked ? T('이모지를 바꿨어요.', 'Emoji updated.') : T('기본 아이콘으로 되돌렸어요.', 'Back to the default icon.'));
+  };
+}
+
+/* ---------------------------------------------------------
    마이크·스피커 모델명 부제
    'Shure SM58' → 'SM58', 'Sennheiser SKM6000' → 'SKM6000' 처럼 브랜드를 떼고
    한 줄로 줄인다. 묶인 채널은 첫 모델 + '외 N'.
@@ -4479,15 +4704,21 @@ function plotNodeHtml(n) {
   if (n.id === selectedPlotId) cls.push('selected');
   if (plotMultiSel.indexOf(n.id) >= 0) cls.push('multi-sel');
   var label = esc(plotNodeLabel(n));
+  var em = stageEmojiForNode(n);
+  var labelDup = !!em && String(plotNodeLabel(n)).trim() === em;   /* 이름 없이 이모지만 넣은 노드 */
   var lblCls = 'plot-lbl' + (n.noI18n ? ' no-i18n' : '');
   var inner = '';
   var subCls = 'plot-sub' + ((n.members && n.members.length > 2) ? ' is-group' : '');
+  var badgeHtml = em
+    ? '<span class="pi-badge pi-emoji">' + esc(em) + '</span>'
+    : '<span class="pi-badge">' + stageIconSvg(stageCardIcon(n)) + '</span>';
   if (isCard) {
-    inner += '<span class="pi-badge">' + stageIconSvg(stageCardIcon(n)) + '</span>'
-      + '<span class="plot-cap"><span class="' + lblCls + '">' + label + '</span>'
-      + (model ? '<span class="' + subCls + '">' + esc(model) + '</span>' : '') + '</span>';
+    inner += badgeHtml
+      + (labelDup ? '' : '<span class="plot-cap"><span class="' + lblCls + '">' + label + '</span>'
+      + (model ? '<span class="' + subCls + '">' + esc(model) + '</span>' : '') + '</span>');
   } else {
-    inner += '<span class="plot-head"><span class="pi-mini">' + stageIconSvg(stageTypeIconForNode(n)) + '</span>'
+    inner += '<span class="plot-head"><span class="pi-mini' + (em ? ' pi-emoji' : '') + '">'
+      + (em ? esc(em) : stageIconSvg(stageTypeIconForNode(n))) + '</span>'
       + '<span class="' + lblCls + '">' + label + '</span></span>';
     if (model) inner += '<span class="' + subCls + '">' + esc(model) + '</span>';
   }
@@ -4580,12 +4811,14 @@ function nextPlotSpot(proj) {
   return { x: 50, y: 50 };
 }
 
-function addStageNode(proj, label, type, labelKo, labelEn, icon) {
+function addStageNode(proj, label, type, labelKo, labelEn, icon, emoji) {
   if (!proj || !label) return;
   if (!Array.isArray(proj.plot)) proj.plot = [];
   var spot = nextPlotSpot(proj);
   var node = { id: uid(), type: type || 'other', label: String(label).slice(0, 40), x: spot.x, y: spot.y };
-  if (icon && STAGE_ICON_SVG[icon]) node.icon = icon;
+  var em = plotCleanEmoji(emoji);
+  if (em) node.emoji = em;
+  else if (icon && STAGE_ICON_SVG[icon]) node.icon = icon;
   if (labelKo || labelEn) {
     node.labelKo = String(labelKo || label).slice(0, 40);
     node.labelEn = String(labelEn || label).slice(0, 40);
@@ -4635,6 +4868,8 @@ function openStageAddModal(proj) {
     + groupsHtml
     + '<div class="plot-preset-sec">' + esc(T('직접 입력', 'Custom')) + '</div>'
     + '<div class="field"><input id="stageNodeName" maxlength="40" placeholder="' + esc(T('이름 (예: 지휘자 단상)', 'Name (e.g. Conductor Podium)')) + '" /></div>'
+    + '<div class="plot-emoji-label">' + esc(T('아이콘 선택', 'Icon')) + '<span>' + esc(T('이모지를 고르면 기본 그림 대신 크게 보입니다', 'A picked emoji is drawn large in place of the default icon')) + '</span></div>'
+    + plotEmojiPickerHtml('')
     + '<div class="plot-color-row">' + colorHtml + '</div>'
     + '<div class="modal-actions">'
     + '<button class="btn" id="stageAddClose" type="button">' + esc(T('닫기', 'Close')) + '</button>'
@@ -4653,10 +4888,20 @@ function openStageAddModal(proj) {
     b.onclick = function () { addStageNode(proj, T(b.dataset.ko, b.dataset.en), b.dataset.ptype, b.dataset.ko, b.dataset.en, b.dataset.icon); };
   });
   var nameEl = document.getElementById('stageNodeName');
+  var chosenEmoji = '';
+  bindPlotEmojiPicker(document.getElementById('modalBody'), function (em) { chosenEmoji = em; });
   var addCustom = function () {
     var v = (nameEl && nameEl.value || '').trim();
-    if (!v) { if (nameEl) nameEl.focus(); return; }
-    addStageNode(proj, v, chosenType, v, v, stageIconLabelMap()[v] || 'custom');
+    if (!v) {
+      /* 이름을 비우고 이모지만 골랐으면 이모지를 이름 삼아 이모지 표지로 놓는다 */
+      if (chosenEmoji) {
+        addStageNode(proj, chosenEmoji, chosenType, chosenEmoji, chosenEmoji, '', chosenEmoji);
+        return;
+      }
+      if (nameEl) nameEl.focus();
+      return;
+    }
+    addStageNode(proj, v, chosenType, v, v, stageIconLabelMap()[v] || 'custom', chosenEmoji);
     if (nameEl) { nameEl.value = ''; nameEl.focus(); }
   };
   document.getElementById('stageAddCustom').onclick = addCustom;
@@ -4674,10 +4919,43 @@ function openStageAddModal(proj) {
    ========================================================= */
 var STAGE_SNAP_SLOTS = 99;
 
+/* ---------------------------------------------------------
+   스냅샷(씬)별 배경 도면 설정
+   ---------------------------------------------------------
+   어느 도면을 깔지(pageIdx) · 보이기(show) · 진하기(opacity)를
+   스냅샷마다 따로 기억한다. 스냅샷 1은 A팀 도면, 스냅샷 2는 B팀 도면처럼
+   다르게 쓸 수도 있고, 그대로 복제해 같은 도면을 같이 쓸 수도 있다.
+   (plotPages 는 도면 보관함이고, 스냅샷은 그중 어느 것을 쓰는지만 가리킨다)
+--------------------------------------------------------- */
+function stageBgCapture(proj) {
+  var bg = (proj && proj.plotBg && typeof proj.plotBg === 'object') ? proj.plotBg : {};
+  return {
+    pageIdx: Number.isInteger(proj && proj.activePlotIdx) ? proj.activePlotIdx : 0,
+    show: (bg.show === false) ? false : true,
+    opacity: (typeof bg.opacity === 'number') ? bg.opacity : 0.35
+  };
+}
+function stageBgApply(proj, bg) {
+  if (!proj || !bg || typeof bg !== 'object') return;
+  proj.activePlotIdx = Number.isInteger(bg.pageIdx) ? bg.pageIdx : 0;
+  proj.plotBg = {
+    show: (bg.show === false) ? false : true,
+    opacity: (typeof bg.opacity === 'number') ? bg.opacity : 0.35
+  };
+}
+/* 지금 깔린 배경 도면 이름 (배지·안내용) */
+function stageBgTitle(proj) {
+  var pages = Array.isArray(proj && proj.plotPages) ? proj.plotPages : [];
+  var idx = Number.isInteger(proj && proj.activePlotIdx) ? proj.activePlotIdx : 0;
+  var cur = (pages.length && idx >= 0 && idx < pages.length) ? pages[idx] : null;
+  return cur ? String(cur.title || '') : '';
+}
+
 function stageCaptureNow(proj) {
   return {
     plot: JSON.parse(JSON.stringify(proj.plot || [])),
     groups: JSON.parse(JSON.stringify(proj.stageGroups || [])),
+    bg: stageBgCapture(proj),
     name: ''
   };
 }
@@ -4714,7 +4992,7 @@ function stageSnapshotAdd(proj) {
   proj.activeSnapshot = n;
   selectedPlotId = null; plotMultiSel = [];
   saveState(); render();
-  toast(T('스냅샷 ' + n + '번을 추가했어요. 이제 이 배치를 따로 꾸며 보세요.', 'Added snapshot ' + n + '. Now edit this layout separately.'));
+  toast(T('스냅샷 ' + n + '번을 추가했어요. 배치와 배경 도면을 그대로 복사했으니, 필요하면 이 씬의 도면만 따로 바꾸세요.', 'Added snapshot ' + n + '. The layout and its background plot were copied — change only this scene\'s drawing if you need to.'));
 }
 function stageSnapshotSwitch(proj, n) {
   n = Math.max(1, Math.min(STAGE_SNAP_SLOTS, Number(n) || 1));
@@ -4724,6 +5002,8 @@ function stageSnapshotSwitch(proj, n) {
   if (target) {
     proj.plot = JSON.parse(JSON.stringify(target.plot || []));
     proj.stageGroups = JSON.parse(JSON.stringify(target.groups || []));
+    /* 이 씬의 배경 도면 설정으로 전환 (예전에 저장된 씬은 지금 설정을 물려받는다) */
+    stageBgApply(proj, target.bg || stageBgCapture(proj));
     proj.activeSnapshot = n;
     selectedPlotId = null; plotMultiSel = [];
     saveState(); render();
@@ -4741,11 +5021,19 @@ function openStageSnapshotMenu(proj, n) {
   n = Math.max(1, Math.min(STAGE_SNAP_SLOTS, Number(n) || 1));
   var snap = (proj.stageSnapshots || {})[String(n)] || null;
   var isActive = Number(proj.activeSnapshot) === n;
+  /* 이 씬에 깔린 배경 도면 이름 */
+  var snapBgIdx = (snap && snap.bg && Number.isInteger(snap.bg.pageIdx)) ? snap.bg.pageIdx
+    : (isActive ? stageBgCapture(proj).pageIdx : null);
+  var snapBgPage = (snapBgIdx != null && Array.isArray(proj.plotPages)) ? proj.plotPages[snapBgIdx] : null;
+  var snapBgText = snapBgPage
+    ? T('배경 도면: ', 'Bg plot: ') + String(snapBgPage.title || '')
+    : T('배경 도면 없음', 'No background plot');
   openModal(
     '<div class="modal-title">' + esc(T('스냅샷 ' + n + '번', 'Snapshot ' + n)) + '</div>'
     + '<div class="plot-preset-hint">' + esc(snap
       ? T('이 슬롯에 저장된 무대 배치입니다. 이름을 붙여 두면 구분하기 쉽습니다.', 'This slot holds a saved stage layout. Give it a name to tell scenes apart.')
       : T('아직 비어 있는 슬롯입니다. 지금 배치를 복사해 새 씬으로 시작할 수 있습니다.', 'This slot is empty. Copy the current layout to start a new scene.')) + '</div>'
+    + (snap ? '<div class="plot-preset-hint" style="font-weight:700">' + esc(snapBgText) + '</div>' : '')
     + (snap ? '<div class="field"><input id="snapNameInput" maxlength="24" value="' + esc(snap.name || '') + '" placeholder="' + esc(T('씬 이름 (예: 본공연)', 'Scene name (e.g. Main set)')) + '" /></div>' : '')
     + '<div class="modal-actions" style="flex-wrap:wrap">'
     + '<button class="btn" id="snapClose" type="button">' + esc(T('닫기', 'Close')) + '</button>'
@@ -4873,6 +5161,7 @@ function renderStagePlotPNG(proj, pageImage) {
       nodes.forEach(function (n) {
         var col = PLOT_PNG_COLORS[n.type] || PLOT_PNG_COLORS.other;
         var isCard = !(n.members && n.members.length);
+        if (isCard && stageEmojiForNode(n)) return;   /* 이모지 노드는 SVG 대신 글자로 그린다 */
         var specs = isCard
           ? [[stageCardIcon(n), col.bd, 128]]
           : [[stageTypeIconForNode(n), '#ffffff', 64]];
@@ -4938,16 +5227,18 @@ function renderStagePlotPNG(proj, pageImage) {
 
           /* ---------- 요소·사람 = 아이콘 카드 ---------- */
           var drawIconCard = function (n, cx, cy) {
+            var em = stageEmojiForNode(n);
             var icon = stageCardIcon(n);
             var model = stageNodeModelText(n);
             var col = PLOT_PNG_COLORS[n.type] || PLOT_PNG_COLORS.other;
             var badge = 86;
-            var label = stripPlotEmoji(plotNodeLabel(n)) || '( )';
+            var labelRaw = stripPlotEmoji(plotNodeLabel(n));
+            var label = labelRaw || (em ? '' : '( )');
             ctx.font = '800 17px ' + sans;
-            var lines = wrapCanvasText(ctx, label, 150, 2);
-            var labelH = lines.length * 21 + 9;
+            var lines = label ? wrapCanvasText(ctx, label, 150, 2) : [];
+            var labelH = label ? lines.length * 21 + 9 : 0;
             var subH = model ? 21 : 0;
-            var totalH = badge + 7 + labelH + subH;
+            var totalH = badge + (label ? 7 + labelH : 0) + subH;
             var by = cy - totalH / 2;
 
             ctx.save();
@@ -4958,23 +5249,35 @@ function renderStagePlotPNG(proj, pageImage) {
             ctx.lineWidth = 2.6; ctx.strokeStyle = col.bd;
             drawRoundRect(ctx, cx - badge / 2, by, badge, badge, 22); ctx.stroke();
 
-            var img = iconCache[icon + '|' + col.bd + '|128'];
-            if (img) { try { ctx.drawImage(img, cx - 28, by + 15, 56, 56); } catch (e) {} }
+            if (em) {
+              /* 고른 이모지를 배지 안에 크게 그린다 */
+              ctx.save();
+              ctx.font = '48px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(em, cx, by + badge / 2 + 3);
+              ctx.restore();
+            } else {
+              var img = iconCache[icon + '|' + col.bd + '|128'];
+              if (img) { try { ctx.drawImage(img, cx - 28, by + 15, 56, 56); } catch (e) {} }
+            }
 
-            /* 라벨 칩 */
+            /* 라벨 칩 (이름 없이 이모지만 놓은 노드는 칩을 그리지 않는다) */
             var ly = by + badge + 7;
-            var labelW = Math.min(168, Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; })) + 18);
-            ctx.save();
-            drawRoundRect(ctx, cx - labelW / 2, ly, labelW, labelH, 7);
-            ctx.fillStyle = 'rgba(15,23,42,0.82)'; ctx.fill();
-            ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.stroke();
-            ctx.restore();
-            ctx.fillStyle = '#f3f6fc'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.font = '800 17px ' + sans;
-            lines.forEach(function (l, i) { ctx.fillText(l, cx, ly + labelH / 2 + (i - (lines.length - 1) / 2) * 21); });
+            if (label) {
+              var labelW = Math.min(168, Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; })) + 18);
+              ctx.save();
+              drawRoundRect(ctx, cx - labelW / 2, ly, labelW, labelH, 7);
+              ctx.fillStyle = 'rgba(15,23,42,0.82)'; ctx.fill();
+              ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.stroke();
+              ctx.restore();
+              ctx.fillStyle = '#f3f6fc'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.font = '800 17px ' + sans;
+              lines.forEach(function (l, i) { ctx.fillText(l, cx, ly + labelH / 2 + (i - (lines.length - 1) / 2) * 21); });
+            }
             if (model) {
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
               ctx.font = '400 14px ' + sans; ctx.fillStyle = 'rgba(226,232,240,0.72)';
-              ctx.fillText(model, cx, ly + labelH + 11);
+              ctx.fillText(model, cx, label ? ly + labelH + 11 : by + badge + 16);
             }
             ctx.textBaseline = 'alphabetic';
           };
@@ -5013,7 +5316,14 @@ function renderStagePlotPNG(proj, pageImage) {
             ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.stroke();
             ctx.restore();
             var im = iconCache[stageTypeIconForNode(n) + '|#ffffff|64'];
-            if (im) { try { ctx.drawImage(im, left + 4.5, icY + 4.5, 19, 19); } catch (e) {} }
+            var emPill = stageEmojiForNode(n);
+            if (emPill) {
+              ctx.save();
+              ctx.font = '17px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(emPill, left + iconW / 2, icY + iconW / 2 + 1);
+              ctx.restore();
+            } else if (im) { try { ctx.drawImage(im, left + 4.5, icY + 4.5, 19, 19); } catch (e) {} }
 
             var tx = left + iconW + gap;
             ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
@@ -9843,13 +10153,15 @@ function wpiApply(mode) {
     };
   });
 
-  /* 배경 도면(이미지에서 가져온 경우) + 배치 노드 재생성 */
+  /* 배경 도면은 '도면 보관함(plotPages)'에 덧붙이고, 지금 선택된 스냅샷만 그 도면을 가리키게 한다.
+     다른 스냅샷에 깔아 둔 도면은 그대로 남으므로 스냅샷별로 다른 도면을 쓸 수 있다. */
+  if (!Array.isArray(proj.plotPages)) proj.plotPages = [];
+  if (!proj.plotBg || typeof proj.plotBg !== 'object') proj.plotBg = { show: true, opacity: 0.35 };
   if (m.bgUrl) {
-    proj.plotPages = [{ title: m.fileName || wpiT('외부 배치도', 'Imported plot'), url: m.bgUrl }];
-    proj.activePlotIdx = 0;
+    proj.plotPages.push({ title: m.fileName || wpiT('외부 배치도', 'Imported plot'), url: m.bgUrl });
+    proj.activePlotIdx = proj.plotPages.length - 1;
   } else {
-    proj.plotPages = [];
-    proj.activePlotIdx = 0;
+    proj.activePlotIdx = -1;
   }
   proj.plot = [];
   proj.stageGroups = [];
