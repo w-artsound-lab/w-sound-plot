@@ -696,7 +696,6 @@ html[data-theme="light"], html[data-theme="paper"] {
   font-size: 11px; font-weight: 800; letter-spacing: .01em;
   color: var(--text-muted); word-break: keep-all; line-height: 1.5;
 }
-.cat-model-label::before { content: '🏷️'; margin-right: 4px; }
 .cat-model-note { font-weight: 600; opacity: .85; }
 
 /* 모델 태그 = 알약 모양 칩 (화이트 + 시안 보더) */
@@ -794,9 +793,9 @@ html[data-theme="light"], html[data-theme="paper"] {
 .lic-badge:active { transform: scale(0.97); }
 .lic-badge:hover { filter: brightness(1.12); }
 .lic-badge.free { color: var(--text-muted); border-color: rgba(148,163,184,0.45); background: rgba(148,163,184,0.14); }
-/* 무료 오픈 종료 후 — 잠긴 버튼에 작은 🔒 표시 (평소에는 보이지 않음) */
+/* 무료 오픈 종료 후 — 잠긴 버튼에 작은 표시 (평소에는 보이지 않음) */
 body.wal-free [data-pro-lock]::after {
-  content: "🔒"; font-size: 9.5px; line-height: 1; margin-left: 3px; opacity: .9;
+  content: "PRO"; font-size: 8px; font-weight: 800; letter-spacing: .02em; line-height: 1; margin-left: 4px; opacity: .8;
 }
 body.wal-free [data-pro-lock] { opacity: .92; }
 .lic-badge.pro { color: var(--amber); border-color: rgba(251,191,36,0.62); background: var(--amber-dim); }
@@ -878,7 +877,7 @@ body.wal-free [data-pro-lock] { opacity: .92; }
         <div class="brand-text">
           <div class="brand-line1">
             <div class="brand-title">W Sound Plot</div>
-            <button type="button" class="brand-guide-btn" id="openGuideModalBtn">📖 설명서</button>
+            <button type="button" class="brand-guide-btn" id="openGuideModalBtn">설명서</button>
           </div>
           <div class="brand-sub" id="subStatus"><span id="brandSubText">사운드 시스템 디자인 AI 플래너 · by W ArtSound Lab</span></div>
         </div>
@@ -897,17 +896,17 @@ body.wal-free [data-pro-lock] { opacity: .92; }
       </div>
     </div>
     <div class="top-actions">
-      <button class="btn sm" id="undoBtn" type="button" title="실행 취소 (Undo)">↩️</button>
-      <button class="btn sm" id="redoBtn" type="button" title="다시 실행 (Redo)">↪️</button>
-      <button class="btn sm" id="syncUpdateBtn" type="button" title="공유 상태 실시간 동기화/업데이트">🔄 업데이트</button>
-      <button class="btn sm primary" id="saveProjectBtn" data-pro-lock type="button" title="현재 공연을 공연명_사운드디자인.json 파일로 저장">💾 프로젝트 저장</button>
-      <button class="btn sm" id="saveAsProjectBtn" data-pro-lock type="button" title="파일 이름을 직접 정해서 프로젝트 저장">📝 다른 이름으로 저장</button>
-      <button class="btn sm" id="loadProjectBtn" type="button" title="저장된 프로젝트(.json) 파일 불러오기">📂 프로젝트 불러오기</button>
-      <button class="btn sm" id="shareStaffBtn" type="button" title="공연명·일시·장소와 전체 INPUT/OUTPUT 패치를 텍스트로 정리해 스태프에게 보냅니다">📤 스태프와 공유하기</button>
-      <button class="btn sm" id="inventoryBtn" type="button">🏛️ 내 보유 장비</button>
-      <button class="btn sm" id="exportMenuBtn" data-pro-lock type="button">💾 다운로드·내보내기</button>
-      <button class="btn sm danger" id="topResetRiderBtn" type="button">🧹 라이더 초기화</button>
-      <button class="btn sm danger" id="topResetAllBtn" type="button">🗑️ 전체 초기화</button>
+      <button class="btn sm" id="undoBtn" type="button" title="실행 취소 (Undo)">↩</button>
+      <button class="btn sm" id="redoBtn" type="button" title="다시 실행 (Redo)">↪</button>
+      <button class="btn sm" id="syncUpdateBtn" type="button" title="공유 상태 실시간 동기화/업데이트">업데이트</button>
+      <button class="btn sm primary" id="saveProjectBtn" data-pro-lock type="button" title="현재 공연을 공연명_사운드디자인.json 파일로 저장">프로젝트 저장</button>
+      <button class="btn sm" id="saveAsProjectBtn" data-pro-lock type="button" title="파일 이름을 직접 정해서 프로젝트 저장">다른 이름으로 저장</button>
+      <button class="btn sm" id="loadProjectBtn" type="button" title="저장된 프로젝트(.json) 파일 불러오기">프로젝트 불러오기</button>
+      <button class="btn sm" id="shareStaffBtn" type="button" title="공연명·일시·장소와 전체 INPUT/OUTPUT 패치를 텍스트로 정리해 스태프에게 보냅니다">스태프와 공유하기</button>
+      <button class="btn sm" id="inventoryBtn" type="button">내 보유 장비</button>
+      <button class="btn sm" id="exportMenuBtn" data-pro-lock type="button">다운로드·내보내기</button>
+      <button class="btn sm danger" id="topResetRiderBtn" type="button">라이더 초기화</button>
+      <button class="btn sm danger" id="topResetAllBtn" type="button">전체 초기화</button>
       <button class="btn sm primary" id="newProjBtn" type="button">+ 새 공연</button>
     </div>
   </div>
@@ -917,7 +916,7 @@ body.wal-free [data-pro-lock] { opacity: .92; }
     <div><b style="color:var(--text)">© W ArtSound Lab</b> · W Sound Plot</div>
     <div class="no-i18n" data-free-hint style="margin-top:4px;font-size:11px;opacity:0.72"></div>
     <div style="margin-top:8px">
-      <button class="btn sm fb-open-btn" id="openFeedbackBtn" type="button" title="불편한 점·있었으면 하는 기능을 보내 주세요">💬 피드백 · 제안하기</button>
+      <button class="btn sm fb-open-btn" id="openFeedbackBtn" type="button" title="불편한 점·있었으면 하는 기능을 보내 주세요">피드백 · 제안하기</button>
     </div>
   </footer>
 </div>
@@ -925,7 +924,7 @@ body.wal-free [data-pro-lock] { opacity: .92; }
 <!-- Loading Overlay -->
 <div class="modal-backdrop" id="loadingBackdrop" style="z-index:80;align-items:center">
   <div class="modal" style="max-width:340px;text-align:center;padding:24px 18px">
-    <div id="loadingHourglass" style="font-size:38px;margin-bottom:8px;display:inline-block;animation:spinHour 1.8s ease-in-out infinite">⏳</div>
+    <div id="loadingHourglass" style="width:34px;height:34px;margin:0 auto 10px;border:3px solid rgba(148,163,184,0.28);border-top-color:var(--accent);border-radius:50%;animation:spinHour 0.9s linear infinite"></div>
     <div id="loadingTitle" style="font-size:15px;font-weight:700;margin-bottom:4px">파일 분석 중...</div>
     <div id="loadingStep" style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px">잠시만 기다려 주세요</div>
     <div style="width:100%;height:8px;background:var(--surface-3);border-radius:999px;overflow:hidden;margin-bottom:6px">
@@ -1253,12 +1252,12 @@ function walProjectCount() {
 }
 
 function walFeatureHead(feature) {
-  if ((feature === 'badge' || !feature) && walTier() === 'open') return { icon: '🧪', title: '전 기능 무료 오픈 · ' + WAL_FREE_OPEN_LABEL, sub: 'FREE OPEN · UNTIL DEC 31, 2026' };
-  if (feature === 'limit') return { icon: '📁', title: '무료 사용은 공연 2개까지', sub: 'FREE MODE LIMIT' };
-  if (feature === 'rider') return { icon: '📄', title: '라이더 파일 자동 분석은 PRO 기능', sub: 'PRO FEATURE' };
-  if (feature === 'snapshot') return { icon: '📸', title: '무대 배치도 SNAPSHOT은 PRO 기능', sub: 'PRO FEATURE · 2~99 SNAPSHOTS' };
-  if (feature === 'export') return { icon: '💾', title: '저장 · 내보내기는 PRO 기능', sub: 'PRO FEATURE' };
-  return { icon: '👑', title: 'W Sound Plot 라이선스', sub: 'LICENSE' };
+  if ((feature === 'badge' || !feature) && walTier() === 'open') return { title: '전 기능 무료 오픈 · ' + WAL_FREE_OPEN_LABEL, sub: 'FREE OPEN · UNTIL DEC 31, 2026' };
+  if (feature === 'limit') return { title: '무료 사용은 공연 2개까지', sub: 'FREE MODE LIMIT' };
+  if (feature === 'rider') return { title: '라이더 파일 자동 분석은 PRO 기능', sub: 'PRO FEATURE' };
+  if (feature === 'snapshot') return { title: '무대 배치도 SNAPSHOT은 PRO 기능', sub: 'PRO FEATURE · 2~99 SNAPSHOTS' };
+  if (feature === 'export') return { title: '저장 · 내보내기는 PRO 기능', sub: 'PRO FEATURE' };
+  return { title: 'W Sound Plot 라이선스', sub: 'LICENSE' };
 }
 
 function walFeatureBody(feature) {
@@ -1300,7 +1299,7 @@ function walFeatureBody(feature) {
   }
   var cur = walReadLicense();
   if (cur) {
-    var label = (cur.tier === 'beta') ? '🧪 BETA 테스터' : '👑 PRO 정품 인증됨';
+    var label = (cur.tier === 'beta') ? 'BETA 테스터' : 'PRO 정품 인증됨';
     var when = '';
     try { when = cur.at ? new Date(cur.at).toLocaleString('ko-KR') : ''; } catch (e) { when = ''; }
     return '<div class="lic-panel">현재 이 브라우저는 <b>' + label + '</b> 상태입니다.<br>'
@@ -1320,7 +1319,7 @@ function walFeatureBody(feature) {
       + '<div class="lic-panel" style="margin-top:8px;font-size:11.5px;color:var(--text-muted)">'
       + '<b>EN</b> Free Open · Paid Plan Coming Soon — everything is free until Dec 31, 2026. '
       + 'The first 10 contributors whose feedback makes it into the app will receive a <b>free full license when paid plans launch.</b></div>'
-      + '<div class="lic-mini">의견은 앱 아래 <b>💬 피드백 · 제안하기</b>로 보내 주세요. 정식 라이선스 키가 이미 있으시면 아래에 입력해 두시면 무료 오픈 기간이 끝난 뒤에도 그대로 쓰실 수 있습니다.</div>';
+      + '<div class="lic-mini">의견은 앱 아래 <b>피드백 · 제안하기</b>로 보내 주세요. 정식 라이선스 키가 이미 있으시면 아래에 입력해 두시면 무료 오픈 기간이 끝난 뒤에도 그대로 쓰실 수 있습니다.</div>';
   }
   return '<div class="lic-panel">지금은 정품 인증 전 상태입니다. 무료 오픈 기간이 끝나 정식 라이선스 키를 입력하면 모든 기능이 열립니다.</div>'
     + '<ul class="lic-list">'
@@ -1336,7 +1335,7 @@ function walOpenProModal(feature) {
   var lic = walReadLicense();
   var openMode = walTier() === 'open';
   openModal(
-    '<div class="lic-head"><span class="lic-icon">' + h.icon + '</span>'
+    '<div class="lic-head">'
     + '<div><div class="lic-title">' + h.title + '</div><div class="lic-sub">' + h.sub + '</div></div></div>'
     + walFeatureBody(feature)
     + '<div class="field" style="margin-top:12px"><label>' + (openMode ? '라이선스 키가 이미 있으신가요?' : '라이선스 키 입력') + '</label>'
@@ -1345,7 +1344,7 @@ function walOpenProModal(feature) {
     + '<div class="lic-msg" id="licMsg"></div>'
     + '<div class="modal-actions">'
     + '<button class="btn" id="licCancel" type="button">' + (openMode ? '닫기' : '나중에') + '</button>'
-    + '<button class="btn primary" id="licActivate" type="button">✅ 정품 인증하기</button>'
+    + '<button class="btn primary" id="licActivate" type="button">정품 인증하기</button>'
     + '</div>'
     + (openMode
       ? '<div class="lic-buy">'
@@ -1393,10 +1392,10 @@ function walSubmitLicense() {
   if (btn) { btn.disabled = true; btn.dataset.orig = btn.textContent; btn.textContent = '확인 중...'; }
   inp.classList.remove('bad');
   msg.className = 'lic-msg';
-  msg.textContent = '🔎 라이선스 서버에 확인 중...';
+  msg.textContent = '라이선스 서버에 확인 중...';
 
   walRemoteActivate(raw, function (r) {
-    if (btn) { btn.disabled = false; btn.textContent = btn.dataset.orig || '✅ 정품 인증하기'; }
+    if (btn) { btn.disabled = false; btn.textContent = btn.dataset.orig || '정품 인증하기'; }
 
     if (!r.ok) {
       inp.classList.add('bad');
@@ -1420,9 +1419,9 @@ function walSubmitLicense() {
     closeModal();
     var dev = (r.deviceCount && r.maxDevices) ? ' (이 키 ' + r.deviceCount + '/' + r.maxDevices + '대 기기 등록됨)' : '';
     if (res.tier === 'beta') {
-      toast('🧪 베타 테스터 인증 완료! 모든 기능이 열렸습니다.' + dev);
+      toast('베타 테스터 인증 완료! 모든 기능이 열렸습니다.' + dev);
     } else {
-      toast('👑 PRO 정품 인증 완료! 모든 기능이 열렸습니다.' + dev);
+      toast('PRO 정품 인증 완료! 모든 기능이 열렸습니다.' + dev);
     }
     if (!res.saved) {
       setTimeout(function () { toast('이 브라우저는 저장이 제한되어 새로고침하면 인증이 풀릴 수 있습니다. http 주소로 열어 주세요.'); }, 1800);
@@ -1442,15 +1441,15 @@ function walBadgeSync() {
   var t = walTier();
   try { document.body.classList.toggle('wal-free', t === 'free'); } catch (e) {}
   if (b) {
-    if (t === 'pro') { b.className = 'lic-badge pro'; b.innerHTML = '👑 PRO 정품 인증됨'; b.title = 'PRO 정품 인증됨 — 눌러서 라이선스 정보 보기'; }
-    else if (t === 'beta') { b.className = 'lic-badge beta'; b.innerHTML = '🧪 BETA 테스터'; b.title = '베타 테스터 인증됨 — 눌러서 라이선스 정보 보기'; }
+    if (t === 'pro') { b.className = 'lic-badge pro'; b.innerHTML = 'PRO 정품 인증됨'; b.title = 'PRO 정품 인증됨 — 눌러서 라이선스 정보 보기'; }
+    else if (t === 'beta') { b.className = 'lic-badge beta'; b.innerHTML = 'BETA 테스터'; b.title = '베타 테스터 인증됨 — 눌러서 라이선스 정보 보기'; }
     else if (t === 'open') {
       b.className = 'lic-badge beta';
       b.style.borderColor = ''; b.style.color = '';
-      b.innerHTML = '🧪 무료 오픈 · ' + WAL_FREE_OPEN_LABEL;
+      b.innerHTML = '무료 오픈 · ' + WAL_FREE_OPEN_LABEL;
       b.title = '2026.12.31까지 모든 기능 무료 오픈 — 눌러서 자세히 보기';
     }
-    else { b.className = 'lic-badge free'; b.style.borderColor = 'rgba(248,113,113,0.6)'; b.style.color = 'var(--red)'; b.innerHTML = '🔒 무료 오픈 종료 · 정품 인증'; b.title = '무료 오픈 기간(2026.12.31)이 종료되었습니다 — 정품 인증이 필요합니다'; }
+    else { b.className = 'lic-badge free'; b.style.borderColor = 'rgba(248,113,113,0.6)'; b.style.color = 'var(--red)'; b.innerHTML = '무료 오픈 종료 · 정품 인증'; b.title = '무료 오픈 기간(2026.12.31)이 종료되었습니다 — 정품 인증이 필요합니다'; }
   }
 }
 
@@ -3223,11 +3222,11 @@ function openStageGroupDetail(proj, gid) {
     `<tr><td class="ch">${esc(m.ch || '-')}</td><td><b>${esc(m.name || '-')}</b></td><td>${esc(m.gear || '-')}</td><td>${esc(m.loc || '-')}</td></tr>`
   ).join('') : `<tr><td colspan="4" style="color:var(--text-muted)">${esc(T('채널 정보가 없습니다.', 'No channel info.'))}</td></tr>`;
   openModal(
-    `<div class="modal-title">📦 ${esc(g.name)} <span style="font-size:12px;color:var(--text-muted);font-weight:600">(${rows.length}ch)</span></div>`
+    `<div class="modal-title">${esc(g.name)} <span style="font-size:12px;color:var(--text-muted);font-weight:600">(${rows.length}ch)</span></div>`
     + `<div class="plot-detail-wrap"><table class="plot-detail-tbl"><thead><tr><th>CH</th><th>${esc(T('소스 / 대상', 'Source / Target'))}</th><th>${esc(T('장비 · 마이크', 'Gear / Mic'))}</th><th>${esc(T('무대 위치', 'Stage position'))}</th></tr></thead><tbody>${body}</tbody></table></div>`
     + `<div class="lic-buy" style="border-top:1px dashed rgba(148,163,184,0.4);margin-top:12px;padding-top:10px;font-size:11.5px;color:var(--text-muted)">${esc(T('이 그룹에 묶인 노드들입니다. 그룹을 풀면 각 채널이 개별 노드로 돌아갑니다.', 'Nodes grouped here. Ungroup to bring each channel back as its own node.'))}</div>`
     + `<div class="modal-actions">`
-    + `<button class="btn danger" id="stageUngroupBtn" type="button" style="font-weight:800">🔓 ${esc(T('그룹 해제', 'Ungroup'))}</button>`
+    + `<button class="btn danger" id="stageUngroupBtn" type="button" style="font-weight:800">${esc(T('그룹 해제', 'Ungroup'))}</button>`
     + `<button class="btn" type="button" onclick="closeModal()">${esc(T('닫기', 'Close'))}</button>`
     + `</div>`
   );
@@ -3247,7 +3246,6 @@ function openPlotDetail(node, proj) {
   if (!members.length) {
     openModal(`
       <div class="lic-head" style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
-        <div style="width:34px;height:34px;border-radius:10px;background:rgba(148,163,184,0.2);display:grid;place-items:center;font-size:15px">📍</div>
         <div><div style="font-weight:800;font-size:15px">${esc(node.label || '아이콘')}</div>
         <div style="font-size:11.5px;color:var(--text-muted)">직접 추가한 아이콘</div></div>
       </div>
@@ -3321,41 +3319,51 @@ function T(ko, en) { return walIsEn() ? en : ko; }
    스탠드(마이크 받침) — 인풋 채널별 지정 · 합계
    ========================================================= */
 const STAND_DEFS = [
-  { key: 'boom_long', ko: '대형 붐', en: 'Tall Boom', short: '대형 붐', icon: '🎙️' },
-  { key: 'boom_short', ko: '쇼트 붐', en: 'Short Boom', short: '쇼트 붐', icon: '🎤' },
-  { key: 'straight', ko: '스트레이트', en: 'Straight', short: '스트레이트', icon: '🧍' },
-  { key: 'clip', ko: '클립/홀더', en: 'Clip / Holder', short: '클립', icon: '📎' },
-  { key: 'none', ko: '없음/DI', en: 'None / DI', short: 'DI', icon: '🔌' }
+  { key: 'none', ko: '없음', en: 'None', short: '없음' },
+  { key: 'istand', ko: 'I Stand', en: 'I Stand', short: 'I Stand' },
+  { key: 'boom_long', ko: 'Long T', en: 'Long T', short: 'Long T' },
+  { key: 'boom_short', ko: 'Short T', en: 'Short T', short: 'Short T' },
+  { key: 'table', ko: 'Table T', en: 'Table T', short: 'Table T' },
+  { key: 'clip', ko: '클립/홀더', en: 'Clip / Holder', short: '클립' }
 ];
-function standDef(key) { return STAND_DEFS.find(d => d.key === key) || STAND_DEFS[0]; }
+/* 예전 저장 데이터의 스탠드 값(한글·영문 이름)도 지금 키로 맞춰 준다 */
+const STAND_LEGACY = {
+  '대형 붐': 'boom_long', '대형붐': 'boom_long', 'tall boom': 'boom_long', 'tallboom': 'boom_long', 'long t': 'boom_long', 'longt': 'boom_long', 'long boom': 'boom_long',
+  '쇼트 붐': 'boom_short', '쇼트붐': 'boom_short', 'short boom': 'boom_short', 'shortboom': 'boom_short', 'short t': 'boom_short', 'shortt': 'boom_short',
+  '스트레이트': 'istand', 'straight': 'istand', 'straight stand': 'istand', 'i stand': 'istand', 'istand': 'istand', 'i-stand': 'istand',
+  'table t': 'table', 'tablet': 'table', 'table': 'table', '테이블': 'table',
+  '클립': 'clip', '클립/홀더': 'clip', 'clip': 'clip', 'clip / holder': 'clip', 'clip/holder': 'clip', 'holder': 'clip',
+  'di': 'none', '없음': 'none', '없음/di': 'none', 'none': 'none', 'none / di': 'none', 'di box': 'none', 'di박스': 'none'
+};
+function standKey(v) {
+  const k = String(v == null ? '' : v).trim();
+  if (!k) return '';
+  if (STAND_DEFS.some(d => d.key === k)) return k;
+  return STAND_LEGACY[k.toLowerCase()] || '';
+}
+function standDef(key) { return STAND_DEFS.find(d => d.key === standKey(key)) || STAND_DEFS[0]; }
 function standLabel(key) { const d = standDef(key); return T(d.ko, d.en); }
 function standOptionsList() { return STAND_DEFS.map(d => ({ key: d.key, label: T(d.ko, d.en) })); }
 
 /* 채널명·장비명으로 스탠드를 추론한다 (사용자가 고른 값이 있으면 그 값을 우선) */
+/* 기본값은 항상 '없음' — 채널마다 사용자가 직접 고른다 */
 function inferStandForChannel(ch) {
-  if (!ch) return 'boom_long';
-  const t = `${ch.name || ''} ${ch.mic || ch.gear || ''} ${ch.note || ''}`.toLowerCase();
-  if (/\bdi\b|di ?box|di-?box|direct|radial|ar-?133|\bbss\b|klark|dn100|dn200|다이렉트/.test(t)) return 'none';
-  /* 예비·빈 채널은 마이크가 꽃혀 있지 않은 자리로 본다 */
-  if (/예비|여분|빈 ?채널|spare|vacant|empty/.test(t)) return 'none';
-  if (ch.wireless || /\brf\b|무선|wireless|bodypack|바디팩/.test(t)) return 'none';
-  if (/kick|snare|\btom\b|\boh\b|overhead|amp|cab|앰프|스네어|킥|탐|베이스\s*드럼/.test(t)) return 'boom_short';
-  if (/색소폰|sax|트럼펫|trumpet|트롬본|trombone|플루트|flute|클라리넷|clarinet|바이올린|violin|비올라|viola|첼로|cello|관악|호른|horn|오보에|oboe|바순|bassoon|가야금|거문고|해금|대금|피리|소금|아쟁|태평소/.test(t)) return 'clip';
-  return 'boom_long';
+  return 'none';
 }
-function standOf(ch) { return (ch && ch.stand) ? ch.stand : inferStandForChannel(ch); }
+function standOf(ch) { const k = standKey(ch && ch.stand); return k || inferStandForChannel(ch); }
 function standCounts(proj) {
-  const c = { boom_long: 0, boom_short: 0, straight: 0, clip: 0, none: 0 };
+  const c = {};
+  STAND_DEFS.forEach(d => { c[d.key] = 0; });
   (proj && proj.inputs ? proj.inputs : []).forEach(ch => { const k = standOf(ch); c[k] = (c[k] || 0) + 1; });
-  c.total = c.boom_long + c.boom_short + c.straight + c.clip;
+  c.total = STAND_DEFS.reduce((n, d) => n + (d.key === 'none' ? 0 : (c[d.key] || 0)), 0);
   return c;
 }
 function standBarInnerHtml(proj) {
   const c = standCounts(proj);
   const pills = STAND_DEFS.filter(d => d.key !== 'none' && c[d.key] > 0)
-    .map(d => `<span class="stand-pill">${d.icon} ${esc(T(d.short, d.en))} <b>${c[d.key]}</b></span>`).join('');
+    .map(d => `<span class="stand-pill">${esc(T(d.short, d.en))} <b>${c[d.key]}</b></span>`).join('');
   const total = `<span class="stand-total">${esc(T('총 스탠드', 'Stands total'))} ${c.total}${esc(T('개', ''))}</span>`;
-  return `<span class="sb-title">${esc(T('🎙️ 스탠드 합계', '🎙️ Stand Total'))}</span>${pills || `<span class="stand-pill">${esc(T('지정된 스탠드 없음', 'No stands set'))}</span>`}${total}`;
+  return `<span class="sb-title">${esc(T('스탠드 합계', 'Stand Total'))}</span>${pills || `<span class="stand-pill">${esc(T('지정된 스탠드 없음', 'No stands set'))}</span>`}${total}`;
 }
 function standBarHtml(proj) { return `<div class="stand-bar" data-stand-bar>${standBarInnerHtml(proj)}</div>`; }
 function refreshStandBars(proj) {
@@ -3366,10 +3374,10 @@ function standSelectHtml(ch, opts) {
   const auto = !(ch && ch.stand);
   const cls = 'stand-sel' + (auto ? ' is-auto' : '');
   const extra = opts && opts.attr ? opts.attr : '';
-  const title = auto ? T('이름·장비로 자동 지정된 값이에요 (눌러서 변경)', 'Auto-picked from the name/gear (tap to change)')
+  const title = auto ? T('아직 지정하지 않았어요 (눌러서 변경)', 'Not set yet (tap to change)')
     : T('직접 지정한 스탠드예요', 'Stand you picked');
   return `<select class="${cls}" ${extra} title="${esc(title)}">`
-    + STAND_DEFS.map(d => `<option value="${d.key}" ${cur === d.key ? 'selected' : ''}>${d.icon} ${esc(T(d.ko, d.en))}</option>`).join('')
+    + STAND_DEFS.map(d => `<option value="${d.key}" ${cur === d.key ? 'selected' : ''}>${esc(T(d.ko, d.en))}</option>`).join('')
     + `</select>`;
 }
 
@@ -3417,18 +3425,17 @@ function renderOnboarding(root) {
             'Upload your venue gear list as <b>Excel (.xlsx/.xls/.csv)</b>, <b>PDF</b> or <b>Word (.doc/.docx)</b> — from then on, every rider you upload is auto-designed to fit your gear.')}
       </div>
       <div class="upload-box" id="obUploadInvBtn" data-drop="inventory" title="${T('클릭하거나 파일을 끌어다 놓으세요', 'Click or drag & drop a file')}">
-        <div style="font-size:28px;margin-bottom:6px">📂</div>
         <div class="upload-title">${T('보유 장비 리스트 파일 첨부하기 (Excel · PDF · Word)', 'Attach your gear list (Excel · PDF · Word)')}</div>
         <div class="upload-sub">${T('클릭하거나 파일을 끌어다 놓으세요 (드래그 앤 드롭) — .xlsx, .xls, .csv, .pdf, .doc, .docx', 'Click or drag & drop a file — .xlsx, .xls, .csv, .pdf, .doc, .docx')}<br>${T('※ HWP 파일은 PDF로 변환 후 업로드 부탁드립니다.', '※ For HWP files, please convert to PDF before uploading.')}</div>
         ${(() => {
           const lf = readLastInvFile();
           if (!lf) return '';
-          return `<div class="inv-file-badge">📄 ${esc(T('현재 반영된 파일', 'Loaded file'))}: <b>${esc(lf.name)}</b> (${esc(T(lf.count + '종', lf.count + ' items'))})</div>`;
+          return `<div class="inv-file-badge">${esc(T('현재 반영된 파일', 'Loaded file'))}: <b>${esc(lf.name)}</b> (${esc(T(lf.count + '종', lf.count + ' items'))})</div>`;
         })()}
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-        <button class="btn sm primary" id="quickAddGearBtn" type="button" style="font-weight:800">${T('➕ 보유 장비 수동 추가', '➕ Add Gear Manually')}</button>
-        <button class="btn sm" id="dlSampleCsvBtn" type="button">${T('📥 장비 양식(.csv) 받기', '📥 Download gear template (.csv)')}</button>
+        <button class="btn sm primary" id="quickAddGearBtn" type="button" style="font-weight:800">${T('보유 장비 수동 추가', 'Add Gear Manually')}</button>
+        <button class="btn sm" id="dlSampleCsvBtn" type="button">${T('장비 양식(.csv) 받기', 'Download gear template (.csv)')}</button>
         ${inventory.length ? `<button class="btn sm go-design-btn" id="goWorkspaceBtn" type="button">${T('사운드 시스템 디자인 화면으로 (' + inventory.length + '종) →', 'To Sound System Design (' + inventory.length + ' types) →')}</button>` : ''}
       </div>
     </div>
@@ -3440,19 +3447,19 @@ function renderOnboarding(root) {
       <div class="section-bar" style="margin-top:0">
         <div class="section-title">${T('등록된 보유 장비 (' + inventory.length + '종)', 'Registered gear (' + inventory.length + ')')}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn sm primary" id="addInvManualBtn" type="button">➕ 보유 장비 수동 추가</button>
-          <button class="btn sm danger" id="resetRiderObBtn" type="button">🧹 라이더 초기화</button>
-          <button class="btn sm danger" id="resetAllObBtn" type="button">🗑️ 전체 초기화</button>
+          <button class="btn sm primary" id="addInvManualBtn" type="button">보유 장비 수동 추가</button>
+          <button class="btn sm danger" id="resetRiderObBtn" type="button">라이더 초기화</button>
+          <button class="btn sm danger" id="resetAllObBtn" type="button">전체 초기화</button>
           <button class="btn sm primary" id="saveInvGoBtn" type="button">저장하고 공연 디자인 시작 →</button>
         </div>
       </div>
       <div class="tabs" style="margin:8px 0 10px;grid-template-columns:repeat(2,1fr)">
-        <button class="tab-btn ${invSubTab === 'list' ? 'active' : ''}" id="invTabListBtn" type="button">📋 장비 리스트</button>
-        <button class="tab-btn ${invSubTab === 'edit' ? 'active' : ''}" id="invTabEditBtn" type="button">✏️ 수정 · 추가</button>
+        <button class="tab-btn ${invSubTab === 'list' ? 'active' : ''}" id="invTabListBtn" type="button">장비 리스트</button>
+        <button class="tab-btn ${invSubTab === 'edit' ? 'active' : ''}" id="invTabEditBtn" type="button">수정 · 추가</button>
       </div>
       ${invSubTab === 'list' ? `
         <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
-          <button class="btn sm primary" id="exportInvPdfBtn" type="button">📄 PDF로 내보내기</button>
+          <button class="btn sm primary" id="exportInvPdfBtn" type="button">PDF로 내보내기</button>
         </div>
         <div style="max-height:420px;overflow-x:auto;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:10px">
           <table style="width:100%;min-width:680px;border-collapse:collapse;font-size:12.5px;text-align:left;table-layout:auto">
@@ -3480,10 +3487,10 @@ function renderOnboarding(root) {
                   </td>
                   <td style="padding:6px 6px;text-align:center;white-space:nowrap">
                     <div style="display:inline-flex;align-items:center;gap:4px;flex-wrap:nowrap">
-                      <button class="icon-btn" data-edit-inv="${esc(item.id)}" title="수정" style="width:26px;height:26px;font-size:11.5px;border-radius:7px">✏️</button>
+                      <button class="btn sm" data-edit-inv="${esc(item.id)}" title="수정" style="padding:3px 8px;font-size:11px;border-radius:7px">수정</button>
                       <button class="icon-btn" data-inv-up="${esc(item.id)}" title="위로 이동" style="width:26px;height:26px;font-size:11.5px;border-radius:7px">⬆️</button>
                       <button class="icon-btn" data-inv-down="${esc(item.id)}" title="아래로 이동" style="width:26px;height:26px;font-size:11.5px;border-radius:7px">⬇️</button>
-                      <button class="icon-btn" data-del-inv="${esc(item.id)}" title="삭제" style="width:26px;height:26px;font-size:11.5px;border-radius:7px">🗑️</button>
+                      <button class="btn sm danger" data-del-inv="${esc(item.id)}" title="삭제" style="padding:3px 8px;font-size:11px;border-radius:7px">삭제</button>
                     </div>
                   </td>
                 </tr>
@@ -3502,10 +3509,10 @@ function renderOnboarding(root) {
               <div class="acc-ctrl">
                 <button class="mini-btn" data-inv-dec="${esc(item.id)}">-</button>
                 <button class="mini-btn" data-inv-inc="${esc(item.id)}">+</button>
-                <button class="icon-btn" data-edit-inv="${esc(item.id)}" title="수정">✏️</button>
+                <button class="btn sm" data-edit-inv="${esc(item.id)}" title="수정" style="padding:3px 8px;font-size:11px;border-radius:7px">수정</button>
                 <button class="icon-btn" data-inv-up="${esc(item.id)}" title="위로 이동">⬆️</button>
                 <button class="icon-btn" data-inv-down="${esc(item.id)}" title="아래로 이동">⬇️</button>
-                <button class="icon-btn" data-del-inv="${esc(item.id)}" title="삭제">🗑️</button>
+                <button class="btn sm danger" data-del-inv="${esc(item.id)}" title="삭제" style="padding:3px 8px;font-size:11px;border-radius:7px">삭제</button>
               </div>
             </div>
           `).join('')}
@@ -3591,31 +3598,28 @@ function renderWorkspace(root) {
   const proj = activeProj();
   const stripHtml = `
     <div class="project-strip">
-      ${projects.map(p => `<button class="proj-chip no-i18n ${p.id === proj?.id ? 'active' : ''}" data-pid="${esc(p.id)}" title="${p.id === proj?.id ? T('클릭해서 공연명 · 날짜 · 시간 수정', 'Click to edit the show name, date and time') : T('이 공연으로 전환', 'Switch to this show')}">${esc(p.title)}${p.id === proj?.id ? ' ✏️' : ''}</button>`).join('')}
+      ${projects.map(p => `<button class="proj-chip no-i18n ${p.id === proj?.id ? 'active' : ''}" data-pid="${esc(p.id)}" title="${p.id === proj?.id ? T('클릭해서 공연명 · 날짜 · 시간 수정', 'Click to edit the show name, date and time') : T('이 공연으로 전환', 'Switch to this show')}">${esc(p.title)}</button>`).join('')}
     </div>
   `;
 
   if (!proj) {
     root.innerHTML = stripHtml + `
       <div class="card">
-        <div style="font-size:13px;font-weight:800;color:var(--accent);margin-bottom:6px">1️⃣ 테크니컬 라이더 없이 디자인하기</div>
+        <div style="font-size:13px;font-weight:800;color:var(--accent);margin-bottom:6px">테크니컬 라이더 없이 디자인하기</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
           <button class="btn primary" id="emptyStepBtn" type="button" style="padding:12px 8px;flex-direction:column;gap:4px">
-            <span style="font-size:18px">🪄</span>
             <span>단계별 선택 디자인</span>
           </button>
           <button class="btn" id="emptyTextBtn" type="button" style="padding:12px 8px;flex-direction:column;gap:4px">
-            <span style="font-size:18px">✍️</span>
-            <span>텍스트 · 🎙️음성 입력</span>
+            <span>텍스트 · 음성 입력</span>
           </button>
         </div>
-        <div style="font-size:13px;font-weight:800;color:var(--text-muted);margin-bottom:6px">2️⃣ 테크니컬 라이더 파일이 있는 경우</div>
+        <div style="font-size:13px;font-weight:800;color:var(--text-muted);margin-bottom:6px">테크니컬 라이더 파일이 있는 경우</div>
         <div class="upload-box" id="wsUploadRiderEmpty" data-drop="rider">
-          <div style="font-size:24px;margin-bottom:4px">📄</div>
           <div class="upload-title" style="font-size:14px">테크니컬 라이더 업로드 (Excel · PDF · Word · Pages)</div>
           <div class="upload-sub">기기 파일을 클릭하거나 끌어다 놓으면(드래그 앤 드롭) 패치와 배치도가 자동 생성돼요</div>
         </div>
-        ${IS_STANDALONE_DIST ? '' : '<button class="btn" id="wsDriveRiderEmpty" type="button" style="width:100%;margin-top:8px;justify-content:center">☁️ 구글 드라이브에서 라이더 연결하기</button>'}
+        ${IS_STANDALONE_DIST ? '' : '<button class="btn" id="wsDriveRiderEmpty" type="button" style="width:100%;margin-top:8px;justify-content:center">구글 드라이브에서 라이더 연결하기</button>'}
       </div>
     `;
     document.getElementById('emptyStepBtn').onclick = () => openStepDesignWizard(null);
@@ -3644,21 +3648,21 @@ function renderWorkspace(root) {
 
     bodyHtml = `
       <div class="card" style="padding:12px;margin-bottom:10px">
-        <div style="font-size:12.5px;font-weight:800;color:var(--accent);margin-bottom:6px">1️⃣ 라이더 없이 디자인하기</div>
+        <div style="font-size:12.5px;font-weight:800;color:var(--accent);margin-bottom:6px">라이더 없이 디자인하기</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
-          <button class="btn primary sm" id="wsStepDesignBtn" type="button" style="padding:10px 6px">🪄 단계별 선택으로 디자인</button>
-          <button class="btn sm" id="wsTextDesignBtn" type="button" style="padding:10px 6px">✍️ 텍스트 · 🎙️음성 입력</button>
+          <button class="btn primary sm" id="wsStepDesignBtn" type="button" style="padding:10px 6px">단계별 선택으로 디자인</button>
+          <button class="btn sm" id="wsTextDesignBtn" type="button" style="padding:10px 6px">텍스트 · 음성 입력</button>
         </div>
-        <div style="font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:6px">2️⃣ 테크니컬 라이더 파일 반영</div>
+        <div style="font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:6px">테크니컬 라이더 파일 반영</div>
         <div class="upload-box" id="wsUploadRiderBtn" style="padding:12px" data-drop="rider">
-          <div class="upload-title" style="font-size:13.5px">📄 테크니컬 라이더 업로드 (Excel · PDF · Word · Pages)</div>
+          <div class="upload-title" style="font-size:13.5px">테크니컬 라이더 업로드 (Excel · PDF · Word · Pages)</div>
           <div class="upload-sub">${proj.riderName ? '현재 반영된 파일: ' + esc(proj.riderName) : '기기 파일을 클릭하거나 끌어다 놓으면(드래그 앤 드롭) 자동 구성해요'}<br>※ HWP 파일은 PDF(또는 Word/Excel)로 저장 후 업로드 부탁드립니다.</div>
         </div>
-        ${IS_STANDALONE_DIST ? '' : '<button class="btn sm" id="wsDriveRiderBtn" type="button" style="width:100%;margin-top:8px;justify-content:center">☁️ 구글 드라이브에서 라이더 연결하기</button>'}
+        ${IS_STANDALONE_DIST ? '' : '<button class="btn sm" id="wsDriveRiderBtn" type="button" style="width:100%;margin-top:8px;justify-content:center">구글 드라이브에서 라이더 연결하기</button>'}
       </div>
 
       <div class="section-bar">
-        <div class="section-title">🎛️ 전체 사용장비 목록 (${list.length}종)</div>
+        <div class="section-title">전체 사용장비 목록 (${list.length}종)</div>
       </div>
       <div class="gear-summary-grid">
         ${list.length ? list.map(g => `
@@ -3667,7 +3671,7 @@ function renderWorkspace(root) {
               <div>
                 <div class="gear-summary-name" style="display:flex;align-items:center;gap:6px;user-select:text;-webkit-user-select:text">
                   <span style="user-select:text;-webkit-user-select:text">${esc(g.name)}</span>
-                  <button type="button" class="icon-btn" style="width:24px;height:24px;font-size:12px;flex-shrink:0" title="모델명 복사" data-copy-txt="${esc(g.name)}">📋</button>
+                  <button type="button" class="icon-btn" style="height:24px;font-size:10.5px;padding:0 6px;flex-shrink:0;font-weight:700" title="모델명 복사" data-copy-txt="${esc(g.name)}">복사</button>
                 </div>
                 <div class="gear-summary-meta">${esc(g.cat)} · ${esc(g.chs.join(', '))}</div>
               </div>
@@ -3678,7 +3682,7 @@ function renderWorkspace(root) {
       </div>
 
       <div class="section-bar" style="margin-top:14px">
-        <div class="section-title">🧰 스탠드 · 악세서리</div>
+        <div class="section-title">스탠드 · 악세서리</div>
         <button class="btn sm" id="addAccBtn" type="button">+ 추가</button>
       </div>
       <div class="gear-summary-grid">
@@ -3718,15 +3722,15 @@ function renderWorkspace(root) {
     `).join('');
     bodyHtml = `
       <div class="section-bar">
-        <div class="section-title">📄 인아웃 시트 (IN ${proj.inputs.length} · OUT ${proj.outputs.length})</div>
+        <div class="section-title">인아웃 시트 (IN ${proj.inputs.length} · OUT ${proj.outputs.length})</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn sm" id="copyInOutSheetBtn" type="button">📋 시트 복사</button>
+          <button class="btn sm" id="copyInOutSheetBtn" type="button">시트 복사</button>
         </div>
       </div>
       <div style="font-size:11.5px;color:var(--text-muted);margin:-2px 0 8px">${esc(T('표 안의 칸을 바로 눌러 고칠 수 있어요 — 고치면 배치도·장비 목록에 바로 반영되고, 되돌리기(Undo)도 돼요.', 'Tap any cell to edit it — changes apply to the stage plot and gear list right away, and can be undone.'))}</div>
       ${standBarHtml(proj)}
       <div class="card" style="padding:10px;margin-bottom:12px;overflow-x:auto">
-        <div style="font-size:12.5px;font-weight:800;color:var(--accent);margin-bottom:6px">🎤 INPUT PATCH (${proj.inputs.length} ch)</div>
+        <div style="font-size:12.5px;font-weight:800;color:var(--accent);margin-bottom:6px">INPUT PATCH (${proj.inputs.length} ch)</div>
         <table class="io-table">
           <thead>
             <tr>
@@ -3737,7 +3741,7 @@ function renderWorkspace(root) {
         </table>
       </div>
       <div class="card" style="padding:10px;overflow-x:auto">
-        <div style="font-size:12.5px;font-weight:800;color:var(--accent);margin-bottom:6px">🔊 OUTPUT PATCH (${proj.outputs.length} ch)</div>
+        <div style="font-size:12.5px;font-weight:800;color:var(--accent);margin-bottom:6px">OUTPUT PATCH (${proj.outputs.length} ch)</div>
         <table class="io-table">
           <thead>
             <tr>
@@ -3763,7 +3767,7 @@ function renderWorkspace(root) {
         <div class="section-title">${esc(T('INPUT 패치', 'INPUT Patch'))} (${proj.inputs.length} ch)</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
           ${chViewToggleHtml()}
-          <button class="btn sm" id="voiceEditInBtn" type="button" title="말하거나 글자로 채널을 한번에 수정합니다">🎙️ 음성, 텍스트로 수정하기</button>
+          <button class="btn sm" id="voiceEditInBtn" type="button" title="말하거나 글자로 채널을 한번에 수정합니다">음성, 텍스트로 수정하기</button>
           <button class="btn sm primary" id="addInBtn" type="button">+ 채널 추가</button>
         </div>
       </div>
@@ -3772,8 +3776,8 @@ function renderWorkspace(root) {
         <div class="group-bar">
           <span><strong>${inSelArr.length}개</strong> 선택됨</span>
           <div style="display:flex;gap:6px;align-items:center">
-            <button class="mini-btn" id="grpUpIn" type="button" ${inCanUp?'':'disabled style="opacity:0.4"'}>⬆️ 위로</button>
-            <button class="mini-btn" id="grpDownIn" type="button" ${inCanDown?'':'disabled style="opacity:0.4"'}>⬇️ 아래로</button>
+            <button class="mini-btn" id="grpUpIn" type="button" ${inCanUp?'':'disabled style="opacity:0.4"'}>위로</button>
+            <button class="mini-btn" id="grpDownIn" type="button" ${inCanDown?'':'disabled style="opacity:0.4"'}>아래로</button>
             <button class="mini-btn" id="grpClearIn" type="button">해제</button>
           </div>
         </div>
@@ -3799,14 +3803,14 @@ function renderWorkspace(root) {
               </div>
               <div class="ch-meta" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
                 <span class="no-i18n">${esc(ch.mic || ch.gear || '-')}</span>
-                ${(ch.mic || ch.gear) ? `<button type="button" class="icon-btn" style="width:22px;height:22px;font-size:11px;flex-shrink:0" title="모델명 복사" data-copy-txt="${esc(ch.mic || ch.gear)}">📋</button>` : ''}
+                ${(ch.mic || ch.gear) ? `<button type="button" class="icon-btn" style="height:22px;font-size:10px;padding:0 5px;flex-shrink:0;font-weight:700" title="모델명 복사" data-copy-txt="${esc(ch.mic || ch.gear)}">복사</button>` : ''}
                 <span class="no-i18n">· ${esc(ch.loc || ch.patch || '-')}${ch.note ? ' · ' + esc(ch.note) : ''}</span>
               </div>
             </div>
             <div style="display:flex;gap:3px;align-items:center">
-              <button class="icon-btn" title="소스 위로" data-move-in="${idx}" data-dir="-1" ${upDis?'disabled style="opacity:0.35"':''}>⬆️</button>
-              <button class="icon-btn" title="소스 아래로" data-move-in="${idx}" data-dir="1" ${dnDis?'disabled style="opacity:0.35"':''}>⬇️</button>
-              <button class="icon-btn" data-edit-in="${esc(ch.ch)}">✏️</button>
+              <button class="icon-btn" title="소스 위로" data-move-in="${idx}" data-dir="-1" ${upDis?'disabled style="opacity:0.35"':''}>↑</button>
+              <button class="icon-btn" title="소스 아래로" data-move-in="${idx}" data-dir="1" ${dnDis?'disabled style="opacity:0.35"':''}>↓</button>
+              <button class="icon-btn" data-edit-in="${esc(ch.ch)}" style="font-size:10.5px;padding:0 6px;font-weight:700">수정</button>
               <button class="icon-btn" data-del-in="${esc(ch.ch)}">✕</button>
             </div>
           </div>
@@ -3824,7 +3828,7 @@ function renderWorkspace(root) {
         <div class="section-title">${esc(T('OUTPUT / 모니터', 'OUTPUT / Monitors'))} (${proj.outputs.length} ch)</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
           ${chViewToggleHtml()}
-          <button class="btn sm" id="voiceEditOutBtn" type="button" title="말하거나 글자로 출력 채널을 한번에 수정합니다">🎙️ 음성, 텍스트로 수정하기</button>
+          <button class="btn sm" id="voiceEditOutBtn" type="button" title="말하거나 글자로 출력 채널을 한번에 수정합니다">음성, 텍스트로 수정하기</button>
           <button class="btn sm primary" id="addOutBtn" type="button">+ 출력 추가</button>
         </div>
       </div>
@@ -3832,8 +3836,8 @@ function renderWorkspace(root) {
         <div class="group-bar">
           <span><strong>${outSelArr.length}개</strong> 선택됨</span>
           <div style="display:flex;gap:6px;align-items:center">
-            <button class="mini-btn" id="grpUpOut" type="button" ${outCanUp?'':'disabled style="opacity:0.4"'}>⬆️ 위로</button>
-            <button class="mini-btn" id="grpDownOut" type="button" ${outCanDown?'':'disabled style="opacity:0.4"'}>⬇️ 아래로</button>
+            <button class="mini-btn" id="grpUpOut" type="button" ${outCanUp?'':'disabled style="opacity:0.4"'}>위로</button>
+            <button class="mini-btn" id="grpDownOut" type="button" ${outCanDown?'':'disabled style="opacity:0.4"'}>아래로</button>
             <button class="mini-btn" id="grpClearOut" type="button">해제</button>
           </div>
         </div>
@@ -3857,14 +3861,14 @@ function renderWorkspace(root) {
               </div>
               <div class="ch-meta" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
                 <span class="no-i18n">${esc(ch.gear)}</span>
-                ${ch.gear ? `<button type="button" class="icon-btn" style="width:22px;height:22px;font-size:11px;flex-shrink:0" title="모델명 복사" data-copy-txt="${esc(ch.gear)}">📋</button>` : ''}
+                ${ch.gear ? `<button type="button" class="icon-btn" style="height:22px;font-size:10px;padding:0 5px;flex-shrink:0;font-weight:700" title="모델명 복사" data-copy-txt="${esc(ch.gear)}">복사</button>` : ''}
                 <span class="no-i18n">· ${esc(ch.loc)}${ch.note ? ' · ' + esc(ch.note) : ''}</span>
               </div>
             </div>
             <div style="display:flex;gap:3px;align-items:center">
-              <button class="icon-btn" title="소스 위로" data-move-out="${idx}" data-dir="-1" ${upDis?'disabled style="opacity:0.35"':''}>⬆️</button>
-              <button class="icon-btn" title="소스 아래로" data-move-out="${idx}" data-dir="1" ${dnDis?'disabled style="opacity:0.35"':''}>⬇️</button>
-              <button class="icon-btn" data-edit-out="${esc(ch.ch)}">✏️</button>
+              <button class="icon-btn" title="소스 위로" data-move-out="${idx}" data-dir="-1" ${upDis?'disabled style="opacity:0.35"':''}>↑</button>
+              <button class="icon-btn" title="소스 아래로" data-move-out="${idx}" data-dir="1" ${dnDis?'disabled style="opacity:0.35"':''}>↓</button>
+              <button class="icon-btn" data-edit-out="${esc(ch.ch)}" style="font-size:10.5px;padding:0 6px;font-weight:700">수정</button>
               <button class="icon-btn" data-del-out="${esc(ch.ch)}">✕</button>
             </div>
           </div>
@@ -3880,31 +3884,31 @@ function renderWorkspace(root) {
     if (!curPdfPlot) syncPlotNodesFromPatch(proj, false);
     bodyHtml = `
       <div class="section-bar">
-        <div class="section-title">🗺️ 무대 배치도 ${curPdfPlot ? '(라이더 원본 도면)' : '(자유 배치 모드)'}</div>
+        <div class="section-title">무대 배치도 ${curPdfPlot ? '(라이더 원본 도면)' : '(자유 배치 모드)'}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
           <div style="display:inline-flex;align-items:center;gap:3px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:2px 4px">
             <button class="mini-btn" type="button" id="zoomOutBtn" style="border:none">➖</button>
             <button class="mini-btn" type="button" id="zoomResetBtn" style="border:none;font-family:var(--mono)">${zoomPct}%</button>
             <button class="mini-btn" type="button" id="zoomInBtn" style="border:none">➕</button>
           </div>
-          <button class="btn sm" id="importStagePlotBtn" type="button" title="${esc(T('다른 앱에서 뽑은 배치도 PDF·이미지를 올리면 소스·모니터와 무대 위치를 자동으로 만들어요', 'Upload a plot PDF or image from another app to build the patch and stage positions automatically'))}">🗺️ ${esc(T('외부 배치도 가져오기 (PDF·이미지)', 'Import Stage Plot (PDF · Image)'))}</button>
-          <button class="btn sm" id="autoLayoutPlotBtn" type="button" title="현재 인풋·아웃풋 패치 기준으로 기본 위치 재정렬">🔄 기본 정렬</button>
-          <button class="btn sm plot-group-btn ${plotGroupMode ? 'on' : ''}" id="plotGroupModeBtn" type="button" title="${esc(T('여러 노드를 탭해 하나의 그룹으로 묶습니다', 'Tap several nodes to group them'))}">🔗 ${esc(T('여러 개 탭해서 그룹 묶기', 'Select & Group Items'))}${plotMultiSel.length ? ' · ' + plotMultiSel.length : ''}</button>
-          ${plotMultiSel.length >= 2 ? `<button class="btn sm primary" id="makeGroupBtn" type="button">📦 그룹으로 묶기 (${plotMultiSel.length}개)</button>` : ''}
+          <button class="btn sm" id="importStagePlotBtn" type="button" title="${esc(T('다른 앱에서 뽑은 배치도 PDF·이미지를 올리면 소스·모니터와 무대 위치를 자동으로 만들어요', 'Upload a plot PDF or image from another app to build the patch and stage positions automatically'))}">${esc(T('외부 배치도 가져오기 (PDF·이미지)', 'Import Stage Plot (PDF · Image)'))}</button>
+          <button class="btn sm" id="autoLayoutPlotBtn" type="button" title="현재 인풋·아웃풋 패치 기준으로 기본 위치 재정렬">기본 정렬</button>
+          <button class="btn sm plot-group-btn ${plotGroupMode ? 'on' : ''}" id="plotGroupModeBtn" type="button" title="${esc(T('여러 노드를 탭해 하나의 그룹으로 묶습니다', 'Tap several nodes to group them'))}">${esc(T('여러 개 탭해서 그룹 묶기', 'Select & Group Items'))}${plotMultiSel.length ? ' · ' + plotMultiSel.length : ''}</button>
+          ${plotMultiSel.length >= 2 ? `<button class="btn sm primary" id="makeGroupBtn" type="button">그룹으로 묶기 (${plotMultiSel.length}개)</button>` : ''}
           <button class="btn sm primary" id="addPlotBtn" type="button" title="${esc(T('무대 요소·사람을 골라 바로 추가', 'Add stage elements and people'))}">+ 아이콘</button>
-          <button class="btn sm" id="plotShotBtn" type="button" title="${esc(T('현재 배치도를 PNG 이미지로 저장·공유', 'Save or share the plot as a PNG'))}">📸 ${esc(T('배치도 이미지 · 공유', 'Save / Share Plot'))}</button>
+          <button class="btn sm" id="plotShotBtn" type="button" title="${esc(T('현재 배치도를 PNG 이미지로 저장·공유', 'Save or share the plot as a PNG'))}">${esc(T('배치도 이미지 · 공유', 'Save / Share Plot'))}</button>
           <button class="btn sm danger" id="clearPlotBtn" type="button">아이콘 비우기</button>
         </div>
       </div>
       ${plotPages.length ? `
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-          ${plotPages.map((pp, idx) => `<button class="btn sm ${activePlotIdx===idx?'primary':''}" type="button" data-plot-page="${idx}">📄 ${esc(pp.title)}</button>`).join('')}
-          <button class="btn sm ${activePlotIdx===-1?'primary':''}" type="button" data-plot-page="-1">🎛️ 자유 배치 도면</button>
+          ${plotPages.map((pp, idx) => `<button class="btn sm ${activePlotIdx===idx?'primary':''}" type="button" data-plot-page="${idx}">${esc(pp.title)}</button>`).join('')}
+          <button class="btn sm ${activePlotIdx===-1?'primary':''}" type="button" data-plot-page="-1">자유 배치 도면</button>
         </div>
       ` : ''}
       <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">${plotGroupMode
         ? T('<b style="color:var(--accent)">선택 묶기 모드 — 묶을 노드를 2개 이상 탭하세요.</b>', '<b style="color:var(--accent)">Select & Group mode — tap two or more nodes.</b>')
-        : T('파트별로 묶어 표시합니다. <b>노드를 짧게 탭하면 그 그룹의 세부 채널(CH·장비·위치·48V)</b>이 열리고, <b>끌면 위치</b>를 옮길 수 있어요. <b>🔗 여러 개 탭해서 그룹 묶기</b>로 원하는 노드끼리 직접 묶고, 왼쪽 <b>SNAPSHOT</b>(+ 버튼)으로 스테이지별 배치를 나누어 저장하세요.', 'Nodes are grouped by part. <b>Tap a node to open its channels (CH · gear · position · 48V)</b>, and <b>drag to move</b> it. Use <b>🔗 Select & Group Items</b> to group any nodes yourself, and keep a separate layout for each stage in the <b>SNAPSHOT</b> slots on the left (+ button).')}</div>
+        : T('파트별로 묶어 표시합니다. <b>노드를 짧게 탭하면 그 그룹의 세부 채널(CH·장비·위치·48V)</b>이 열리고, <b>끌면 위치</b>를 옮길 수 있어요. <b>여러 개 탭해서 그룹 묶기</b>로 원하는 노드끼리 직접 묶고, 왼쪽 <b>SNAPSHOT</b>(+ 버튼)으로 스테이지별 배치를 나누어 저장하세요.', 'Nodes are grouped by part. <b>Tap a node to open its channels (CH · gear · position · 48V)</b>, and <b>drag to move</b> it. Use <b>Select & Group Items</b> to group any nodes yourself, and keep a separate layout for each stage in the <b>SNAPSHOT</b> slots on the left (+ button).')}</div>
       <div class="plot-shell">
         <div class="plot-snaps" title="${esc(T('스테이지별 배치를 SNAPSHOT으로 나누어 저장합니다(최대 99개 · PRO). 탭하면 전환, 길게 누르면 이름·비우기', 'Save each stage layout as a SNAPSHOT (up to 99 · PRO). Tap to switch, long-press to name or clear'))}">
           <div class="plot-snaps-title">SNAPSHOT</div>
@@ -3921,7 +3925,7 @@ function renderWorkspace(root) {
             const nextN = Math.min(STAGE_SNAP_SLOTS, Math.max.apply(null, keys) + 1);
             if (keys.length < STAGE_SNAP_SLOTS) {
               out += `<button type="button" class="snap-add" id="snapAddBtn" title="${esc(T('스냅샷 추가 (현재 배치를 복사) — PRO', 'Add snapshot (copy current layout) — PRO'))}">+</button>`;
-              if (!walIsPro()) out += `<div class="snap-pro">👑 PRO</div>`;
+              if (!walIsPro()) out += `<div class="snap-pro">PRO</div>`;
             }
             return out;
           })()}
@@ -3934,7 +3938,7 @@ function renderWorkspace(root) {
           `).join('')}
           ${plotGroupsOf(proj).map(g => `
             <div class="plot-node plot-group ${g.id === selectedPlotId ? 'selected' : ''}" data-gid="${esc(g.id)}" style="left:${g.x}%;top:${g.y}%" title="${esc(T('그룹', 'Group'))} · ${esc(g.name)} · ${plotGroupChCount(proj, g)}ch">
-              <span class="plot-lbl">📦 ${esc(g.name)} (${plotGroupChCount(proj, g)}ch)</span>
+              <span class="plot-lbl">${esc(g.name)} (${plotGroupChCount(proj, g)}ch)</span>
             </div>
           `).join('')}
         </div>
@@ -3946,7 +3950,7 @@ function renderWorkspace(root) {
       <div class="card">
         <div class="section-bar" style="margin-top:0">
           <div class="section-title">공연 정보</div>
-          <button class="btn sm" id="editProjInfoBtn" type="button">✏️ 수정</button>
+          <button class="btn sm" id="editProjInfoBtn" type="button">수정</button>
         </div>
         <div style="font-size:13px"><b>공연명:</b> ${esc(proj.title)}</div>
         <div style="font-size:13px"><b>일시:</b> ${esc(proj.date || '-')}</div>
@@ -3960,7 +3964,7 @@ function renderWorkspace(root) {
         ${(proj.checks || []).map(c => `
           <div class="inv-item" style="cursor:pointer" data-chk="${esc(c.id)}">
             <div style="display:flex;align-items:center;gap:8px">
-              <span>${c.done ? '✅' : '⬜'}</span>
+              <span>${c.done ? '✓' : '○'}</span>
               <span style="${c.done ? 'text-decoration:line-through;color:var(--text-muted)' : ''}">${esc(c.text)}</span>
             </div>
           </div>
@@ -4984,14 +4988,14 @@ function openPlotImageModal(proj, blob, fname) {
   var canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
 
   openModal(
-    '<div class="modal-title">📸 ' + esc(T('무대 배치도 이미지', 'Stage plot image')) + '</div>'
+    '<div class="modal-title">' + esc(T('무대 배치도 이미지', 'Stage plot image')) + '</div>'
     + '<div style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px">' + esc(fname) + ' · ' + Math.round(blob.size / 1024) + 'KB</div>'
     + (url ? '<img src="' + url + '" alt="' + esc(T('무대 배치도 미리보기', 'Stage plot preview')) + '" style="width:100%;border-radius:10px;border:1.5px solid var(--border);display:block;background:#0b0f17" />' : '')
     + '<div class="modal-actions" style="flex-wrap:wrap;margin-top:12px">'
     + '<button class="btn" id="plotImgClose" type="button">' + esc(T('닫기', 'Close')) + '</button>'
-    + (canShare ? '<button class="btn" id="plotImgShare" type="button">📤 ' + esc(T('공유하기', 'Share')) + '</button>' : '')
-    + '<button class="btn primary" id="plotImgCopy" type="button">📋 ' + esc(T('이미지 복사', 'Copy image')) + '</button>'
-    + '<button class="btn green" id="plotImgSave" type="button">💾 ' + esc(T('PNG 저장', 'Save PNG')) + '</button>'
+    + (canShare ? '<button class="btn" id="plotImgShare" type="button">' + esc(T('공유하기', 'Share')) + '</button>' : '')
+    + '<button class="btn primary" id="plotImgCopy" type="button">' + esc(T('이미지 복사', 'Copy image')) + '</button>'
+    + '<button class="btn green" id="plotImgSave" type="button">' + esc(T('PNG 저장', 'Save PNG')) + '</button>'
     + '</div>'
     + '<div style="font-size:11px;color:var(--text-muted);margin-top:9px;line-height:1.6">'
     + esc(T('복사한 뒤 카카오톡·메신저에서 Ctrl+V(모바일은 길게 눌러 붙여넣기)로 바로 붙여넣을 수 있어요.',
@@ -5026,7 +5030,7 @@ function copyPlotImage(blob, fname) {
   try {
     if (navigator.clipboard && window.ClipboardItem) {
       navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () {
-        toast(T('📋 배치도 이미지가 복사되었습니다! 카톡·메신저에서 Ctrl+V로 붙여넣으세요.', '📋 Plot image copied! Paste it with Ctrl+V in KakaoTalk or any messenger.'));
+        toast(T('배치도 이미지가 복사되었습니다! 카톡·메신저에서 Ctrl+V로 붙여넣으세요.', 'Plot image copied! Paste it with Ctrl+V in KakaoTalk or any messenger.'));
       }).catch(function () { fallback(); });
       return;
     }
@@ -5276,7 +5280,7 @@ function openCategoryAddDialog(onAdded) {
   wrap.id = 'catAddDialog';
   wrap.className = 'catdlg-back';
   wrap.innerHTML = '<div class="catdlg" role="dialog" aria-modal="true" aria-label="카테고리 추가">'
-    + '<div class="catdlg-title">➕ 카테고리 추가</div>'
+    + '<div class="catdlg-title">카테고리 추가</div>'
     + '<div class="catdlg-sub">새 분류 이름을 입력하면 카테고리 탭과 분류 목록에 바로 추가됩니다.</div>'
     + '<input id="catDlgKo" class="catdlg-input" maxlength="20" placeholder="카테고리 이름 (예: 조명 · 전원)" />'
     + '<input id="catDlgEn" class="catdlg-input" maxlength="30" placeholder="English name (선택 · 비우면 같은 이름)" />'
@@ -5411,7 +5415,7 @@ function sendFeedback(btn) {
   }).then(function (res) {
     if (res.ok && res.j && res.j.ok) {
       closeModal();
-      toast('의견이 접수됐어요. 고마워요! 🙏');
+      toast('의견이 접수됨어요. 고마워요!');
       return;
     }
     toast((res.j && res.j.message) || '전송에 실패했어요. 잠시 후 다시 시도해 주세요.');
@@ -5425,7 +5429,7 @@ function sendFeedback(btn) {
 function openFeedbackModal() {
   fbImageData = '';
   openModal(
-    '<div class="modal-title">💬 피드백 · 제안하기</div>'
+    '<div class="modal-title">피드백 · 제안하기</div>'
     + '<div class="fb-lead">' + T('소중한 피드백이 앱에 실제 반영될 경우, <b>향후 유료화 전환 시 선착순 10분께 정식 라이선스를 무료로</b> 드립니다.', 'The first 10 contributors whose feedback makes it into the app will receive a <b>free full license when paid plans launch.</b>') + '</div>'
     + '<div class="field"><label>연락처 (이메일 · 인스타 ID · 선택)</label>'
     + '<input id="fbContact" maxlength="120" placeholder="회신받을 연락처 (선택)" /></div>'
@@ -5433,7 +5437,7 @@ function openFeedbackModal() {
     + '<textarea id="fbMessage" class="fb-textarea" maxlength="2000" placeholder="불편한 점, 있었으면 하는 기능, 오류 화면 등을 자유롭게 적어 주세요."></textarea></div>'
     + '<div class="field"><label>이미지 첨부 (선택 · 1장)</label>'
     + '<input type="file" id="fbImageInput" accept="image/*" style="display:none" />'
-    + '<button type="button" class="btn sm" id="fbPickImage">📎 이미지 선택</button>'
+    + '<button type="button" class="btn sm" id="fbPickImage">이미지 선택</button>'
     + '<div id="fbImagePrevWrap" style="display:none;margin-top:8px">'
     + '<img id="fbImagePrev" class="fb-img-prev" alt="' + T('첨부 이미지 미리보기', 'Attachment preview') + '" />'
     + '<div class="fb-img-meta"><span id="fbImageInfo"></span>'
@@ -5443,7 +5447,7 @@ function openFeedbackModal() {
     + '</div>'
     + '<div class="modal-actions">'
     + '<button class="btn" type="button" onclick="closeModal()">닫기</button>'
-    + '<button class="btn primary" id="fbSendBtn" type="button">📤 의견 보내기</button>'
+    + '<button class="btn primary" id="fbSendBtn" type="button">의견 보내기</button>'
     + '</div>'
   );
 
@@ -5713,7 +5717,7 @@ function onboardingGearQuickAddHtml() {
   return `
     <div class="card" style="margin-top:12px">
       <div class="section-bar" style="margin-top:0">
-        <div class="section-title">✍️ 보유 장비 수동으로 추가하기</div>
+        <div class="section-title">보유 장비 수동으로 추가하기</div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:2px">${cats}</div>
       <div class="cat-model-split"><span class="cat-model-label">표준 모델 태그 · 터치해서 추가 <span class="cat-model-note">(직접 추가한 장비는 공유 DB에 쌓여 다른 사용자들도 선택할 수 있습니다)</span></span></div>
@@ -5726,7 +5730,7 @@ function onboardingGearQuickAddHtml() {
         <div class="field"><label>수량</label><input id="obGqaQty" type="number" min="1" value="1" /></div>
         <div class="field"><label>비고</label><input id="obGqaNote" placeholder="선택" /></div>
       </div>
-      <button class="btn primary" id="obGqaAddBtn" type="button" style="width:100%;justify-content:center;text-align:center">➕ 목록에 추가</button>
+      <button class="btn primary" id="obGqaAddBtn" type="button" style="width:100%;justify-content:center;text-align:center">목록에 추가</button>
     </div>`;
 }
 
@@ -5776,7 +5780,7 @@ function openGearQuickAdd() {
   };
 
   openModal(
-    '<div class="modal-title">➕ 보유 장비 수동 추가</div>'
+    '<div class="modal-title">보유 장비 수동 추가</div>'
     + '<div style="font-size:12px;color:var(--text-muted);line-height:1.6;margin-bottom:10px">'
     + '카테고리를 고르면 사용자들이 가장 많이 입력한 모델들이 순서대로 나옵니다. 태그를 톡톡 눌러 바로 추가하세요. 목록에 없는 장비는 아래에 직접 입력할 수 있어요.'
     + '</div>'
@@ -5792,7 +5796,7 @@ function openGearQuickAdd() {
     + '<div class="field"><label>수량</label><input id="gqaQty" type="number" min="1" value="1" /></div>'
     + '<div class="field"><label>비고</label><input id="gqaNote" placeholder="선택" /></div>'
     + '</div>'
-    + '<button class="btn primary" id="gqaAddBtn" type="button" style="width:100%;justify-content:center;text-align:center">➕ 목록에 추가</button>'
+    + '<button class="btn primary" id="gqaAddBtn" type="button" style="width:100%;justify-content:center;text-align:center">목록에 추가</button>'
     + '</div>'
     + '<div class="modal-actions"><button class="btn" type="button" onclick="closeModal()">닫기</button></div>'
   );
@@ -5866,7 +5870,7 @@ function openAddInventoryModal(existing) {
   ).join('');
 
   openModal(`
-    <div class="modal-title">${isEdit ? '✏️ 보유 장비 수정' : '+ 새 보유 장비 추가'}</div>
+    <div class="modal-title">${isEdit ? '보유 장비 수정' : '+ 새 보유 장비 추가'}</div>
     <div class="field">
       <label>카테고리</label>
       <select id="aiCat">${catOptions}</select>
@@ -5896,7 +5900,7 @@ function openAddInventoryModal(existing) {
     const pickCustom = !selectedBrand && !list.length;
     selEl.innerHTML = `<option value="">브랜드 선택 안 함</option>` +
       list.map(b => `<option value="${esc(b)}" ${selectedBrand===b?'selected':''}>${esc(b)}</option>`).join('') +
-      `<option value="__custom__" ${(selectedBrand && !list.includes(selectedBrand)) || pickCustom ? 'selected':''}>✏️ 직접 입력...</option>`;
+      `<option value="__custom__" ${(selectedBrand && !list.includes(selectedBrand)) || pickCustom ? 'selected':''}>직접 입력...</option>`;
     custEl.style.display = selEl.value === '__custom__' ? 'block' : 'none';
   };
   syncBrandOptions(initBrand || inferBrandFromModel(existing?.name || ''));
@@ -5955,7 +5959,7 @@ function openInventoryUpdateDiffModal(newItems, fileName) {
   });
 
   openModal(`
-    <div class="modal-title">🔄 보유 장비 업데이트 비교</div>
+    <div class="modal-title">보유 장비 업데이트 비교</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
       <span class="pill iem">신규 ${added.length}</span>
       <span class="pill p48">수량변경 ${changed.length}</span>
@@ -5994,7 +5998,7 @@ function openInventoryUpdateDiffModal(newItems, fileName) {
 
 function openResetRiderModal() {
   openModal(`
-    <div class="modal-title">🧹 테크니컬 라이더 초기화</div>
+    <div class="modal-title">테크니컬 라이더 초기화</div>
     <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px">
       등록된 <b>보유 장비 리스트는 그대로 유지</b>하고, 불러온 <b>테크니컬 라이더(공연 디자인)</b> 내용만 비웁니다. 계속할까요?
     </div>
@@ -6022,7 +6026,7 @@ function openResetRiderModal() {
 
 function openResetConfirmModal() {
   openModal(`
-    <div class="modal-title">🗑️ 전체 초기화</div>
+    <div class="modal-title">전체 초기화</div>
     <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px">
       업로드된 <b>보유 장비 리스트</b>와 <b>생성된 모든 공연 디자인</b>이 삭제되고 처음 상태로 돌아갑니다. 계속할까요?
     </div>
@@ -6276,14 +6280,14 @@ function openVoiceEditModal(kind, proj) {
     : ('3번 보컬 1 SM58\n5번 위치 센터 장비 Beta58A\n12번 삭제');
 
   openModal(
-    '<div class="modal-title">🎙️ ' + label + ' 음성, 텍스트로 수정하기</div>'
+    '<div class="modal-title">' + label + ' 음성, 텍스트로 수정하기</div>'
     + '<div style="font-size:12px;color:var(--text-muted);line-height:1.65;margin-bottom:8px">'
     + '말하거나 아래에 직접 입력하세요. <b>한 줄에 명령 하나씩</b> 넣으면 여러 채널을 한 번에 바꿉니다.<br>'
     + '번호(<b>3번</b> / CH 3 / ' + (isOut ? 'OUT' : 'IN') + ' 2)로 채널을 찾아 <b>소스명 · 장비 · 위치</b>를 고치고, <b>"삭제"</b>라고 하면 그 채널을 지웁니다.'
     + '</div>'
     + '<textarea id="voiceEditText" class="lic-input" spellcheck="false" style="width:100%;height:104px;resize:vertical;text-transform:none;letter-spacing:0;font-family:inherit;font-size:13px;line-height:1.6" placeholder="' + (isOut ? '예)&#10;2번 무대 웨지 2&#10;7번 삭제' : '예)&#10;3번 보컬 1 SM58&#10;5번 위치 센터 장비 Beta58A&#10;12번 삭제') + '"></textarea>'
     + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center">'
-    + '<button class="btn sm primary" id="voiceMicBtn" type="button">🎙️ 말하기</button>'
+    + '<button class="btn sm primary" id="voiceMicBtn" type="button">말하기</button>'
     + '<button class="btn sm" id="voiceExampleBtn" type="button">예시 채우기</button>'
     + '<span id="voiceListen" style="font-size:11.5px;color:var(--accent);display:none">● 듣는 중…</span>'
     + '</div>'
@@ -6291,7 +6295,7 @@ function openVoiceEditModal(kind, proj) {
     + '<div id="voicePreview" style="margin-top:8px;font-size:12px;line-height:1.75"></div>'
     + '<div class="modal-actions">'
     + '<button class="btn" type="button" onclick="closeModal()">취소</button>'
-    + '<button class="btn primary" id="voiceApplyBtn" type="button">✅ 적용</button>'
+    + '<button class="btn primary" id="voiceApplyBtn" type="button">적용</button>'
     + '</div>'
   );
 
@@ -6322,11 +6326,11 @@ function openVoiceEditModal(kind, proj) {
 
   ta.oninput = preview;
   if (!walSpeechSupported()) {
-    hit.innerHTML = '이 브라우저는 음성 인식을 지원하지 않아 <b>텍스트</b>로 입력합니다. 폰 키보드의 🎤 마이크 버튼으로도 말해 넣을 수 있어요.';
+    hit.innerHTML = '이 브라우저는 음성 인식을 지원하지 않아 <b>텍스트</b>로 입력합니다. 폰 키보드의 마이크 버튼으로도 말해 넣을 수 있어요.';
     micBtn.disabled = true;
     micBtn.style.opacity = '0.5';
   } else {
-    hit.textContent = '🎙️ 말하기를 누르고 말씀하세요. (한국어 · 영어 자동)';
+    hit.textContent = '말하기를 누르고 말씀하세요. (한국어 · 영어 자동)';
   }
 
   let listening = false;
@@ -6334,7 +6338,7 @@ function openVoiceEditModal(kind, proj) {
   micBtn.onclick = () => {
     if (listening) {
       try { if (rec) rec.stop(); } catch (e) {}
-      listening = false; micBtn.textContent = '🎙️ 말하기'; listenTag.style.display = 'none';
+      listening = false; micBtn.textContent = '말하기'; listenTag.style.display = 'none';
       return;
     }
     const base = ta.value;
@@ -6342,10 +6346,10 @@ function openVoiceEditModal(kind, proj) {
       ta.value = (base && base.trim() ? base.replace(/\s*$/, '') + '\n' : '') + String(finalText).trim() + (interim ? ' ' + interim : '');
       preview();
     }, () => {
-      listening = false; micBtn.textContent = '🎙️ 말하기'; listenTag.style.display = 'none';
+      listening = false; micBtn.textContent = '말하기'; listenTag.style.display = 'none';
     });
     if (!rec) { hit.textContent = '음성 인식을 시작하지 못했습니다. 텍스트로 입력해 주세요.'; return; }
-    listening = true; micBtn.textContent = '⏹️ 중지'; listenTag.style.display = 'inline';
+    listening = true; micBtn.textContent = '중지'; listenTag.style.display = 'inline';
   };
 
   document.getElementById('voiceExampleBtn').onclick = () => {
@@ -6376,7 +6380,7 @@ function openVoiceEditModal(kind, proj) {
       return;
     }
     closeModal();
-    toast('🎙️ ' + okMsgs.length + '개 채널을 수정했어요.');
+    toast(okMsgs.length + '개 채널을 수정했어요.');
   };
 
   setTimeout(() => { try { ta.focus(); } catch (e) {} }, 80);
@@ -6428,15 +6432,15 @@ function copyToClipboard(text) {
 
 function openShareModal(title, text, proj) {
   openModal(
-    '<div class="modal-title">📤 스태프와 공유하기</div>'
+    '<div class="modal-title">스태프와 공유하기</div>'
     + '<div style="font-size:12px;color:var(--text-muted);line-height:1.6;margin-bottom:8px">'
     + '공연명·일시·장소와 전체 INPUT/OUTPUT 패치를 정리했습니다. 복사해서 카톡·문자로 보내거나, 프로젝트 파일(.json)을 그대로 공유하세요.'
     + '</div>'
     + '<textarea id="shareTextArea" readonly style="width:100%;height:230px;resize:vertical;border-radius:10px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text);font-family:var(--mono);font-size:11.5px;line-height:1.65;padding:10px;white-space:pre">' + esc(text) + '</textarea>'
     + '<div class="modal-actions" style="flex-wrap:wrap">'
     + '<button class="btn" type="button" onclick="closeModal()">닫기</button>'
-    + '<button class="btn" id="shareJsonBtn" type="button">💾 .json 파일 공유</button>'
-    + '<button class="btn primary" id="shareCopyBtn" type="button">📋 전체 복사</button>'
+    + '<button class="btn" id="shareJsonBtn" type="button">.json 파일 공유</button>'
+    + '<button class="btn primary" id="shareCopyBtn" type="button">전체 복사</button>'
     + '</div>'
   );
   const copyBtn = document.getElementById('shareCopyBtn');
@@ -6486,13 +6490,13 @@ function bindMicToInput(btnId, inputId) {
   const inp = document.getElementById(inputId);
   if (!btn || !inp) return;
   btn.onclick = () => {
-    if (!walSpeechSupported()) { toast('이 브라우저는 음성 인식을 지원하지 않아요. 키보드의 🎤 버튼을 사용해 주세요.'); return; }
+    if (!walSpeechSupported()) { toast('이 브라우저는 음성 인식을 지원하지 않아요. 키보드의 마이크 버튼을 사용해 주세요.'); return; }
     const base = inp.value || '';
-    btn.textContent = '⏹️';
+    btn.textContent = '중지';
     const rec = startDictation((finalText, interim) => {
       inp.value = ((base ? base + ' ' : '') + String(finalText).trim() + (interim ? interim : '')).trim();
-    }, () => { btn.textContent = '🎙️'; });
-    if (!rec) btn.textContent = '🎙️';
+    }, () => { btn.textContent = '음성'; });
+    if (!rec) btn.textContent = '음성';
   };
 }
 
@@ -6516,7 +6520,8 @@ function openChannelModal(proj, kind, existing) {
   const rawExistingLoc = existing?.loc || existing?.patch || '';
   const guessedBrand = existing?.brand || inferBrandFromModel(rawExistingGear);
   const relCats = kind === 'input' ? ['wireless', 'wired', 'di'] : ['speakers', 'wireless'];
-  const relatedInv = (inventory || []).filter(g => relCats.includes(g.category));
+  const isDiGear = (g) => /\bdi\b|di ?box|j48|jdi|pro ?d2|pro ?48|ar-?133|dn ?100|dn ?200|direct box|radial|bss|klark/i.test(`${g.brand || ''} ${g.name || ''}`);
+  const relatedInv = (inventory || []).filter(g => relCats.includes(g.category) || (kind === 'input' && g.category === 'accessories' && isDiGear(g)));
   const fallbackInv = relatedInv.length ? relatedInv : (inventory || []);
   openModal(`
     <div class="modal-title">${isEdit ? '채널 수정' : '채널 추가'} (${kind.toUpperCase()})</div>
@@ -6525,7 +6530,7 @@ function openChannelModal(proj, kind, existing) {
       <div class="field"><label>명칭</label>
         <div style="display:flex;gap:6px;align-items:center">
           <input id="cmName" value="${esc(existing?.name || '')}" style="flex:1" />
-          <button type="button" class="icon-btn" id="cmNameMic" title="음성으로 입력" style="width:36px;height:36px;flex-shrink:0">🎙️</button>
+          <button type="button" class="icon-btn" id="cmNameMic" title="음성으로 입력" style="width:36px;height:36px;flex-shrink:0;font-size:10px;padding:0;font-weight:700">음성</button>
         </div>
       </div>
     </div>
@@ -6544,7 +6549,7 @@ function openChannelModal(proj, kind, existing) {
       <select id="cmBrandSel">
         <option value="">브랜드 선택 안 함</option>
         ${allBrands.map(b => `<option value="${esc(b)}" ${guessedBrand===b?'selected':''}>${esc(b)}</option>`).join('')}
-        <option value="__custom__">✏️ 직접 입력...</option>
+        <option value="__custom__">직접 입력...</option>
       </select>
       <input id="cmBrandCustom" placeholder="브랜드 직접 입력" style="margin-top:6px;display:none" />
     </div>
@@ -6552,8 +6557,8 @@ function openChannelModal(proj, kind, existing) {
       <label>장비 (눌러서 보유 장비에서 선택하거나 직접 입력)</label>
       <div style="display:flex;gap:6px;align-items:center">
         <input id="cmGear" value="${esc(rawExistingGear)}" style="flex:1" />
-        <button type="button" class="icon-btn" id="cmGearMic" title="음성으로 입력" style="width:36px;height:36px;flex-shrink:0">🎙️</button>
-        <button type="button" class="icon-btn" id="cmCopyGearBtn" title="모델명 복사" style="width:36px;height:36px;flex-shrink:0">📋</button>
+        <button type="button" class="icon-btn" id="cmGearMic" title="음성으로 입력" style="width:36px;height:36px;flex-shrink:0;font-size:10px;padding:0;font-weight:700">음성</button>
+        <button type="button" class="icon-btn" id="cmCopyGearBtn" title="모델명 복사" style="width:36px;height:36px;flex-shrink:0;font-size:10px;padding:0;font-weight:700">복사</button>
       </div>
       <div id="cmInvPicker" style="display:none;margin-top:6px;max-height:150px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);padding:6px"></div>
     </div>
@@ -6829,7 +6834,7 @@ function openSaveAsProjectModal() {
   if (!proj) return toast('먼저 공연을 만들어 주세요.');
   const defaultBase = getDefaultProjectFileBase(proj);
   openModal(`
-    <div class="modal-title">📝 다른 이름으로 프로젝트 저장</div>
+    <div class="modal-title">다른 이름으로 프로젝트 저장</div>
     <div class="field">
       <label>파일 이름 (.json 자동 추가)</label>
       <input id="saveAsNameInput" value="${esc(defaultBase)}" placeholder="예: 라포엠_사운드디자인_최종" />
@@ -7587,11 +7592,11 @@ function openTextDesignModal(targetProjId) {
     }
     listening = false;
     const vb = document.getElementById('tdVoiceBtn');
-    if (vb) { vb.textContent = '🎙️ 음성으로 입력'; vb.className = 'btn sm'; }
+    if (vb) { vb.textContent = '음성으로 입력'; vb.className = 'btn sm'; }
   };
 
   openModal(`
-    <div class="modal-title">✍️ 텍스트 · 🎙️ 음성으로 디자인</div>
+    <div class="modal-title">텍스트 · 음성으로 디자인</div>
     <div class="field"><label>공연명</label><input id="tdTitle" value="${esc(existing?.title || '새 공연 디자인')}" /></div>
     <div class="row2">
       <div class="field"><label>일시</label><input id="tdDate" placeholder="예: 2026.12.20 19:00" value="${esc(existing?.date || '')}" /></div>
@@ -7600,7 +7605,7 @@ function openTextDesignModal(targetProjId) {
     <div class="field">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
         <label style="margin:0">공연 편성 및 필요 장비 자유 입력</label>
-        <button type="button" class="btn sm" id="tdVoiceBtn">🎙️ 음성으로 입력</button>
+        <button type="button" class="btn sm" id="tdVoiceBtn">음성으로 입력</button>
       </div>
       <div id="tdVoiceHint" style="display:none;font-size:11.5px;color:var(--accent);margin-bottom:6px;line-height:1.45"></div>
       <textarea id="tdText" rows="4" style="width:100%;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--text);font-family:inherit;font-size:13px" placeholder="예: 보컬 4명, 사회 1명, 그랜드피아노, 바이올린 2, 첼로, IEM 2, 웨지 2, MR"></textarea>
@@ -7612,7 +7617,7 @@ function openTextDesignModal(targetProjId) {
     </div>
     <div class="modal-actions">
       <button class="btn" id="tdCancel">취소</button>
-      <button class="btn primary" id="tdCreate">🎨 자동 디자인 생성</button>
+      <button class="btn primary" id="tdCreate">자동 디자인 생성</button>
     </div>
   `);
   document.querySelectorAll('[data-td-ex]').forEach(b => b.onclick = () => { document.getElementById('tdText').value = b.dataset.tdEx; });
@@ -7629,7 +7634,7 @@ function openTextDesignModal(targetProjId) {
     }
     if (!SR) {
       hint.style.display = 'block';
-      hint.textContent = '※ 이 화면에서는 브라우저 마이크가 지원되지 않아요. 아래 입력칸을 누른 뒤 폰 키보드의 🎙️ 마이크 버튼으로 말씀해 주세요!';
+      hint.textContent = '※ 이 화면에서는 브라우저 마이크가 지원되지 않아요. 아래 입력칸을 누른 뒤 폰 키보드의 마이크 버튼으로 말씀해 주세요!';
       ta.focus();
       return;
     }
@@ -7644,10 +7649,10 @@ function openTextDesignModal(targetProjId) {
 
       recog.onstart = () => {
         listening = true;
-        vb.textContent = '⏹️ 듣는 중 (중지)';
+        vb.textContent = '듣는 중 (중지)';
         vb.className = 'btn sm danger';
         hint.style.display = 'block';
-        hint.textContent = '🎙️ 지금 말씀하시면 편성 내용이 바로 입력돼요...';
+        hint.textContent = '지금 말씀하시면 편성 내용이 바로 입력돼요...';
       };
       recog.onresult = (ev) => {
         let interim = '';
@@ -7662,7 +7667,7 @@ function openTextDesignModal(targetProjId) {
       recog.onerror = () => {
         stopVoice();
         hint.style.display = 'block';
-        hint.textContent = '※ 앱 안에서는 보안상 마이크가 직접 열리지 않아요. 아래 입력칸을 누른 뒤 키보드의 🎙️ 마이크 버튼으로 말씀해 주세요!';
+        hint.textContent = '※ 앱 안에서는 보안상 마이크가 직접 열리지 않아요. 아래 입력칸을 누른 뒤 키보드의 마이크 버튼으로 말씀해 주세요!';
         ta.focus();
       };
       recog.onend = () => {
@@ -7672,7 +7677,7 @@ function openTextDesignModal(targetProjId) {
     } catch (_) {
       stopVoice();
       hint.style.display = 'block';
-      hint.textContent = '※ 아래 입력칸을 누른 뒤 키보드의 🎙️ 마이크 버튼으로 말씀해 주세요!';
+      hint.textContent = '※ 아래 입력칸을 누른 뒤 키보드의 마이크 버튼으로 말씀해 주세요!';
       ta.focus();
     }
   };
@@ -7696,16 +7701,16 @@ document.getElementById('newProjBtn').onclick = () => {
   if (!walGuardNewProject()) return;
   openModal(`
     <div class="modal-title">+ 새 공연 만들기</div>
-    <div style="font-size:12.5px;font-weight:800;color:var(--accent);margin-bottom:6px">1️⃣ 테크니컬 라이더 없이 디자인하기</div>
+    <div style="font-size:12.5px;font-weight:800;color:var(--accent);margin-bottom:6px">테크니컬 라이더 없이 디자인하기</div>
     <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
-      <button class="btn primary" id="npStepBtn">🪄 단계별 질문·선택으로 라이더 작성 (5단계)</button>
-      <button class="btn" id="npTextBtn">✍️ 텍스트 · 🎙️ 음성으로 직접 입력해서 디자인하기</button>
+      <button class="btn primary" id="npStepBtn">단계별 질문·선택으로 라이더 작성 (5단계)</button>
+      <button class="btn" id="npTextBtn">텍스트 · 음성으로 직접 입력해서 디자인하기</button>
     </div>
-    <div style="font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:6px">2️⃣ 테크니컬 라이더 파일이 있는 경우</div>
+    <div style="font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:6px">테크니컬 라이더 파일이 있는 경우</div>
     <div style="display:flex;flex-direction:column;gap:8px">
-      <button class="btn" id="npRiderBtn">📄 테크니컬 라이더 업로드 (기기 · Google 드라이브)</button>
-      ${IS_STANDALONE_DIST ? '' : '<button class="btn" id="npDriveRiderBtn">☁️ 구글 드라이브에서 라이더 연결하기</button>'}
-      <button class="btn" id="npBlankBtn">📋 빈 공연으로 시작하기</button>
+      <button class="btn" id="npRiderBtn">테크니컬 라이더 업로드 (기기 · Google 드라이브)</button>
+      ${IS_STANDALONE_DIST ? '' : '<button class="btn" id="npDriveRiderBtn">구글 드라이브에서 라이더 연결하기</button>'}
+      <button class="btn" id="npBlankBtn">빈 공연으로 시작하기</button>
     </div>
     <div class="modal-actions"><button class="btn" id="npCancel">닫기</button></div>
   `);
@@ -7736,7 +7741,7 @@ document.getElementById('brandHomeBtn')?.addEventListener('click', () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
-/* ── 📖 설명서 모달 ─────────────────────────────────────────────
+/* ── 설명서 모달 ─────────────────────────────────────────────
    부분 단어 치환(DICT)에 기대지 않고, EN 모드에서는 소개(Overview)와
    사용 설명서(User Guide) 전체를 영문 전용 HTML로 그립니다(한영 짬뽕 방지).
    KO 모드 문구는 기존 그대로이고, 1번 항목만 최신 동작(W 로고 → 브랜드 홈,
@@ -7781,31 +7786,31 @@ function walOpenGuideModal(firstRun) {
     ? `<div style="font-size:12.5px;line-height:1.6;display:flex;flex-direction:column;gap:8px">
         ${card('<b>1. Set Up Your Venue Gear</b><br>Tap the <b>W</b> logo to open the W ArtSound Lab site, and tap the <b>W Sound Plot</b> title to come back to the start screen. Set up your venue gear from Excel · PDF · Word · CSV.')}
         ${card('<b>2. Create a Show Design</b><br>Start from <b>+ New Show</b>, or from the Overview tab, with the 5-step wizard, text · voice input, or a rider file upload — whichever is easiest.')}
-        ${card('<b>3. Edit the Title, Date &amp; Time</b><br>Tap the blue <b>Show Title chip (✏️)</b> at the top to edit the show title, date, time, and venue right there.')}
-        ${card('<b>4. Patch Editing &amp; I/O Sheet</b><br>Tap channel rows to select several, then ⬆️/⬇️ to move them as a group, <b>+Dup</b> under the channel number, and tap a gear cell to pick from your venue gear tags.')}
-        ${card('<b>5. Free Stage Plot Placement</b><br>In the Stage Plot tab, drag each source with your finger or mouse to where you want it, and use <b>🔄 Auto Layout</b> to reset. For a plot from another app, <b>🗺️ Import Stage Plot (PDF · Image)</b> builds the channels and positions automatically.')}
+        ${card('<b>3. Edit the Title, Date &amp; Time</b><br>Tap the blue <b>Show Title chip</b> at the top to edit the show title, date, time, and venue right there.')}
+        ${card('<b>4. Patch Editing &amp; I/O Sheet</b><br>Tap channel rows to select several, then the ↑/↓ buttons to move them as a group, <b>+Dup</b> under the channel number, and tap a gear cell to pick from your venue gear tags.')}
+        ${card('<b>5. Free Stage Plot Placement</b><br>In the Stage Plot tab, drag each source with your finger or mouse to where you want it, and use <b>Auto Layout</b> to reset. For a plot from another app, <b>Import Stage Plot (PDF · Image)</b> builds the channels and positions automatically.')}
       </div>`
     : `<div style="font-size:12.5px;line-height:1.6;display:flex;flex-direction:column;gap:8px">
         ${card('<b>1. 보유 장비 등록</b><br><b>W</b> 로고를 누르면 W ArtSound Lab 홈페이지로, <b>W Sound Plot</b> 제목을 누르면 초기 화면으로 돌아옵니다. Excel·PDF·Word·CSV로 공연장 장비를 세팅하세요.')}
         ${card('<b>2. 공연 디자인 만들기</b><br><b>+ 새 공연</b> 또는 전체 탭에서 5단계 위자드, 텍스트·음성 입력, 라이더 파일 업로드 중 편한 방법으로 시작하세요.')}
-        ${card('<b>3. 공연명·일시 수정</b><br>상단의 파란색 <b>공연명 칩(✏️)</b>을 누르면 공연명·날짜·시간·장소를 바로 수정할 수 있어요.')}
-        ${card('<b>4. 패치 편집 &amp; 인아웃 시트</b><br>채널 행을 탭해 여러 개 선택 후 ⬆️/⬇️ 그룹 이동, 번호 아래 <b>+복제</b>, 장비칸 클릭 시 보유 장비 태그 선택이 가능합니다.')}
-        ${card('<b>5. 무대 배치도 자유 배치</b><br>배치도 탭에서 각 소스를 손가락/마우스로 끌어 원하는 위치에 배치하고, <b>🔄 기본 정렬</b>로 초기화할 수 있습니다. 다른 앱 배치도는 <b>🗺️ 외부 배치도 가져오기 (PDF·이미지)</b>로 올리면 채널과 위치가 자동으로 잡힙니다.')}
+        ${card('<b>3. 공연명·일시 수정</b><br>상단의 파란색 <b>공연명 칩</b>을 누르면 공연명·날짜·시간·장소를 바로 수정할 수 있어요.')}
+        ${card('<b>4. 패치 편집 &amp; 인아웃 시트</b><br>채널 행을 탭해 여러 개 선택 후 ↑/↓ 버튼으로 그룹 이동, 번호 아래 <b>+복제</b>, 장비칸 클릭 시 보유 장비 태그 선택이 가능합니다.')}
+        ${card('<b>5. 무대 배치도 자유 배치</b><br>배치도 탭에서 각 소스를 손가락/마우스로 끌어 원하는 위치에 배치하고, <b>기본 정렬</b>로 초기화할 수 있습니다. 다른 앱 배치도는 <b>외부 배치도 가져오기 (PDF·이미지)</b>로 올리면 채널과 위치가 자동으로 잡힙니다.')}
       </div>`;
 
   function paint() {
     const en = (typeof walIsEn === 'function') ? walIsEn() : false;
     openModal(`
-      <div class="modal-title">${en ? '📖 W Sound Plot Intro · Guide' : '📖 W Sound Plot 소개 · 설명서'}</div>
+      <div class="modal-title">${en ? 'W Sound Plot Intro · Guide' : 'W Sound Plot 소개 · 설명서'}</div>
       <div style="display:flex;gap:6px;margin-bottom:10px">
-        <button class="btn sm${gTab === 'intro' ? ' primary' : ''}" id="gmTabIntro" type="button" style="flex:1">${en ? '✨ Overview' : '✨ 앱 소개'}</button>
-        <button class="btn sm${gTab === 'guide' ? ' primary' : ''}" id="gmTabGuide" type="button" style="flex:1">${en ? '📖 User Guide' : '📖 사용 설명서'}</button>
+        <button class="btn sm${gTab === 'intro' ? ' primary' : ''}" id="gmTabIntro" type="button" style="flex:1">${en ? 'Overview' : '앱 소개'}</button>
+        <button class="btn sm${gTab === 'guide' ? ' primary' : ''}" id="gmTabGuide" type="button" style="flex:1">${en ? 'User Guide' : '사용 설명서'}</button>
       </div>
       <div id="guideModalBody" class="no-i18n" style="max-height:360px;overflow-y:auto">${gTab === 'intro' ? introBlock(en) : guideBlock(en)}</div>
       <div class="no-i18n" data-free-hint style="margin-top:8px;font-size:10.5px;text-align:center;opacity:0.72"></div>
       <div class="modal-actions">
         ${firstRun ? `<label class="gm-remember"><input type="checkbox" id="gmHideAgain"${gmChecked ? ' checked' : ''} /> ${en ? "Don't show again" : '다시 열지 않음'}</label>` : ''}
-        <button class="btn" id="gmOpenPage" type="button">${en ? '🌐 Open Full Guide Page' : '🌐 소개·설명서 전체 화면으로 보기'}</button><button class="btn primary" id="gmClose" type="button">${en ? 'Close' : '닫기'}</button>
+        <button class="btn" id="gmOpenPage" type="button">${en ? 'Open Full Guide Page' : '소개·설명서 전체 화면으로 보기'}</button><button class="btn primary" id="gmClose" type="button">${en ? 'Close' : '닫기'}</button>
       </div>
     `);
     document.getElementById('gmTabIntro').onclick = () => { gTab = 'intro'; paint(); };
@@ -7841,11 +7846,11 @@ function openGoogleDriveRiderModal() {
   const iconForMime = (mime, name) => {
     const m = (mime || '').toLowerCase();
     const n = (name || '').toLowerCase();
-    if (m.includes('spreadsheet') || n.endsWith('.xlsx') || n.endsWith('.xls') || n.endsWith('.csv')) return '📊';
-    if (m.includes('presentation') || n.endsWith('.ppt') || n.endsWith('.pptx')) return '📑';
-    if (m.includes('document') || n.endsWith('.doc') || n.endsWith('.docx') || n.endsWith('.hwp') || n.endsWith('.hwpx')) return '📝';
-    if (m.includes('pdf') || n.endsWith('.pdf')) return '📄';
-    return '📁';
+    if (m.includes('spreadsheet') || n.endsWith('.xlsx') || n.endsWith('.xls') || n.endsWith('.csv')) return '';
+    if (m.includes('presentation') || n.endsWith('.ppt') || n.endsWith('.pptx')) return '';
+    if (m.includes('document') || n.endsWith('.doc') || n.endsWith('.docx') || n.endsWith('.hwp') || n.endsWith('.hwpx')) return '';
+    if (m.includes('pdf') || n.endsWith('.pdf')) return '';
+    return '';
   };
 
   const formatSize = (sz) => {
@@ -7857,14 +7862,14 @@ function openGoogleDriveRiderModal() {
   };
 
   openModal(`
-    <div class="modal-title">☁️ 구글 드라이브에서 라이더 연결</div>
+    <div class="modal-title">구글 드라이브에서 라이더 연결</div>
     <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
       <button class="btn sm primary" id="gdAcctGumi" type="button" style="flex:1">gumiartsound@</button>
       <button class="btn sm" id="gdAcctImp" type="button" style="flex:1">imp028@</button>
     </div>
     <div style="display:flex;gap:6px;margin-bottom:10px">
       <input id="gdSearchInput" type="text" placeholder="파일명 검색 (예: 라포엠, 음향, 라이더)" style="flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px" />
-      <button class="btn sm primary" id="gdSearchBtn" type="button">🔍 검색</button>
+      <button class="btn sm primary" id="gdSearchBtn" type="button">검색</button>
     </div>
     <div id="gdListBox" style="max-height:320px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:6px">
       <div style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px">불러오는 중...</div>
@@ -7944,12 +7949,12 @@ function openGoogleDriveRiderModal() {
                 }));
               } catch (_) {}
               openModal(`
-                <div class="modal-title">☁️ 드라이브 파일 연결 요청</div>
+                <div class="modal-title">드라이브 파일 연결 요청</div>
                 <div style="font-size:13px;line-height:1.55;margin-bottom:12px">
                   <b>${esc(file.name)}</b> 파일은 보안 정책상 만복이가 직접 드라이브에서 내려받아 패치와 배치도까지 한 번에 연결해 드려야 해요.
                 </div>
                 <div style="display:flex;flex-direction:column;gap:8px">
-                  <a class="btn primary" href="prompt:W Sound Plot에서 선택한 구글 드라이브 라이더 파일을 연결해 주세요." style="text-decoration:none;justify-content:center">🤖 만복이에게 연결 요청하기</a>
+                  <a class="btn primary" href="prompt:W Sound Plot에서 선택한 구글 드라이브 라이더 파일을 연결해 주세요." style="text-decoration:none;justify-content:center">만복이에게 연결 요청하기</a>
                   <button class="btn" id="gdPromptCancelBtn" type="button">닫기</button>
                 </div>
               `);
@@ -8005,15 +8010,15 @@ function openGoogleDriveRiderModal() {
 document.getElementById('exportMenuBtn').onclick = () => {
   if (!walGateFeature('export')) return;
   openModal(`
-    <div class="modal-title">💾 다운로드 · 공유 파일 생성</div>
+    <div class="modal-title">다운로드 · 공유 파일 생성</div>
     <div style="display:flex;flex-direction:column;gap:8px">
-      <button class="btn primary" id="expProjBtn">💾 프로젝트 저장 (공연명_사운드디자인.json)</button>
-      <button class="btn" id="expProjAsBtn">📝 다른 이름으로 프로젝트 저장</button>
-      <button class="btn" id="expHtmlBtn">🌐 독립 웹파일(.html) 다운로드 (현재 데이터 포함)</button>
-      <button class="btn green" id="expReportBtn">📄 인쇄 / PDF 저장용 리포트(.html) 다운로드</button>
-      <button class="btn" id="expJsonBtn">📦 전체 데이터 백업(.json) 내보내기</button>
-      <button class="btn" id="impJsonBtn">📥 프로젝트 / 백업(.json) 불러오기</button>
-      <button class="btn danger" id="expResetAllBtn">🗑️ 장비·공연 전체 초기화</button>
+      <button class="btn primary" id="expProjBtn">프로젝트 저장 (공연명_사운드디자인.json)</button>
+      <button class="btn" id="expProjAsBtn">다른 이름으로 프로젝트 저장</button>
+      <button class="btn" id="expHtmlBtn">독립 웹파일(.html) 다운로드 (현재 데이터 포함)</button>
+      <button class="btn green" id="expReportBtn">인쇄 / PDF 저장용 리포트(.html) 다운로드</button>
+      <button class="btn" id="expJsonBtn">전체 데이터 백업(.json) 내보내기</button>
+      <button class="btn" id="impJsonBtn">프로젝트 / 백업(.json) 불러오기</button>
+      <button class="btn danger" id="expResetAllBtn">장비·공연 전체 초기화</button>
     </div>
     <div class="modal-actions"><button class="btn" id="expCancel">닫기</button></div>
   `);
@@ -8459,7 +8464,7 @@ function scheduleSyncPush() {
 
 document.getElementById('syncUpdateBtn')?.addEventListener('click', async () => {
   const btn = document.getElementById('syncUpdateBtn');
-  if (btn) btn.textContent = '🔄 동기화 중...';
+  if (btn) btn.textContent = '동기화 중...';
   try {
     if (hasUnsyncedLocalChanges()) {
       await pushSyncState(true);
@@ -8467,7 +8472,7 @@ document.getElementById('syncUpdateBtn')?.addEventListener('click', async () => 
       await pullSyncState(true);
     }
   } finally {
-    if (btn) btn.textContent = '🔄 업데이트';
+    if (btn) btn.textContent = '업데이트';
   }
 });
 
@@ -8509,7 +8514,7 @@ if (!IS_STANDALONE_DIST) {
 </script>
 <script>
 /* =========================================================
-   🗺️ 외부 스테이지 플롯(PDF · 이미지) 자동 가져오기 — WPI
+   외부 스테이지 플롯(PDF · 이미지) 자동 가져오기 — WPI
    ---------------------------------------------------------
    다른 앱(Sound Designer · Excel→PDF · 밴드 라이더 PDF · 손그림 스캔)에서
    뽑은 배치도를 올리면, 글자(라벨)와 그 위치 좌표를 읽어
@@ -8975,7 +8980,7 @@ function wpiShowPreview(model, ctx) {
   }
   var none = (!m.inputs.length && !m.outputs.length);
   var html = ''
-    + '<div class="modal-title">🗺️ ' + WPI_Esc(wpiT('외부 스테이지 플롯 가져오기', 'Import External Stage Plot')) + '</div>'
+    + '<div class="modal-title">' + WPI_Esc(wpiT('외부 스테이지 플롯 가져오기', 'Import External Stage Plot')) + '</div>'
     + '<div style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px">'
     + WPI_Esc(m.fileName) + ' · ' + WPI_Esc(srcLabel)
     + (m.pageCount > 1 ? ' · ' + WPI_Esc(wpiT((m.pageIdx + 1) + '/' + m.pageCount + '쪽', 'page ' + (m.pageIdx + 1) + ' of ' + m.pageCount)) : '')
@@ -9258,33 +9263,33 @@ window.walPlotImportTest = {
     ['W Sound Plot · 사운드 시스템 디자인 AI 플래너', 'W Sound Plot · Sound System Design AI Planner'],
     ['사운드 시스템 디자인 AI 플래너 · by W ArtSound Lab', 'Sound System Design AI Planner · by W ArtSound Lab'],
     ['사운드시스템디자인 AI플래너', 'Sound System Design AI Planner'],
-    ['📖 설명서', '📖 Guide'],
-    ['🔓 무료 오픈', '🔓 Free Open'],
-    ['🧪 무료 오픈 · ~2026.12.31', '🧪 Free open · until Dec 31, 2026'],
+    ['설명서', 'Guide'],
+    ['무료 오픈', 'Free Open'],
+    ['무료 오픈 · ~2026.12.31', 'Free open · until Dec 31, 2026'],
     ['전 기능 무료 오픈 · ~2026.12.31', 'All features free · until Dec 31, 2026'],
     ['2026.12.31까지 모든 기능 무료 오픈 — 눌러서 자세히 보기', 'All features free until Dec 31, 2026 — tap for details'],
-    ['🔒 무료 오픈 종료 · 정품 인증', '🔒 Free open ended · Activate'],
+    ['무료 오픈 종료 · 정품 인증', 'Free open ended · Activate'],
     ['무료 오픈 기간(2026.12.31)이 종료되었습니다 — 정품 인증이 필요합니다', 'The free open period ended on Dec 31, 2026 — a license is required'],
-    ['👑 PRO 정품 인증됨', '👑 PRO Licensed'],
-    ['🧪 BETA 테스터', '🧪 BETA Tester'],
-    ['💾 프로젝트 저장', '💾 Save Project'],
-    ['📝 다른 이름으로 저장', '📝 Save As'],
-    ['📂 프로젝트 불러오기', '📂 Load Project'],
-    ['🏛️ 내 보유 장비', '🏛️ My Inventory'],
-    ['💾 다운로드·내보내기', '💾 Export · Print'],
-    ['🧹 라이더 초기화', '🧹 Reset Rider'],
-    ['🗑️ 전체 초기화', '🗑️ Reset All'],
+    ['PRO 정품 인증됨', 'PRO Licensed'],
+    ['BETA 테스터', 'BETA Tester'],
+    ['프로젝트 저장', 'Save Project'],
+    ['다른 이름으로 저장', 'Save As'],
+    ['프로젝트 불러오기', 'Load Project'],
+    ['내 보유 장비', 'My Inventory'],
+    ['다운로드·내보내기', 'Export · Print'],
+    ['라이더 초기화', 'Reset Rider'],
+    ['전체 초기화', 'Reset All'],
     ['+ 새 공연', '+ New Show'],
     ['1단계 · 내 공연장 보유 장비 세팅', 'STEP 1 · Venue Equipment Setup'],
     ['내 공연장 보유 장비 세팅', 'Venue Equipment Setup'],
     ['공연장에 있는 콘솔, 스피커, 마이크를 한 번만 등록해 두면, 이후 어떤 라이더가 들어와도 우리 공연장 장비에 딱 맞춰 설계해 드려요.', 'Register your venue consoles, speakers, and mics once — every future rider will be automatically matched to your gear.'],
     ['보유 장비를 등록해 주세요', 'Register Your Venue Gear'],
     ['보유 장비 리스트', 'Equipment List'],
-    ['📋 장비 리스트', '📋 Gear List'],
-    ['✏️ 수정 · 추가', '✏️ Edit · Add'],
-    ['📄 PDF로 내보내기', '📄 Export PDF'],
-    ['📊 보유 장비 엑셀·PDF 파일로 불러오기 (추천)', '📊 Import Gear from Excel / PDF (Recommended)'],
-    ['📥 보유 장비 입력 양식 받기 (.csv)', '📥 Download Gear Template (.csv)'],
+    ['장비 리스트', 'Gear List'],
+    ['수정 · 추가', 'Edit · Add'],
+    ['PDF로 내보내기', 'Export PDF'],
+    ['보유 장비 엑셀·PDF 파일로 불러오기 (추천)', 'Import Gear from Excel / PDF (Recommended)'],
+    ['보유 장비 입력 양식 받기 (.csv)', 'Download Gear Template (.csv)'],
     ['+ 장비 직접 추가하기', '+ Add Gear Manually'],
     ['장비 불러오기 완료:', 'Gear Loaded:'],
     ['저장하고 공연 디자인 시작하기', 'Save & Start Designing'],
@@ -9297,9 +9302,9 @@ window.walPlotImportTest = {
     ['체크리스트', 'Checklist'],
     ['체크', 'Checklist'],
     ['무선 RF', 'Wireless RF'],
-    ['1️⃣ 라이더 없이 디자인하기', '1️⃣ Design Without a Rider'],
-    ['2️⃣ 테크니컬 라이더 파일이 있는 경우', '2️⃣ Upload Technical Rider File'],
-    ['2️⃣ 테크니컬 라이더 파일 반영', '2️⃣ Technical Rider File'],
+    ['라이더 없이 디자인하기', 'Design Without a Rider'],
+    ['테크니컬 라이더 파일이 있는 경우', 'Upload Technical Rider File'],
+    ['테크니컬 라이더 파일 반영', 'Technical Rider File'],
     ['1/5 · 공연 일반 현황', '1/5 · Show Overview'],
     ['2/5 · 공연 장르 선택', '2/5 · Choose Genre'],
     ['3/5 · 사용하는 악기 선택', '3/5 · Choose Instruments'],
@@ -9322,29 +9327,29 @@ window.walPlotImportTest = {
     ['사회/멘트 (RF 핸드)', 'MC / Announce (RF handheld)'],
     ['보컬 (RF/유선)', 'Vocal (RF / wired)'],
     ['핀/헤드셋 (RF 바디팩)', 'Lav / Headset (RF bodypack)'],
-    ['🪄 단계별 선택으로 디자인', '🪄 Step-by-Step Wizard'],
-    ['🪄 단계별 질문·선택으로 라이더 작성 (5단계)', '🪄 5-Step Guided Rider Wizard'],
-    ['✍️ 텍스트 · 🎙️음성 입력', '✍️ Text · 🎙️ Voice'],
-    ['✍️ 텍스트 · 🎙️ 음성으로 직접 입력해서 디자인하기', '✍️ Text · 🎙️ Voice Input Design'],
-    ['✍️ 텍스트 · 🎙️ 음성으로 디자인', '✍️ Text · 🎙️ Voice Design'],
-    ['🎙️ 음성으로 입력', '🎙️ Voice Input'],
-    ['⏹️ 듣는 중 (중지)', '⏹️ Listening (Stop)'],
-    ['🎨 자동 디자인 생성', '🎨 Auto Design'],
-    ['📄 테크니컬 라이더 업로드 (Excel · PDF · Word · Pages)', '📄 Upload Technical Rider (Excel · PDF · Word · Pages)'],
-    ['📄 테크니컬 라이더 업로드 (기기 · Google 드라이브)', '📄 Upload Technical Rider (Device · Google Drive)'],
+    ['단계별 선택으로 디자인', 'Step-by-Step Wizard'],
+    ['단계별 질문·선택으로 라이더 작성 (5단계)', '5-Step Guided Rider Wizard'],
+    ['텍스트 · 음성 입력', 'Text · Voice'],
+    ['텍스트 · 음성으로 직접 입력해서 디자인하기', 'Text · Voice Input Design'],
+    ['텍스트 · 음성으로 디자인', 'Text · Voice Design'],
+    ['음성으로 입력', 'Voice Input'],
+    ['듣는 중 (중지)', 'Listening (Stop)'],
+    ['자동 디자인 생성', 'Auto Design'],
+    ['테크니컬 라이더 업로드 (Excel · PDF · Word · Pages)', 'Upload Technical Rider (Excel · PDF · Word · Pages)'],
+    ['테크니컬 라이더 업로드 (기기 · Google 드라이브)', 'Upload Technical Rider (Device · Google Drive)'],
     ['기기 파일을 클릭하거나 끌어다 놓으면(드래그 앤 드롭) 패치와 배치도가 자동 생성돼요', 'Click or drag & drop a file from your device to auto-generate patch & stage plot'],
     ['기기 파일을 클릭하거나 끌어다 놓으면(드래그 앤 드롭) 자동 구성해요', 'Click or drag & drop a rider from your device to auto-build I/O & plot'],
     ['현재 반영된 파일:', 'Current Rider:'],
-    ['📋 빈 공연으로 시작하기', '📋 Start Blank Show'],
+    ['빈 공연으로 시작하기', 'Start Blank Show'],
     ['새 공연 시작하기', 'Start a New Show'],
     ['아래에서 원하시는 방법으로 첫 공연 디자인을 시작해 보세요.', 'Choose how you want to start designing your first show below.'],
-    ['📋 인아웃 패치 시트 (전체 복사·출력용)', '📋 I/O Patch Sheet (Copy & Print)'],
-    ['📋 인아웃 시트 복사', '📋 Copy I/O Sheet'],
-    ['🖨️ 인쇄 · PDF 저장', '🖨️ Print · Save PDF'],
-    ['🗺️ 무대 배치도 (자유 배치 모드)', '🗺️ Stage Plot (Free Drag Mode)'],
-    ['🗺️ 무대 배치도 (라이더 원본 도면)', '🗺️ Stage Plot (Original Rider)'],
-    ['🔄 기본 정렬', '🔄 Auto Layout'],
-    ['🗺️ 외부 배치도 가져오기 (PDF·이미지)', '🗺️ Import Stage Plot (PDF · Image)'],
+    ['인아웃 패치 시트 (전체 복사·출력용)', 'I/O Patch Sheet (Copy & Print)'],
+    ['인아웃 시트 복사', 'Copy I/O Sheet'],
+    ['인쇄 · PDF 저장', 'Print · Save PDF'],
+    ['무대 배치도 (자유 배치 모드)', 'Stage Plot (Free Drag Mode)'],
+    ['무대 배치도 (라이더 원본 도면)', 'Stage Plot (Original Rider)'],
+    ['기본 정렬', 'Auto Layout'],
+    ['외부 배치도 가져오기 (PDF·이미지)', 'Import Stage Plot (PDF · Image)'],
     ['외부 배치도 가져오기 (PDF·이미지)', 'Import Stage Plot (PDF · Image)'],
     ['다른 앱에서 뽑은 배치도 PDF·이미지를 올리면 소스·모니터와 무대 위치를 자동으로 만들어요', 'Upload a plot PDF or image from another app to build the patch and stage positions automatically'],
     ['외부 스테이지 플롯 가져오기', 'Import External Stage Plot'],
@@ -9366,11 +9371,12 @@ window.walPlotImportTest = {
     ['맞춤 악기 목록이에요. 악기를 눌러 선택/해제하고 - / + 로 채널 수를 조절하세요.', 'instruments for this genre. Tap to select or clear, and use − / + for the channel count.'],
     ['보컬 · 사회 · 무선 마이크 채널 수', 'Vocal · MC · wireless mic channels'],
     ['스탠드 합계', 'Stand Total'],
-    ['대형 붐', 'Tall Boom'],
-    ['쇼트 붐', 'Short Boom'],
-    ['스트레이트', 'Straight'],
+    ['대형 붐', 'Long T'],
+    ['쇼트 붐', 'Short T'],
+    ['Tall Boom', 'Long T'],
+    ['Short Boom', 'Short T'],
     ['클립/홀더', 'Clip / Holder'],
-    ['없음/DI', 'None / DI'],
+    ['없음', 'None'],
     ['총 스탠드', 'Stands total'],
     ['1열 리스트', '1-Column List'],
     ['2열 카드', '2-Column Cards'],
@@ -9402,8 +9408,8 @@ window.walPlotImportTest = {
     ['마이크', 'Mic'],
     ['아이콘 비우기', 'Clear Icons'],
     ['+복제', '+Dup'],
-    ['⬆️ 위로', '⬆️ Up'],
-    ['⬇️ 아래로', '⬇️ Down'],
+    ['위로', 'Up'],
+    ['아래로', 'Down'],
     ['해제', 'Clear'],
     ['취소', 'Cancel'],
     ['저장', 'Save'],
@@ -9424,17 +9430,17 @@ window.walPlotImportTest = {
     ['무선 · IEM', 'Wireless · IEM'],
     ['유선 마이크', 'Wired Mics'],
     ['DI · 스탠드 · 기타', 'DI · Stands · Misc'],
-    ['✅ 정품 인증하기', '✅ Activate License'],
-    ['🎙️ 음성, 텍스트로 수정하기', '🎙️ Edit by Voice / Text'],
-    ['📤 스태프와 공유하기', '📤 Share with Staff'],
+    ['정품 인증하기', 'Activate License'],
+    ['음성, 텍스트로 수정하기', 'Edit by Voice / Text'],
+    ['스태프와 공유하기', 'Share with Staff'],
     ['1개 키당 기기 2대까지', 'Up to 2 devices per key'],
     ['등록됩니다. (PC 1대 + 폰 1대처러 두 기기까지 사용 가능)', 'can be activated (e.g. a PC + a phone).'],
     ['기기를 바꾸셨거나 2대를 넘겨 등록이 막히면 위 메일로 기기 초기화를 요청해 주세요.', 'If you replaced a device, email us to reset the device slots.'],
     ['라이선스 키 입력', 'License Key'],
-    ['📖 W Sound Plot 소개 · 설명서', '📖 W Sound Plot Intro · Guide'],
-    ['✨ 앱 소개', '✨ Overview'],
-    ['📖 사용 설명서', '📖 User Guide'],
-    ['🌐 소개·설명서 전체 화면으로 보기', '🌐 Open Full Guide Page'],
+    ['W Sound Plot 소개 · 설명서', 'W Sound Plot Intro · Guide'],
+    ['앱 소개', 'Overview'],
+    ['사용 설명서', 'User Guide'],
+    ['소개·설명서 전체 화면으로 보기', 'Open Full Guide Page'],
     ['다시 열지 않음', "Don't show again"],
     ['PRO 정품 인증 필요', 'PRO License Required'],
     ['지금 등급은', 'Current tier:'],
@@ -9643,14 +9649,14 @@ window.walPlotImportTest = {
     ['공연명·일시·장소와 전체 INPUT/OUTPUT 패치를 텍스트로 정리해 스태프에게 보냅니다', 'Builds a text summary of the show and full patch to send to staff'],
     ['말하거나 아래에 직접 입력하세요. <b>한 줄에 명령 하나씩</b> 넣으면 여러 채널을 한 번에 바꿉니다.<br>', 'Speak or type below. <b>One command per line</b> updates several channels at once.<br>'],
     ['2)로 채널을 찾아 <b>소스명 · 장비 · 위치</b>를 고치고, <b>"삭제"</b>라고 하면 그 채널을 지웁니다.', '2) to find a channel, then change <b>source name · gear · position</b>, or say <b>"delete"</b> to remove it.'],
-    ['이 브라우저는 음성 인식을 지원하지 않아 <b>텍스트</b>로 입력합니다. 폰 키보드의 🎤 마이크 버튼으로도 말해 넣을 수 있어요.', 'This browser has no speech recognition, so type below. You can also use the 🎤 mic key on your phone keyboard.'],
-    ['이 브라우저는 음성 인식을 지원하지 않아요. 키보드의 🎤 버튼을 사용해 주세요.', 'This browser has no speech recognition. Use the 🎤 mic key on your keyboard.'],
-    ['※ 앱 안에서는 보안상 마이크가 직접 열리지 않아요. 아래 입력칸을 누른 뒤 키보드의 🎙️ 마이크 버튼으로 말씀해 주세요!', '※ Browsers do not open the mic here. Tap the field below and use the 🎙️ mic key on your keyboard.'],
-    ['※ 이 화면에서는 브라우저 마이크가 지원되지 않아요. 아래 입력칸을 누른 뒤 폰 키보드의 🎙️ 마이크 버튼으로 말씀해 주세요!', '※ Browser mic is not available here. Tap the field below and use the 🎙️ mic key on your phone keyboard.'],
-    ['※ 아래 입력칸을 누른 뒤 키보드의 🎙️ 마이크 버튼으로 말씀해 주세요!', '※ Tap the field below and use the 🎙️ mic key on your keyboard.'],
+    ['이 브라우저는 음성 인식을 지원하지 않아 <b>텍스트</b>로 입력합니다. 폰 키보드의 마이크 버튼으로도 말해 넣을 수 있어요.', 'This browser has no speech recognition, so type below. You can also use the mic key on your phone keyboard.'],
+    ['이 브라우저는 음성 인식을 지원하지 않아요. 키보드의 마이크 버튼을 사용해 주세요.', 'This browser has no speech recognition. Use the mic key on your keyboard.'],
+    ['※ 앱 안에서는 보안상 마이크가 직접 열리지 않아요. 아래 입력칸을 누른 뒤 키보드의 마이크 버튼으로 말씀해 주세요!', '※ Browsers do not open the mic here. Tap the field below and use the mic key on your keyboard.'],
+    ['※ 이 화면에서는 브라우저 마이크가 지원되지 않아요. 아래 입력칸을 누른 뒤 폰 키보드의 마이크 버튼으로 말씀해 주세요!', '※ Browser mic is not available here. Tap the field below and use the mic key on your phone keyboard.'],
+    ['※ 아래 입력칸을 누른 뒤 키보드의 마이크 버튼으로 말씀해 주세요!', '※ Tap the field below and use the mic key on your keyboard.'],
     ['예시 채우기', 'Fill example'],
-    ['🎙️ 말하기', '🎙️ Speak'],
-    ['⏹️ 중지', '⏹️ Stop'],
+    ['말하기', 'Speak'],
+    ['중지', 'Stop'],
     ['나중에', 'Later'],
     ['다른 키로 바꾸려면 아래에 새 키를 입력하세요. (기기를 옮길 때 같은 키를 다시 입력해도 됩니다.)', 'To use another key, enter it below. (Re-entering the same key on a new device is fine.)'],
     ['기기를 옮길 때 같은 키를 다시 입력해도 됩니다.', 'Re-entering the same key on a new device is fine.'],
@@ -9690,8 +9696,8 @@ window.walPlotImportTest = {
     ['사용장비 목록', 'Gear List'],
     ['악세서리', 'Accessories'],
     ['스탠드 · 악세서리', 'Stands · Accessories'],
-    ['➕ 보유 장비 수동 추가', '➕ Add Gear Manually'],
-    ['✍️ 보유 장비 수동으로 추가하기', '✍️ Add Gear Manually'],
+    ['보유 장비 수동 추가', 'Add Gear Manually'],
+    ['보유 장비 수동으로 추가하기', 'Add Gear Manually'],
     ['태그를 톡톡 누르면 아래 목록에 한 줄씩 바로 추가됩니다', 'Tap a tag to add a row below'],
     ['모델 / 장비명', 'Model / Name'],
     ['브랜드', 'Brand'],
@@ -9702,7 +9708,7 @@ window.walPlotImportTest = {
     ['카테고리를 고르고, 아래 모델 태그를 톡톡 누르면 목록에 한 줄씩 바로 추가됩니다', 'Choose a category, then tap model tags to add rows'],
     ['표준 모델 태그 · 터치해서 추가', 'Standard gear tags · Tap to add'],
     ['(직접 추가한 장비는 공유 DB에 쌓여 다른 사용자들도 선택할 수 있습니다)', '(added gear is saved to the shared DB for everyone)'],
-    ['➕ 카테고리 추가', '➕ Add Category'],
+    ['카테고리 추가', 'Add Category'],
     ['카테고리 추가', 'Add Category'],
     ['새 분류 이름을 입력하면 카테고리 탭과 분류 목록에 바로 추가됩니다.', 'The new category appears in the tabs and category list right away.'],
     ['카테고리 이름을 입력해 주세요.', 'Please enter a category name.'],
@@ -9712,11 +9718,11 @@ window.walPlotImportTest = {
     ['직접 분류', 'Custom'],
 
     /* 무료 오픈 배지 · 베타 테스터 배지 · 피드백 모달 */
-    ['🧪 베타 테스터', '🧪 Beta Tester'],
+    ['베타 테스터', 'Beta Tester'],
     ['무료 사용은 공연 2개까지', 'Free mode: 2 shows'],
     ['무료 오픈 기간(2026.12.31까지)이 끝나면 새 공연을', 'After the free open period (until Dec 31, 2026) you can create up to'],
     ['라이선스 키가 이미 있으신가요?', 'Already have a license key?'],
-    ['💬 피드백 · 제안하기', '💬 Feedback'],
+    ['피드백 · 제안하기', 'Feedback'],
     ['불편한 점·있었으면 하는 기능을 보내 주세요', 'Send us bugs or feature ideas'],
     ['소중한 피드백을 남겨주시면 정식 라이선스 혜택을 드려요!', 'Leave feedback and we will thank you with a license perk!'],
     ['연락처 (이메일 · 인스타 ID · 선택)', 'Contact (email / Instagram, optional)'],
@@ -9724,16 +9730,16 @@ window.walPlotImportTest = {
     ['하실 말씀', 'Your feedback'],
     ['불편한 점, 있었으면 하는 기능, 오류 화면 등을 자유롭게 적어 주세요.', 'Tell us what felt awkward, what you want added, or what went wrong.'],
     ['이미지 첨부 (선택 · 1장)', 'Attach an image (optional, 1)'],
-    ['📎 이미지 선택', '📎 Choose image'],
+    ['이미지 선택', 'Choose image'],
     ['✕ 빼기', '✕ Remove'],
-    ['📤 의견 보내기', '📤 Send feedback'],
+    ['의견 보내기', 'Send feedback'],
     ['보내는 중…', 'Sending…'],
     ['화면 캡처를 그대로 올려도 됩니다. 전송 전에 가로 1000px 이하로 자동으로 줄여요.', 'A screenshot is fine — it is resized to 1000px wide before sending.'],
     ['이미지 준비 중…', 'Preparing image…'],
     ['이미지 파일만 첨부할 수 있어요.', 'Only image files can be attached.'],
     ['이미지를 읽지 못했어요.', 'Could not read that image.'],
     ['이미지를 더 줄일 수 없어요. 다른 사진으로 시도해 주세요.', 'Could not shrink that image further — try another photo.'],
-    ['의견이 접수됐어요. 고마워요! 🙏', 'Thanks — we got your feedback! 🙏'],
+    ['의견이 접수됨어요. 고마워요!', 'Thanks — we got your feedback!'],
     ['전송에 실패했어요. 잠시 후 다시 시도해 주세요.', 'Sending failed. Please try again in a moment.'],
     ['인터넷 연결을 확인하고 다시 시도해 주세요.', 'Check your connection and try again.'],
     ['첨부 이미지 미리보기', 'Attachment preview'],
@@ -9748,9 +9754,9 @@ window.walPlotImportTest = {
     ['공연명·일시·장소와 전체 INPUT/OUTPUT 패치를 텍스트로 정리해 스태프에게 보냅니다', 'Send the show info and full INPUT/OUTPUT patch to staff as text'],
     ['수정', 'Edit'], ['삭제', 'Delete'], ['위로 이동', 'Move up'], ['아래로 이동', 'Move down'],
     ['수량 -1', 'Qty -1'], ['수량 +1', 'Qty +1'],
-    ['🔗 선택 묶기', '🔗 Select & Group'],
-    ['📦 그룹으로 묶기', '📦 Group selected'],
-    ['🔓 그룹 해제', '🔓 Ungroup'],
+    ['선택 묶기', 'Select & Group'],
+    ['그룹으로 묶기', 'Group selected'],
+    ['그룹 해제', 'Ungroup'],
     ['그룹 이름을 입력하세요', 'Group name'],
     ['카테고리', 'Category'],
     ['INPUT 탭으로 이동', 'Go to INPUT tab'],
@@ -9758,12 +9764,12 @@ window.walPlotImportTest = {
     ['클릭해서 공연명 · 날짜 · 시간 수정', 'Click to edit the show name, date and time'],
     ['이 공연으로 전환', 'Switch to this show'],
     ['+ 새 공연 만들기', '+ New Show'],
-    ['1️⃣ 테크니컬 라이더 없이 디자인하기', '1️⃣ Design without a technical rider'],
-    ['2️⃣ 테크니컬 라이더 파일이 있는 경우', '2️⃣ If you have a technical rider file'],
-    ['🪄 단계별 질문·선택으로 라이더 작성 (5단계)', '🪄 Build a rider step by step (5 steps)'],
-    ['✍️ 텍스트 · 🎙️ 음성으로 직접 입력해서 디자인하기', '✍️ Design by typing or voice'],
-    ['📄 테크니컬 라이더 업로드 (기기 · Google 드라이브)', '📄 Upload a technical rider (device · Google Drive)'],
-    ['☁️ 구글 드라이브에서 라이더 연결하기', '☁️ Connect a rider from Google Drive'],
+    ['테크니컬 라이더 없이 디자인하기', 'Design without a technical rider'],
+    ['테크니컬 라이더 파일이 있는 경우', 'If you have a technical rider file'],
+    ['단계별 질문·선택으로 라이더 작성 (5단계)', 'Build a rider step by step (5 steps)'],
+    ['텍스트 · 음성으로 직접 입력해서 디자인하기', 'Design by typing or voice'],
+    ['테크니컬 라이더 업로드 (기기 · Google 드라이브)', 'Upload a technical rider (device · Google Drive)'],
+    ['구글 드라이브에서 라이더 연결하기', 'Connect a rider from Google Drive'],
     ['브랜드 선택 (또는 직접 입력)', 'Brand (pick one or type your own)'],
     ['브랜드 선택 안 함', 'No brand'],
     ['저장하기', 'Save'], ['추가하기', 'Add'],
