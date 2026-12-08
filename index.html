@@ -159,7 +159,8 @@
     transition: background .15s, border-color .15s;
   }
   .brand-guide-btn:hover { background: var(--surface-3); border-color: var(--accent); }
-  .brand-sub { font-size: 11.5px; line-height: 1.35; color: var(--text-muted); font-family: var(--mono); }
+  .brand-sub { font-size: 11.5px; line-height: 1.35; color: var(--text-muted); font-family: var(--mono);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   /* ---- PC : 한 줄 툴바 / 모바일 : ☰ 드롭다운 ---- */
   .desk-actions { display: none; }
   @media (min-width: 769px) {
@@ -180,6 +181,7 @@
     width: min(268px, calc(100vw - 28px)); background: var(--surface); border: 1px solid var(--border);
     border-radius: 14px; box-shadow: 0 20px 46px rgba(2,6,23,0.42); padding: 8px; display: none; }
   .menu-pop.open { display: block; }
+  @media (min-width: 769px) { .topbar-tools .menu-btn { display: none; } }
   .mp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .menu-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px; border-radius: 10px;
     border: 0; background: transparent; color: var(--text); font: inherit; font-size: 13px; font-weight: 700;
