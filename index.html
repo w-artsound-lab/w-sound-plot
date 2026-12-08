@@ -3222,7 +3222,7 @@ function openStageGroupDetail(proj, gid) {
   ).join('') : `<tr><td colspan="4" style="color:var(--text-muted)">${esc(T('채널 정보가 없습니다.', 'No channel info.'))}</td></tr>`;
   openModal(
     `<div class="modal-title">${esc(g.name)} <span style="font-size:12px;color:var(--text-muted);font-weight:600">(${rows.length}ch)</span></div>`
-    + `<div class="plot-detail-wrap"><table class="plot-detail-tbl"><thead><tr><th>CH</th><th>${esc(T('소스 / 대상', 'Source / Target'))}</th><th>${esc(T('장비 · 마이크', 'Gear / Mic'))}</th><th>${esc(T('무대 위치', 'Stage position'))}</th></tr></thead><tbody>${body}</tbody></table></div>`
+    + `<div class="plot-detail-wrap"><table class="plot-detail-tbl"><thead><tr><th>CH</th><th>${esc(T('소스 / 대상', 'Source / Target'))}</th><th>${esc(T('장비 · 마이크', 'Gear / Mic'))}</th><th>${esc(T('패치 위치', 'Patch Loc'))}</th></tr></thead><tbody>${body}</tbody></table></div>`
     + `<div class="lic-buy" style="border-top:1px dashed rgba(148,163,184,0.4);margin-top:12px;padding-top:10px;font-size:11.5px;color:var(--text-muted)">${esc(T('이 그룹에 묶인 노드들입니다. 그룹을 풀면 각 채널이 개별 노드로 돌아갑니다.', 'Nodes grouped here. Ungroup to bring each channel back as its own node.'))}</div>`
     + `<div class="modal-actions">`
     + `<button class="btn danger" id="stageUngroupBtn" type="button" style="font-weight:800">${esc(T('그룹 해제', 'Ungroup'))}</button>`
@@ -3290,7 +3290,7 @@ function openPlotDetail(node, proj) {
     </div>
     <div class="plot-detail-wrap" style="margin-top:10px">
       <table class="plot-detail-tbl">
-        <thead><tr><th>CH</th><th>소스 / 대상</th><th>장비 · 마이크</th><th>무대 위치</th><th>옵션</th></tr></thead>
+        <thead><tr><th>CH</th><th>소스 / 대상</th><th>장비 · 마이크</th><th>패치 위치</th><th>옵션</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>
@@ -3733,7 +3733,7 @@ function renderWorkspace(root) {
         <table class="io-table">
           <thead>
             <tr>
-              <th>CH</th><th>${esc(T('소스(명칭)', 'Source'))}</th><th>${esc(T('마이크/장비', 'Mic / Gear'))}</th><th>${esc(T('스탠드', 'Stand'))}</th><th>${esc(T('위치', 'Position'))}</th><th>${esc(T('메모', 'Note'))}</th>
+              <th>CH</th><th>${esc(T('소스(명칭)', 'Source'))}</th><th>${esc(T('마이크/장비', 'Mic / Gear'))}</th><th>${esc(T('스탠드', 'Stand'))}</th><th>${esc(T('패치 위치', 'Patch Loc'))}</th><th>${esc(T('메모', 'Note'))}</th>
             </tr>
           </thead>
           <tbody>${inRows || `<tr><td colspan="6" class="io-empty">${esc(T('등록된 INPUT이 없어요.', 'No inputs yet.'))}</td></tr>`}</tbody>
@@ -3744,7 +3744,7 @@ function renderWorkspace(root) {
         <table class="io-table">
           <thead>
             <tr>
-              <th>CH</th><th>${esc(T('출력(명칭)', 'Output'))}</th><th>${esc(T('스피커/IEM', 'Speaker / IEM'))}</th><th>${esc(T('위치', 'Position'))}</th><th>${esc(T('메모', 'Note'))}</th>
+              <th>CH</th><th>${esc(T('출력(명칭)', 'Output'))}</th><th>${esc(T('스피커/IEM', 'Speaker / IEM'))}</th><th>${esc(T('패치 위치', 'Patch Loc'))}</th><th>${esc(T('메모', 'Note'))}</th>
             </tr>
           </thead>
           <tbody>${outRows || `<tr><td colspan="5" class="io-empty">${esc(T('등록된 OUTPUT이 없어요.', 'No outputs yet.'))}</td></tr>`}</tbody>
@@ -3781,7 +3781,7 @@ function renderWorkspace(root) {
           </div>
         </div>
       ` : `<div style="font-size:11.5px;color:var(--text-muted);margin:-4px 0 8px">${esc(T('패치 행을 여러 개 탭해 선택하면 한꺼번에 위·아래로 이동할 수 있어요', 'Tap several rows to select them, then move them up or down as a group'))}</div>`}
-      ${chViewMode === 'sheet' ? `<div class="sheet-head"><span class="sheet-h-ch">CH</span><span>${esc(T('소스 · 장비 · 위치 · 스탠드', 'Source · Gear · Position · Stand'))}</span></div>` : ''}
+      ${chViewMode === 'sheet' ? `<div class="sheet-head"><span class="sheet-h-ch">CH</span><span>${esc(T('소스 · 장비 · 패치 위치 · 스탠드', 'Source · Gear · Patch Loc · Stand'))}</span></div>` : ''}
       <div class="${chListClass()}">
         ${proj.inputs.map((ch, idx) => {
           const isSel = selectedInIdxs.has(idx);
@@ -3841,7 +3841,7 @@ function renderWorkspace(root) {
           </div>
         </div>
       ` : `<div style="font-size:11.5px;color:var(--text-muted);margin:-4px 0 8px">${esc(T('패치 행을 여러 개 탭해 선택하면 한꺼번에 위·아래로 이동할 수 있어요', 'Tap several rows to select them, then move them up or down as a group'))}</div>`}
-      ${chViewMode === 'sheet' ? `<div class="sheet-head"><span class="sheet-h-ch">OUT</span><span>${esc(T('출력 · 스피커 · 위치', 'Output · Speaker · Position'))}</span></div>` : ''}
+      ${chViewMode === 'sheet' ? `<div class="sheet-head"><span class="sheet-h-ch">OUT</span><span>${esc(T('출력 · 스피커 · 패치 위치', 'Output · Speaker · Patch Loc'))}</span></div>` : ''}
       <div class="${chListClass()}">
         ${proj.outputs.map((ch, idx) => {
           const isSel = selectedOutIdxs.has(idx);
@@ -3890,7 +3890,7 @@ function renderWorkspace(root) {
             <button class="mini-btn" type="button" id="zoomResetBtn" style="border:none;font-family:var(--mono)">${zoomPct}%</button>
             <button class="mini-btn" type="button" id="zoomInBtn" style="border:none">➕</button>
           </div>
-          <button class="btn sm" id="importStagePlotBtn" type="button" title="${esc(T('다른 앱에서 뽑은 배치도 PDF·이미지를 올리면 소스·모니터와 무대 위치를 자동으로 만들어요', 'Upload a plot PDF or image from another app to build the patch and stage positions automatically'))}">${esc(T('외부 배치도 가져오기 (PDF·이미지)', 'Import Stage Plot (PDF · Image)'))}</button>
+          <button class="btn sm" id="importStagePlotBtn" type="button" title="${esc(T('다른 앱에서 뽑은 배치도 PDF·이미지를 올리면 소스·모니터와 패치 위치를 자동으로 만들어요', 'Upload a plot PDF or image from another app to build source/monitor channels and patch locations automatically'))}">${esc(T('외부 배치도 가져오기 (PDF·이미지)', 'Import Stage Plot (PDF · Image)'))}</button>
           <button class="btn sm" id="autoLayoutPlotBtn" type="button" title="현재 인풋·아웃풋 패치 기준으로 기본 위치 재정렬">기본 정렬</button>
           <button class="btn sm plot-group-btn ${plotGroupMode ? 'on' : ''}" id="plotGroupModeBtn" type="button" title="${esc(T('여러 노드를 탭해 하나의 그룹으로 묶습니다', 'Tap several nodes to group them'))}">${esc(T('여러 개 탭해서 그룹 묶기', 'Select & Group Items'))}${plotMultiSel.length ? ' · ' + plotMultiSel.length : ''}</button>
           ${plotMultiSel.length >= 2 ? `<button class="btn sm primary" id="makeGroupBtn" type="button">그룹으로 묶기 (${plotMultiSel.length}개)</button>` : ''}
@@ -3907,7 +3907,7 @@ function renderWorkspace(root) {
       ` : ''}
       <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">${plotGroupMode
         ? T('<b style="color:var(--accent)">선택 묶기 모드 — 묶을 노드를 2개 이상 탭하세요.</b>', '<b style="color:var(--accent)">Select & Group mode — tap two or more nodes.</b>')
-        : T('파트별로 묶어 표시합니다. <b>노드를 짧게 탭하면 그 그룹의 세부 채널(CH·장비·위치·48V)</b>이 열리고, <b>끌면 위치</b>를 옮길 수 있어요. <b>여러 개 탭해서 그룹 묶기</b>로 원하는 노드끼리 직접 묶고, 왼쪽 <b>SNAPSHOT</b>(+ 버튼)으로 스테이지별 배치를 나누어 저장하세요.', 'Nodes are grouped by part. <b>Tap a node to open its channels (CH · gear · position · 48V)</b>, and <b>drag to move</b> it. Use <b>Select & Group Items</b> to group any nodes yourself, and keep a separate layout for each stage in the <b>SNAPSHOT</b> slots on the left (+ button).')}</div>
+        : T('파트별로 묶어 표시합니다. <b>노드를 짧게 탭하면 그 그룹의 세부 채널(CH·장비·패치 위치·48V)</b>이 열리고, <b>끌면 위치</b>를 옮길 수 있어요. <b>여러 개 탭해서 그룹 묶기</b>로 원하는 노드끼리 직접 묶고, 왼쪽 <b>SNAPSHOT</b>(+ 버튼)으로 스테이지별 배치를 나누어 저장하세요.', 'Nodes are grouped by part. <b>Tap a node to open its channels (CH · gear · patch loc · 48V)</b>, and <b>drag to move</b> it. Use <b>Select & Group Items</b> to group any nodes yourself, and keep a separate layout for each stage in the <b>SNAPSHOT</b> slots on the left (+ button).')}</div>
       <div class="plot-shell">
         <div class="plot-snaps" title="${esc(T('스테이지별 배치를 SNAPSHOT으로 나누어 저장합니다(최대 99개 · PRO). 탭하면 전환, 길게 누르면 이름·비우기', 'Save each stage layout as a SNAPSHOT (up to 99 · PRO). Tap to switch, long-press to name or clear'))}">
           <div class="plot-snaps-title">SNAPSHOT</div>
@@ -6570,7 +6570,7 @@ function openChannelModal(proj, kind, existing) {
       </div>
     </div>` : ''}
     <div class="row2">
-      <div class="field"><label>위치</label><input id="cmLoc" value="${esc(rawExistingLoc)}" /></div>
+      <div class="field"><label>패치 위치</label><input id="cmLoc" value="${esc(rawExistingLoc)}" /></div>
       <div class="field"><label>메모</label><input id="cmNote" value="${esc(existing?.note || '')}" /></div>
     </div>
     <div class="modal-actions">
@@ -6884,10 +6884,10 @@ function downloadPrintReportHtml() {
   <h2>무대 배치도</h2>
   <div style="border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;position:relative;aspect-ratio:16/10;background:#0f172a">${renderDynamicStageSvg(proj)}</div>
   <h2>INPUT (${proj.inputs.length}ch)</h2>
-  <table><tr><th>CH</th><th>명칭</th><th>장비</th><th>위치</th><th>메모</th></tr>
+  <table><tr><th>CH</th><th>명칭</th><th>장비</th><th>패치 위치</th><th>메모</th></tr>
   ${proj.inputs.map(i=>`<tr><td>${esc(i.ch)}</td><td>${esc(i.name)}</td><td>${esc(i.mic)}</td><td>${esc(i.loc)}</td><td>${esc(i.note)}</td></tr>`).join('')}</table>
   <h2>OUTPUT (${proj.outputs.length}ch)</h2>
-  <table><tr><th>OUT</th><th>명칭</th><th>장비</th><th>위치</th><th>메모</th></tr>
+  <table><tr><th>OUT</th><th>명칭</th><th>장비</th><th>패치 위치</th><th>메모</th></tr>
   ${proj.outputs.map(o=>`<tr><td>${esc(o.ch)}</td><td>${esc(o.name)}</td><td>${esc(o.gear)}</td><td>${esc(o.loc)}</td><td>${esc(o.note)}</td></tr>`).join('')}</table>
   <script>window.onload=()=>window.print();<\/script></body></html>`;
   triggerDownload((proj.title || 'report').replace(/[^a-zA-Z0-9가-힣_-]/g,'_') + '_리포트.html', doc, 'text/html;charset=utf-8');
@@ -7775,7 +7775,7 @@ function walOpenGuideModal(firstRun) {
         <ul style="padding-left:18px;margin:8px 0">
           <li><b>내 장비 자동 매칭</b>: Excel·PDF로 공연장 장비를 한 번만 등록하면 모든 디자인에 자동 적용</li>
           <li><b>3가지 디자인 방식</b>: 5단계 위자드 · 텍스트/음성 입력 · 라이더 파일(PDF/Excel/Word) 자동 분석</li>
-          <li><b>외부 배치도 자동 변환</b>: 다른 앱에서 뽑은 배치도 PDF·이미지(PNG/JPG)를 올리면 소스·모니터 채널과 무대 위치를 자동으로 만듭니다</li>
+          <li><b>외부 배치도 자동 변환</b>: 다른 앱에서 뽑은 배치도 PDF·이미지(PNG/JPG)를 올리면 소스·모니터 채널과 패치 위치를 자동으로 만듭니다</li>
           <li><b>실시간 패치·배치도</b>: 채널 복제, 다중 선택 그룹 이동, 인아웃 시트 복사, 드래그 자유 배치</li>
           <li><b>프로젝트 저장·내보내기</b>: <code>YYMMDD_공연명_사운드디자인.json</code> 저장 및 인쇄/PDF 출력</li>
         </ul>
@@ -9351,7 +9351,7 @@ window.walPlotImportTest = {
     ['기본 정렬', 'Auto Layout'],
     ['외부 배치도 가져오기 (PDF·이미지)', 'Import Stage Plot (PDF · Image)'],
     ['외부 배치도 가져오기 (PDF·이미지)', 'Import Stage Plot (PDF · Image)'],
-    ['다른 앱에서 뽑은 배치도 PDF·이미지를 올리면 소스·모니터와 무대 위치를 자동으로 만들어요', 'Upload a plot PDF or image from another app to build the patch and stage positions automatically'],
+    ['다른 앱에서 뽑은 배치도 PDF·이미지를 올리면 소스·모니터와 패치 위치를 자동으로 만들어요', 'Upload a plot PDF or image from another app to build source/monitor channels and patch locations automatically'],
     ['외부 스테이지 플롯 가져오기', 'Import External Stage Plot'],
     ['이미지 OCR 인식', 'Image OCR'],
     ['PDF 텍스트 좌표', 'PDF text & coordinates'],
@@ -9455,7 +9455,7 @@ window.walPlotImportTest = {
     ['채널 번호', 'Channel #'],
     ['소스명', 'Source Name'],
     ['사용 장비', 'Equipment / Mic'],
-    ['무대 위치', 'Stage Position'],
+    ['패치 위치', 'Patch Loc'],
     ['비고', 'Notes'],
     ['현장 체크리스트', 'On-site Checklist'],
     ['+ 체크 항목 추가', '+ Add Check Item'],
@@ -9640,7 +9640,7 @@ window.walPlotImportTest = {
     [' 저장했어요!', ' saved!'],
     ['개 채널을 수정했어요.', ' channel(s) updated.'],
     ['실행 취소 (Undo)', 'Undo'],
-    ['파트별로 묶어 표시합니다. 노드를 짧게 탭하면 그 그룹의 세부 채널(CH·장비·위치·48V)이 열리고, 끌면 위치를 옮길 수 있어요.', 'Grouped by part. Tap a node to see its channels (CH · gear · position · 48V); drag to move it.'],
+    ['파트별로 묶어 표시합니다. 노드를 짧게 탭하면 그 그룹의 세부 채널(CH·장비·패치 위치·48V)이 열리고, 끌면 위치를 옮길 수 있어요.', 'Grouped by part. Tap a node to see its channels (CH · gear · patch loc · 48V); drag to move it.'],
     ['테크니컬 라이더 파일 자동 분석</b>은 PRO 라이선스에서 열립니다.', 'Rider auto-analysis</b> requires a PRO license.'],
     ['저장 · 다른 이름으로 저장 · 다운로드·내보내기(인쇄 포함)</b>는 PRO 라이선스에서 열립니다.', 'Save · Save As · Export (incl. print)</b> require a PRO license.'],
     ['무료 모드에서도 화면에서 패치와 배치도를 모두 확인할 수 있어요.', 'You can still view the patch and stage plot in free mode.'],
