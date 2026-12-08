@@ -927,8 +927,8 @@ function walReadLicense() {
    이 기간에는 라이선스 키 없이도 모든 PRO 기능(공연 수 제한 없음 · 라이더 자동 분석 ·
    저장/내보내기 · 스냅샷)을 그대로 씁니다. 기간이 지나면 자동으로 잠금이 돌아오고
    정식 라이선스 키가 필요합니다. */
-var WAL_FREE_OPEN_UNTIL = '2027-01-08T23:59:59+09:00';
-var WAL_FREE_OPEN_LABEL = '~2027.01.08';
+var WAL_FREE_OPEN_UNTIL = '2026-12-31T23:59:59+09:00';
+var WAL_FREE_OPEN_LABEL = '~2026.12.31';
 
 function walFreeOpenEnd() {
   var t = Date.parse(WAL_FREE_OPEN_UNTIL);
@@ -953,8 +953,8 @@ function walFreeHintText() {
               : '무료 오픈 기간 종료 · 정식 라이선스 필요';
   }
   var d = walFreeDaysLeft();
-  return en ? d + ' days left in Free Open (~Jan 8, 2027)'
-            : '무료 사용 ' + d + '일 남음 (D-' + d + ' · ~2027.01.08)';
+  return en ? d + ' days left in Free Open (~Dec 31, 2026)'
+            : '무료 사용 ' + d + '일 남음 (D-' + d + ' · ~2026.12.31)';
 }
 function walFreeHintSync() {
   var list = document.querySelectorAll('[data-free-hint]');
@@ -1124,7 +1124,7 @@ function walProjectCount() {
 }
 
 function walFeatureHead(feature) {
-  if ((feature === 'badge' || !feature) && walTier() === 'open') return { icon: '🧪', title: '전 기능 무료 오픈 · ' + WAL_FREE_OPEN_LABEL, sub: 'FREE OPEN · UNTIL JAN 8, 2027' };
+  if ((feature === 'badge' || !feature) && walTier() === 'open') return { icon: '🧪', title: '전 기능 무료 오픈 · ' + WAL_FREE_OPEN_LABEL, sub: 'FREE OPEN · UNTIL DEC 31, 2026' };
   if (feature === 'limit') return { icon: '📁', title: '무료 사용은 공연 2개까지', sub: 'FREE MODE LIMIT' };
   if (feature === 'rider') return { icon: '📄', title: '라이더 파일 자동 분석은 PRO 기능', sub: 'PRO FEATURE' };
   if (feature === 'snapshot') return { icon: '📸', title: '무대 배치도 SNAPSHOT은 PRO 기능', sub: 'PRO FEATURE · 2~99 SNAPSHOTS' };
@@ -1136,14 +1136,14 @@ function walFeatureBody(feature) {
   if (feature === 'snapshot') {
     return '<div class="lic-panel">무대 배치도를 <b>여러 개의 스냅샷(최대 99개)</b>으로 나누어 저장하는 기능입니다.<br>'
       + '스테이지 구성이 바뀌는 공연에서 <b>1번 · 2번 · 3번…</b> 배치를 바로 전환해 쓸 수 있습니다.<br>'
-      + '<span style="color:var(--text-muted)">무료 오픈 기간(2027.01.08까지)과 PRO 정품 인증에서 모두 사용할 수 있습니다.</span></div>'
+      + '<span style="color:var(--text-muted)">무료 오픈 기간(2026.12.31까지)과 PRO 정품 인증에서 모두 사용할 수 있습니다.</span></div>'
       + '<div class="lic-panel" style="margin-top:8px;font-size:11.5px;color:var(--text-muted)">'
-      + '<b>EN</b> Save the stage plot as multiple snapshots (up to 99) and switch between stage layouts instantly. Available during the free open period (until Jan 8, 2027) and with a PRO license.</div>';
+      + '<b>EN</b> Save the stage plot as multiple snapshots (up to 99) and switch between stage layouts instantly. Available during the free open period (until Dec 31, 2026) and with a PRO license.</div>';
   }
   if (feature === 'limit') {
     var n = walProjectCount();
     return '<div class="lic-panel"><b>지금 ' + n + '개 / 무료 사용 최대 ' + WAL_FREE_PROJECT_LIMIT + '개</b>의 공연이 만들어져 있습니다.<br>'
-      + '무료 오픈 기간(2027.01.08까지)이 끝나면 새 공연을 ' + WAL_FREE_PROJECT_LIMIT + '개까지 만들 수 있습니다. '
+      + '무료 오픈 기간(2026.12.31까지)이 끝나면 새 공연을 ' + WAL_FREE_PROJECT_LIMIT + '개까지 만들 수 있습니다. '
       + '기존 공연은 그대로 열어서 보고 고칠 수 있습니다.</div>'
       + '<ul class="lic-list">'
       + '<li><b>무제한 공연 프로젝트</b> — 공연마다 따로 저장·관리</li>'
@@ -1182,14 +1182,14 @@ function walFeatureBody(feature) {
   }
   if (walTier() === 'open') {
     return '<div class="lic-panel"><b>무료 오픈 · 향후 유료 전환 예정</b><br>'
-      + '<b>2027.01.08까지</b> 모든 기능을 무료로 사용하실 수 있습니다.<br>'
+      + '<b>2026.12.31까지</b> 모든 기능을 무료로 사용하실 수 있습니다.<br>'
       + '소중한 피드백이 앱에 실제 반영될 경우, <b>향후 유료화 전환 시 선착순 10분께 정식 라이선스를 무료로</b> 드립니다.</div>'
       + '<ul class="lic-list">'
       + '<li>무제한 공연 프로젝트 · 테크니컬 라이더 파일 자동 분석</li>'
       + '<li>프로젝트 저장 · 다운로드·내보내기 · 무대 배치도 SNAPSHOT</li>'
       + '</ul>'
       + '<div class="lic-panel" style="margin-top:8px;font-size:11.5px;color:var(--text-muted)">'
-      + '<b>EN</b> Free Open · Paid Plan Coming Soon — everything is free until Jan 8, 2027. '
+      + '<b>EN</b> Free Open · Paid Plan Coming Soon — everything is free until Dec 31, 2026. '
       + 'The first 10 contributors whose feedback makes it into the app will receive a <b>free full license when paid plans launch.</b></div>'
       + '<div class="lic-mini">의견은 앱 아래 <b>💬 피드백 · 제안하기</b>로 보내 주세요. 정식 라이선스 키가 이미 있으시면 아래에 입력해 두시면 무료 오픈 기간이 끝난 뒤에도 그대로 쓰실 수 있습니다.</div>';
   }
@@ -1220,7 +1220,7 @@ function walOpenProModal(feature) {
     + '</div>'
     + (openMode
       ? '<div class="lic-buy">'
-        + '<b>앞으로</b> — 무료 오픈은 <b>2027.01.08</b>에 종료되고, 그 뒤에는 정식 라이선스가 필요한 유료 버전으로 전환될 예정입니다. (기기 수·가격 등 자세한 안내는 전환 시점에 앱과 협회 공지로 다시 알려 드리겠습니다.)<br>'
+        + '<b>앞으로</b> — 무료 오픈은 <b>2026.12.31</b>에 종료되고, 그 뒤에는 정식 라이선스가 필요한 유료 버전으로 전환될 예정입니다. (기기 수·가격 등 자세한 안내는 전환 시점에 앱과 협회 공지로 다시 알려 드리겠습니다.)<br>'
         + '<b>1개 키당 기기 2대까지</b> 등록됩니다. (PC 1대 + 폰 1대처럼 두 기기까지 사용 가능)'
         + (lic ? '<div class="lic-mini">현재 인증: ' + lic.key + '</div>' : '')
         + '</div>'
@@ -1319,9 +1319,9 @@ function walBadgeSync() {
       b.className = 'lic-badge beta';
       b.style.borderColor = ''; b.style.color = '';
       b.innerHTML = '🧪 무료 오픈 · ' + WAL_FREE_OPEN_LABEL;
-      b.title = '2027.01.08까지 모든 기능 무료 오픈 — 눌러서 자세히 보기';
+      b.title = '2026.12.31까지 모든 기능 무료 오픈 — 눌러서 자세히 보기';
     }
-    else { b.className = 'lic-badge free'; b.style.borderColor = 'rgba(248,113,113,0.6)'; b.style.color = 'var(--red)'; b.innerHTML = '🔒 무료 오픈 종료 · 정품 인증'; b.title = '무료 오픈 기간(2027.01.08)이 종료되었습니다 — 정품 인증이 필요합니다'; }
+    else { b.className = 'lic-badge free'; b.style.borderColor = 'rgba(248,113,113,0.6)'; b.style.color = 'var(--red)'; b.innerHTML = '🔒 무료 오픈 종료 · 정품 인증'; b.title = '무료 오픈 기간(2026.12.31)이 종료되었습니다 — 정품 인증이 필요합니다'; }
   }
 }
 
@@ -7689,11 +7689,11 @@ if (!IS_STANDALONE_DIST) {
     ['사운드시스템디자인 AI플래너', 'Sound System Design AI Planner'],
     ['📖 설명서', '📖 Guide'],
     ['🔓 무료 오픈', '🔓 Free Open'],
-    ['🧪 무료 오픈 · ~2027.01.08', '🧪 Free Beta · Until Jan 8'],
-    ['전 기능 무료 오픈 · ~2027.01.08', 'All features free · until Jan 8, 2027'],
-    ['2027.01.08까지 모든 기능 무료 오픈 — 눌러서 자세히 보기', 'All features free until Jan 8, 2027 — tap for details'],
+    ['🧪 무료 오픈 · ~2026.12.31', '🧪 Free Beta · Until Jan 8'],
+    ['전 기능 무료 오픈 · ~2026.12.31', 'All features free · until Dec 31, 2026'],
+    ['2026.12.31까지 모든 기능 무료 오픈 — 눌러서 자세히 보기', 'All features free until Dec 31, 2026 — tap for details'],
     ['🔒 무료 오픈 종료 · 정품 인증', '🔒 Free open ended · Activate'],
-    ['무료 오픈 기간(2027.01.08)이 종료되었습니다 — 정품 인증이 필요합니다', 'The free open period ended on Jan 8, 2027 — a license is required'],
+    ['무료 오픈 기간(2026.12.31)이 종료되었습니다 — 정품 인증이 필요합니다', 'The free open period ended on Dec 31, 2026 — a license is required'],
     ['👑 PRO 정품 인증됨', '👑 PRO Licensed'],
     ['🧪 BETA 테스터', '🧪 BETA Tester'],
     ['💾 프로젝트 저장', '💾 Save Project'],
@@ -8094,7 +8094,7 @@ if (!IS_STANDALONE_DIST) {
     /* 무료 오픈 배지 · 베타 테스터 배지 · 피드백 모달 */
     ['🧪 베타 테스터', '🧪 Beta Tester'],
     ['무료 사용은 공연 2개까지', 'Free mode: 2 shows'],
-    ['무료 오픈 기간(2027.01.08까지)이 끝나면 새 공연을', 'After the free open period (until Jan 8, 2027) you can create up to'],
+    ['무료 오픈 기간(2026.12.31까지)이 끝나면 새 공연을', 'After the free open period (until Dec 31, 2026) you can create up to'],
     ['라이선스 키가 이미 있으신가요?', 'Already have a license key?'],
     ['💬 피드백 · 제안하기', '💬 Feedback'],
     ['불편한 점·있었으면 하는 기능을 보내 주세요', 'Send us bugs or feature ideas'],
