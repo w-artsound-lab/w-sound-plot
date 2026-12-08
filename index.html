@@ -770,10 +770,7 @@
   .toast .toast-msg { flex: 1 1 auto; min-width: 0; line-height: 1.45; }
   .toast .toast-act { flex: 0 0 auto; border: 1px solid var(--accent); background: var(--accent); color: #04121f;
     font: inherit; font-size: 12px; font-weight: 800; padding: 6px 10px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
-  /* 파일·목록 이름 바꾸기(✎) — 배지 안의 작은 단추 */
-  .rename-mini { margin-left: 6px; border: 1px solid var(--border); background: transparent; color: var(--text-muted);
-    font: inherit; font-size: 11px; line-height: 1; padding: 4px 5px; border-radius: 7px; cursor: pointer; vertical-align: middle; }
-  .rename-mini:hover { color: var(--accent); border-color: var(--accent); }
+  /* 파일·목록 이름 바꾸기 기능은 두지 않는다 (2026-12-09 사용자 요청) */
 
   /* 데스크톱에서도 기본은 1열(시트형). 2열 카드는 사용자가 토글로 고를 때만. */
   @media (min-width: 768px) {
@@ -4505,7 +4502,7 @@ function renderOnboarding(root) {
         ${(() => {
           const lf = readLastInvFile();
           if (!lf) return '';
-          return `<div class="inv-file-badge">${esc(T('현재 반영된 파일', 'Loaded file'))}: <b>${esc(lf.name)}</b> (${esc(T(lf.count + '종', lf.count + ' items'))})<button type="button" class="rename-mini" id="renameInvFileBtn" title="${esc(T('파일 이름 바꾸기', 'Rename file'))}" aria-label="${esc(T('파일 이름 바꾸기', 'Rename file'))}">✎</button></div>`;
+          return `<div class="inv-file-badge">${esc(T('현재 반영된 파일', 'Loaded file'))}: <b>${esc(lf.name)}</b> (${esc(T(lf.count + '종', lf.count + ' items'))})</div>`;
         })()}
       </div>
       ${gLinkRowHtml('inventory', 'obInv')}
@@ -4612,18 +4609,6 @@ function renderOnboarding(root) {
   document.getElementById('exportInvPdfBtn')?.addEventListener('click', exportInventoryPdf);
   document.getElementById('addInvManualBtn')?.addEventListener('click', () => openOnboardingGearQuickAdd());
   document.getElementById('invReportBtn')?.addEventListener('click', () => walOpenImportReport('inventory'));
-  document.getElementById('renameInvFileBtn')?.addEventListener('click', () => {
-    const lf = readLastInvFile();
-    walOpenRenameModal({
-      title: T('보유 장비 목록 이름', 'Gear list name'),
-      value: (lf && lf.name) || '', maxLen: 120,
-      onSave: function (v) {
-        saveLastInvFile(v, (lf && lf.count) || inventory.length);
-        toast(T('목록 이름을 바꿨어요.', 'Renamed.'));
-        render();
-      }
-    });
-  });
   document.getElementById('quickAddGearBtn')?.addEventListener('click', () => openOnboardingGearQuickAdd(true));
   root.querySelectorAll('[data-edit-inv]').forEach(b => b.onclick = () => {
     const it = inventory.find(x => x.id === b.dataset.editInv);
@@ -4775,7 +4760,7 @@ function renderWorkspace(root) {
         <div style="font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:6px">테크니컬 라이더 파일 반영</div>
         <div class="upload-box" id="wsUploadRiderBtn" style="padding:12px" data-drop="rider">
           <div class="upload-title" style="font-size:13.5px">${T('테크니컬 라이더 업로드 (Excel · PDF · Word · Pages · Google Docs/Sheets/Slides)', 'Upload Technical Rider (Excel · PDF · Word · Pages · Google Docs/Sheets/Slides)')}</div>
-          <div class="upload-sub">${proj.riderName ? T('현재 반영된 파일: ', 'Current file: ') + '<b>' + esc(proj.riderName) + '</b> <button type="button" class="rename-mini" id="renameRiderFileBtn" title="' + esc(T('파일 이름 바꾸기', 'Rename file')) + '" aria-label="' + esc(T('파일 이름 바꾸기', 'Rename file')) + '">✎</button>' : T('기기 파일을 클릭하거나 끌어다 놓으면(드래그 앤 드롭) 자동 구성해요', 'Tap or drag & drop a device file and it is built automatically')}<br>${T('※ 구글 드라이브의 Google Docs/Sheets/Slides도 선택할 수 있어요.', '※ Google Docs/Sheets/Slides in Google Drive can be picked too.')}<br>${T('※ HWP 파일은 PDF(또는 Word/Excel)로 저장 후 업로드 부탁드립니다.', '※ For HWP files, save as PDF (or Word/Excel) and upload.')}</div>
+          <div class="upload-sub">${proj.riderName ? T('현재 반영된 파일: ', 'Current file: ') + esc(proj.riderName) : T('기기 파일을 클릭하거나 끌어다 놓으면(드래그 앤 드롭) 자동 구성해요', 'Tap or drag & drop a device file and it is built automatically')}<br>${T('※ 구글 드라이브의 Google Docs/Sheets/Slides도 선택할 수 있어요.', '※ Google Docs/Sheets/Slides in Google Drive can be picked too.')}<br>${T('※ HWP 파일은 PDF(또는 Word/Excel)로 저장 후 업로드 부탁드립니다.', '※ For HWP files, save as PDF (or Word/Excel) and upload.')}</div>
         </div>
         ${IS_STANDALONE_DIST ? '' : '<button class="btn sm" id="wsDriveRiderBtn" type="button" style="width:100%;margin-top:8px;justify-content:center">구글 드라이브에서 라이더 연결하기</button>'}
       </div>
@@ -5180,13 +5165,6 @@ function renderWorkspace(root) {
   document.getElementById('wsStepDesignBtn')?.addEventListener('click', () => openStepDesignWizard(proj.id));
   document.getElementById('wsTextDesignBtn')?.addEventListener('click', () => openTextDesignModal(proj.id));
   document.getElementById('wsUploadRiderBtn')?.addEventListener('click', () => { if (!walGateFeature('rider')) return; document.getElementById('riderFileInput').click(); });
-  document.getElementById('renameRiderFileBtn')?.addEventListener('click', () => {
-    walOpenRenameModal({
-      title: T('라이더 파일 이름', 'Rider file name'),
-      value: proj.riderName || '', maxLen: 120,
-      onSave: function (v) { proj.riderName = v; saveState(); render(); toast(T('이름을 바꿨어요.', 'Renamed.')); }
-    });
-  });
   document.getElementById('wsDriveRiderBtn')?.addEventListener('click', () => openGoogleDriveRiderModal());
   bindGLink('rider', 'wsRider');
 
@@ -10677,30 +10655,6 @@ function walCleanFileName(name, title) {
   return T('불러온 파일', 'Uploaded file') + ext;
 }
 /* 이름 바꾸기 모달 — 파일·목록 이름을 사용자가 직접 고친다 */
-function walOpenRenameModal(opts) {
-  var o = opts || {};
-  openModal(`
-    <div class="modal-title">${esc(o.title || T('이름 바꾸기', 'Rename'))}</div>
-    <div class="field"><label>${esc(T('이름', 'Name'))}</label>
-      <input id="renameInput" maxlength="${Number(o.maxLen) || 80}" value="${esc(o.value || '')}" /></div>
-    <div class="modal-actions">
-      <button class="btn" id="renameCancel" type="button">${esc(T('취소', 'Cancel'))}</button>
-      <button class="btn primary" id="renameSave" type="button">${esc(T('저장', 'Save'))}</button>
-    </div>`);
-  var el = document.getElementById('renameInput');
-  var doSave = function () {
-    var v = String((el && el.value) || '').replace(/\s+/g, ' ').trim().slice(0, Number(o.maxLen) || 80);
-    if (!v) return toast(T('이름을 입력해 주세요.', 'Please enter a name.'));
-    closeModal();
-    try { if (typeof o.onSave === 'function') o.onSave(v); } catch (e) {}
-  };
-  document.getElementById('renameCancel').onclick = closeModal;
-  document.getElementById('renameSave').onclick = doSave;
-  if (el) {
-    setTimeout(function () { try { el.focus(); el.select(); } catch (e) {} }, 100);
-    el.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); doSave(); } };
-  }
-}
 
 /* =========================================================
    인식 오류 제보 — 방금 올린 파일·추출 원문을 그대로 첨부한다
