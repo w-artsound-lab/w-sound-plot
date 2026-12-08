@@ -6507,7 +6507,7 @@ function openChannelModal(proj, kind, existing) {
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
         ${[1, 2, 4, 6, 8].map(n => `<button type="button" class="btn sm" data-cm-qty="${n}" style="min-width:38px;justify-content:center">${n}</button>`).join('')}
         <input id="cmQty" type="number" min="1" max="64" value="1" style="width:66px;text-align:center" />
-        <span style="font-size:11.5px;color:var(--text-muted)">개</span>
+        <span style="font-size:11.5px;color:var(--text-muted)">${esc(T('개', 'ch'))}</span>
       </div>
       <div style="font-size:11px;color:var(--text-muted);margin-top:5px;line-height:1.5">수량을 2개 이상으로 하면 이름 뒤에 번호가 붙어요. (예: 웨지 × 4 → 웨지 1 · 웨지 2 · 웨지 3 · 웨지 4)<br>CH 번호는 입력한 번호부터 1씩 이어서 붙고, 기존 채널은 겹치지 않게 뒤로 밀려요.</div>
     </div>`}
@@ -9322,6 +9322,8 @@ window.walPlotImportTest = {
     ['+ 아이콘', '+ Icon'],
     ['아이콘 비우기', 'Clear Icons'],
     ['+ 채널 추가', '+ Add Channel'],
+    ['브랜드 선택 (모델명 입력 시 자동 인식 · 직접 입력 가능)', 'Brand (auto-detected from the model · or type your own)'],
+    ['장비 (눌러서 보유 장비에서 선택하거나 직접 입력)', 'Gear (tap to pick from your venue gear, or type)'],
     ['수량 일괄 추가', 'Add Multiple at Once'],
     ['수량을 2개 이상으로 하면 이름 뒤에 번호가 붙어요. (예: 웨지 × 4 → 웨지 1 · 웨지 2 · 웨지 3 · 웨지 4)', 'With 2 or more, a number is added to each name (e.g. Wedge × 4 → Wedge 1 · Wedge 2 · Wedge 3 · Wedge 4)'],
     ['CH 번호는 입력한 번호부터 1씩 이어서 붙고, 기존 채널은 겹치지 않게 뒤로 밀려요.', 'CH numbers continue from the one you typed, and existing channels are pushed back so they never overlap.'],
