@@ -119,6 +119,12 @@
     max-width: 1280px; margin: 0 auto;
     padding: 12px 14px calc(24px + env(safe-area-inset-bottom));
   }
+  /* 좌우 여백 — 카톡·네이버 인앱 브라우저(360~390px)에서 제목 첫 글자가 잘리지 않게 */
+  @media (max-width: 430px) {
+    .app { padding-left: 16px; padding-right: 16px; }
+    .step-head-row { padding-left: 2px; padding-right: 2px; }
+    .step-head-row > div:first-child, .step-heading { word-break: keep-all; overflow-wrap: anywhere; line-height: 1.3; }
+  }
   .topbar {
     display: flex; flex-direction: column; gap: 10px;
     padding: 8px 0 12px;
@@ -766,8 +772,9 @@
     border: 1px solid rgba(255,255,255,0.16);
   }
   .toast.show { opacity: 1; }
-  .toast.has-act { display: flex; align-items: center; gap: 10px; max-width: min(520px, calc(100vw - 32px)); text-align: left; }
-  .toast .toast-msg { flex: 1 1 auto; min-width: 0; line-height: 1.45; }
+  .toast.has-act { display: flex; align-items: center; gap: 10px; width: max-content; max-width: min(520px, calc(100vw - 32px));
+    border-radius: 14px; padding: 10px 12px; text-align: left; }
+  .toast .toast-msg { flex: 1 1 auto; min-width: 6em; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.45; }
   .toast .toast-act { flex: 0 0 auto; border: 1px solid var(--accent); background: var(--accent); color: #04121f;
     font: inherit; font-size: 12px; font-weight: 800; padding: 6px 10px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
   /* 파일·목록 이름 바꾸기 기능은 두지 않는다 (2026-12-09 사용자 요청) */
@@ -10645,7 +10652,7 @@ function walGoogleLinkKind(url) {
 function walGoogleLinkName(j) {
   /* 응답에 실제 문서 제목(title)이 있으면 그것을 먼저 쓴다 — Google-Slides-1CI4eV 같은 ID가 보이지 않게 */
   var docTitle = String((j && j.title) || '').replace(/[\\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
-  var ext = (j && j.kind === 'sheet') ? '.csv' : ((j && j.kind === 'slides') ? '.txt' : '.txt');
+  var ext = (j && j.kind === 'sheet') ? '.csv' : ((j && j.kind === 'slides') ? ((j && j.pptxBase64) ? '.pptx' : '.txt') : '.txt');
   if (docTitle) return docTitle.slice(0, 80) + ext;
   var head = j && j.kind === 'sheet' ? 'Google-Sheets' : (j && j.kind === 'slides' ? 'Google-Slides' : 'Google-Docs');
   var tail = String((j && j.id) || '').slice(0, 6) || 'link';
@@ -10694,7 +10701,7 @@ function walNoteImport(kind, info) {
   WAL_LAST_IMPORT[key] = {
     filename: String((info && info.filename) || ''),
     format: String((info && info.format) || ''),
-    textHead: String((info && info.lines ? info.lines.join('\n') : (info && info.text)) || '').slice(0, 1500),
+    textHead: String((info && info.lines ? info.lines.join('\n') : (info && info.text)) || '').split(WAL_TBL_SEP).join(' | ').slice(0, 1500),
     summary: String((info && info.summary) || ''),
     at: Date.now()
   };
