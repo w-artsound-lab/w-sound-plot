@@ -904,6 +904,34 @@ body.wal-free [data-pro-lock] { opacity: .92; }
 @media (max-width: 520px) { .share-qr svg { width: 112px; height: 112px; } }
 body.share-staff .top-actions { gap: 6px; }
 body.share-staff .project-strip { display: none; }
+
+/* ===== 무대 배치도 배경 도면 제어 ===== */
+.plot-bg-ctrl {
+  display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 3px 9px 3px 7px; border: 1px solid var(--border); border-radius: 9px;
+  background: var(--surface-2);
+}
+.plot-bg-switch { padding: 0; gap: 6px; }
+.plot-bg-switch .plot-bg-label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+.plot-bg-switch.is-on .plot-bg-label { color: var(--text); }
+.plot-bg-switch.is-on .theme-switch-thumb { transform: translateX(16px); }
+.plot-bg-opacity { display: inline-flex; align-items: center; gap: 6px; }
+.plot-bg-op-label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+.plot-bg-op-val { font-family: var(--mono); font-size: 11px; color: var(--accent); min-width: 34px; text-align: right; }
+input#plotBgOpacity {
+  -webkit-appearance: none; appearance: none; width: 96px; height: 18px; background: transparent; cursor: pointer; margin: 0;
+}
+input#plotBgOpacity::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: var(--surface-3); }
+input#plotBgOpacity::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+}
+input#plotBgOpacity::-moz-range-track { height: 4px; border-radius: 999px; background: var(--surface-3); }
+input#plotBgOpacity::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); }
+@media (max-width: 520px) {
+  input#plotBgOpacity { width: 74px; }
+  .plot-bg-ctrl { gap: 8px; }
+}
 </style>
 </head>
 <body>
@@ -3956,6 +3984,12 @@ function renderWorkspace(root) {
     const activePlotIdx = Number.isInteger(proj.activePlotIdx) ? proj.activePlotIdx : 0;
     const curPdfPlot = (plotPages.length && activePlotIdx >= 0 && activePlotIdx < plotPages.length) ? plotPages[activePlotIdx] : null;
     if (!curPdfPlot) syncPlotNodesFromPatch(proj, false);
+    /* 가져온 배경 도면 표시·투명도 (프로젝트에 저장) */
+    const bgOpt = (proj.plotBg && typeof proj.plotBg === 'object') ? proj.plotBg : {};
+    const bgShow = (bgOpt.show === false) ? false : true;
+    const bgAlpha = (typeof bgOpt.opacity === 'number') ? Math.max(0, Math.min(1, bgOpt.opacity)) : 0.35;
+    const bgPct = Math.round(bgAlpha * 100);
+    const bgOpacity = bgShow ? bgAlpha : 0;
     bodyHtml = `
       <div class="section-bar">
         <div class="section-title">무대 배치도 ${curPdfPlot ? '(라이더 원본 도면)' : '(자유 배치 모드)'}</div>
@@ -3967,6 +4001,18 @@ function renderWorkspace(root) {
           </div>
           <button class="btn sm" id="importStagePlotBtn" type="button" title="${esc(T('다른 앱에서 뽑은 배치도 PDF·이미지를 올리면 소스·모니터와 패치 위치를 자동으로 만들어요', 'Upload a plot PDF or image from another app to build source/monitor channels and patch locations automatically'))}">${esc(T('외부 배치도 가져오기 (PDF·이미지)', 'Import Stage Plot (PDF · Image)'))}</button>
           <button class="btn sm" id="autoLayoutPlotBtn" type="button" title="현재 인풋·아웃풋 패치 기준으로 기본 위치 재정렬">기본 정렬</button>
+          ${curPdfPlot ? `
+          <div class="plot-bg-ctrl" title="${esc(T('가져온 배경 도면을 보이거나 숨기고 진하기를 조절합니다', 'Show, hide or fade the imported background plot'))}">
+            <button class="theme-switch plot-bg-switch ${bgShow ? 'is-on' : ''}" id="plotBgToggleBtn" type="button" role="switch" aria-checked="${bgShow ? 'true' : 'false'}">
+              <span class="plot-bg-label">${esc(T('배경 도면', 'Bg Plot'))}</span>
+              <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
+            </button>
+            <span class="plot-bg-opacity">
+              <span class="plot-bg-op-label">${esc(T('투명도', 'Opacity'))}</span>
+              <input type="range" id="plotBgOpacity" min="0" max="100" step="5" value="${bgPct}" aria-label="${esc(T('배경 도면 투명도', 'Background plot opacity'))}">
+              <span class="plot-bg-op-val" id="plotBgOpacityVal">${bgPct}%</span>
+            </span>
+          </div>` : ''}
           <button class="btn sm plot-group-btn ${plotGroupMode ? 'on' : ''}" id="plotGroupModeBtn" type="button" title="${esc(T('여러 노드를 탭해 하나의 그룹으로 묶습니다', 'Tap several nodes to group them'))}">${esc(T('여러 개 탭해서 그룹 묶기', 'Select & Group Items'))}${plotMultiSel.length ? ' · ' + plotMultiSel.length : ''}</button>
           ${plotMultiSel.length >= 2 ? `<button class="btn sm primary" id="makeGroupBtn" type="button">그룹으로 묶기 (${plotMultiSel.length}개)</button>` : ''}
           <button class="btn sm primary" id="addPlotBtn" type="button" title="${esc(T('무대 요소·사람을 골라 바로 추가', 'Add stage elements and people'))}">+ 아이콘</button>
@@ -4006,7 +4052,7 @@ function renderWorkspace(root) {
         </div>
         <div class="stage-viewport" id="stageViewport">
         <div class="stage-wrap" id="stageCanvas" style="width:${zoomPct}%">
-          ${curPdfPlot ? `<img src="${esc(curPdfPlot.url)}" alt="${esc(curPdfPlot.title)}" style="width:100%;height:auto;display:block;border-radius:10px;pointer-events:none;user-select:none" />` : renderStageCanvasBg(proj)}
+          ${curPdfPlot ? `<img class="plot-bg-img" src="${esc(curPdfPlot.url)}" alt="${esc(curPdfPlot.title)}" style="width:100%;height:auto;display:block;border-radius:10px;pointer-events:none;user-select:none;opacity:${bgOpacity}" />` : renderStageCanvasBg(proj)}
           ${(proj.plot || []).filter(n => !plotHiddenIds(proj).has(n.id)).map(n => `
             ${plotNodeHtml(n)}
           `).join('')}
@@ -5124,6 +5170,41 @@ function bindPlotHandlers(proj) {
   document.getElementById('zoomResetBtn').onclick = () => setZoom(1);
   document.getElementById('importStagePlotBtn')?.addEventListener('click', () => { if (typeof window.walPlotImportPick === 'function') window.walPlotImportPick(); });
   document.getElementById('autoLayoutPlotBtn')?.addEventListener('click', () => { syncPlotNodesFromPatch(proj, true); selectedPlotId = null; saveState(); render(); toast('패치 기준으로 무대 배치도를 기본 정렬했어요.'); });
+  /* 배경 도면 표시 토글 · 투명도 슬라이더 */
+  const bgToggleBtn = document.getElementById('plotBgToggleBtn');
+  if (bgToggleBtn) bgToggleBtn.onclick = () => {
+    const bg = (proj.plotBg && typeof proj.plotBg === 'object') ? proj.plotBg : (proj.plotBg = { show: true, opacity: 0.35 });
+    bg.show = !(bg.show !== false);
+    if (typeof bg.opacity !== 'number') bg.opacity = 0.35;
+    saveState();
+    const img = document.querySelector('.plot-bg-img');
+    if (img) img.style.opacity = bg.show ? String(bg.opacity) : '0';
+    bgToggleBtn.classList.toggle('is-on', bg.show);
+    bgToggleBtn.setAttribute('aria-checked', bg.show ? 'true' : 'false');
+    toast(bg.show ? T('배경 도면을 보이게 했어요.', 'Background plot shown.') : T('배경 도면을 숨겼어요.', 'Background plot hidden.'));
+  };
+  const bgSlider = document.getElementById('plotBgOpacity');
+  if (bgSlider) {
+    bgSlider.oninput = () => {
+      const v = Math.max(0, Math.min(100, Number(bgSlider.value) || 0));
+      const img = document.querySelector('.plot-bg-img');
+      if (img) img.style.opacity = String(v / 100);
+      const lbl = document.getElementById('plotBgOpacityVal');
+      if (lbl) lbl.textContent = v + '%';
+      const bg = (proj.plotBg && typeof proj.plotBg === 'object') ? proj.plotBg : null;
+      if (bg && bg.show === false) {
+        bg.show = true;
+        const b = document.getElementById('plotBgToggleBtn');
+        if (b) { b.classList.add('is-on'); b.setAttribute('aria-checked', 'true'); }
+      }
+    };
+    bgSlider.onchange = () => {
+      const v = Math.max(0, Math.min(100, Number(bgSlider.value) || 0));
+      const bg = (proj.plotBg && typeof proj.plotBg === 'object') ? proj.plotBg : (proj.plotBg = { show: true, opacity: 0.35 });
+      bg.opacity = v / 100;
+      saveState();
+    };
+  }
   document.getElementById('plotGroupModeBtn')?.addEventListener('click', () => {
     plotGroupMode = !plotGroupMode;
     if (!plotGroupMode) plotMultiSel = [];
@@ -10134,6 +10215,11 @@ window.walPlotImportTest = {
     ['내 작업으로 복제', 'Copy to my work'],
     ['링크 · QR', 'Link · QR'],
     ['링크 복사', 'Copy link'],
+    ['배경 도면', 'Bg Plot'],
+    ['투명도', 'Opacity'],
+    ['배경 도면 투명도', 'Background plot opacity'],
+    ['배경 도면을 보이게 했어요.', 'Background plot shown.'],
+    ['배경 도면을 숨겼어요.', 'Background plot hidden.'],
     ['링크·QR', 'Link · QR'],
     ['텍스트 요약 복사', 'Copy text summary'],
     ['카톡·문자로 보내기', 'Send via KakaoTalk / SMS'],
