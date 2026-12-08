@@ -1175,6 +1175,15 @@ body.wal-free [data-pro-lock] { opacity: .92; }
 .show-count .sc-time { margin-left: auto; flex: 0 0 auto; font-family: var(--mono); font-size: 12px; font-weight: 800;
   color: var(--accent); background: rgba(56,189,248,0.14); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
 .show-count .sc-time.soon { color: #fff; background: #ef4444; }
+/* 상단 초록 확인 토스트 (쪽지 확인 피드백) */
+.sb-ack-toast {
+  position: fixed; left: 50%; top: 12px; transform: translate(-50%, -14px); z-index: 9994;
+  max-width: min(520px, calc(100vw - 24px)); padding: 10px 16px; border-radius: 999px;
+  background: #15803d; color: #fff; font-size: 13px; font-weight: 800; line-height: 1.4;
+  border: 1.5px solid #22c55e; box-shadow: 0 12px 30px rgba(2,12,27,.4);
+  opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease;
+}
+.sb-ack-toast.on { opacity: 1; transform: translate(-50%, 0); }
 /* ===== 공유 쪽지 알림 — 화면 정가운데 큰 카드 (확인할 때까지 빨간 테두리 깜박임) ===== */
 .sb-msg-banner {
   display: none; position: fixed; inset: 0; z-index: 9990;
@@ -12399,6 +12408,8 @@ function shareShowNextMessage() {
     el.classList.remove('on');
     el.innerHTML = '';
     SHARE_MSG_SHOWING = false;
+    /* 보낸 사람에게 "확인했다"를 알린다 — 보낸 사람 화면에는 초록 토스트로만 띄운다 */
+    try { shareSendAck(m); } catch (e) {}
     setTimeout(shareShowNextMessage, 260);
   };
   var img = el.querySelector('[data-msg-img]');
@@ -12419,10 +12430,46 @@ function shareReceiveMessages(list) {
     SHARE.msgSeen[m.id] = 1;
     if (m.from_cid && m.from_cid === me) return;      /* 내가 보낸 쪽지 */
     if (m.to_cid && m.to_cid !== me) return;          /* 다른 사람에게 온 쪽지 */
+    /* 확인 피드백은 큰 알림 대신 초록 토스트로 (무한 핑퐁 방지) */
+    if (m.ack) { shareShowAckToast(m); return; }
     SHARE_MSG_Q.push(m);
   });
   if (lastAt) SHARE.msgSince = Math.max(Number(SHARE.msgSince) || 0, lastAt);
   shareShowNextMessage();
+}
+
+/* 내가 쪽지를 확인했을 때 — 보낸 사람에게 짧게 알린다 */
+function shareSendAck(m) {
+  if (!SHARE.id || !m || !m.from_cid || m.from_cid === shareClientId()) return;
+  try {
+    fetch(WAL_SHARE_API + '/api/share/' + encodeURIComponent(SHARE.id) + '/msg', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
+      body: JSON.stringify({
+        from_cid: shareClientId(), from_name: shareEditorId(),
+        to_cid: m.from_cid, to_name: m.from_name || '',
+        text: '✓', ack: 1
+      })
+    }).then(function (r) { return r.json().catch(function () { return null; }); })
+      .then(function (j) { if (j && j.message && j.message.id) SHARE.msgSeen[j.message.id] = 1; })
+      .catch(function () {});
+  } catch (e) {}
+}
+
+/* 상단 초록 확인 토스트 — 4초 뒤 사라진다 */
+function shareShowAckToast(m) {
+  var who = shareEditorLabel((m && m.from_name) || '');
+  var el = document.getElementById('sbAckToast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'sbAckToast';
+    el.className = 'sb-ack-toast';
+    document.body.appendChild(el);
+  }
+  el.textContent = '✓ ' + T(who + '님이 내 쪽지를 확인했습니다', who + ' has read your note');
+  el.classList.add('on');
+  try { if (navigator.vibrate) navigator.vibrate(35); } catch (e) {}
+  clearTimeout(shareShowAckToast._t);
+  shareShowAckToast._t = setTimeout(function () { el.classList.remove('on'); }, 4000);
 }
 
 /* ---------- 쪽지 쓰기 모달 ---------- */
