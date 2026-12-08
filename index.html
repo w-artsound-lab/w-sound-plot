@@ -1291,6 +1291,7 @@ html[data-theme="navy"] .stats-range input[type="date"]::-webkit-calendar-picker
   background: var(--surface-2); color: var(--text-muted); font-size: 13px; cursor: pointer; line-height: 1;
 }
 .stats-search-x:hover { color: var(--red); border-color: var(--red); }
+.stats-mine { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: -4px 0 12px; }
 
 /* ===== 감독 모드 첫 화면 탭 (최근 작업 | 공연 통계) ===== */
 .home-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
@@ -7248,7 +7249,7 @@ function openProjInfoModal(proj) {
    · 기간: 올해 / 최근 1년 / 전체 기간 + 직접 입력 (proj.date 기준)
    · 목록에서 공연을 누르면 인아웃 내역·주요 장비·메모를 펼쳐 본다
    ========================================================= */
-const STATS_STORE = { from: '', to: '', quick: 'year', person: '', q: '', openId: '', target: 'modal' };
+const STATS_STORE = { from: '', to: '', quick: 'year', person: '', q: '', mine: '', openId: '', target: 'modal' };
 let STATS_READY = false;
 /* 첫 화면 통계 탭을 처음 열 때 한 번만 기본 기간을 채운다 */
 function statsEnsureRange() {
@@ -7331,6 +7332,7 @@ function statsByPerson(rows) {
   if (q) out = out.filter(r =>
     r.designer.toLowerCase().indexOf(q) >= 0 || r.staff.some(n => String(n).toLowerCase().indexOf(q) >= 0)
   );
+  if (STATS_STORE.mine) out = out.filter(r => r.designer === STATS_STORE.mine || r.staff.indexOf(STATS_STORE.mine) >= 0);
   return out;
 }
 
@@ -7378,7 +7380,11 @@ function statsListHtml(built, mode) {
     <div class="stats-search">
       <input data-st-search type="search" autocomplete="off" value="${esc(STATS_STORE.q || '')}" placeholder="${esc(T('예: 홍길동 — 디자이너·스탭 이름 검색', 'e.g. Kim — search designer / staff'))}" />
       <span class="stats-search-n">${esc(T('총 ', 'Total '))}<b data-st-count>${rows.length}</b>${esc(T('건', ''))}</span>
-      <button class="stats-search-x" type="button" data-st-act="clearsearch" aria-label="${esc(T('검색 초기화', 'Clear search'))}" style="display:${(STATS_STORE.q || STATS_STORE.person) ? '' : 'none'}">✕</button>
+      <button class="stats-search-x" type="button" data-st-act="clearsearch" aria-label="${esc(T('검색 초기화', 'Clear search'))}" style="display:${(STATS_STORE.q || STATS_STORE.person || STATS_STORE.mine) ? '' : 'none'}">✕</button>
+    </div>
+    <div class="stats-mine">
+      <button class="stats-q ${STATS_STORE.mine ? 'on' : ''}" type="button" data-st-act="mine">${esc(T('내 공연만 보기', 'My Shows'))}</button>
+      ${STATS_STORE.mine ? `<span class="stats-range-note">${esc(T('내 프로필: ', 'Profile: '))}<span class="no-i18n">${esc(STATS_STORE.mine)}</span></span>` : ''}
     </div>
     <div data-st-body>${statsBodyHtml(rows, undated, isHome)}</div>`;
 }
@@ -7437,7 +7443,7 @@ function statsLiveFilter() {
   const cnt = document.querySelector('[data-st-count]');
   if (cnt) cnt.textContent = String(rows.length);
   document.querySelectorAll('[data-st-act="clearsearch"]').forEach(b => {
-    if (b.classList.contains('stats-search-x')) b.style.display = (STATS_STORE.q || STATS_STORE.person) ? '' : 'none';
+    if (b.classList.contains('stats-search-x')) b.style.display = (STATS_STORE.q || STATS_STORE.person || STATS_STORE.mine) ? '' : 'none';
   });
 }
 
@@ -7540,7 +7546,21 @@ function bindStats(root) {
   }
   root.querySelectorAll('[data-st-act]').forEach(b => b.addEventListener('click', () => {
     const act = b.dataset.stAct;
-    if (act === 'clearsearch') { STATS_STORE.q = ''; STATS_STORE.person = ''; statsRepaint(); return; }
+    if (act === 'clearsearch') { STATS_STORE.q = ''; STATS_STORE.person = ''; STATS_STORE.mine = ''; statsRepaint(); return; }
+    if (act === 'mine') {
+      if (STATS_STORE.mine) { STATS_STORE.mine = ''; statsRepaint(); return; }
+      const pn = (walProfile().name || '').trim();
+      if (!pn) {
+        toast(T('먼저 내 프로필에 이름을 넣어 주세요.', 'Add your name in My profile first.'));
+        walOpenProfileModal({});
+        return;
+      }
+      STATS_STORE.mine = pn;
+      STATS_STORE.q = '';
+      STATS_STORE.person = '';
+      statsRepaint();
+      return;
+    }
     if (act === 'close') return closeModal();
     if (act === 'back') {
       STATS_STORE.openId = '';
@@ -7609,6 +7629,7 @@ function openStatsModal() {
   STATS_STORE.target = 'modal';
   STATS_READY = true;
   STATS_STORE.person = '';
+  STATS_STORE.q = '';
   STATS_STORE.openId = '';
   /* 기본은 올해. 올해 공연이 하나도 없으면 전체 기간으로 열어 빈 화면을 보여 주지 않는다 */
   let q = 'year';
