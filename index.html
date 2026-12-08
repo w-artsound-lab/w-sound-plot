@@ -1165,6 +1165,15 @@ body.wal-free [data-pro-lock] { opacity: .92; }
 .share-bar .sb-user i { font-style: normal; font-size: 9.5px; font-weight: 900; opacity: 0.75; }
 .share-bar .sb-user.more { border-style: dashed; cursor: default; color: var(--text-muted); background: transparent; }
 
+/* 공유 바 위 — 공연명 + 공연 시작 카운트다운 */
+.show-count { display: none; align-items: center; gap: 8px; margin: 0 0 8px;
+  padding: 7px 11px; border-radius: 11px; border: 1px solid var(--border);
+  background: var(--surface-2); font-size: 12.5px; font-weight: 800; color: var(--text); }
+.show-count.on { display: flex; }
+.show-count .sc-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.show-count .sc-time { margin-left: auto; flex: 0 0 auto; font-family: var(--mono); font-size: 12px; font-weight: 800;
+  color: var(--accent); background: rgba(56,189,248,0.14); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+.show-count .sc-time.soon { color: #fff; background: #ef4444; }
 /* ===== 공유 쪽지 알림 — 화면 정가운데 큰 카드 (확인할 때까지 빨간 테두리 깜박임) ===== */
 .sb-msg-banner {
   display: none; position: fixed; inset: 0; z-index: 9990;
@@ -1513,6 +1522,7 @@ body.share-staff .home-bar, body.share-staff #homeStatsPanel { display: none; }
     </div>
   </div>
 
+  <div class="show-count" id="showCount"></div>
   <div class="share-bar" id="shareBar"></div>
   <div id="mainView"></div>
   <footer style="margin-top:22px;padding-top:12px;border-top:1px solid var(--border);text-align:center;font-size:12px;color:var(--text-muted)">
@@ -11871,7 +11881,62 @@ function refreshShareUI() {
       badge.title = T('마지막 업데이트 ', 'Last update ') + shareTimeText(SHARE.updatedAt);
     }
   }
+  try { walShowCountSync(); } catch (e) {}
 }
+
+/* =========================================================
+   공유 중 공연명 · 시작 카운트다운 (감독·스태프 공통)
+   ---------------------------------------------------------
+   20초마다 다시 그린다. 날짜/시간이 없으면 공연명만 보여 준다.
+   ========================================================= */
+function walShowCountParts(proj) {
+  if (!proj) return null;
+  var title = String(proj.title || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  var dateS = String(proj.date || '').trim();
+  var timeS = String(proj.time || '').trim();
+  var dt = splitDateTime(dateS + ' ' + timeS);
+  var timeVal = dt.timeVal || (timeS.match(/^\d{1,2}:\d{2}$/) ? timeS : '');
+  if (!title && !timeVal) return null;
+  if (!dt.dateVal || !timeVal) return { title: title, time: '', soon: false };
+  var start = new Date(dt.dateVal + 'T' + timeVal + ':00');
+  if (isNaN(start.getTime())) return { title: title, time: '', soon: false };
+  var diff = start.getTime() - Date.now();
+  var mins = Math.floor(Math.abs(diff) / 60000);
+  var label = '';
+  var soon = false;
+  if (diff > 0) {
+    if (diff < 60000) { label = T('곧 시작', 'starting now'); soon = true; }
+    else if (mins < 60) { label = T('공연 시작 ' + mins + '분 전', 'Starts in ' + mins + 'm'); soon = mins <= 10; }
+    else if (diff < 24 * 3600 * 1000) {
+      var h = Math.floor(mins / 60), m = mins % 60;
+      label = T('공연 시작 ' + h + '시간' + (m ? ' ' + m + '분' : '') + ' 전', 'Starts in ' + h + 'h' + (m ? ' ' + m + 'm' : ''));
+    } else {
+      var days = Math.ceil(diff / 86400000);
+      label = 'D-' + days + ' · ' + timeVal;
+    }
+  } else {
+    if (mins <= 4 * 60) {
+      label = mins < 1 ? T('방금 시작', 'Just started') : T('공연 시작 ' + mins + '분 경과', mins + 'm elapsed');
+    } else {
+      label = T('공연 시작 ' + Math.floor(mins / 60) + '시간 경과', Math.floor(mins / 60) + 'h elapsed');
+    }
+  }
+  return { title: title, time: label, soon: soon };
+}
+function walShowCountSync() {
+  var el = document.getElementById('showCount');
+  if (!el) return;
+  var on = false;
+  try { on = !!SHARE.id && (SHARE.mode === 'staff' || !!activeShareMeta()); } catch (e) { on = false; }
+  var proj = null;
+  try { proj = (typeof activeProj === 'function') ? activeProj() : null; } catch (e) { proj = null; }
+  var parts = on ? walShowCountParts(proj) : null;
+  if (!parts) { el.classList.remove('on'); el.innerHTML = ''; return; }
+  el.innerHTML = '<span class="sc-ico">🎭</span><span class="sc-title">' + esc(parts.title || T('공연', 'Show')) + '</span>'
+    + (parts.time ? '<span class="sc-time' + (parts.soon ? ' soon' : '') + '">' + esc(parts.time) + '</span>' : '');
+  el.classList.add('on');
+}
+setInterval(function () { try { walShowCountSync(); } catch (e) {} }, 20000);
 function bindShareBarEvents() {
   var bar = document.getElementById('shareBar');
   if (!bar || bar.dataset.bound === '1') return;
