@@ -6567,7 +6567,7 @@ function openChannelModal(proj, kind, existing) {
       <label>스탠드</label>
       <div style="display:flex;gap:6px;align-items:center">
         ${standSelectHtml(existing || { name: '', mic: '', wireless: false }, 'id="cmStand"')}
-        <span id="cmStandHint" style="font-size:11px;color:var(--text-muted)">이름·장비에 맞춰 자동으로 골라 둡니다</span>
+        <span id="cmStandHint" style="font-size:11px;color:var(--text-muted)">스탠드가 필요한 채널만 골라 주세요</span>
       </div>
     </div>` : ''}
     <div class="row2">
@@ -6640,7 +6640,7 @@ function openChannelModal(proj, kind, existing) {
   if (qtyInput) qtyInput.oninput = () => {
     document.querySelectorAll('[data-cm-qty]').forEach(x => x.classList.toggle('primary', x.dataset.cmQty === String(qtyInput.value)));
   };
-  /* 스탠드 — 사용자가 직접 고르기 전까지는 이름·장비로 자동 추정 */
+  /* 스탠드 — 기본값은 '없음', 필요한 채널만 사용자가 직접 고른다 */
   const standSelEl = document.getElementById('cmStand');
   let standTouched = false;
   if (standSelEl) {
@@ -9367,6 +9367,7 @@ window.walPlotImportTest = {
     ['수량을 2개 이상으로 하면 이름 뒤에 번호가 붙어요. (예: 웨지 × 4 → 웨지 1 · 웨지 2 · 웨지 3 · 웨지 4)', 'With 2 or more, a number is added to each name (e.g. Wedge × 4 → Wedge 1 · Wedge 2 · Wedge 3 · Wedge 4)'],
     ['CH 번호는 입력한 번호부터 1씩 이어서 붙고, 기존 채널은 겹치지 않게 뒤로 밀려요.', 'CH numbers continue from the one you typed, and existing channels are pushed back so they never overlap.'],
     ['이름·장비에 맞춰 자동으로 골라 둡니다', 'Auto-picked from the name and gear'],
+    ['스탠드가 필요한 채널만 골라 주세요', 'Pick a stand only for the channels that need one'],
     ['시트 복사', 'Copy Sheet'],
     ['맞춤 악기 목록이에요. 악기를 눌러 선택/해제하고 - / + 로 채널 수를 조절하세요.', 'instruments for this genre. Tap to select or clear, and use − / + for the channel count.'],
     ['보컬 · 사회 · 무선 마이크 채널 수', 'Vocal · MC · wireless mic channels'],
