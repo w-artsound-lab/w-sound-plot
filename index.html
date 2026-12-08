@@ -779,7 +779,7 @@ html[data-theme="light"], html[data-theme="paper"] {
 
   <div id="mainView"></div>
   <footer style="margin-top:22px;padding-top:12px;border-top:1px solid var(--border);text-align:center;font-size:12px;color:var(--text-muted)">
-    <div><b style="color:var(--text)">© W ArtSound Lab</b> · W Sound Plot · 제작:우성민</div>
+    <div><b style="color:var(--text)">© W ArtSound Lab</b> · W Sound Plot</div>
     <div style="margin-top:8px">
       <button class="btn sm fb-open-btn" id="openFeedbackBtn" type="button" title="불편한 점·있었으면 하는 기능을 보내 주세요">💬 피드백 · 제안하기</button>
     </div>
@@ -4244,7 +4244,7 @@ function renderStagePlotPNG(proj, pageImage) {
 
       /* 꼬리말 */
       ctx.textAlign = 'right'; ctx.fillStyle = '#64748b'; ctx.font = '15px ' + sans;
-      ctx.fillText('© W ArtSound Lab · ' + T('제작: 우성민', 'By Woosungmin'), W - 60, H - 16);
+      ctx.fillText('© W ArtSound Lab · W Sound Plot', W - 60, H - 16);
       ctx.textAlign = 'left';
       ctx.fillStyle = '#64748b'; ctx.font = '15px ' + mono;
       ctx.fillText('IN ' + (proj.inputs || []).length + 'ch · OUT ' + (proj.outputs || []).length + 'ch', 60, H - 16);
@@ -6060,7 +6060,7 @@ function downloadPrintReportHtml() {
       <div style="font-size:11px;font-weight:700;color:#0284c7">W Sound Plot · 사운드 시스템 디자인 AI 플래너</div>
       <h1 style="margin:2px 0 0">${esc(proj.title)}</h1>
     </div>
-    <span style="font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b">제작:우성민</span>
+    <span style="font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b">© W ArtSound Lab</span>
   </div>
   <p>일시: ${esc(proj.date||'-')} | 장소: ${esc(proj.venue||'-')}</p>
   <h2>무대 배치도</h2>
@@ -7602,10 +7602,6 @@ if (!IS_STANDALONE_DIST) {
   const DICT = [
     ['W Sound Plot · 사운드 시스템 디자인 AI 플래너', 'W Sound Plot · Sound System Design AI Planner'],
     ['사운드 시스템 디자인 AI 플래너 · by W ArtSound Lab', 'Sound System Design AI Planner · by W ArtSound Lab'],
-    ['© W ArtSound Lab · W Sound Plot · 제작:우성민', '© W ArtSound Lab · W Sound Plot · By Woosungmin'],
-    ['· W Sound Plot · 제작:우성민', '· W Sound Plot · By Woosungmin'],
-    ['제작:우성민', 'By Woosungmin'],
-    ['사운드시스템디자인 AI플래너 · 제작:우성민', 'Sound System Design AI Planner · By Woosungmin'],
     ['사운드시스템디자인 AI플래너', 'Sound System Design AI Planner'],
     ['📖 설명서', '📖 Guide'],
     ['🔓 무료 체험', '🔓 Free Trial'],
