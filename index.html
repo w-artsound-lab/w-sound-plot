@@ -12,7 +12,8 @@
 <meta name="apple-mobile-web-app-title" content="W Sound Plot" />
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" type="image/svg+xml" href="icon.svg" />
-<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
 <style>
   :root {
     --bg: #0b0f17;
@@ -119,10 +120,11 @@
   .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .brand-badge {
     width: 42px; height: 42px; border-radius: 12px;
-    background: linear-gradient(135deg, #0f172a 0%, #0369a1 55%, #4f46e5 100%);
-    border: 1.5px solid rgba(56,189,248,0.45);
-    box-shadow: 0 3px 10px rgba(2,132,199,0.28);
-    display: grid; place-items: center; flex-shrink: 0; padding: 4px;
+    background: #030C29;
+    border: 1px solid rgba(255,255,255,0.10);
+    box-shadow: 0 3px 12px rgba(3,12,41,0.55);
+    display: grid; place-items: center; flex-shrink: 0; padding: 0;
+    overflow: hidden;
   }
   .brand-title { font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
   .brand-sub { font-size: 11px; color: var(--text-muted); font-family: var(--mono); }
@@ -713,13 +715,8 @@ html[data-theme="light"], html[data-theme="paper"] {
   <div class="topbar">
     <div class="topbar-head">
       <div class="brand" id="brandHomeBtn" style="cursor:pointer" title="초기 화면으로 돌아가기">
-        <div class="brand-badge" aria-label="W Sound Plot 로고">
-          <svg viewBox="0 0 40 40" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="20" cy="20" r="17" stroke="rgba(125,211,252,0.28)" stroke-width="1.4" stroke-dasharray="3 2"/>
-            <path d="M7 13 L12.5 28 L20 15 L27.5 28 L33 13" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M5 20 H8.5 M31.5 20 H35" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
-            <circle cx="20" cy="10" r="2" fill="#fbbf24"/>
-          </svg>
+        <div class="brand-badge" aria-label="W ArtSound Lab 로고">
+          <svg viewBox="0 0 512 512" width="42" height="42" role="img" aria-label="W ArtSound Lab" style="display:block;border-radius:12px"><defs><linearGradient id="brandWg" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient></defs><rect width="512" height="512" rx="112.6" fill="#030C29"/><g transform="translate(76.43 172.74) scale(0.55404)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#brandWg)" stroke-width="45.00" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
         </div>
         <div>
           <div class="brand-title">W Sound Plot</div>

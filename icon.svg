@@ -1,14 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="W ArtSound Lab">
   <defs>
-    <linearGradient id="walBg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0f172a"/>
-      <stop offset="55%" stop-color="#0369a1"/>
-      <stop offset="100%" stop-color="#4f46e5"/>
+    <linearGradient id="walW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0">
+      <stop offset="0%" stop-color="#F1B846"/>
+      <stop offset="12%" stop-color="#E7AC3F"/>
+      <stop offset="25%" stop-color="#DFA53B"/>
+      <stop offset="38%" stop-color="#E9B950"/>
+      <stop offset="50%" stop-color="#A8BE83"/>
+      <stop offset="62%" stop-color="#12BFCD"/>
+      <stop offset="75%" stop-color="#10B7C5"/>
+      <stop offset="88%" stop-color="#12BDCC"/>
+      <stop offset="100%" stop-color="#13C6D6"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="104" fill="url(#walBg)"/>
-  <circle cx="256" cy="256" r="176" fill="none" stroke="#7dd3fc" stroke-opacity="0.34" stroke-width="8" stroke-dasharray="22 16"/>
-  <path d="M138 186 L192 330 L256 206 L320 330 L374 186" fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M92 256 H132 M380 256 H420" stroke="#38bdf8" stroke-width="22" stroke-linecap="round"/>
-  <circle cx="256" cy="140" r="17" fill="#fbbf24"/>
+  <rect width="512" height="512" rx="112.6" fill="#030C29"/>
+  <g transform="translate(76.43 172.74) scale(0.55404)">
+    <path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#walW)" stroke-width="45.00" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
 </svg>
