@@ -3320,11 +3320,11 @@ function T(ko, en) { return walIsEn() ? en : ko; }
    ========================================================= */
 const STAND_DEFS = [
   { key: 'none', ko: '없음', en: 'None', short: '없음' },
-  { key: 'istand', ko: 'I Stand', en: 'I Stand', short: 'I Stand' },
   { key: 'boom_long', ko: 'Long T', en: 'Long T', short: 'Long T' },
   { key: 'boom_short', ko: 'Short T', en: 'Short T', short: 'Short T' },
   { key: 'table', ko: 'Table T', en: 'Table T', short: 'Table T' },
-  { key: 'clip', ko: '클립/홀더', en: 'Clip / Holder', short: '클립' }
+  { key: 'istand', ko: 'I Stand', en: 'I Stand', short: 'I Stand' },
+  { key: 'clip', ko: '클립', en: 'Clip', short: '클립' }
 ];
 /* 예전 저장 데이터의 스탠드 값(한글·영문 이름)도 지금 키로 맞춰 준다 */
 const STAND_LEGACY = {
@@ -9375,7 +9375,7 @@ window.walPlotImportTest = {
     ['쇼트 붐', 'Short T'],
     ['Tall Boom', 'Long T'],
     ['Short Boom', 'Short T'],
-    ['클립/홀더', 'Clip / Holder'],
+    ['클립/홀더', 'Clip'],
     ['없음', 'None'],
     ['총 스탠드', 'Stands total'],
     ['1열 리스트', '1-Column List'],
