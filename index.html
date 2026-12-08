@@ -493,16 +493,25 @@
   /* ===== 무대 배치도 전체 화면 ===== */
   .plot-fs-bar { display: none; }
   body.plot-fs .topbar, body.plot-fs .share-bar, body.plot-fs footer,
-  body.plot-fs .step-head-row, body.plot-fs .project-strip,
+  body.plot-fs .step-head-row, body.plot-fs .project-strip, body.plot-fs .proj-meta,
   body.plot-fs .tabs, body.plot-fs .tab-pills,
   body.plot-fs .section-bar, body.plot-fs .plot-hint,
-  body.plot-fs .plot-snaps, body.plot-fs .plot-bg-bar { display: none !important; }
-  body.plot-fs .plot-shell { position: fixed; inset: 0; z-index: 78; display: block; margin: 0; padding: 0; background: var(--stage-bg); }
+  body.plot-fs .plot-snaps, body.plot-fs .plot-bg-bar,
+  body.plot-fs #toast { display: none !important; }
+  body.plot-fs { overflow: hidden; }
+  body.plot-fs .plot-shell {
+    position: fixed; inset: 0; z-index: 78; display: block; margin: 0; padding: 0;
+    background: var(--stage-bg);
+  }
   body.plot-fs .stage-viewport {
     height: 100dvh; width: 100vw; border: 0; border-radius: 0;
-    padding: calc(44px + env(safe-area-inset-top)) 0 0; box-sizing: border-box;
+    padding: calc(52px + env(safe-area-inset-top)) 0 0; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: flex-start;
+    background:
+      radial-gradient(circle at 50% 40%, rgba(56,189,248,0.10), transparent 60%),
+      var(--stage-bg);
   }
-  body.plot-fs .stage-wrap { margin: 0 auto; }
+  body.plot-fs .stage-wrap { flex: 0 0 auto; margin: 0 auto; }
   body.plot-fs .plot-fs-bar { display: flex; }
   .plot-fs-bar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 80;
@@ -4511,7 +4520,7 @@ function renderWorkspace(root) {
           <button class="btn sm danger" id="clearPlotBtn" type="button">아이콘 비우기</button>
         </div>
       </div>
-      <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">${(SHARE.mode === 'staff')
+      <div class="plot-hint" style="font-size:12px;color:var(--text-muted);margin-bottom:8px">${(SHARE.mode === 'staff')
         ? T('노드를 짧게 탭하면 그 그룹의 세부 채널이 열리고, <b>끌면 위치</b>를 옮길 수 있어요. 왼쪽 <b>SNAPSHOT</b> 번호로 스테이지별 배치를 바꿔 볼 수 있습니다.', 'Tap a node to open its channels, and <b>drag to move</b> it. Use the <b>SNAPSHOT</b> numbers on the left to switch stage layouts.')
         : (plotGroupMode
         ? T('<b style="color:var(--accent)">선택 묶기 모드 — 묶을 노드를 2개 이상 탭하세요.</b>', '<b style="color:var(--accent)">Select & Group mode — tap two or more nodes.</b>')
