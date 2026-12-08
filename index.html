@@ -3335,6 +3335,18 @@ function walSlidesTextRows(text) {
   return out;
 }
 
+/* 라이더 표의 ACC 칸(Long-T · Short-T · ⇣ · 클립 …)을 앱의 스탠드 키로 */
+function walAccStandKey(acc) {
+  var s = String(acc == null ? '' : acc).trim().toLowerCase().replace(/\s+/g, '');
+  if (!s) return '';
+  if (/^(-|—|⇣|⇡|↓|↑|di|none|없음)$/.test(s)) return 'none';
+  if (/^(long-?t|longt|longboom|대형붐|대형붐)$/.test(s)) return 'boom_long';
+  if (/^(short-?t|shortt|shortboom|쇼트붐)$/.test(s)) return 'boom_short';
+  if (/^(table-?t|tablet|table|테이블)$/.test(s)) return 'table';
+  if (/^(i-?stand|istand|straight)$/.test(s)) return 'istand';
+  if (/^(clip|holder|클립)$/.test(s)) return 'clip';
+  return '';
+}
 /* 표 행 → INPUT / OUTPUT 채널 */
 function walParseTableRider(rows) {
   var inMap = {}, outMap = {};
@@ -3370,6 +3382,7 @@ function walParseTableRider(rows) {
       continue;
     }
     var rec = { ch: chRaw, source: '', brand: '', mic: '', acc: '', patch: '', note: '', scene: '' };
+    var sceneVals = [];
     if (roles) {
       for (var i = 0; i < cells.length; i++) {
         var v = String(cells[i] || '').trim();
@@ -3382,7 +3395,7 @@ function walParseTableRider(rows) {
         else if (role === 'acc') rec.acc = v;
         else if (role === 'patch') rec.patch = v;
         else if (role === 'note') rec.note = v;
-        else if (role === 'scene') { if (v !== '-' && v !== '⇣' && v !== '⇡') rec.scene = rec.scene ? (rec.scene + ' · ' + v) : v; }
+        else if (role === 'scene') { if (v !== '-' && v !== '⇣' && v !== '⇡') sceneVals.push(v); }
       }
     } else {
       rec.source = String(cells[1] || '').trim();
@@ -3390,6 +3403,9 @@ function walParseTableRider(rows) {
       rec.acc = String(cells[3] || '').trim();
       rec.patch = String(cells[4] || '').trim();
     }
+    /* 소스 칸이 없는 표(SCENE 별 악기 칸만 있는 표)는 첫 악기 칸을 소스명으로 쓴다 */
+    if (!rec.source && sceneVals.length) rec.source = sceneVals.shift();
+    if (sceneVals.length) rec.scene = sceneVals.join(' · ');
     if (!rec.source && !rec.mic && !rec.acc && !rec.patch) continue;   /* 빈 채널은 건너뛴다 */
     var key = String(parseInt(chRaw, 10));
     var prev = inMap[key];
@@ -3622,7 +3638,7 @@ function buildDesignFromRider(parsed) {
         brand,
         mic: mic,
         gear: mic,
-        stand: it.acc ? String(it.acc).slice(0, 16) : '',
+        stand: walAccStandKey(it.acc),
         loc: it.patch || '-',
         patch: it.patch || '-',
         p48: !!it.phantom,
@@ -4490,7 +4506,7 @@ function renderOnboarding(root) {
     <div class="card">
       <div class="step-head-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
         <div style="font-size:17px;font-weight:800;min-width:0">${T('1단계 · 내 공연장/팀 보유 장비 세팅', 'STEP 1 · Set up your venue gear')}</div>
-        ${(projects || []).length ? `<button class="btn sm" id="toStep2Btn" type="button" style="flex:0 0 auto;white-space:nowrap">${esc(T('2단계 →', 'STEP 2 →'))}</button>` : ''}
+        ${(projects || []).length ? `<button class="btn sm" id="toStep2Btn" type="button" style="flex:0 0 auto;white-space:nowrap">${esc(T('다음 단계 →', 'Next Step →'))}</button>` : ''}
       </div>
       <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px">
         ${T('보유하고 계신 장비 리스트를 <b>Excel(.xlsx/.xls/.csv)</b>, <b>PDF</b>, <b>Word(.doc/.docx)</b>로 올리면, 이후 모든 공연의 테크니컬 라이더를 올릴 때 내 장비에 맞춰 자동으로 사운드 디자인을 만들어 드려요.',
@@ -4679,7 +4695,7 @@ function renderWorkspace(root) {
   const stepHeadHtml = `
     <div class="step-head-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
       <div class="step-heading" style="font-size:17px;font-weight:800;min-width:0">${T('2단계 · 사운드 시스템 디자인', 'STEP 2 · Sound System Design')}</div>
-      <button class="btn sm" id="toStep1Btn" type="button" style="flex:0 0 auto;white-space:nowrap">${esc(T('← 1단계', '← STEP 1'))}</button>
+      <button class="btn sm" id="toStep1Btn" type="button" style="flex:0 0 auto;white-space:nowrap">${esc(T('← 이전 단계', '← Prev Step'))}</button>
     </div>
   `;
   /* 공연 전환 탭 목록 대신, 지금 열린 공연 제목 한 줄만 (클릭하면 공연 정보 수정) */
@@ -5402,7 +5418,7 @@ var STAGE_ICON_SVG = {
   stairs_r: "<path d=\"M27 26.5h-5.2v-5.2h-5.2v-5.2h-5.2v-5.2H5v15.6z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M27 26.5h-5.2v-5.2h-5.2v-5.2h-5.2v-5.2H5\"/>",
   camera: "<path d=\"M7.4 12.4h12l1.6 0 1.6 1.6v5l-1.6 1.6H7.4l-1.6-1.6v-5z\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"21.4\" cy=\"16.5\" r=\"3.3\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M9.4 12.4v-2.2h4.2v2.2\"/><path d=\"M16 20.6v3.1\"/><path d=\"M16 23.7l-4.6 4.9M16 23.7l4.6 4.9\"/>",
   led_screen: "<rect x=\"3.6\" y=\"5.4\" width=\"24.8\" height=\"15.4\" rx=\"1.6\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M3.6 13.1h24.8M11.9 5.4v15.4M20.1 5.4v15.4\"/><path d=\"M12.4 20.8v5.4M19.6 20.8v5.4M8.4 26.2h15.2\"/>",
-  korean_perc: "<path d=\"M6.4 11.4h19.2l-9.6 4.6 9.6 4.6H6.4l9.6-4.6z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M12 20.6v4M20 20.6v4M8.6 24.6h14.8\"/><path d=\"M21.8 5.8l4.4 4\"/>",
+  korean_perc: "<path d=\"M5.8 10.8h20.4L16 16l10.2 5.2H5.8L16 16z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M16 18.4v4M12.2 22.8h7.6\"/><path d=\"M22.4 6l4.2 3.6\"/><circle cx=\"22.1\" cy=\"5.7\" r=\".8\" fill=\"currentColor\"/>",
   rack: "<rect x=\"7.5\" y=\"6.5\" width=\"17\" height=\"19\" rx=\"2.2\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M7.5 12.6h17M7.5 18.7h17\"/><path d=\"M16.6 15.2h4.6M16.6 21.3h4.6\"/><circle cx=\"10.6\" cy=\"9.5\" r=\".9\" fill=\"currentColor\"/><circle cx=\"10.6\" cy=\"15.6\" r=\".9\" fill=\"currentColor\"/><circle cx=\"10.6\" cy=\"21.7\" r=\".9\" fill=\"currentColor\"/>",
   foh: "<path d=\"M7.6 12.6h16.8l3.2 9.2H4.4z\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"9.6\" cy=\"15.4\" r=\"1\"/><circle cx=\"13.6\" cy=\"15.4\" r=\"1\"/><circle cx=\"17.6\" cy=\"15.4\" r=\"1\"/><circle cx=\"21.6\" cy=\"15.4\" r=\"1\"/><path d=\"M9.6 18.2v2.6M13.6 18.2v2.6M17.6 18.2v2.6M21.6 18.2v2.6\"/>",
   speaker: "<rect x=\"9.4\" y=\"5.4\" width=\"13.2\" height=\"9.8\" rx=\"1.6\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"16\" cy=\"8.6\" r=\"2\"/><circle cx=\"16\" cy=\"12.6\" r=\"1.2\"/><path d=\"M16 15.2v5.2\"/><path d=\"M16 20.4l-4.8 7.1M16 20.4l4.8 7.1M16 20.4v7.1\"/>",
