@@ -8696,7 +8696,7 @@ function startSharePolling() {
 
 /* ---------- 화면 모드 ---------- */
 function adoptActiveShare() {
-  if (SHARE.mode === 'staff') return;
+  if (SHARE.mode === 'staff') { refreshShareUI(); return; }
   var meta = activeShareMeta();
   if (meta) {
     if (SHARE.mode !== 'owner' || SHARE.id !== meta.id) {
