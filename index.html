@@ -3456,14 +3456,38 @@ window.addEventListener('wal-lang-change', function () {
 
 function render() {
   const root = document.getElementById('mainView');
+  const __scroll = captureScrollPos();
   if (viewMode === 'onboarding') {
     renderOnboarding(root);
   } else {
     renderWorkspace(root);
   }
   updateUndoRedoButtons();
+  restoreScrollPos(__scroll);
   /* 공연을 바꾸면 그 공연의 공유 상태를 화면에 반영한다 */
   try { if (typeof adoptActiveShare === 'function') adoptActiveShare(); } catch (e) {}
+}
+
+/* 화면을 다시 그릴 때 가로 스크롤 위치가 맨 앞으로 튀지 않게 잡아 둔다
+   (모바일에서 보유 장비 수량 +/−, 인아웃 시트 수정 후 표가 다시 그려질 때) */
+var SCROLL_MEMORY = {};
+function captureScrollPos() {
+  document.querySelectorAll('[data-keep-scroll]').forEach(function (el) {
+    SCROLL_MEMORY[el.dataset.keepScroll] = [el.scrollLeft, el.scrollTop];
+  });
+  return SCROLL_MEMORY;
+}
+function restoreScrollPos() {
+  const apply = function () {
+    document.querySelectorAll('[data-keep-scroll]').forEach(function (el) {
+      const v = SCROLL_MEMORY[el.dataset.keepScroll];
+      if (!v) return;
+      if (v[0] && el.scrollLeft !== v[0]) el.scrollLeft = v[0];
+      if (v[1] && el.scrollTop !== v[1]) el.scrollTop = v[1];
+    });
+  };
+  apply();
+  try { requestAnimationFrame(apply); } catch (e) {}
 }
 
 function renderOnboarding(root) {
@@ -3511,7 +3535,7 @@ function renderOnboarding(root) {
         <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
           <button class="btn sm primary" id="exportInvPdfBtn" type="button">PDF로 내보내기</button>
         </div>
-        <div style="max-height:420px;overflow-x:auto;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:10px">
+        <div data-keep-scroll="inv-table" style="max-height:420px;overflow-x:auto;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:10px">
           <table style="width:100%;min-width:680px;border-collapse:collapse;font-size:12.5px;text-align:left;table-layout:auto">
             <thead>
               <tr style="border-bottom:2px solid var(--border);color:var(--text-muted);font-size:11px;background:var(--surface-2)">
@@ -3779,7 +3803,7 @@ function renderWorkspace(root) {
       </div>
       <div style="font-size:11.5px;color:var(--text-muted);margin:-2px 0 8px">${esc(T('표 안의 칸을 바로 눌러 고칠 수 있어요 — 고치면 배치도·장비 목록에 바로 반영되고, 되돌리기(Undo)도 돼요.', 'Tap any cell to edit it — changes apply to the stage plot and gear list right away, and can be undone.'))}</div>
       ${standBarHtml(proj)}
-      <div class="card" style="padding:10px;margin-bottom:12px;overflow-x:auto">
+      <div class="card" data-keep-scroll="io-in" style="padding:10px;margin-bottom:12px;overflow-x:auto">
         <div style="font-size:12.5px;font-weight:800;color:var(--accent);margin-bottom:6px">INPUT PATCH (${proj.inputs.length} ch)</div>
         <table class="io-table">
           <thead>
@@ -3790,7 +3814,7 @@ function renderWorkspace(root) {
           <tbody>${inRows || `<tr><td colspan="6" class="io-empty">${esc(T('등록된 INPUT이 없어요.', 'No inputs yet.'))}</td></tr>`}</tbody>
         </table>
       </div>
-      <div class="card" style="padding:10px;overflow-x:auto">
+      <div class="card" data-keep-scroll="io-out" style="padding:10px;overflow-x:auto">
         <div style="font-size:12.5px;font-weight:800;color:var(--accent);margin-bottom:6px">OUTPUT PATCH (${proj.outputs.length} ch)</div>
         <table class="io-table">
           <thead>
