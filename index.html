@@ -219,10 +219,20 @@
   .upload-sub { font-size: 12px; color: var(--text-muted); }
 
   .project-strip {
-    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px;
-    margin-bottom: 10px; scrollbar-width: none; min-width: 0;
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px;
+    margin-bottom: 6px; scrollbar-width: none; min-width: 0;
   }
   .project-strip::-webkit-scrollbar { display: none; }
+  /* 지금 열린 공연 제목 한 줄 — 탭 목록 없이 깔끔하게 */
+  .proj-title {
+    display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0;
+    background: transparent; border: 0; padding: 3px 0; margin: 0; cursor: pointer;
+    color: var(--text); font-family: inherit; font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em;
+    text-align: left;
+  }
+  .proj-title-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .proj-title-edit { flex: 0 0 auto; font-size: 11px; color: var(--text-muted); opacity: 0.7; }
+  .proj-title:hover .proj-title-edit, .proj-title:active .proj-title-edit { color: var(--accent); opacity: 1; }
   .proj-chip {
     flex-shrink: 0; padding: 7px 12px; border-radius: 999px;
     background: var(--surface-2); border: 1.5px solid rgba(148,163,184,0.30);
@@ -1002,7 +1012,48 @@ body.wal-free [data-pro-lock] { opacity: .92; }
   background: var(--accent-dim); border: 1px solid rgba(56,189,248,0.38); border-radius: 12px;
   padding: 7px 10px; margin: 8px 0 10px; font-size: 12px;
 }
-.share-bar .sb-left { display: flex; align-items: center; gap: 7px; min-width: 0; flex-wrap: wrap; }
+.share-bar .sb-left { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1 1 auto; }
+.share-bar .sb-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.share-bar .sb-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.share-bar .sb-edit { font-size: 10.5px; font-weight: 600; color: var(--text-muted); line-height: 1.35; word-break: break-word; }
+.share-bar .sb-edit b { color: var(--accent); font-weight: 800; }
+/* 접속자 이름 칩 — 내 칩은 (나), 남의 칩은 누르면 쪽지 */
+.share-bar .sb-users { display: inline-flex; gap: 4px; flex-wrap: wrap; align-items: center; min-width: 0; }
+.share-bar .sb-user {
+  display: inline-flex; align-items: center; gap: 3px; max-width: 130px;
+  border: 1px solid rgba(56,189,248,0.45); background: rgba(56,189,248,0.10); color: var(--text);
+  border-radius: 999px; padding: 1px 8px; font-family: inherit; font-size: 11px; font-weight: 800;
+  line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+}
+.share-bar .sb-user:hover { border-color: var(--accent); background: rgba(56,189,248,0.18); }
+.share-bar .sb-user.me { border-color: var(--accent); background: var(--accent); color: #04121f; }
+.share-bar .sb-user i { font-style: normal; font-size: 9.5px; font-weight: 900; opacity: 0.75; }
+.share-bar .sb-user.more { border-style: dashed; cursor: default; color: var(--text-muted); background: transparent; }
+
+/* ===== 공유 쪽지 알림 배너 (화면 상단 중앙) ===== */
+.sb-msg-banner {
+  display: none; position: fixed; z-index: 9990; left: 50%; top: 10px; transform: translate(-50%, -16px);
+  width: min(420px, calc(100vw - 20px)); padding: 12px 14px;
+  background: var(--surface, #0f172a); color: var(--text, #e2e8f0);
+  border: 1.5px solid var(--accent, #38bdf8); border-radius: 14px;
+  box-shadow: 0 14px 40px rgba(2,12,27,0.55), 0 0 0 4px rgba(56,189,248,0.16);
+  opacity: 0; transition: opacity .18s ease, transform .18s ease;
+}
+.sb-msg-banner.on { display: block; opacity: 1; transform: translate(-50%, 0); }
+.sb-msg-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.sb-msg-who { font-size: 13px; font-weight: 900; color: var(--accent, #38bdf8); }
+.sb-msg-time { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted, #94a3b8); }
+.sb-msg-text { font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+.sb-msg-att { margin-top: 8px; }
+.sb-msg-img { display: block; max-width: 100%; max-height: 220px; border-radius: 10px; cursor: zoom-in; border: 1px solid var(--border, #334155); }
+.sb-msg-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+.sb-lightbox { display: none; position: fixed; inset: 0; z-index: 9995; background: rgba(2,6,23,0.9); align-items: center; justify-content: center; padding: 14px; cursor: zoom-out; }
+.sb-lightbox.on { display: flex; }
+.sb-lightbox img { max-width: 100%; max-height: 100%; border-radius: 10px; }
+.sb-msg-pick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.sb-msg-pick-hint { font-size: 10.5px; color: var(--text-muted); }
+.sb-msg-preview { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 11.5px; color: var(--text-muted); flex-wrap: wrap; }
+.sb-msg-preview img { max-height: 96px; border-radius: 8px; border: 1px solid var(--border); }
 /* ON AIR 상태등 — 선명한 빨간 점이 1.3초 주기로 깜빡인다 */
 .share-bar .sb-dot {
   width: 9px; height: 9px; border-radius: 50%; background: #ef4444; flex: 0 0 auto;
@@ -1994,6 +2045,8 @@ function saveState() {
     undoStack.push(lastSnapshotStr);
     if (undoStack.length > 30) undoStack.shift();
     redoStack.length = 0;
+    /* 공유 중이면 "마지막 수정" 한 줄도 함께 기록 */
+    try { if (typeof shareNoteAutoEdit === 'function') shareNoteAutoEdit(lastSnapshotStr); } catch (e) {}
   }
   lastSnapshotStr = cur;
   persistOnly();
@@ -3899,11 +3952,15 @@ function unitForGear(name, cat) {
 
 function renderWorkspace(root) {
   const proj = activeProj();
-  const stripHtml = `
+  /* 공연 전환 탭 목록 대신, 지금 열린 공연 제목 한 줄만 (클릭하면 공연 정보 수정) */
+  const stripHtml = proj ? `
     <div class="project-strip">
-      ${projects.map(p => `<button class="proj-chip no-i18n ${p.id === proj?.id ? 'active' : ''}" data-pid="${esc(p.id)}" title="${p.id === proj?.id ? T('클릭해서 공연명 · 날짜 · 시간 수정', 'Click to edit the show name, date and time') : T('이 공연으로 전환', 'Switch to this show')}">${esc(p.title)}</button>`).join('')}
+      <button class="proj-title no-i18n" type="button" data-pid="${esc(proj.id)}" title="${esc(T('클릭해서 공연명 · 날짜 · 시간 수정', 'Click to edit the show name, date and time'))}">
+        <span class="proj-title-name">${esc(proj.title || T('이름 없는 공연', 'Untitled show'))}</span>
+        <span class="proj-title-edit" aria-hidden="true">✎</span>
+      </button>
     </div>
-  `;
+  ` : '';
 
   if (!proj) {
     root.innerHTML = stripHtml + `
@@ -9155,6 +9212,11 @@ var SHARE = {
   dirty: false, inFlight: false, timer: null, pollTimer: null,
   remotePending: false, suspendAuto: false, pendingPush: false,
   online: 0,       /* 서버가 알려 준 접속자 수 (최근 25초) */
+  users: [],       /* 접속 중인 사람 [{ cid, name }] */
+  lastEdit: null,  /* 마지막 수정 { by, sum, at } */
+  msgSince: 0,     /* 이 시각 이후에 온 쪽지만 받는다(서버 시각) */
+  msgSeen: {},     /* 이미 보여 준 쪽지 id */
+  audioCtx: null,
   error: ''
 };
 
@@ -9170,6 +9232,95 @@ function shareClientId() {
   try { sessionStorage.setItem('wal_cid_v1', v); } catch (e) {}
   SHARE_CID = v;
   return v;
+}
+
+/* ---------- 내 이름 · 역할 (공유 바 이름 칩) ---------- */
+var SHARE_EDITOR_KEY = 'wal_share_editor_v1';
+function shareEditorId() {
+  var v = '';
+  try { v = localStorage.getItem(SHARE_EDITOR_KEY) || ''; } catch (e) { v = ''; }
+  v = String(v).replace(/[\r\n\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 16);
+  if (v) return v;
+  return SHARE.mode === 'staff' ? 'staff' : 'director';
+}
+function shareEditorLabel(id) {
+  var v = String(id == null ? '' : id);
+  if (!v || v === 'director') return T('감독', 'Director');
+  if (v === 'staff') return T('스태프', 'Staff');
+  return v;
+}
+function shareSavedEditorName() {
+  var v = '';
+  try { v = localStorage.getItem(SHARE_EDITOR_KEY) || ''; } catch (e) { v = ''; }
+  return String(v).replace(/[\r\n\t]/g, ' ').trim().slice(0, 16);
+}
+
+/* ---------- 최근 수정 한 줄 (누가 · 무엇을) ---------- */
+var SHARE_FIELD_LABEL = {
+  name: ['소스명', 'Source name'],
+  mic: ['마이크', 'Mic'],
+  gear: ['스피커', 'Speaker'],
+  stand: ['스탠드', 'Stand'],
+  loc: ['패치 위치', 'Patch loc'],
+  note: ['메모', 'Note']
+};
+function shareSumText(sum) {
+  if (!sum) return '';
+  if (typeof sum === 'string') return sum.slice(0, 60);
+  var t = sum.t || '';
+  var n = Number(sum.n) || 0;
+  if (t === 'in' || t === 'out') {
+    var who = t === 'in' ? 'INPUT' : 'OUTPUT';
+    if (n > 0) return T(who + ' +' + n + '채널 추가', who + ' +' + n + (n === 1 ? ' channel added' : ' channels added'));
+    var m = Math.abs(n);
+    return T(who + ' -' + m + '채널 삭제', who + ' -' + m + (m === 1 ? ' channel removed' : ' channels removed'));
+  }
+  if (t === 'f') {
+    var lbl = SHARE_FIELD_LABEL[sum.f] || ['수정', 'Edit'];
+    var chTxt = (sum.kind === 'out' ? 'OUT ' : 'CH ') + (sum.ch == null ? '' : sum.ch);
+    var nm = T(lbl[0], lbl[1]);
+    var v = String(sum.v == null ? '' : sum.v).slice(0, 24);
+    if (!v) return chTxt + ' ' + nm + T(' 수정', ' edited');
+    return chTxt + ' ' + nm + ' → ' + v;
+  }
+  if (t === 'checks') return T('체크리스트 변경', 'Checklist changed');
+  if (t === 'plot') return T('배치도 수정', 'Stage plot edited');
+  if (t === 'gear') return T('장비 목록 변경', 'Gear list changed');
+  if (t === 'show') return T('공연 정보 수정', 'Show info edited');
+  if (t === 'project') return T('공연 추가·삭제', 'Show added or removed');
+  if (t === 'undo') return T('되돌리기', 'Undo');
+  if (t === 'redo') return T('다시 실행', 'Redo');
+  return T('내용 수정', 'Content edited');
+}
+function shareEditLineHtml() {
+  var e = SHARE.lastEdit;
+  if (!e || (!e.by && !e.sum)) return '';
+  var who = esc(shareEditorLabel(e.by));
+  var what = esc(shareSumText(e.sum));
+  return '<div class="sb-edit">' + T('최근 수정: ', 'Last edit: ') + '<b>' + who + '</b>'
+    + (what ? ' · ' + what : '') + '</div>';
+}
+function shareNoteEdit(sum) {
+  SHARE.lastEdit = { by: shareEditorId(), sum: sum || { t: 'edit' }, at: Date.now() };
+  refreshShareUI();
+}
+function shareMetaOfEdit() {
+  var e = SHARE.lastEdit;
+  if (!e) return null;
+  return {
+    lastEditBy: String(e.by || '').slice(0, 24),
+    lastEditSummary: e.sum || null,
+    lastEditAt: Number(e.at) || Date.now()
+  };
+}
+function shareApplyEditMeta(m) {
+  if (!m || typeof m !== 'object') return;
+  var by = String(m.lastEditBy || m.by || '').slice(0, 24);
+  var sum = m.lastEditSummary || m.summary || null;
+  var at = Number(m.lastEditAt || m.at) || 0;
+  if (!by && !sum) return;
+  if (SHARE.lastEdit && Number(SHARE.lastEdit.at) > at) return;   /* 내 쪽이 더 최신이면 그대로 */
+  SHARE.lastEdit = { by: by, sum: sum, at: at || Date.now() };
 }
 
 function isAnyModalOpen() {
@@ -9204,6 +9355,9 @@ function sharePayloadOf(proj) {
   var copy = JSON.parse(JSON.stringify(proj || {}));
   delete copy.share;
   var payload = { v: 1, app: 'w-sound-plot', savedAt: Date.now(), project: copy };
+  /* 마지막 수정(누가 · 무엇을)도 함께 저장 — 상대 화면 공유 바에 한 줄로 표시된다 */
+  var lastMeta = (typeof shareMetaOfEdit === 'function') ? shareMetaOfEdit() : null;
+  if (lastMeta) payload._shareMeta = lastMeta;
   /* 배치도 원본 도면(큰 이미지) 때문에 900KB 를 넘으면 도면만 빼고 보낸다 */
   if (JSON.stringify(payload).length > 850000 && Array.isArray(copy.plotPages) && copy.plotPages.length) {
     copy.plotPages = [];
@@ -9227,6 +9381,64 @@ async function sharePostJson(body, url) {
     throw err;
   }
   return j;
+}
+
+/* ---------- 바뀐 내용에서 "마지막 수정" 한 줄 만들기 ----------
+   모든 편집 함수에 일일이 표시를 달지 않고, 저장 직전 스냅샷과 비교해 요약한다. */
+function shareEff(ch, f) {
+  if (!ch) return '';
+  if (f === 'mic') return String(ch.mic || ch.gear || '');
+  if (f === 'loc') return String(ch.loc || ch.patch || '');
+  return String(ch[f] == null ? '' : ch[f]);
+}
+function shareDiffChannels(a, b, kind) {
+  var A = Array.isArray(a) ? a : [];
+  var B = Array.isArray(b) ? b : [];
+  if (B.length !== A.length) return { t: kind === 'out' ? 'out' : 'in', n: B.length - A.length };
+  var fields = (kind === 'out') ? ['name', 'gear', 'loc', 'note'] : ['name', 'mic', 'stand', 'loc', 'note'];
+  var withVal = { mic: 1, gear: 1, stand: 1, loc: 1 };
+  for (var i = 0; i < B.length; i++) {
+    var x = A[i] || {}, y = B[i] || {};
+    var ch = (y.ch == null ? x.ch : y.ch);
+    for (var k = 0; k < fields.length; k++) {
+      var f = fields[k];
+      if (shareEff(x, f) !== shareEff(y, f)) {
+        return { t: 'f', kind: (kind === 'out' ? 'out' : 'in'), ch: ch, f: f, v: withVal[f] ? shareEff(y, f) : '' };
+      }
+    }
+  }
+  return null;
+}
+function shareDiffProject(a, b) {
+  if (!a || !b || a.id !== b.id) return { t: 'show' };
+  var s = shareDiffChannels(a.inputs, b.inputs, 'in');
+  if (s) return s;
+  s = shareDiffChannels(a.outputs, b.outputs, 'out');
+  if (s) return s;
+  if (JSON.stringify(a.plot || []) !== JSON.stringify(b.plot || [])) return { t: 'plot' };
+  if (JSON.stringify(a.checks || []) !== JSON.stringify(b.checks || [])) return { t: 'checks' };
+  if (JSON.stringify(a.accessories || []) !== JSON.stringify(b.accessories || [])) return { t: 'gear' };
+  if ((a.title || '') !== (b.title || '') || (a.date || '') !== (b.date || '')
+    || (a.venue || '') !== (b.venue || '') || (a.time || '') !== (b.time || '')
+    || (a.genre || '') !== (b.genre || '')) return { t: 'show' };
+  return null;
+}
+function shareNoteAutoEdit(prevStr) {
+  if (!SHARE.id || !prevStr) return;
+  var prev = null, cur = null;
+  try { prev = JSON.parse(prevStr); } catch (e) { return; }
+  try { cur = JSON.parse(snapshotNow()); } catch (e) { return; }
+  if (!prev || !cur) return;
+  if (prev.activeProjId !== cur.activeProjId) return;    /* 공연 탭 이동은 수정이 아니다 */
+  var pid = cur.activeProjId;
+  if (!pid) return;
+  var a = null, b = null;
+  (prev.projects || []).forEach(function (p) { if (p && p.id === pid) a = p; });
+  (cur.projects || []).forEach(function (p) { if (p && p.id === pid) b = p; });
+  if (!a && !b) return;
+  if (!a || !b) { shareNoteEdit({ t: 'project' }); return; }
+  var sum = shareDiffProject(a, b);
+  if (sum) shareNoteEdit(sum);
 }
 
 /* ---------- 공유 바 · 업데이트 버튼 상태 ---------- */
@@ -9261,12 +9473,40 @@ function shareBarHeadText() {
 function shareBarTimeText() {
   return T('마지막 업데이트', 'Last update') + ' ' + shareTimeText(SHARE.updatedAt);
 }
-function shareBarLeftHtml() {
+function setShareUsers(list) {
+  SHARE.users = (Array.isArray(list) ? list : []).filter(function (u) { return u && u.cid; });
+  if (SHARE.users.length) SHARE.online = SHARE.users.length;
+}
+/* 접속 중인 사람 이름 칩 — 내 칩은 (나), 남의 칩은 눌러서 쪽지 */
+function shareUsersHtml() {
+  var me = shareClientId();
+  var list = (SHARE.users && SHARE.users.length) ? SHARE.users.slice() : [{ cid: me, name: shareEditorId() }];
+  list.sort(function (a, b) { return (b.cid === me ? 1 : 0) - (a.cid === me ? 1 : 0); });
+  var shown = list.slice(0, 7);
+  var html = shown.map(function (u) {
+    var isMe = u.cid === me;
+    var nm = shareEditorLabel(u.name || (isMe ? shareEditorId() : ''));
+    var tip = isMe ? T('내 이름 · 역할 바꾸기', 'Change my name / role') : T(nm + '에게 쪽지 보내기', 'Message ' + nm);
+    return '<button class="sb-user' + (isMe ? ' me' : '') + '" type="button" data-sb="' + (isMe ? 'editor' : 'msg') + '"'
+      + ' data-cid="' + esc(u.cid || '') + '" data-uname="' + esc(u.name || '') + '" title="' + esc(tip) + '">'
+      + (isMe ? '<i>' + T('나', 'me') + '</i>' : '') + esc(nm) + '</button>';
+  }).join('');
+  if (list.length > shown.length) html += '<span class="sb-user more">+' + (list.length - shown.length) + '</span>';
+  return '<span class="sb-users">' + html + '</span>';
+}
+function shareBarLineHtml() {
   var n = Math.max(0, Number(SHARE.online) || 0);
-  return '<div class="sb-left"><span class="sb-dot" title="' + esc(T('실시간 연결됨', 'Live')) + '"></span>'
-    + '<span class="sb-text">' + esc(shareBarHeadText()) + '</span>'
+  return '<div class="sb-line"><span class="sb-text">' + esc(shareBarHeadText()) + '</span>'
     + '<span class="sb-online" id="sbOnline"' + (n ? '' : ' style="display:none"') + '>' + esc(shareOnlineText()) + '</span>'
+    + shareUsersHtml()
     + '<span class="sb-time">· ' + esc(shareBarTimeText()) + '</span></div>';
+}
+function shareBarMainHtml() {
+  return '<div class="sb-main">' + shareBarLineHtml() + shareEditLineHtml() + '</div>';
+}
+function shareBarLeftHtml() {
+  return '<div class="sb-left"><span class="sb-dot" title="' + esc(T('실시간 연결됨', 'Live')) + '"></span>'
+    + shareBarMainHtml() + '</div>';
 }
 function shareBarButtonsHtml() {
   var isStaff = SHARE.mode === 'staff';
@@ -9298,11 +9538,8 @@ function refreshShareUI() {
       bar.innerHTML = '';
     } else if (bar.dataset.mode === mode && bar.querySelector('.sb-left')) {
       /* 이미 그려진 바는 글자만 바꿔 끼운다 — 빨간 ON AIR 점의 깜빡임이 끊기지 않게 */
-      var tEl = bar.querySelector('.sb-text');
-      if (tEl) tEl.textContent = shareBarHeadText();
-      var timeEl = bar.querySelector('.sb-time');
-      if (timeEl) timeEl.textContent = '· ' + shareBarTimeText();
-      setShareOnline(SHARE.online);
+      var leftEl = bar.querySelector('.sb-left');
+      if (leftEl) leftEl.innerHTML = '<span class="sb-dot" title="' + esc(T('실시간 연결됨', 'Live')) + '"></span>' + shareBarMainHtml();
       var acts = bar.querySelector('.sb-actions');
       if (acts) acts.innerHTML = shareBarButtonsHtml();
     } else {
@@ -9345,6 +9582,8 @@ function bindShareBarEvents() {
     if (act === 'pull-new') { applyPendingRemote(); return; }
     if (act === 'dupe') { duplicateSharedToMine(); return; }
     if (act === 'link') { var p = activeProj(); if (p) openStaffShareModal(p); return; }
+    if (act === 'editor') { openShareEditorModal(); return; }
+    if (act === 'msg') { openShareMsgModal(b.dataset.cid || '', b.dataset.uname || ''); return; }
   });
 }
 function setShareDirty(v) {
@@ -9374,7 +9613,7 @@ async function pushShare(manual) {
   if (!proj) { if (manual) toast(T('공연을 먼저 열어 주세요.', 'Open a show first.')); return false; }
   SHARE.inFlight = true;
   refreshShareUI();
-  var body = { payload: sharePayloadOf(proj), cid: shareClientId() };
+  var body = { payload: sharePayloadOf(proj), cid: shareClientId(), name: shareEditorId() };
   var url = WAL_SHARE_API + '/api/share/' + encodeURIComponent(SHARE.id);
   if (SHARE.token) { body.id = SHARE.id; body.edit_token = SHARE.token; url = WAL_SHARE_API + '/api/share'; }
   try {
@@ -9383,6 +9622,8 @@ async function pushShare(manual) {
     SHARE.lastPushAt = Date.now();
     SHARE.error = '';
     if (j && j.active_count != null) setShareOnline(j.active_count);
+    if (j && j.active_users) setShareUsers(j.active_users);
+    if (j && j.last_edit) shareApplyEditMeta(j.last_edit);
     var meta = activeShareMeta();
     if (meta) { meta.updatedAt = SHARE.updatedAt; meta.savedAt = Date.now(); }
     try { persistOnly(); } catch (e) {}
@@ -9417,6 +9658,7 @@ function remoteProjectOf(payload) {
 function applyRemotePayload(payload, srvUpdatedAt) {
   var rp = remoteProjectOf(payload);
   if (!rp) return false;
+  if (payload && payload._shareMeta) shareApplyEditMeta(payload._shareMeta);
   var meta = activeShareMeta();
   var proj = JSON.parse(JSON.stringify(rp));
   if (meta) proj.share = meta;        /* 원작자의 수정 토큰은 그대로 유지 */
@@ -9457,12 +9699,20 @@ async function pullShare(manual, forceApply) {
   SHARE.inFlight = true;
   refreshShareUI();
   try {
-    var r = await fetch(WAL_SHARE_API + '/api/share/' + encodeURIComponent(SHARE.id) + '?cid=' + encodeURIComponent(shareClientId()) + '&t=' + Date.now(), { cache: 'no-store' });
+    var r = await fetch(WAL_SHARE_API + '/api/share/' + encodeURIComponent(SHARE.id)
+      + '?cid=' + encodeURIComponent(shareClientId())
+      + '&name=' + encodeURIComponent(shareEditorId())
+      + '&since=' + encodeURIComponent(String(SHARE.msgSince || 0))
+      + '&t=' + Date.now(), { cache: 'no-store' });
     var j = null;
     try { j = await r.json(); } catch (e) { j = null; }
     if (!r.ok || !j || !j.ok) throw new Error((j && j.message) || ('HTTP ' + r.status));
     var srv = Number(j.updated_at) || 0;
     if (j && j.active_count != null) setShareOnline(j.active_count);
+    if (j && j.active_users) setShareUsers(j.active_users);
+    if (j && j.last_edit) shareApplyEditMeta(j.last_edit);
+    if (j && !SHARE.msgSince) SHARE.msgSince = (Number(j.now) || Date.now()) - 3000;   /* 처음엔 방금 전부터 */
+    if (j && Array.isArray(j.messages)) shareReceiveMessages(j.messages);
     SHARE.error = '';
     var firstLoad = !SHARE.updatedAt;
     if (srv > SHARE.updatedAt + 5 || (forceApply && srv >= SHARE.updatedAt)) {
@@ -9514,12 +9764,300 @@ async function sharePresencePing() {
   if (!SHARE.id) return 0;
   try {
     var r = await fetch(WAL_SHARE_API + '/api/share/' + encodeURIComponent(SHARE.id)
-      + '?presence=1&cid=' + encodeURIComponent(shareClientId()) + '&t=' + Date.now(), { cache: 'no-store' });
+      + '?presence=1&cid=' + encodeURIComponent(shareClientId())
+      + '&name=' + encodeURIComponent(shareEditorId()) + '&t=' + Date.now(), { cache: 'no-store' });
     var j = null;
     try { j = await r.json(); } catch (e) { j = null; }
     if (j && j.ok && j.active_count != null) setShareOnline(j.active_count);
+    if (j && Array.isArray(j.active_users)) { setShareUsers(j.active_users); refreshShareUI(); }
     return Number((j && j.active_count) || 0);
   } catch (e) { return 0; }
+}
+
+/* =========================================================
+   공유 쪽지 — 이름 칩을 눌러 짧은 글 · 사진 · 파일 보내기
+   ========================================================= */
+var SHARE_ATT_MAX = 800000;        /* 서버와 같은 제한: dataURL 80만 자(약 600KB) */
+var SHARE_MSG_Q = [];
+var SHARE_MSG_SHOWING = false;
+var SHARE_MSG_ATT = null;
+
+/* 알림음(짧은 두 음) + 진동 */
+function sharePlayPing() {
+  try { if (navigator.vibrate) navigator.vibrate([60, 50, 60]); } catch (e) {}
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!SHARE.audioCtx) SHARE.audioCtx = new AC();
+    var ctx = SHARE.audioCtx;
+    if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+    var t0 = ctx.currentTime;
+    [0, 0.16].forEach(function (dt, i) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = i ? 1180 : 880;
+      g.gain.setValueAtTime(0.0001, t0 + dt);
+      g.gain.exponentialRampToValueAtTime(0.16, t0 + dt + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.14);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t0 + dt); o.stop(t0 + dt + 0.16);
+    });
+  } catch (e) {}
+}
+
+function shareBannerEl() {
+  var el = document.getElementById('sbMsgBanner');
+  if (el) return el;
+  el = document.createElement('div');
+  el.id = 'sbMsgBanner';
+  el.className = 'sb-msg-banner';
+  document.body.appendChild(el);
+  return el;
+}
+function shareShowImage(src) {
+  if (!src) return;
+  var lb = document.getElementById('sbLightbox');
+  if (!lb) {
+    lb = document.createElement('div');
+    lb.id = 'sbLightbox';
+    lb.className = 'sb-lightbox';
+    lb.addEventListener('click', function () { lb.classList.remove('on'); lb.innerHTML = ''; });
+    document.body.appendChild(lb);
+  }
+  lb.innerHTML = '';
+  var im = document.createElement('img');
+  im.src = src;
+  im.alt = '';
+  lb.appendChild(im);
+  lb.classList.add('on');
+}
+function shareSaveFile(dataUrl, name) {
+  try {
+    var a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = String(name || 'file');
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { try { a.remove(); } catch (e) {} }, 600);
+  } catch (e) {
+    toast(T('파일을 저장하지 못했어요.', 'Could not save the file.'));
+  }
+}
+
+function shareShowNextMessage() {
+  if (SHARE_MSG_SHOWING) return;
+  var m = SHARE_MSG_Q.shift();
+  if (!m) return;
+  SHARE_MSG_SHOWING = true;
+  sharePlayPing();
+  var el = shareBannerEl();
+  var who = shareEditorLabel(m.from_name || '');
+  var html = '<div class="sb-msg-head"><span class="sb-msg-who">' + esc(who) + '</span>'
+    + '<span class="sb-msg-time">' + esc(shareTimeText(m.created_at)) + '</span></div>';
+  if (m.text) html += '<div class="sb-msg-text">' + esc(m.text) + '</div>';
+  if (m.att_data) {
+    if (/^image\//i.test(m.att_type || '')) {
+      html += '<div class="sb-msg-att"><img class="sb-msg-img" src="' + esc(m.att_data) + '" alt="' + esc(m.att_name || 'photo') + '" data-msg-img="1" /></div>';
+    } else {
+      html += '<div class="sb-msg-att"><button class="btn sm" type="button" data-msg-file="1">'
+        + esc(T('파일 내려받기', 'Download file')) + ' · ' + esc(m.att_name || 'file') + '</button></div>';
+    }
+  }
+  html += '<div class="sb-msg-actions"><button class="btn sm primary" type="button" data-msg-ok="1">'
+    + esc(T('확인', 'OK')) + '</button></div>';
+  el.innerHTML = html;
+  el.classList.add('on');
+  var ok = el.querySelector('[data-msg-ok]');
+  if (ok) ok.onclick = function () {
+    el.classList.remove('on');
+    el.innerHTML = '';
+    SHARE_MSG_SHOWING = false;
+    setTimeout(shareShowNextMessage, 260);
+  };
+  var img = el.querySelector('[data-msg-img]');
+  if (img) img.onclick = function () { shareShowImage(m.att_data); };
+  var fb = el.querySelector('[data-msg-file]');
+  if (fb) fb.onclick = function () { shareSaveFile(m.att_data, m.att_name || 'file'); };
+}
+
+function shareReceiveMessages(list) {
+  if (!Array.isArray(list) || !list.length) return;
+  var me = shareClientId();
+  var lastAt = 0;
+  list.forEach(function (m) {
+    if (!m || !m.id) return;
+    var at = Number(m.created_at) || 0;
+    if (at > lastAt) lastAt = at;
+    if (SHARE.msgSeen[m.id]) return;
+    SHARE.msgSeen[m.id] = 1;
+    if (m.from_cid && m.from_cid === me) return;      /* 내가 보낸 쪽지 */
+    if (m.to_cid && m.to_cid !== me) return;          /* 다른 사람에게 온 쪽지 */
+    SHARE_MSG_Q.push(m);
+  });
+  if (lastAt) SHARE.msgSince = Math.max(Number(SHARE.msgSince) || 0, lastAt);
+  shareShowNextMessage();
+}
+
+/* ---------- 쪽지 쓰기 모달 ---------- */
+function openShareMsgModal(toCid, toName) {
+  if (!SHARE.id) { toast(T('공유 링크가 있어야 쪽지를 보낼 수 있어요.', 'A share link is needed to send a message.')); return; }
+  SHARE_MSG_ATT = null;
+  var nm = shareEditorLabel(toName || '');
+  openModal(
+    '<div class="modal-title">' + esc(T(nm + '님에게 쪽지 보내기', 'Message ' + nm)) + '</div>'
+    + '<div style="font-size:11.5px;color:var(--text-muted);margin:4px 0 10px">'
+    + esc(T('공유 화면 위에 바로 뜨는 짧은 알림입니다. (200자까지)', 'A short notice that pops up on their share screen. (up to 200 characters)')) + '</div>'
+    + '<div class="field"><label>' + esc(T('내용', 'Message')) + '</label>'
+    + '<textarea id="sbMsgText" rows="3" maxlength="200" placeholder="' + esc(T('예) 모니터 3번 볼륨 조금 올려 주세요', 'e.g. Please turn monitor 3 up a little')) + '" style="width:100%;resize:vertical;min-height:64px"></textarea></div>'
+    + '<div class="sb-msg-pick"><button class="btn sm" type="button" id="sbMsgPickBtn">' + esc(T('사진 · 파일 첨부', 'Photo / file')) + '</button>'
+    + '<span class="sb-msg-pick-hint">' + esc(T('사진은 최대 1024px로 자동 축소 · 파일은 약 600KB까지', 'Photos shrink to 1024px · files up to about 600KB')) + '</span></div>'
+    + '<div id="sbMsgAttPreview" class="sb-msg-preview" style="display:none"></div>'
+    + '<input type="file" id="sbMsgFile" style="display:none" accept="image/*,.pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.zip,.json" />'
+    + '<div class="modal-actions"><button class="btn" type="button" id="sbMsgCancel">' + esc(T('취소', 'Cancel')) + '</button>'
+    + '<button class="btn primary" type="button" id="sbMsgSend">' + esc(T('보내기', 'Send')) + '</button></div>'
+  );
+  var pick = document.getElementById('sbMsgPickBtn');
+  var fileEl = document.getElementById('sbMsgFile');
+  if (pick) pick.onclick = function () { if (fileEl) fileEl.click(); };
+  if (fileEl) fileEl.onchange = function () {
+    var f = fileEl.files && fileEl.files[0];
+    fileEl.value = '';
+    if (!f) return;
+    var box = document.getElementById('sbMsgAttPreview');
+    if (box) { box.style.display = ''; box.textContent = T('첨부 준비 중…', 'Preparing attachment…'); }
+    sharePrepareAttachment(f, function (att, err) {
+      if (err || !att) {
+        if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+        toast(T('첨부를 읽지 못했어요. 다른 파일로 해 보세요.', 'Could not read the attachment — try another file.'));
+        return;
+      }
+      if (att.data.length > SHARE_ATT_MAX) {
+        if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+        toast(T('첨부가 너무 커요 · 약 600KB 이하로 줄여 주세요.', 'That file is too big — please keep it under about 600KB.'));
+        return;
+      }
+      SHARE_MSG_ATT = att;
+      if (box) {
+        box.style.display = '';
+        if (/^image\//i.test(att.type)) {
+          box.innerHTML = '<img src="' + esc(att.data) + '" alt="" />';
+        } else {
+          box.innerHTML = '<span>' + esc(att.name) + '</span>';
+        }
+        box.innerHTML += '<button class="btn sm" type="button" id="sbMsgAttDel" style="margin-left:6px">' + esc(T('빼기', 'Remove')) + '</button>';
+        var del = document.getElementById('sbMsgAttDel');
+        if (del) del.onclick = function () { SHARE_MSG_ATT = null; box.style.display = 'none'; box.innerHTML = ''; };
+      }
+    });
+  };
+  var cancel = document.getElementById('sbMsgCancel');
+  if (cancel) cancel.onclick = function () { SHARE_MSG_ATT = null; closeModal(); };
+  var send = document.getElementById('sbMsgSend');
+  if (send) send.onclick = function () { sendShareMessage(toCid, toName, send); };
+  var ta = document.getElementById('sbMsgText');
+  if (ta) setTimeout(function () { try { ta.focus(); } catch (e) {} }, 120);
+}
+
+/* 사진은 캔버스로 줄여서 JPEG, 일반 파일은 그대로 dataURL */
+function sharePrepareAttachment(file, cb) {
+  var isImg = /^image\//i.test(file.type || '');
+  if (isImg) {
+    var url = null;
+    try { url = URL.createObjectURL(file); } catch (e) { cb(null, e); return; }
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var max = 1024, w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        if (w > max || h > max) { var r = Math.min(max / w, max / h); w = Math.round(w * r); h = Math.round(h * r); }
+        var cv = document.createElement('canvas');
+        cv.width = Math.max(1, w); cv.height = Math.max(1, h);
+        var cx = cv.getContext('2d');
+        cx.fillStyle = '#ffffff';
+        cx.fillRect(0, 0, cv.width, cv.height);
+        cx.drawImage(img, 0, 0, cv.width, cv.height);
+        var data = cv.toDataURL('image/jpeg', 0.75);
+        try { URL.revokeObjectURL(url); } catch (e) {}
+        cb({ name: String(file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg', type: 'image/jpeg', data: data });
+      } catch (e) {
+        try { URL.revokeObjectURL(url); } catch (e2) {}
+        cb(null, e);
+      }
+    };
+    img.onerror = function () { try { URL.revokeObjectURL(url); } catch (e) {} cb(null, new Error('image')); };
+    img.src = url;
+    return;
+  }
+  var fr = new FileReader();
+  fr.onload = function () {
+    cb({ name: file.name || 'file', type: file.type || 'application/octet-stream', data: String(fr.result || '') });
+  };
+  fr.onerror = function () { cb(null, new Error('read')); };
+  fr.readAsDataURL(file);
+}
+
+function sendShareMessage(toCid, toName, btn) {
+  var ta = document.getElementById('sbMsgText');
+  var text = String((ta && ta.value) || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  if (!text && !SHARE_MSG_ATT) { toast(T('보낼 내용을 입력해 주세요.', 'Type something to send.')); return; }
+  if (btn) { btn.disabled = true; btn.textContent = T('보내는 중…', 'Sending…'); }
+  var nm = shareEditorLabel(toName || '');
+  var body = {
+    from_cid: shareClientId(), from_name: shareEditorId(),
+    to_cid: toCid || '', to_name: toName || '', text: text
+  };
+  if (SHARE_MSG_ATT) {
+    body.att_name = SHARE_MSG_ATT.name;
+    body.att_type = SHARE_MSG_ATT.type;
+    body.att_data = SHARE_MSG_ATT.data;
+  }
+  fetch(WAL_SHARE_API + '/api/share/' + encodeURIComponent(SHARE.id) + '/msg', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store'
+  }).then(function (r) {
+    return r.json().catch(function () { return null; }).then(function (j) { return { r: r, j: j }; });
+  }).then(function (o) {
+    if (!o.r.ok || !o.j || !o.j.ok) throw new Error((o.j && o.j.message) || ('HTTP ' + o.r.status));
+    if (o.j.message && o.j.message.id) SHARE.msgSeen[o.j.message.id] = 1;   /* 내 화면에는 다시 뜨지 않게 */
+    SHARE_MSG_ATT = null;
+    closeModal();
+    toast(T(nm + '님에게 쪽지를 보냈어요', 'Message sent to ' + nm));
+  }).catch(function (e) {
+    if (btn) { btn.disabled = false; btn.textContent = T('보내기', 'Send'); }
+    toast(T('쪽지를 보내지 못했어요: ', 'Could not send the message: ') + (e && e.message ? e.message : ''));
+  });
+}
+
+/* ---------- 내 이름 · 역할 바꾸기 ---------- */
+function openShareEditorModal() {
+  var saved = shareSavedEditorName();
+  var isStaff = SHARE.mode === 'staff';
+  openModal(
+    '<div class="modal-title">' + esc(T('내 이름 · 역할', 'My name / role')) + '</div>'
+    + '<div style="font-size:11.5px;color:var(--text-muted);margin:4px 0 10px">'
+    + esc(T('공유 바의 이름 칩과 최근 수정에 이 이름이 표시됩니다. 비우면 기본값으로 돌아갑니다.', 'This name shows on your chip and in the last-edit line. Leave it empty for the default.')) + '</div>'
+    + '<div class="field"><label>' + esc(T('이름 / 역할', 'Name / role')) + '</label>'
+    + '<input id="sbEditorName" maxlength="16" value="' + esc(saved) + '" placeholder="' + esc(isStaff ? T('모니터', 'Monitor') : T('감독', 'Director')) + '" /></div>'
+    + '<div class="modal-actions"><button class="btn" type="button" id="sbEditorCancel">' + esc(T('취소', 'Cancel')) + '</button>'
+    + '<button class="btn primary" type="button" id="sbEditorSave">' + esc(T('저장', 'Save')) + '</button></div>'
+  );
+  var inp = document.getElementById('sbEditorName');
+  var save = function () {
+    var v = String((inp && inp.value) || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+    try {
+      if (v) localStorage.setItem(SHARE_EDITOR_KEY, v);
+      else localStorage.removeItem(SHARE_EDITOR_KEY);
+    } catch (e) {}
+    closeModal();
+    refreshShareUI();
+    sharePresencePing();
+    toast(T('이름을 바꿨어요 · ' + shareEditorLabel(shareEditorId()), 'Name updated · ' + shareEditorLabel(shareEditorId())));
+  };
+  document.getElementById('sbEditorCancel').onclick = function () { closeModal(); };
+  document.getElementById('sbEditorSave').onclick = save;
+  if (inp) {
+    setTimeout(function () { try { inp.focus(); } catch (e) {} }, 120);
+    inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); save(); } };
+  }
 }
 
 /* ---------- 화면 모드 ---------- */
