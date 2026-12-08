@@ -1100,6 +1100,7 @@ body.share-staff .project-strip, body.share-staff .step-heading { display: none;
 /* 스태프 공유 화면에서는 감독 전용 기능을 숨긴다 (탭·인라인 수정·배치도 보기/드래그·복사는 유지) */
 body.share-staff #exportMenuBtn,
 body.share-staff #inventoryBtn,
+body.share-staff #statsBtn,
 body.share-staff #newProjBtn,
 body.share-staff #saveProjectBtn,
 body.share-staff #saveAsProjectBtn,
@@ -1166,6 +1167,137 @@ input#plotBgOpacity::-moz-range-thumb { width: 12px; height: 12px; border-radius
   input#plotBgOpacity { width: 74px; }
   .plot-bg-ctrl { gap: 8px; }
 }
+
+/* ===== 공연 통계 (Show Stats) ===== */
+.modal.modal-wide { max-width: 920px; }
+@media (max-width: 767px) {
+  .modal.modal-wide { height: calc(100dvh - 16px); max-height: calc(100dvh - 16px); border-radius: 16px; }
+}
+.stats-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.stats-head .stats-title { flex: 1 1 auto; min-width: 0; }
+.stats-title { font-size: 16px; font-weight: 800; }
+.stats-range { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: end; }
+.stats-range .field { margin: 0; }
+.stats-range-sep { padding-bottom: 9px; color: var(--text-muted); font-size: 12px; }
+.stats-quick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 9px 0 12px; }
+.stats-q {
+  font-size: 11.5px; font-weight: 700; padding: 5px 11px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text-muted); cursor: pointer; font-family: inherit;
+}
+.stats-q.on { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+.stats-range-note { font-size: 11px; color: var(--text-muted); font-family: var(--mono); }
+.stats-cards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-bottom: 10px; }
+@media (min-width: 640px) { .stats-cards { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+.stats-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; }
+.stats-card .k { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+.stats-card .v { font-family: var(--mono); font-size: 20px; font-weight: 800; line-height: 1.25; color: var(--text); }
+.stats-card .u { font-size: 10.5px; font-weight: 600; color: var(--text-muted); }
+.stats-people { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 4px; }
+@media (min-width: 640px) { .stats-people { grid-template-columns: 1fr 1fr; } }
+.stats-people-box { border: 1px solid var(--border); border-radius: 12px; padding: 9px 10px; background: var(--surface-2); }
+.stats-people-box h4 { margin: 0 0 6px; font-size: 11.5px; font-weight: 800; color: var(--text-muted); }
+.stats-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.stats-chip {
+  display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700;
+  padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); cursor: pointer; font-family: inherit;
+}
+.stats-chip b { font-family: var(--mono); color: var(--accent); }
+.stats-chip.on { border-color: var(--accent); background: var(--accent-dim); }
+.stats-empty { font-size: 11.5px; color: var(--text-muted); }
+.stats-active { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; font-weight: 700; color: var(--accent); margin: 8px 0 2px; }
+.stats-sub { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; color: var(--text-muted); margin: 14px 0 6px; }
+.stats-sub .n { font-family: var(--mono); color: var(--accent); }
+.stats-show {
+  display: flex; align-items: flex-start; gap: 8px; padding: 9px 10px; margin-bottom: 6px;
+  border: 1px solid var(--border); border-radius: 11px; background: var(--surface-2);
+  cursor: pointer; text-align: left; font-family: inherit; width: 100%;
+}
+.stats-show:hover, .stats-show:active { border-color: var(--accent); }
+.stats-show .sd { flex: 0 0 auto; min-width: 70px; font-family: var(--mono); font-size: 11px; color: var(--text-muted); padding-top: 1px; }
+.stats-show .sb { flex: 1 1 auto; min-width: 0; }
+.stats-show .st { font-size: 13px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stats-show .sm { font-size: 11px; color: var(--text-muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; }
+.stats-badges { flex: 0 0 auto; display: flex; gap: 4px; }
+.stats-badge { font-family: var(--mono); font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); white-space: nowrap; }
+.stats-kv { display: grid; grid-template-columns: 76px minmax(0,1fr); gap: 5px 8px; margin: 0; font-size: 12.5px; }
+.stats-kv dt { color: var(--text-muted); font-weight: 700; }
+.stats-kv dd { margin: 0; word-break: break-word; }
+.stats-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.stats-tbl th, .stats-tbl td { padding: 4px 6px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.stats-tbl th { font-size: 10.5px; font-weight: 700; color: var(--text-muted); }
+.stats-tbl td.num { font-family: var(--mono); color: var(--text-muted); white-space: nowrap; }
+
+/* ===== 공연 정보 모달: 디자이너 · 스탭 명단 ===== */
+.staff-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+.staff-chip {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700;
+  padding: 3px 4px 3px 9px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text);
+}
+.staff-chip-x {
+  border: 0; background: transparent; color: var(--text-muted); font-size: 13px; line-height: 1;
+  cursor: pointer; padding: 0 4px; font-family: inherit;
+}
+.staff-chip-x:hover { color: var(--red); }
+.proj-meta {
+  display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin: 1px 0 0; padding: 0;
+  border: 0; background: transparent; font-size: 11px; color: var(--text-muted);
+  cursor: pointer; font-family: inherit; text-align: left;
+}
+.proj-meta b { color: var(--text); font-weight: 700; }
+.proj-meta .edit { color: var(--accent); opacity: 0.85; }
+/* 상단 메뉴의 공연 통계 버튼은 공유(스태프) 화면처럼 한 줄에 몰릴 때도 줄이지 않는다 */
+#statsBtn { white-space: nowrap; }
+
+/* ===== Google Docs · Sheets · Slides 링크로 불러오기 ===== */
+.glink-row { display: flex; gap: 6px; margin-top: 8px; }
+.glink-row input {
+  flex: 1 1 auto; min-width: 0; padding: 8px 10px; border-radius: 9px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  font-size: 12px; font-family: inherit;
+}
+.glink-row input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+.glink-row .btn { flex: 0 0 auto; white-space: nowrap; }
+.glink-hint { font-size: 10.5px; color: var(--text-muted); margin-top: 4px; line-height: 1.5; }
+
+/* ===== 공연 통계 기간 날짜 선택 (모바일 터치 크게, 달력 아이콘 보이게) ===== */
+.stats-range input[type="date"] {
+  min-height: 46px; font-size: 13.5px; font-family: var(--mono);
+  padding: 10px 12px; touch-action: manipulation; cursor: pointer;
+}
+.stats-range input[type="date"]::-webkit-calendar-picker-indicator {
+  width: 22px; height: 22px; opacity: 0.9; cursor: pointer; padding: 0; margin-left: 2px;
+}
+html[data-theme="dark"] .stats-range input[type="date"]::-webkit-calendar-picker-indicator,
+html[data-theme="navy"] .stats-range input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.9); }
+@media (max-width: 520px) {
+  .stats-range { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 4px; }
+  .stats-range input[type="date"] { font-size: 12.5px; padding: 10px 6px; }
+}
+
+/* ===== 이름 검색 (디자이너 · 스탭) ===== */
+.stats-search { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+.stats-search input {
+  flex: 1 1 auto; min-width: 0; min-height: 42px; padding: 9px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  font-size: 13px; font-family: inherit;
+}
+.stats-search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+.stats-search-n { flex: 0 0 auto; font-size: 11.5px; color: var(--text-muted); font-weight: 700; white-space: nowrap; }
+.stats-search-n b { font-family: var(--mono); color: var(--accent); font-size: 12.5px; }
+.stats-search-x {
+  flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text-muted); font-size: 13px; cursor: pointer; line-height: 1;
+}
+.stats-search-x:hover { color: var(--red); border-color: var(--red); }
+
+/* ===== 감독 모드 첫 화면 탭 (최근 작업 | 공연 통계) ===== */
+.home-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.home-bar .tabs { flex: 1 1 auto; margin-bottom: 0; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.home-bar .tab { justify-content: center; text-align: center; }
+.home-recent-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; flex-wrap: wrap; }
+body.share-staff .home-bar, body.share-staff #homeStatsPanel { display: none; }
 </style>
 </head>
 <body>
@@ -1209,6 +1341,8 @@ input#plotBgOpacity::-moz-range-thumb { width: 12px; height: 12px; border-radius
       <button class="btn sm" id="loadProjectBtn" type="button" title="저장된 프로젝트(.json) 파일 불러오기">프로젝트 불러오기</button>
       <button class="btn sm" id="shareStaffBtn" type="button" title="공연명·일시·장소와 전체 INPUT/OUTPUT 패치를 텍스트로 정리해 스태프에게 보냅니다">스태프와 공유하기</button>
       <button class="btn sm" id="inventoryBtn" type="button">내 보유 장비</button>
+      <button class="btn sm" id="statsBtn" type="button" title="기간별 전체 공연 · 디자이너 · 스탭 집계">공연 통계</button>
+      <button class="btn sm" id="profileBtn" type="button" title="내 이름 · 역할">내 프로필</button>
       <button class="btn sm" id="exportMenuBtn" data-pro-lock type="button">다운로드·내보내기</button>
       <button class="btn sm danger" id="topResetRiderBtn" type="button">라이더 초기화</button>
       <button class="btn sm danger" id="topResetAllBtn" type="button">전체 초기화</button>
@@ -1853,11 +1987,15 @@ const SAMPLE_INVENTORY = [
 ];
 
 function createEmptyProject(title, date, venue) {
+  /* 내 프로필의 역할에 맞춰 디자이너 / 스탭 칸을 미리 채운다 (수정 가능) */
+  var __pd = walProfileDefaults();
   return {
     id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
     title: title || '새 공연 사운드 디자인',
     date: date || '',
     venue: venue || '',
+    designer: __pd.designer,
+    staff: __pd.staff.slice(),
     riderName: '',
     instruments: [],
     inputs: [],
@@ -1894,6 +2032,7 @@ let plotMultiSel = [];
 let selectedInIdxs = new Set();
 let selectedOutIdxs = new Set();
 let viewMode = 'onboarding'; // or 'workspace'
+let homeTab = 'recent';      // 감독 모드 첫 화면: 'recent'(최근 작업) | 'stats'(공연 통계)
 const undoStack = [];
 const redoStack = [];
 let lastSnapshotStr = '';
@@ -2023,6 +2162,8 @@ function loadState() {
     }
     viewMode = (inventory.length > 0 || projects.length > 0) ? 'workspace' : 'onboarding';
   }
+  /* 공연별 디자이너·스탭 칸이 없는 예전 데이터에도 빈 칸을 만들어 둔다 */
+  try { (projects || []).forEach(ensureShowMeta); } catch (e) {}
   lastSnapshotStr = snapshotNow();
 }
 
@@ -2040,6 +2181,7 @@ function persistOnly() {
 
 function saveState() {
   try { stageSnapshotAutoSave(); } catch (e) {}
+  try { walTouchProject(activeProjId); } catch (e) {}
   const cur = snapshotNow();
   const __changed = (!lastSnapshotStr || cur !== lastSnapshotStr);
   if (lastSnapshotStr && cur !== lastSnapshotStr) {
@@ -3788,7 +3930,19 @@ function restoreScrollPos() {
 }
 
 function renderOnboarding(root) {
-  root.innerHTML = `
+  STATS_STORE.target = 'home';
+  /* 공연 통계 탭 — 첫 화면 안에서 기간별 집계 · 공연 리스트를 바로 펼친다 */
+  if (homeTab === 'stats') {
+    statsEnsureRange();
+    root.innerHTML = homeBarHtml() + `
+      <div class="card" id="homeStatsPanel" style="padding:12px">
+        ${statsListHtml(statsBuild(), 'home')}
+      </div>`;
+    bindHome(root);
+    bindStats(root.querySelector('#homeStatsPanel') || root);
+    return;
+  }
+  root.innerHTML = homeBarHtml() + recentShowsHtml() + `
     <div class="card">
       <div style="font-size:17px;font-weight:800;margin-bottom:6px">${T('1단계 · 내 공연장/팀 보유 장비 세팅', 'STEP 1 · Set up your venue gear')}</div>
       <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px">
@@ -3804,6 +3958,7 @@ function renderOnboarding(root) {
           return `<div class="inv-file-badge">${esc(T('현재 반영된 파일', 'Loaded file'))}: <b>${esc(lf.name)}</b> (${esc(T(lf.count + '종', lf.count + ' items'))})</div>`;
         })()}
       </div>
+      ${gLinkRowHtml('inventory', 'obInv')}
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
         <button class="btn sm" id="dlSampleCsvBtn" type="button">${T('장비 양식(.csv) 받기', 'Download gear template (.csv)')}</button>
         ${inventory.length ? `<button class="btn sm go-design-btn" id="goWorkspaceBtn" type="button">${T('사운드 시스템 디자인 화면으로 (' + inventory.length + '종) →', 'To Sound System Design (' + inventory.length + ' types) →')}</button>` : ''}
@@ -3892,6 +4047,8 @@ function renderOnboarding(root) {
   `;
 
   document.getElementById('obUploadInvBtn').onclick = () => document.getElementById('invFileInput').click();
+  bindGLink('inventory', 'obInv');
+  bindHome(root);
   bindOnboardingGearQuickAdd(root);
   document.getElementById('dlSampleCsvBtn').onclick = downloadSampleInventoryCsv;
   document.getElementById('goWorkspaceBtn')?.addEventListener('click', () => {
@@ -3973,12 +4130,23 @@ function renderWorkspace(root) {
     <div class="step-heading" style="font-size:17px;font-weight:800;margin-bottom:6px">${T('2단계 · 사운드 시스템 디자인', 'STEP 2 · Sound System Design')}</div>
   `;
   /* 공연 전환 탭 목록 대신, 지금 열린 공연 제목 한 줄만 (클릭하면 공연 정보 수정) */
+  const stripDesigner = proj ? designerOf(proj) : '';
+  const stripStaff = proj ? staffListOf(proj) : [];
+  const stripMetaHtml = (stripDesigner || stripStaff.length) ? `
+      <button class="proj-meta" type="button" id="projMetaBtn" title="${esc(T('클릭해서 디자이너 · 스탭 명단 수정', 'Click to edit designer and staff'))}">
+        ${stripDesigner ? `<span>${esc(T('디자이너', 'Designer'))} <b class="no-i18n">${esc(stripDesigner)}</b></span>` : ''}
+        ${stripStaff.length ? `<span>${stripDesigner ? '· ' : ''}${esc(T('스탭', 'Staff'))} <b class="no-i18n">${esc(stripStaff.join(', '))}</b></span>` : ''}
+        <span class="edit">${esc(T('수정', 'Edit'))}</span>
+      </button>` : '';
   const stripHtml = proj ? `
-    <div class="project-strip">
-      <button class="proj-title no-i18n" type="button" data-pid="${esc(proj.id)}" title="${esc(T('클릭해서 공연명 · 날짜 · 시간 수정', 'Click to edit the show name, date and time'))}">
-        <span class="proj-title-name">${esc(proj.title || T('이름 없는 공연', 'Untitled show'))}</span>
-        <span class="proj-title-edit" aria-hidden="true">✎</span>
-      </button>
+    <div style="margin-bottom:6px">
+      <div class="project-strip" style="margin-bottom:0">
+        <button class="proj-title no-i18n" type="button" data-pid="${esc(proj.id)}" title="${esc(T('클릭해서 공연명 · 날짜 · 시간 수정', 'Click to edit the show name, date and time'))}">
+          <span class="proj-title-name">${esc(proj.title || T('이름 없는 공연', 'Untitled show'))}</span>
+          <span class="proj-title-edit" aria-hidden="true">✎</span>
+        </button>
+      </div>
+      ${stripMetaHtml}
     </div>
   ` : '';
 
@@ -4001,8 +4169,10 @@ function renderWorkspace(root) {
         </div>
         ${IS_STANDALONE_DIST ? '' : '<button class="btn" id="wsDriveRiderEmpty" type="button" style="width:100%;margin-top:8px;justify-content:center">구글 드라이브에서 라이더 연결하기</button>'}
       </div>
+      ${gLinkRowHtml('rider', 'wsRiderEmpty')}
     `;
     document.getElementById('emptyStepBtn').onclick = () => openStepDesignWizard(null);
+    bindGLink('rider', 'wsRiderEmpty');
     document.getElementById('emptyTextBtn').onclick = () => openTextDesignModal(null);
     document.getElementById('wsUploadRiderEmpty').onclick = () => { if (!walGateFeature('rider')) return; document.getElementById('riderFileInput').click(); };
     document.getElementById('wsDriveRiderEmpty')?.addEventListener('click', () => openGoogleDriveRiderModal());
@@ -4040,6 +4210,7 @@ function renderWorkspace(root) {
         </div>
         ${IS_STANDALONE_DIST ? '' : '<button class="btn sm" id="wsDriveRiderBtn" type="button" style="width:100%;margin-top:8px;justify-content:center">구글 드라이브에서 라이더 연결하기</button>'}
       </div>
+      ${gLinkRowHtml('rider', 'wsRider')}
 
       <div class="section-bar">
         <div class="section-title">전체 사용장비 목록 (${list.length}종)</div>
@@ -4363,6 +4534,8 @@ function renderWorkspace(root) {
         <div style="font-size:13px"><b>공연명:</b> ${esc(proj.title)}</div>
         <div style="font-size:13px"><b>일시:</b> ${esc(proj.date || '-')}</div>
         <div style="font-size:13px"><b>장소:</b> ${esc(proj.venue || '-')}</div>
+        ${designerOf(proj) ? `<div style="font-size:13px"><b>${esc(T('디자이너', 'Designer'))}:</b> <span class="no-i18n">${esc(designerOf(proj))}</span></div>` : ''}
+        ${staffListOf(proj).length ? `<div style="font-size:13px"><b>${esc(T('스탭', 'Staff'))}:</b> <span class="no-i18n">${esc(staffListOf(proj).join(', '))}</span></div>` : ''}
       </div>
       <div class="card">
         <div class="section-bar" style="margin-top:0">
@@ -4396,6 +4569,8 @@ function renderWorkspace(root) {
       <button class="tab-pill" type="button" data-tab="inputs" title="${esc(T('무선 RF 채널 보기', 'View wireless RF channels'))}">${esc(T('무선 RF', 'Wireless RF'))} <b>${rfCount}</b></button>
       <span class="tab-pill-sep">·</span>
       <button class="tab-pill" type="button" data-tab="outputs" title="${esc(T('IEM 채널 보기', 'View IEM channels'))}">IEM <b>${iemCount}</b></button>
+      <span class="tab-pill-sep">·</span>
+      <button class="tab-pill" type="button" data-stats="1" title="${esc(T('기간별 공연 · 디자이너 · 스탭 집계', 'Shows, designers and staff by period'))}">${esc(T('공연 통계', 'Show Stats'))}</button>
     </div>
     ${bodyHtml}
   `;
@@ -4409,10 +4584,13 @@ function renderWorkspace(root) {
     saveState(); render();
   });
   root.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { currentTab = b.dataset.tab; render(); });
+  root.querySelectorAll('[data-stats]').forEach(b => b.onclick = () => openStatsModal());
+  document.getElementById('projMetaBtn')?.addEventListener('click', () => openProjInfoModal(proj));
   document.getElementById('wsStepDesignBtn')?.addEventListener('click', () => openStepDesignWizard(proj.id));
   document.getElementById('wsTextDesignBtn')?.addEventListener('click', () => openTextDesignModal(proj.id));
   document.getElementById('wsUploadRiderBtn')?.addEventListener('click', () => { if (!walGateFeature('rider')) return; document.getElementById('riderFileInput').click(); });
   document.getElementById('wsDriveRiderBtn')?.addEventListener('click', () => openGoogleDriveRiderModal());
+  bindGLink('rider', 'wsRider');
 
   root.querySelectorAll('[data-acc-dec]').forEach(b => b.onclick = () => {
     const a = proj.accessories.find(x => x.id === b.dataset.accDec);
@@ -5974,12 +6152,18 @@ function bindPlotHandlers(proj) {
    Modals & Downloads (Standalone HTML / Report / CSV / JSON)
    ========================================================= */
 let modalOpenedAt = 0;
-function openModal(html) {
-  document.getElementById('modalBody').innerHTML = html;
+function openModal(html, opts) {
+  const mb = document.getElementById('modalBody');
+  mb.innerHTML = html;
+  /* 공연 통계처럼 넓은 화면이 필요한 팝업만 wide 클래스를 붙인다 */
+  mb.classList.toggle('modal-wide', !!(opts && opts.wide));
   document.getElementById('modalBackdrop').classList.add('open');
   modalOpenedAt = Date.now();
 }
-function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+  document.getElementById('modalBody').classList.remove('modal-wide');
+}
 /* 모바일: 탭(pointerup)으로 팝업을 열면 곧이어 같은 자리에서 합성 click이 발생해
    팝업 뒤 배경(backdrop)을 눌러 방금 열린 창이 즉시 닫히는 문제가 있었다.
    열린 직후 400ms 안의 backdrop 클릭은 무시한다. */
@@ -6967,28 +7151,549 @@ function joinDateTime(d, t) {
   return ds || ts || '';
 }
 
+/* ── 공연별 디자이너 · 스탭 명단 ──────────────────────────────
+   proj.designer = '우성민' (한 명) / proj.staff = ['김철수','박영희'] (여러 명)
+   예전 프로젝트에는 이 칸이 없으므로 읽을 때는 항상 비어 있을 수 있다고 보고 다룬다. */
+function designerOf(proj) {
+  return String((proj && proj.designer) || '').trim();
+}
+function staffListOf(proj) {
+  const v = proj && proj.staff;
+  if (Array.isArray(v)) return v.map(s => String(s == null ? '' : s).trim()).filter(Boolean);
+  if (typeof v === 'string') return splitStaffText(v);
+  return [];
+}
+/* 쉼표 · 가운데점 · 줄바꿈으로 적은 이름을 하나씩 나눈다 */
+function splitStaffText(raw) {
+  return String(raw || '')
+    .split(/[,，、\/·\n\r\t]/)
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+function ensureShowMeta(proj) {
+  if (!proj || typeof proj !== 'object') return proj;
+  if (typeof proj.designer !== 'string') proj.designer = (proj.designer == null) ? '' : String(proj.designer);
+  proj.staff = staffListOf(proj);
+  return proj;
+}
+
 function openProjInfoModal(proj) {
   const dt = splitDateTime(proj.date);
+  let staff = staffListOf(proj);
   openModal(`
-    <div class="modal-title">공연 정보 수정</div>
-    <div class="field"><label>공연명</label><input id="piTitle" value="${esc(proj.title)}" /></div>
+    <div class="modal-title">${esc(T('공연 정보 수정', 'Edit Show Info'))}</div>
+    <div class="field"><label>${esc(T('공연명', 'Show Title'))}</label><input id="piTitle" value="${esc(proj.title)}" /></div>
     <div class="row2">
-      <div class="field"><label>공연 날짜</label><input id="piDatePart" type="date" value="${esc(dt.dateVal)}" /></div>
-      <div class="field"><label>공연 시간</label><input id="piTimePart" type="time" value="${esc(dt.timeVal)}" /></div>
+      <div class="field"><label>${esc(T('공연 날짜', 'Date'))}</label><input id="piDatePart" type="date" value="${esc(dt.dateVal)}" /></div>
+      <div class="field"><label>${esc(T('공연 시간', 'Time'))}</label><input id="piTimePart" type="time" value="${esc(dt.timeVal)}" /></div>
     </div>
-    <div class="field"><label>장소</label><input id="piVenue" value="${esc(proj.venue)}" /></div>
+    <div class="row2">
+      <div class="field"><label>${esc(T('디자이너', 'Designer'))}</label><input id="piDesigner" value="${esc(designerOf(proj))}" placeholder="${esc(T('예: 우성민', 'e.g. Seongmin'))}" /></div>
+      <div class="field"><label>${esc(T('장소', 'Venue'))}</label><input id="piVenue" value="${esc(proj.venue || '')}" /></div>
+    </div>
+    <div class="field">
+      <label>${esc(T('스탭 명단', 'Staff'))}</label>
+      <div class="staff-chips" id="piStaffWrap"></div>
+      <input id="piStaff" placeholder="${esc(T('이름 입력 후 Enter · 쉼표로 여러 명', 'Type a name, press Enter · comma for several'))}" />
+      <div style="font-size:11px;color:var(--text-muted);margin-top:4px">${esc(T('여러 명은 쉼표로 구분해 붙여넣어도 됩니다.', 'You can paste several names separated by commas.'))}</div>
+    </div>
     <div class="modal-actions">
-      <button class="btn" id="piCancel">취소</button>
-      <button class="btn primary" id="piSave">저장</button>
+      <button class="btn" id="piCancel">${esc(T('취소', 'Cancel'))}</button>
+      <button class="btn primary" id="piSave">${esc(T('저장', 'Save'))}</button>
     </div>
   `);
+  const wrap = document.getElementById('piStaffWrap');
+  const staffInput = document.getElementById('piStaff');
+  const paintStaff = () => {
+    wrap.innerHTML = staff.length
+      ? staff.map((n, i) => `<span class="staff-chip no-i18n">${esc(n)}<button class="staff-chip-x" type="button" data-si="${i}" aria-label="${esc(T('삭제', 'Delete'))}">×</button></span>`).join('')
+      : `<span class="stats-empty">${esc(T('아직 없음', 'None yet'))}</span>`;
+    wrap.querySelectorAll('[data-si]').forEach(b => {
+      b.onclick = () => { staff.splice(Number(b.dataset.si), 1); paintStaff(); };
+    });
+  };
+  /* 입력칸에 남은 이름을 명단에 넣는다 (Enter · 쉼표 · 칸을 떠날 때) */
+  const commitStaffInput = () => {
+    const parts = splitStaffText(staffInput ? staffInput.value : '');
+    if (!parts.length) return;
+    parts.forEach(n => { if (staff.indexOf(n) < 0) staff.push(n); });
+    staffInput.value = '';
+    paintStaff();
+  };
+  paintStaff();
+  if (staffInput) {
+    staffInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ',' || e.key === '，') {
+        e.preventDefault();
+        commitStaffInput();
+      }
+    });
+    staffInput.addEventListener('blur', commitStaffInput);
+  }
   document.getElementById('piCancel').onclick = closeModal;
   document.getElementById('piSave').onclick = () => {
+    commitStaffInput();
     proj.title = document.getElementById('piTitle').value.trim() || proj.title;
     proj.date = joinDateTime(document.getElementById('piDatePart').value, document.getElementById('piTimePart').value);
     proj.venue = document.getElementById('piVenue').value.trim();
+    proj.designer = document.getElementById('piDesigner').value.trim();
+    proj.staff = staff.slice();
     saveState(); closeModal(); render();
+    toast(T('공연 정보를 저장했어요.', 'Show info saved.'));
   };
+}
+
+/* =========================================================
+   공연 통계 (Show Stats) — 기간별 공연 · 디자이너 · 스탭 집계
+   · 기간: 올해 / 최근 1년 / 전체 기간 + 직접 입력 (proj.date 기준)
+   · 목록에서 공연을 누르면 인아웃 내역·주요 장비·메모를 펼쳐 본다
+   ========================================================= */
+const STATS_STORE = { from: '', to: '', quick: 'year', person: '', q: '', openId: '', target: 'modal' };
+let STATS_READY = false;
+/* 첫 화면 통계 탭을 처음 열 때 한 번만 기본 기간을 채운다 */
+function statsEnsureRange() {
+  if (STATS_READY) return;
+  STATS_READY = true;
+  const q0 = STATS_STORE.quick || 'year';
+  const y = statsRangeOf(q0);
+  const dated = (projects || []).map(p => splitDateTime(p.date).dateVal).filter(Boolean);
+  const use = (q0 === 'year' && !dated.some(d => d >= y.from && d <= y.to) && dated.length) ? 'all' : q0;
+  const r = statsRangeOf(use);
+  STATS_STORE.quick = use;
+  STATS_STORE.from = r.from;
+  STATS_STORE.to = r.to;
+}
+
+function statsPad2(n) { return String(n).padStart(2, '0'); }
+function statsIsoOf(d) { return d.getFullYear() + '-' + statsPad2(d.getMonth() + 1) + '-' + statsPad2(d.getDate()); }
+function statsDateLabel(iso) { return iso ? String(iso).replace(/-/g, '.') : ''; }
+function statsRangeOf(quick) {
+  const now = new Date();
+  if (quick === '1y') {
+    const f = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    f.setFullYear(f.getFullYear() - 1);
+    return { from: statsIsoOf(f), to: statsIsoOf(now) };
+  }
+  if (quick === 'all') return { from: '', to: '' };
+  return { from: now.getFullYear() + '-01-01', to: now.getFullYear() + '-12-31' };   /* 올해가 기본 */
+}
+
+/* 공연 하나를 통계용 한 줄로 */
+function statsRowOf(proj) {
+  const dt = splitDateTime(proj.date);
+  return {
+    id: proj.id,
+    p: proj,
+    date: dt.dateVal,
+    time: dt.timeVal,
+    title: String(proj.title || '').trim() || T('이름 없는 공연', 'Untitled show'),
+    designer: designerOf(proj),
+    staff: staffListOf(proj),
+    inN: (proj.inputs || []).length,
+    outN: (proj.outputs || []).length,
+    venue: String(proj.venue || '').trim()
+  };
+}
+/* 기간에 드는 공연과 날짜가 없는 공연을 나눠 모은다 */
+function statsBuild() {
+  const rows = [], undated = [];
+  (projects || []).forEach(p => {
+    const row = statsRowOf(p);
+    if (!row.date) { undated.push(row); return; }
+    if (STATS_STORE.from && row.date < STATS_STORE.from) return;
+    if (STATS_STORE.to && row.date > STATS_STORE.to) return;
+    rows.push(row);
+  });
+  rows.sort((a, b) => (a.date === b.date ? String(a.title).localeCompare(String(b.title)) : (a.date < b.date ? 1 : -1)));
+  undated.sort((a, b) => String(a.title).localeCompare(String(b.title)));
+  return { rows: rows, undated: undated };
+}
+function statsSummary(rows) {
+  const dm = new Map(), sm = new Map();
+  let inTot = 0, outTot = 0;
+  rows.forEach(r => {
+    if (r.designer) dm.set(r.designer, (dm.get(r.designer) || 0) + 1);
+    r.staff.forEach(n => sm.set(n, (sm.get(n) || 0) + 1));
+    inTot += r.inN;
+    outTot += r.outN;
+  });
+  const rank = m => Array.from(m.entries()).sort((a, b) => (b[1] - a[1]) || String(a[0]).localeCompare(String(b[0])));
+  const designers = rank(dm), staff = rank(sm);
+  const people = new Set(designers.map(x => x[0]).concat(staff.map(x => x[0]))).size;
+  return { designers: designers, staff: staff, people: people, inTot: inTot, outTot: outTot };
+}
+/* 이름 칩(정확히 그 이름) + 이름 검색창(부분 일치)을 함께 적용 */
+function statsByPerson(rows) {
+  let out = rows;
+  const nm = STATS_STORE.person;
+  if (nm) out = out.filter(r => r.designer === nm || r.staff.indexOf(nm) >= 0);
+  const q = String(STATS_STORE.q || '').trim().toLowerCase();
+  if (q) out = out.filter(r =>
+    r.designer.toLowerCase().indexOf(q) >= 0 || r.staff.some(n => String(n).toLowerCase().indexOf(q) >= 0)
+  );
+  return out;
+}
+
+/* 공연 한 줄 — 목록에서 누르면 세부 내용(모달)이 열린다 */
+function statsShowHtml(r) {
+  const meta = [];
+  if (r.designer) meta.push(T('디자이너', 'Designer') + ' ' + r.designer);
+  if (r.staff.length) meta.push(T('스탭', 'Staff') + ' ' + r.staff.join(', '));
+  return `
+    <button class="stats-show" type="button" data-st-show="${esc(r.id)}">
+      <span class="sd">${esc(r.date ? statsDateLabel(r.date) : T('날짜 미정', 'No date'))}</span>
+      <span class="sb">
+        <span class="st no-i18n">${esc(r.title)}</span>
+        <span class="sm no-i18n">${esc(meta.length ? meta.join(' · ') : T('디자이너 · 스탭 미입력', 'No designer or staff yet'))}</span>
+      </span>
+      <span class="stats-badges"><span class="stats-badge">IN ${r.inN}</span><span class="stats-badge">OUT ${r.outN}</span></span>
+    </button>`;
+}
+
+/* mode: 'modal'(팝업) | 'home'(감독 모드 첫 화면 탭 안) */
+function statsListHtml(built, mode) {
+  const isHome = mode === 'home';
+  const rows = statsByPerson(built.rows);
+  const undated = statsByPerson(built.undated);
+  const quick = STATS_STORE.quick;
+  const rangeLabel = (STATS_STORE.from || STATS_STORE.to)
+    ? statsDateLabel(STATS_STORE.from) + ' ~ ' + statsDateLabel(STATS_STORE.to)
+    : T('전체 기간', 'All time');
+  return `
+    ${isHome ? '' : `<div class="stats-head">
+      <div class="stats-title">${esc(T('공연 통계', 'Show Stats'))}</div>
+      <button class="btn sm" data-st-act="close" type="button">${esc(T('닫기', 'Close'))}</button>
+    </div>`}
+    <div class="stats-range">
+      <div class="field"><label>${esc(T('시작일', 'From'))}</label><input data-st-from type="date" value="${esc(STATS_STORE.from)}" /></div>
+      <div class="stats-range-sep">~</div>
+      <div class="field"><label>${esc(T('종료일', 'To'))}</label><input data-st-to type="date" value="${esc(STATS_STORE.to)}" /></div>
+    </div>
+    <div class="stats-quick">
+      <button class="stats-q ${quick === 'year' ? 'on' : ''}" type="button" data-st-q="year">${esc(T('올해', 'This year'))}</button>
+      <button class="stats-q ${quick === '1y' ? 'on' : ''}" type="button" data-st-q="1y">${esc(T('최근 1년', 'Last 12 months'))}</button>
+      <button class="stats-q ${quick === 'all' ? 'on' : ''}" type="button" data-st-q="all">${esc(T('전체 기간', 'All time'))}</button>
+      <span class="stats-range-note">${esc(rangeLabel)}</span>
+    </div>
+    <div class="stats-search">
+      <input data-st-search type="search" autocomplete="off" value="${esc(STATS_STORE.q || '')}" placeholder="${esc(T('예: 홍길동 — 디자이너·스탭 이름 검색', 'e.g. Kim — search designer / staff'))}" />
+      <span class="stats-search-n">${esc(T('총 ', 'Total '))}<b data-st-count>${rows.length}</b>${esc(T('건', ''))}</span>
+      <button class="stats-search-x" type="button" data-st-act="clearsearch" aria-label="${esc(T('검색 초기화', 'Clear search'))}" style="display:${(STATS_STORE.q || STATS_STORE.person) ? '' : 'none'}">✕</button>
+    </div>
+    <div data-st-body>${statsBodyHtml(rows, undated, isHome)}</div>`;
+}
+
+/* 요약 카드 · 인원 칩 · 공연 리스트 — 검색어를 칠 때 이 부분만 다시 그린다 */
+function statsBodyHtml(rows, undated, isHome) {
+  const sum = statsSummary(rows);
+  const allDated = (projects || []).filter(p => splitDateTime(p.date).dateVal).length;
+  const outside = Math.max(0, allDated - statsBuild().rows.length);
+  const chips = (list, kind) => list.length
+    ? list.map(([nm, c]) => `<button class="stats-chip ${STATS_STORE.person === nm ? 'on' : ''}" type="button" data-st-person="${esc(nm)}" data-kind="${kind}"><span class="no-i18n">${esc(nm)}</span> <b>${c}</b></button>`).join('')
+    : `<span class="stats-empty">${esc(T('아직 없음', 'None yet'))}</span>`;
+  return `
+    <div class="stats-cards">
+      <div class="stats-card"><div class="k">${esc(T('총 공연', 'Shows'))}</div><div class="v">${rows.length}</div><div class="u">${esc(T('건', 'shows'))}</div></div>
+      <div class="stats-card"><div class="k">${esc(T('참여 인원', 'People'))}</div><div class="v">${sum.people}</div><div class="u">${esc(T('명', 'people'))}</div></div>
+      <div class="stats-card"><div class="k">INPUT</div><div class="v">${sum.inTot}</div><div class="u">ch</div></div>
+      <div class="stats-card"><div class="k">OUTPUT</div><div class="v">${sum.outTot}</div><div class="u">ch</div></div>
+    </div>
+    <div class="stats-people">
+      <div class="stats-people-box">
+        <h4>${esc(T('디자이너별 참여', 'By designer'))} (${sum.designers.length})</h4>
+        <div class="stats-chips">${chips(sum.designers, 'designer')}</div>
+      </div>
+      <div class="stats-people-box">
+        <h4>${esc(T('스탭별 참여', 'By staff'))} (${sum.staff.length})</h4>
+        <div class="stats-chips">${chips(sum.staff, 'staff')}</div>
+      </div>
+    </div>
+    ${STATS_STORE.person ? `<div class="stats-active">${esc(T('필터', 'Filter'))}: <span class="no-i18n">${esc(STATS_STORE.person)}</span> <button class="btn sm" type="button" data-st-act="clearsearch">${esc(T('해제', 'Clear'))}</button></div>` : ''}
+    <div class="stats-sub">${esc(T('공연 리스트', 'Show list'))} <span class="n">${rows.length}</span>${(!STATS_STORE.person && outside) ? `<span class="stats-range-note" style="font-weight:600">${esc(T('기간 밖 ', 'outside period '))}${outside}</span>` : ''}</div>
+    ${rows.length ? rows.map(statsShowHtml).join('') : `<div class="card" style="color:var(--text-muted);font-size:12.5px">${esc(T('이 기간에 공연이 없어요. 기간을 바꾸거나 [전체 기간]을 눌러 보세요.', 'No shows in this period. Change the dates or tap [All time].'))}</div>`}
+    ${undated.length ? `
+      <div class="stats-sub">${esc(T('날짜 미정', 'No date'))} <span class="n">${undated.length}</span></div>
+      ${undated.map(statsShowHtml).join('')}
+    ` : ''}
+    <div class="modal-actions" style="justify-content:space-between;margin-top:16px">
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn sm" data-st-act="csv" type="button">${esc(T('CSV 내보내기', 'Export CSV'))}</button>
+        <button class="btn sm" data-st-act="copy" type="button">${esc(T('텍스트 복사', 'Copy text'))}</button>
+      </div>
+      ${isHome ? '' : `<button class="btn sm primary" data-st-act="close" type="button">${esc(T('닫기', 'Close'))}</button>`}
+    </div>`;
+}
+
+/* 검색어를 칠 때: 목록·요약만 다시 그리고 입력칸과 키보드는 그대로 둔다 */
+function statsLiveFilter() {
+  const built = statsBuild();
+  const rows = statsByPerson(built.rows);
+  const undated = statsByPerson(built.undated);
+  const box = document.querySelector('[data-st-body]');
+  if (box) {
+    box.innerHTML = statsBodyHtml(rows, undated, STATS_STORE.target === 'home');
+    bindStats(box);
+  }
+  const cnt = document.querySelector('[data-st-count]');
+  if (cnt) cnt.textContent = String(rows.length);
+  document.querySelectorAll('[data-st-act="clearsearch"]').forEach(b => {
+    if (b.classList.contains('stats-search-x')) b.style.display = (STATS_STORE.q || STATS_STORE.person) ? '' : 'none';
+  });
+}
+
+function statsDetailHtml(r) {
+  const p = r.p;
+  const gear = new Map();
+  const addGear = (name) => {
+    const k = String(name || '').trim();
+    if (!k || k === '-') return;
+    gear.set(k, (gear.get(k) || 0) + 1);
+  };
+  (p.inputs || []).forEach(i => addGear(i.mic || i.gear || i.name));
+  (p.outputs || []).forEach(o => addGear(o.gear || o.name));
+  const gearList = Array.from(gear.entries()).sort((a, b) => (b[1] - a[1]) || String(a[0]).localeCompare(String(b[0])));
+  const notes = (p.notes || []).map(n => (typeof n === 'string' ? n : (n && n.text) || '')).filter(Boolean);
+  const inTbl = (p.inputs || []).length ? `
+    <table class="stats-tbl">
+      <thead><tr><th>CH</th><th>${esc(T('소스명', 'Source'))}</th><th>${esc(T('장비', 'Gear'))}</th><th>${esc(T('위치', 'Position'))}</th><th></th></tr></thead>
+      <tbody>${p.inputs.map(i => `<tr>
+        <td class="num">IN ${esc(i.ch)}</td>
+        <td class="no-i18n">${esc(i.name || '-')}</td>
+        <td class="no-i18n">${esc(i.mic || i.gear || '-')}</td>
+        <td class="no-i18n">${esc(i.loc || i.patch || '-')}</td>
+        <td class="num">${i.wireless ? 'RF' : ''}${i.wireless && (i.p48 || i.phantom) ? ' · ' : ''}${(i.p48 || i.phantom) ? '48V' : ''}</td>
+      </tr>`).join('')}</tbody>
+    </table>` : `<div class="stats-empty">${esc(T('입력 채널 없음', 'No input channels'))}</div>`;
+  const outTbl = (p.outputs || []).length ? `
+    <table class="stats-tbl">
+      <thead><tr><th>CH</th><th>${esc(T('출력', 'Output'))}</th><th>${esc(T('장비', 'Gear'))}</th><th>${esc(T('위치', 'Position'))}</th><th></th></tr></thead>
+      <tbody>${p.outputs.map(o => `<tr>
+        <td class="num">OUT ${esc(o.ch)}</td>
+        <td class="no-i18n">${esc(o.name || '-')}</td>
+        <td class="no-i18n">${esc(o.gear || '-')}</td>
+        <td class="no-i18n">${esc(o.loc || o.patch || '-')}</td>
+        <td class="num">${o.iem ? 'IEM' : ''}</td>
+      </tr>`).join('')}</tbody>
+    </table>` : `<div class="stats-empty">${esc(T('출력 채널 없음', 'No output channels'))}</div>`;
+  return `
+    <div class="stats-head">
+      <button class="btn sm" data-st-act="back" type="button">${esc(T('← 목록', '← List'))}</button>
+      <div class="stats-title" style="text-align:center">${esc(T('공연 세부 내용', 'Show details'))}</div>
+      <button class="btn sm" data-st-act="close" type="button">${esc(T('닫기', 'Close'))}</button>
+    </div>
+    <div class="stats-title" style="margin:2px 0 10px;font-size:15px">
+      <span class="no-i18n">${esc(r.title)}</span>
+    </div>
+    <dl class="stats-kv">
+      <dt>${esc(T('일시', 'Date'))}</dt><dd>${esc(r.date ? statsDateLabel(r.date) + (r.time ? ' ' + r.time : '') : T('날짜 미정', 'No date'))}</dd>
+      <dt>${esc(T('장소', 'Venue'))}</dt><dd class="no-i18n">${esc(r.venue || '-')}</dd>
+      <dt>${esc(T('디자이너', 'Designer'))}</dt><dd class="no-i18n">${esc(r.designer || '-')}</dd>
+      <dt>${esc(T('스탭 명단', 'Staff'))}</dt><dd class="no-i18n">${r.staff.length ? esc(r.staff.join(', ')) : '-'}</dd>
+      <dt>${esc(T('채널', 'Channels'))}</dt><dd>IN ${r.inN} · OUT ${r.outN}</dd>
+    </dl>
+    <div class="stats-sub">INPUT <span class="n">${r.inN}</span></div>
+    ${inTbl}
+    <div class="stats-sub">OUTPUT <span class="n">${r.outN}</span></div>
+    ${outTbl}
+    <div class="stats-sub">${esc(T('주요 장비', 'Key gear'))} <span class="n">${gearList.length}</span></div>
+    ${gearList.length ? `<div class="stats-chips">${gearList.map(([nm, c]) => `<span class="stats-chip no-i18n" style="cursor:default">${esc(nm)} <b>${c}</b></span>`).join('')}</div>` : `<div class="stats-empty">—</div>`}
+    <div class="stats-sub">${esc(T('메모', 'Notes'))}</div>
+    ${notes.length ? notes.map(n => `<div class="no-i18n" style="font-size:12px;color:var(--text);border-left:2px solid var(--border);padding:2px 0 2px 8px;margin-bottom:4px">${esc(n)}</div>`).join('') : `<div class="stats-empty">—</div>`}
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn sm" data-st-act="close" type="button">${esc(T('닫기', 'Close'))}</button>
+      <button class="btn sm primary" data-st-act="open" type="button">${esc(T('이 공연 열기', 'Open this show'))}</button>
+    </div>`;
+}
+
+/* 목록을 어디에 그릴지: 팝업이면 다시 그리고, 첫 화면 탭이면 화면을 다시 그린다 */
+function statsRepaint(opts) {
+  const keepSearch = !!(opts && opts.search);
+  if (STATS_STORE.target === 'home') {
+    const y = window.scrollY;
+    try { render(); } catch (e) {}
+    try { window.scrollTo(0, y); } catch (e) {}
+  } else {
+    paintStatsModal();
+  }
+  /* 검색 중이면 글자를 칠 때마다 다시 그려도 커서가 그대로 있게 한다 */
+  if (keepSearch) {
+    setTimeout(() => {
+      const el = document.querySelector('[data-st-search]');
+      if (!el) return;
+      try {
+        el.focus();
+        el.setSelectionRange(el.value.length, el.value.length);
+      } catch (e) {}
+    }, 0);
+  }
+}
+
+function bindStats(root) {
+  root = root || document.getElementById('modalBody');
+  if (!root) return;
+  const searchEl = root.querySelector('[data-st-search]');
+  if (searchEl) {
+    searchEl.addEventListener('input', () => {
+      STATS_STORE.q = searchEl.value;
+      statsLiveFilter();
+    });
+  }
+  root.querySelectorAll('[data-st-act]').forEach(b => b.addEventListener('click', () => {
+    const act = b.dataset.stAct;
+    if (act === 'clearsearch') { STATS_STORE.q = ''; STATS_STORE.person = ''; statsRepaint(); return; }
+    if (act === 'close') return closeModal();
+    if (act === 'back') {
+      STATS_STORE.openId = '';
+      if (STATS_STORE.target === 'home') { closeModal(); statsRepaint(); }
+      else { paintStatsModal(); }
+      return;
+    }
+    if (act === 'open') return statsOpenShow(STATS_STORE.openId);
+    if (act === 'csv') return statsExportCsv();
+    if (act === 'copy') return statsCopyText();
+    if (act === 'clear') { STATS_STORE.person = ''; statsRepaint(); return; }
+  }));
+  const fromEl = root.querySelector('[data-st-from]');
+  const toEl = root.querySelector('[data-st-to]');
+  const onRange = () => {
+    STATS_STORE.from = (fromEl && fromEl.value) || '';
+    STATS_STORE.to = (toEl && toEl.value) || '';
+    STATS_STORE.quick = '';
+    statsRepaint();
+  };
+  if (fromEl) fromEl.addEventListener('change', onRange);
+  if (toEl) toEl.addEventListener('change', onRange);
+  root.querySelectorAll('[data-st-q]').forEach(b => b.addEventListener('click', () => {
+    const q = b.dataset.stQ;
+    const r = statsRangeOf(q);
+    STATS_STORE.quick = q;
+    STATS_STORE.from = r.from;
+    STATS_STORE.to = r.to;
+    statsRepaint();
+  }));
+  root.querySelectorAll('[data-st-person]').forEach(b => b.addEventListener('click', () => {
+    const nm = b.dataset.stPerson;
+    STATS_STORE.person = (STATS_STORE.person === nm) ? '' : nm;
+    statsRepaint();
+  }));
+  root.querySelectorAll('[data-st-show]').forEach(b => b.addEventListener('click', () => {
+    openStatsDetail(b.dataset.stShow);
+  }));
+}
+
+/* 공연 한 건의 세부 내용 — 언제나 팝업으로 (첫 화면 탭 위에 뜬다) */
+function openStatsDetail(id) {
+  const built = statsBuild();
+  const row = built.rows.find(r => r.id === id) || built.undated.find(r => r.id === id);
+  if (!row) return toast(T('공연을 찾지 못했어요.', 'Show not found.'));
+  STATS_STORE.openId = id;
+  openModal(statsDetailHtml(row), { wide: true });
+  bindStats(document.getElementById('modalBody'));
+}
+
+/* 다시 그릴 때 스크롤 위치를 잃지 않게 (기간·사람을 바꾸면 그 자리에서 갱신) */
+function paintStatsModal() {
+  const mb = document.getElementById('modalBody');
+  if (!mb) return;
+  const wasOpen = document.getElementById('modalBackdrop').classList.contains('open') && mb.classList.contains('modal-wide');
+  const y = wasOpen ? mb.scrollTop : 0;
+  mb.innerHTML = statsListHtml(statsBuild(), 'modal');
+  mb.classList.add('modal-wide');
+  document.getElementById('modalBackdrop').classList.add('open');
+  modalOpenedAt = Date.now();
+  bindStats(mb);
+  if (wasOpen) mb.scrollTop = y;
+}
+
+function openStatsModal() {
+  STATS_STORE.target = 'modal';
+  STATS_READY = true;
+  STATS_STORE.person = '';
+  STATS_STORE.openId = '';
+  /* 기본은 올해. 올해 공연이 하나도 없으면 전체 기간으로 열어 빈 화면을 보여 주지 않는다 */
+  let q = 'year';
+  const y = statsRangeOf('year');
+  const dated = (projects || []).map(p => splitDateTime(p.date).dateVal).filter(Boolean);
+  if (!dated.some(d => d >= y.from && d <= y.to) && dated.length) q = 'all';
+  const r = statsRangeOf(q);
+  STATS_STORE.quick = q;
+  STATS_STORE.from = r.from;
+  STATS_STORE.to = r.to;
+  paintStatsModal();
+}
+
+function statsOpenShow(id) {
+  const p = (projects || []).find(x => x.id === id);
+  if (!p) return toast(T('공연을 찾지 못했어요.', 'Show not found.'));
+  activeProjId = p.id;
+  viewMode = 'workspace';
+  currentTab = 'summary';
+  walTouchProject(p.id);
+  saveState();
+  closeModal();
+  render();
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+}
+
+function statsCsvCell(v) {
+  const s = String(v == null ? '' : v);
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function statsExportRows() {
+  return statsByPerson(statsBuild().rows);
+}
+function statsExportCsv() {
+  const rows = statsExportRows();
+  const head = [T('날짜', 'Date'), T('공연명', 'Show'), T('디자이너', 'Designer'), T('스탭', 'Staff'), 'INPUT', 'OUTPUT'];
+  const lines = [head.map(statsCsvCell).join(',')];
+  rows.forEach(r => lines.push([r.date ? statsDateLabel(r.date) : '', r.title, r.designer, r.staff.join(' / '), r.inN, r.outN].map(statsCsvCell).join(',')));
+  triggerDownload('show_stats_' + (STATS_STORE.from || 'all') + '_' + (STATS_STORE.to || 'all') + '.csv', '\ufeff' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+  toast(T('CSV 파일을 저장했어요.', 'CSV file saved.'));
+}
+function statsCopyText() {
+  const rows = statsExportRows();
+  const sum = statsSummary(rows);
+  const rangeLabel = (STATS_STORE.from || STATS_STORE.to)
+    ? statsDateLabel(STATS_STORE.from) + ' ~ ' + statsDateLabel(STATS_STORE.to)
+    : T('전체 기간', 'All time');
+  const L = [];
+  L.push(T('공연 통계', 'Show Stats') + ' (' + rangeLabel + ')');
+  L.push(T('총 공연 ', 'Shows ') + rows.length + T('건', '') + ' · ' + T('참여 인원 ', 'People ') + sum.people + T('명', ''));
+  if (sum.designers.length) L.push(T('디자이너: ', 'Designer: ') + sum.designers.map(x => x[0] + ' ' + x[1]).join(', '));
+  if (sum.staff.length) L.push(T('스탭: ', 'Staff: ') + sum.staff.map(x => x[0] + ' ' + x[1]).join(', '));
+  L.push('');
+  L.push([T('날짜', 'Date'), T('공연명', 'Show'), T('디자이너', 'Designer'), T('스탭', 'Staff'), 'IN', 'OUT'].join('\t'));
+  rows.forEach(r => L.push([r.date ? statsDateLabel(r.date) : T('날짜 미정', 'No date'), r.title, r.designer, r.staff.join(', '), r.inN, r.outN].join('\t')));
+  L.push('');
+  L.push('— W Sound Plot · W ArtSound Lab');
+  const text = L.join('\n');
+  copyToClipboard(text).then(ok => {
+    if (ok) return toast(T('통계를 복사했어요. 카톡·메일에 붙여 넣으세요!', 'Stats copied — paste it into a message or email!'));
+    openModal('<div class="modal-title">' + esc(T('공연 통계', 'Show Stats')) + '</div>'
+      + '<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">' + esc(T('아래 내용을 길게 눌러 복사하세요.', 'Press and hold the text below to copy it.')) + '</div>'
+      + '<textarea readonly style="width:100%;height:240px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text);font-family:var(--mono);font-size:11.5px;line-height:1.6;padding:10px;white-space:pre">' + esc(text) + '</textarea>'
+      + '<div class="modal-actions"><button class="btn primary" data-st-act="close" type="button">' + esc(T('닫기', 'Close')) + '</button></div>', { wide: true });
+    bindStats(document.getElementById('modalBody'));
+  });
+}
+
+/* 언어를 바꾸면 열려 있는 통계 팝업도 그 언어로 다시 그린다 */
+window.addEventListener('wal-lang-change', function () {
+  const mb = document.getElementById('modalBody');
+  if (!mb || !mb.classList.contains('modal-wide')) return;
+  if (!document.getElementById('modalBackdrop').classList.contains('open')) return;
+  if (!mb.querySelector('[data-st-from]') && !mb.querySelector('[data-st-act="open"]')) return;
+  try { bindLangStatsRepaint(); } catch (e) {}
+});
+function bindLangStatsRepaint() {
+  const mb = document.getElementById('modalBody');
+  if (!mb) return;
+  if (mb.querySelector('[data-st-act="open"]') && STATS_STORE.openId) {
+    const built = statsBuild();
+    const row = built.rows.find(r => r.id === STATS_STORE.openId) || built.undated.find(r => r.id === STATS_STORE.openId);
+    if (row) { mb.innerHTML = statsDetailHtml(row); bindStats(mb); return; }
+  }
+  if (mb.querySelector('[data-st-from]')) paintStatsModal();
 }
 
 /* =========================================================
@@ -8611,6 +9316,8 @@ document.getElementById('newProjBtn').onclick = () => {
 document.getElementById('saveProjectBtn')?.addEventListener('click', () => { if (!walGateFeature('export')) return; saveCurrentProjectFile(); });
 document.getElementById('saveAsProjectBtn')?.addEventListener('click', () => { if (!walGateFeature('export')) return; openSaveAsProjectModal(); });
 document.getElementById('loadProjectBtn')?.addEventListener('click', () => document.getElementById('jsonImportInput')?.click());
+document.getElementById('statsBtn')?.addEventListener('click', () => openStatsModal());
+document.getElementById('profileBtn')?.addEventListener('click', () => walOpenProfileModal({}));
 document.getElementById('shareStaffBtn')?.addEventListener('click', () => { try { shareWithStaff(activeProj()); } catch (e) { toast('공유 요약을 만들지 못했어요.'); } });
 
 /* 로고 배지는 브랜드 대문으로 — 부모(#brandHomeBtn)의 초기 화면 이동과 겹치지 않게 막는다 */
@@ -9145,6 +9852,143 @@ document.getElementById('riderFileInput').onchange = (e) => {
 };
 
 /* =========================================================
+   Google Docs · Sheets · Slides 링크로 바로 불러오기
+   ---------------------------------------------------------
+   안드로이드 인앱 브라우저(카톡·네이버 등)는 구글 드라이브의 가상 문서
+   선택을 막는 경우가 있다. 그래서 문서 주소를 붙여 넣으면 워커
+   (/api/google-export)가 텍스트·CSV로 내려받아 기존 파서에 넘긴다.
+   ========================================================= */
+const WAL_GEXPORT_API = ((typeof WAL_API_BASE === 'string' && WAL_API_BASE)
+  ? WAL_API_BASE : 'https://wal-license-api.gumiartsound.workers.dev') + '/api/google-export';
+
+function gLinkRowHtml(kind, pfx) {
+  return `
+    <div class="glink-row">
+      <input id="${pfx}LinkInput" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="${esc(T('Google Docs · Sheets · Slides 링크 붙여넣기', 'Paste a Google Docs · Sheets · Slides link'))}" />
+      <button class="btn sm" id="${pfx}LinkBtn" type="button">${esc(T('불러오기', 'Import'))}</button>
+    </div>
+    <div class="glink-hint">${esc(T('문서가 [링크가 있는 모든 사용자 · 뷰어]로 공유되어 있어야 읽을 수 있어요.', 'The file must be shared as [Anyone with the link · Viewer].'))}</div>`;
+}
+function bindGLink(kind, pfx) {
+  const input = document.getElementById(pfx + 'LinkInput');
+  const btn = document.getElementById(pfx + 'LinkBtn');
+  if (!input || !btn) return;
+  const go = () => walImportGoogleLink(kind, input.value);
+  btn.onclick = go;
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); go(); }
+  });
+}
+function walGoogleLinkKind(url) {
+  const m = String(url || '').trim().match(/^https?:\/\/docs\.google\.com\/(document|spreadsheets|presentation)\/d\/([A-Za-z0-9_-]{10,})/i);
+  if (!m) return '';
+  const k = m[1].toLowerCase();
+  return k === 'document' ? 'docs' : (k === 'spreadsheets' ? 'sheets' : 'slides');
+}
+function walGoogleLinkName(j) {
+  const head = j && j.kind === 'sheet' ? 'Google-Sheets' : (j && j.kind === 'slides' ? 'Google-Slides' : 'Google-Docs');
+  const tail = String((j && j.id) || '').slice(0, 6) || 'link';
+  return head + '-' + tail + (j && j.kind === 'sheet' ? '.csv' : '.txt');
+}
+function walGLinkError(msg) {
+  openModal(`
+    <div class="modal-title">${esc(T('구글 문서를 불러오지 못했어요', 'Could not import the Google file'))}</div>
+    <div style="font-size:13px;line-height:1.7;margin-bottom:12px;white-space:pre-line">${esc(msg || '')}</div>
+    <div style="font-size:11.5px;color:var(--text-muted);line-height:1.6;margin-bottom:12px;white-space:pre-line">${esc(T('문서를 [링크가 있는 모든 사용자 → 뷰어]로 공유하면 바로 읽을 수 있어요.\n또는 구글 문서에서 [파일 → 다운로드]로 저장한 파일을 올려 주세요.', 'Share the file as [Anyone with the link → Viewer], or download it in Google Docs ([File → Download]) and upload the file.'))}</div>
+    <div class="modal-actions"><button class="btn primary" id="gLinkErrOk" type="button">${esc(T('확인', 'OK'))}</button></div>
+  `);
+  document.getElementById('gLinkErrOk').onclick = closeModal;
+}
+function applyImportedRider(parsed, name) {
+  const res = parsed || {};
+  const p = buildDesignFromRider({
+    title: res.title || String(name || '').replace(/\.[^.]+$/, ''),
+    date: res.date || '',
+    venue: res.venue || '',
+    instruments: res.instruments || [],
+    notes: res.notes || [],
+    inputs: res.inputs || [],
+    outputs: res.outputs || [],
+    filename: name,
+    plotPages: res.plotPages || []
+  });
+  projects.unshift(p);
+  activeProjId = p.id;
+  viewMode = 'workspace';
+  currentTab = 'inout';
+  saveState();
+  render();
+  toast(`"${p.title}" 생성 완료! (IN ${p.inputs.length}ch · OUT ${p.outputs.length}ch)`);
+}
+function applyImportedInventory(parsed, name) {
+  const items = (parsed && parsed.items) || [];
+  if (!items.length) return toast(T('장비 항목을 찾지 못했어요. 장비명·수량이 줄 단위로 적혀 있는지 확인해 주세요.', 'No gear items found. Check that names and quantities are listed line by line.'));
+  if (inventory.length > 0) { openInventoryUpdateDiffModal(items, name); return; }
+  inventory = items.map(it => ({
+    id: uid(), category: it.category, brand: it.brand || inferBrandFromModel(it.name),
+    name: it.name, qty: it.qty || 1, badge: 'new'
+  }));
+  saveState(); render();
+  try { saveLastInvFile(name, inventory.length); } catch (e) {}
+  toast(`${inventory.length}종 장비를 불러왔어요!`);
+  try { askNextStepAfterInventory(); } catch (e) {}
+}
+async function walImportGoogleLink(kind, rawUrl) {
+  const url = String(rawUrl || '').trim();
+  if (!url) return toast(T('구글 문서 링크를 붙여넣어 주세요.', 'Paste a Google Docs link first.'));
+  if (!walGoogleLinkKind(url)) {
+    return walGLinkError(T('docs.google.com 의 문서 · 스프레드시트 · 프레젠테이션 주소만 불러올 수 있습니다.\n예: https://docs.google.com/spreadsheets/d/…/edit', 'Only docs.google.com document, spreadsheet or presentation links work.\ne.g. https://docs.google.com/spreadsheets/d/…/edit'));
+  }
+  if (kind === 'rider' && typeof walGateFeature === 'function' && !walGateFeature('rider')) return;
+  const isInv = kind === 'inventory';
+  showProgress(
+    isInv ? T('보유 장비 리스트 분석 중', 'Analyzing your gear list') : T('테크니컬 라이더 분석 및 디자인 생성', 'Analyzing the technical rider'),
+    T('구글 문서를 불러오는 중...', 'Loading the Google file...'), 20
+  );
+  try {
+    const r = await fetch(WAL_GEXPORT_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: url }),
+      cache: 'no-store'
+    });
+    let j = null;
+    try { j = await r.json(); } catch (e) { j = null; }
+    if (!j) throw new Error(T('불러오기 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.', 'Could not reach the import server. Check your connection and try again.'));
+    if (!j.ok) throw new Error(j.message || T('문서를 불러오지 못했어요.', 'Could not load the document.'));
+    const text = String(j.text || '');
+    if (!text.trim()) throw new Error(T('문서에서 읽을 내용을 찾지 못했습니다. 비어 있는 문서이거나 열람 권한이 없을 수 있습니다.', 'Nothing to read — the file may be empty or not shared for viewing.'));
+    const name = walGoogleLinkName(j);
+    const lines = text.split(/\r?\n/).map(s => String(s).replace(/,/g, ' | ').trim()).filter(Boolean);
+    if (!lines.length) throw new Error(T('문서에서 읽을 내용을 찾지 못했습니다.', 'Nothing to read in the file.'));
+    showProgress(
+      isInv ? T('보유 장비 리스트 분석 중', 'Analyzing your gear list') : T('테크니컬 라이더 분석 및 디자인 생성', 'Analyzing the technical rider'),
+      T('문서 내용 분석 중...', 'Analyzing the content...'), 70
+    );
+    let parsed = null;
+    /* Pickle 미니앱처럼 서버 파서가 있는 곳에서는 먼저 서버에 물어보고, 없으면 브라우저 파서 */
+    try {
+      const sr = await fetch(isInv ? 'api/parse-inventory' : 'api/parse-rider', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename: name, lines: lines.slice(0, 1200) })
+      });
+      if (sr.ok) {
+        const sj = await sr.json();
+        if (sj && sj.ok) parsed = sj;
+      }
+    } catch (e) { parsed = null; }
+    if (!parsed) parsed = isInv ? clientParseInventory(name, lines) : clientParseRider(name, lines);
+    hideProgress();
+    if (isInv) applyImportedInventory(parsed, name);
+    else applyImportedRider(parsed, name);
+  } catch (err) {
+    hideProgress();
+    walGLinkError((err && err.message) ? err.message : T('문서를 불러오지 못했어요.', 'Could not load the document.'));
+  }
+}
+
+/* =========================================================
    파일 드래그 앤 드롭 (PC)
    · 화면(1단계·작업 화면)을 다시 그려도 살아 있도록 문서 단위로 위임한다.
    · data-drop="inventory" → 1단계 보유 장비 리스트 업로드 박스
@@ -9233,6 +10077,7 @@ document.getElementById('jsonImportInput').onchange = async (e) => {
     const data = JSON.parse(await file.text());
     if (data.type === 'w_artsound_project' && data.project) {
       const impProj = data.project;
+      ensureShowMeta(impProj);
       const existIdx = projects.findIndex(p => p.id === impProj.id);
       if (existIdx >= 0) projects[existIdx] = impProj;
       else projects.unshift(impProj);
@@ -9244,7 +10089,7 @@ document.getElementById('jsonImportInput').onchange = async (e) => {
       return;
     }
     if (Array.isArray(data.inventory)) inventory = data.inventory;
-    if (Array.isArray(data.projects)) projects = data.projects;
+    if (Array.isArray(data.projects)) projects = data.projects.map(p => ensureShowMeta(p));
     if (data.activeProjId) activeProjId = data.activeProjId;
     viewMode = 'workspace';
     saveState(); render();
@@ -9264,12 +10109,230 @@ try {
 if (WAL_SHARE_PARAM) {
   document.getElementById('mainView').innerHTML = '<div class="card" style="text-align:center;padding:30px 16px;color:var(--text-muted);font-size:13px">실시간 공유 내용을 불러오는 중…</div>';
 } else {
+  /* 감독 모드 첫 화면은 홈(최근 작업 · 공연 통계) — 공유 링크로 들어오면 그대로 공유 화면 */
+  viewMode = 'onboarding';
   render();
 }
 walBadgeSync();
 walFreeHintSync();
 setInterval(function () { try { walFreeHintSync(); } catch (e) {} }, 60000);
 walBindGuide();
+
+/* =========================================================
+    내 프로필 (역할 · 이름) — 처음 시작할 때 한 번 받고,
+    공유 이름 칩 · 최근 수정 기록 · 새 공연의 디자이너/스탭 칸에 같이 쓴다.
+   ========================================================= */
+var WAL_PROFILE_KEY = 'wal_user_profile_v1';
+var WAL_ROLE_DEFS = [
+  { key: 'designer', ko: '사운드 디자이너', en: 'Sound Designer', short: 'Designer', kind: 'designer' },
+  { key: 'operator', ko: '오퍼레이터', en: 'Operator', short: 'Operator', kind: 'staff' },
+  { key: 'rf', ko: 'RF 엔지니어', en: 'RF Engineer', short: 'RF', kind: 'staff' },
+  { key: 'custom', ko: '직접 입력', en: 'Custom', short: '', kind: 'staff' }
+];
+/* 예전(초기 배포) 역할 키를 지금 4가지로 맞춘다 */
+var WAL_ROLE_LEGACY = { foh: 'designer', monitor: 'operator', system: 'operator', staff: 'operator' };
+function walProfile() {
+  var p = null;
+  try { p = JSON.parse(localStorage.getItem(WAL_PROFILE_KEY) || 'null'); } catch (e) { p = null; }
+  if (!p || typeof p !== 'object') return { name: '', role: '', roleText: '' };
+  var role = String(p.role || '');
+  if (WAL_ROLE_LEGACY[role]) role = WAL_ROLE_LEGACY[role];
+  return {
+    name: String(p.name || '').replace(/\s+/g, ' ').trim().slice(0, 24),
+    role: role,
+    roleText: String(p.roleText || '').replace(/\s+/g, ' ').trim().slice(0, 24)
+  };
+}
+function walSaveProfile(prof) {
+  try { localStorage.setItem(WAL_PROFILE_KEY, JSON.stringify(prof || {})); } catch (e) {}
+}
+function walRoleDef(key) { return WAL_ROLE_DEFS.find(r => r.key === key) || null; }
+function walProfileRoleLabel(p, short) {
+  p = p || walProfile();
+  if (p.role === 'custom') return p.roleText || (short ? 'Custom' : T('직접 입력', 'Custom'));
+  var r = walRoleDef(p.role);
+  if (!r) return '';
+  return short ? r.short : T(r.ko, r.en);
+}
+/* 공유 이름 칩: '이름 (역할)' — 역할이 없으면 이름만 */
+function walProfileChip(p) {
+  p = p || walProfile();
+  var nm = p.name || '';
+  if (!nm) return '';
+  var rl = walProfileRoleLabel(p, true);
+  return rl ? nm + ' (' + rl + ')' : nm;
+}
+/* 새 공연의 디자이너 · 스탭 칸 기본값 */
+function walProfileDefaults() {
+  var p = walProfile();
+  if (!p.name) return { designer: '', staff: [] };
+  /* 사운드 디자이너만 디자이너 칸, 그 밖(오퍼레이터 · RF 엔지니어 · 직접 입력)은 스탭 명단 */
+  var isDesigner = (p.role === 'designer');
+  if (isDesigner) return { designer: p.name, staff: [] };
+  return { designer: '', staff: [p.name] };
+}
+
+function walOpenProfileModal(opts) {
+  opts = opts || {};
+  var firstRun = !!opts.firstRun;
+  var cur = walProfile();
+  var picked = cur.role || (SHARE.mode === 'staff' ? 'operator' : 'designer');
+  if (!walRoleDef(picked)) picked = 'designer';
+  var done = function () {
+    if (typeof opts.onDone === 'function') { try { opts.onDone(); } catch (e) {} }
+  };
+  openModal(`
+    <div class="modal-title">${esc(firstRun ? T('시작하기 전에 — 내 정보', 'Before we start — about you') : T('내 프로필', 'My profile'))}</div>
+    <div style="font-size:12px;color:var(--text-muted);line-height:1.65;margin-bottom:12px">${esc(T('이름과 역할은 공유 화면의 이름 칩, 최근 수정 기록, 새 공연의 디자이너 · 스탭 칸에 자동으로 쓰입니다. 나중에 [내 프로필]에서 언제든 바꿀 수 있어요.', 'Your name and role are used for the share name chip, the last-edit line and the designer/staff fields of new shows. You can change them any time in [My profile].'))}</div>
+    <div class="field"><label>${esc(T('내 이름', 'My name'))}</label><input id="upName" maxlength="24" value="${esc(cur.name)}" placeholder="${esc(T('예: 우성민', 'e.g. Seongmin'))}" /></div>
+    <div class="field">
+      <label>${esc(T('나의 역할', 'My role'))}</label>
+      <div class="stats-chips" id="upRoles">
+        ${WAL_ROLE_DEFS.map(r => `<button class="stats-chip ${picked === r.key ? 'on' : ''}" type="button" data-role="${r.key}">${esc(T(r.ko, r.en))}</button>`).join('')}
+      </div>
+      <input id="upRoleText" maxlength="24" value="${esc(cur.roleText)}" placeholder="${esc(T('역할 직접 입력 (예: 무대감독)', 'Type your role (e.g. stage manager)'))}" style="margin-top:8px;display:${picked === 'custom' ? 'block' : 'none'}" />
+    </div>
+    <div class="modal-actions">
+      ${firstRun ? `<button class="btn" id="upSkip" type="button">${esc(T('나중에', 'Later'))}</button>` : `<button class="btn" id="upCancel" type="button">${esc(T('취소', 'Cancel'))}</button>`}
+      <button class="btn primary" id="upSave" type="button">${esc(T('저장', 'Save'))}</button>
+    </div>
+  `);
+  var roleBox = document.getElementById('upRoles');
+  var roleTextEl = document.getElementById('upRoleText');
+  roleBox.querySelectorAll('[data-role]').forEach(function (b) {
+    b.onclick = function () {
+      picked = b.dataset.role;
+      roleBox.querySelectorAll('[data-role]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      if (roleTextEl) roleTextEl.style.display = (picked === 'custom') ? 'block' : 'none';
+      if (picked === 'custom' && roleTextEl) { try { roleTextEl.focus(); } catch (e) {} }
+    };
+  });
+  var closeFirst = function () { closeModal(); done(); };
+  document.getElementById('upCancel') && (document.getElementById('upCancel').onclick = closeFirst);
+  document.getElementById('upSkip') && (document.getElementById('upSkip').onclick = function () {
+    closeFirst();
+    toast(T('나중에 [내 프로필]에서 설정할 수 있어요.', 'You can set this later in [My profile].'));
+  });
+  var save = function () {
+    var name = String((document.getElementById('upName') || {}).value || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+    if (!name) return toast(T('이름을 입력해 주세요.', 'Please enter your name.'));
+    var roleText = picked === 'custom'
+      ? String((roleTextEl || {}).value || '').replace(/\s+/g, ' ').trim().slice(0, 24)
+      : '';
+    if (picked === 'custom' && !roleText) return toast(T('역할을 적어 주세요.', 'Please type your role.'));
+    walSaveProfile({ name: name, role: picked, roleText: roleText });
+    /* 옛 공유 이름 칸(wal_share_editor_v1)도 같은 값으로 맞춰 두면 다른 화면과 어긋나지 않는다 */
+    try { localStorage.setItem(SHARE_EDITOR_KEY, walProfileChip().slice(0, 24)); } catch (e) {}
+    closeModal();
+    try { refreshShareUI(); } catch (e) {}
+    try { sharePresencePing(); } catch (e) {}
+    toast(T('내 프로필을 저장했어요 · ', 'Profile saved · ') + walProfileChip());
+    if (typeof render === 'function') { try { render(); } catch (e) {} }
+    done();
+  };
+  document.getElementById('upSave').onclick = save;
+  var nameEl = document.getElementById('upName');
+  if (nameEl) {
+    setTimeout(function () { try { nameEl.focus(); } catch (e) {} }, 120);
+    nameEl.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); save(); } };
+  }
+}
+
+/* =========================================================
+   감독 모드 첫 화면 — 최근 작업 / 공연 통계 탭
+   ========================================================= */
+var WAL_TOUCH_KEY = 'wal_proj_touch_v1';
+function walTouchMap() {
+  try { return JSON.parse(localStorage.getItem(WAL_TOUCH_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+/* 마지막으로 손댄 공연을 기록 — 최근 작업 목록 정렬에 쓴다 (실행 취소 기록과는 상관없음) */
+function walTouchProject(id) {
+  if (!id) return;
+  try {
+    var m = walTouchMap();
+    m[id] = Date.now();
+    var ks = Object.keys(m);
+    if (ks.length > 200) {
+      ks.sort(function (a, b) { return m[a] - m[b]; });
+      ks.slice(0, ks.length - 200).forEach(function (k) { delete m[k]; });
+    }
+    localStorage.setItem(WAL_TOUCH_KEY, JSON.stringify(m));
+  } catch (e) {}
+}
+
+function recentShowRows() {
+  const touch = walTouchMap();
+  return (projects || []).map((p, idx) => {
+    const row = statsRowOf(p);
+    row.idx = idx;
+    return row;
+  }).sort((a, b) =>
+    ((touch[b.id] || 0) - (touch[a.id] || 0))
+    || String(b.date || '').localeCompare(String(a.date || ''))
+    || (a.idx - b.idx)
+  );
+}
+function recentShowRowHtml(r) {
+  const meta = [];
+  if (r.designer) meta.push(T('디자이너', 'Designer') + ' ' + r.designer);
+  if (r.staff.length) meta.push(T('스탭', 'Staff') + ' ' + r.staff.join(', '));
+  return `
+    <button class="stats-show" type="button" data-home-open="${esc(r.id)}">
+      <span class="sd">${esc(r.date ? statsDateLabel(r.date) : T('날짜 미정', 'No date'))}</span>
+      <span class="sb">
+        <span class="st no-i18n">${esc(r.title)}</span>
+        <span class="sm no-i18n">${esc(meta.length ? meta.join(' · ') : T('디자이너 · 스탭 미입력', 'No designer or staff yet'))}</span>
+      </span>
+      <span class="stats-badges"><span class="stats-badge">IN ${r.inN}</span><span class="stats-badge">OUT ${r.outN}</span></span>
+    </button>`;
+}
+function homeBarHtml() {
+  return `
+    <div class="home-bar">
+      <div class="tabs">
+        <button class="tab ${homeTab === 'recent' ? 'active' : ''}" type="button" data-home-tab="recent">${esc(T('최근 작업', 'Recent Shows'))}</button>
+        <button class="tab ${homeTab === 'stats' ? 'active' : ''}" type="button" data-home-tab="stats">${esc(T('공연 통계', 'Show Stats'))}</button>
+      </div>
+    </div>`;
+}
+function recentShowsHtml() {
+  const rows = recentShowRows();
+  const chip = walProfileChip();
+  return `
+    <div class="home-recent-head">
+      <div class="section-title" style="font-size:13.5px">${esc(T('최근 작업', 'Recent Shows'))} <span style="font-family:var(--mono);color:var(--accent)">${rows.length}</span></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn sm" type="button" data-home-profile title="${esc(T('내 이름 · 역할', 'My name · role'))}">${esc(T('내 프로필', 'My profile'))}<span class="no-i18n">${chip ? ' · ' + esc(chip) : ''}</span></button>
+        <button class="btn sm primary" type="button" data-home-new>${esc(T('+ 새 공연', '+ New show'))}</button>
+      </div>
+    </div>
+    ${rows.length ? rows.map(recentShowRowHtml).join('') : `<div class="card" style="color:var(--text-muted);font-size:12.5px">${esc(T('아직 공연이 없어요. [+ 새 공연]으로 첫 공연을 만들어 보세요.', 'No shows yet — tap [+ New show] to start.'))}</div>`}`;
+}
+function openShowFromHome(id) {
+  const p = (projects || []).find(x => x.id === id);
+  if (!p) return toast(T('공연을 찾지 못했어요.', 'Show not found.'));
+  activeProjId = p.id;
+  viewMode = 'workspace';
+  currentTab = 'summary';
+  walTouchProject(p.id);
+  saveState();
+  render();
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+}
+function bindHome(root) {
+  if (!root) return;
+  root.querySelectorAll('[data-home-tab]').forEach(b => b.onclick = () => {
+    homeTab = b.dataset.homeTab;
+    render();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  });
+  root.querySelectorAll('[data-home-new]').forEach(b => b.onclick = () => {
+    const nb = document.getElementById('newProjBtn');
+    if (nb) nb.click();
+  });
+  root.querySelectorAll('[data-home-profile]').forEach(b => b.onclick = () => walOpenProfileModal({}));
+  root.querySelectorAll('[data-home-open]').forEach(b => b.onclick = () => openShowFromHome(b.dataset.homeOpen));
+}
 
 /* 첫 실행 안내 — 소개·설명서 팝업 (다시 열지 않음 선택 가능) */
 var WAL_WELCOME_KEY = 'wal_hide_welcome_guide_v1';
@@ -9282,7 +10345,8 @@ function walSetWelcomeGuideHidden(hide) {
     else localStorage.removeItem(WAL_WELCOME_KEY);
   } catch (e) {}
 }
-(function () {
+/* 첫 실행: 프로필(역할·이름)을 먼저 받고 → (설명서를 숨기지 않았을 때만) 설명서로 이어진다 */
+function walMaybeWelcomeGuide() {
   if (typeof WAL_SHARE_PARAM === 'string' && WAL_SHARE_PARAM) return;   /* 공유 화면에서는 안내 팝업을 띄우지 않는다 */
   if (walWelcomeGuideHidden()) return;
   setTimeout(function () {
@@ -9290,6 +10354,14 @@ function walSetWelcomeGuideHidden(hide) {
     try { if (isAnyModalOpen()) return; } catch (e) {}
     try { walOpenGuideModal(true); } catch (e) {}
   }, 800);
+}
+(function walProfileBootstrap() {
+  setTimeout(function () {
+    var p = walProfile();
+    if (p.name) { walMaybeWelcomeGuide(); return; }
+    try { if (isAnyModalOpen()) { walMaybeWelcomeGuide(); return; } } catch (e) {}
+    walOpenProfileModal({ firstRun: true, onDone: walMaybeWelcomeGuide });
+  }, 700);
 })();
 
 walServerCheckIn();
@@ -9374,6 +10446,9 @@ function shareClientId() {
 /* ---------- 내 이름 · 역할 (공유 바 이름 칩) ---------- */
 var SHARE_EDITOR_KEY = 'wal_share_editor_v1';
 function shareEditorId() {
+  /* 내 프로필(이름·역할)이 있으면 그것을 먼저 쓴다 — 공유 이름 칩과 최근 수정 기록이 통일된다 */
+  var chip = walProfileChip();
+  if (chip) return chip.slice(0, 24);
   var v = '';
   try { v = localStorage.getItem(SHARE_EDITOR_KEY) || ''; } catch (e) { v = ''; }
   v = String(v).replace(/[\r\n\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 16);
@@ -10167,38 +11242,11 @@ function sendShareMessage(toCid, toName, btn) {
 }
 
 /* ---------- 내 이름 · 역할 바꾸기 ---------- */
+/* 이름·역할은 이제 내 프로필(wal_user_profile_v1) 한 곳에서 관리한다.
+   공유 바의 이름 칩을 눌러도 프로필 편집창이 열린다. */
 function openShareEditorModal() {
-  var saved = shareSavedEditorName();
-  var isStaff = SHARE.mode === 'staff';
-  openModal(
-    '<div class="modal-title">' + esc(T('내 이름 · 역할', 'My name / role')) + '</div>'
-    + '<div style="font-size:11.5px;color:var(--text-muted);margin:4px 0 10px">'
-    + esc(T('공유 바의 이름 칩과 최근 수정에 이 이름이 표시됩니다. 비우면 기본값으로 돌아갑니다.', 'This name shows on your chip and in the last-edit line. Leave it empty for the default.')) + '</div>'
-    + '<div class="field"><label>' + esc(T('이름 / 역할', 'Name / role')) + '</label>'
-    + '<input id="sbEditorName" maxlength="16" value="' + esc(saved) + '" placeholder="' + esc(isStaff ? T('모니터', 'Monitor') : T('감독', 'Director')) + '" /></div>'
-    + '<div class="modal-actions"><button class="btn" type="button" id="sbEditorCancel">' + esc(T('취소', 'Cancel')) + '</button>'
-    + '<button class="btn primary" type="button" id="sbEditorSave">' + esc(T('저장', 'Save')) + '</button></div>'
-  );
-  var inp = document.getElementById('sbEditorName');
-  var save = function () {
-    var v = String((inp && inp.value) || '').replace(/\s+/g, ' ').trim().slice(0, 16);
-    try {
-      if (v) localStorage.setItem(SHARE_EDITOR_KEY, v);
-      else localStorage.removeItem(SHARE_EDITOR_KEY);
-    } catch (e) {}
-    closeModal();
-    refreshShareUI();
-    sharePresencePing();
-    toast(T('이름을 바꿨어요 · ' + shareEditorLabel(shareEditorId()), 'Name updated · ' + shareEditorLabel(shareEditorId())));
-  };
-  document.getElementById('sbEditorCancel').onclick = function () { closeModal(); };
-  document.getElementById('sbEditorSave').onclick = save;
-  if (inp) {
-    setTimeout(function () { try { inp.focus(); } catch (e) {} }, 120);
-    inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); save(); } };
-  }
+  walOpenProfileModal({});
 }
-
 /* ---------- 화면 모드 ---------- */
 function adoptActiveShare() {
   if (SHARE.mode === 'staff') { refreshShareUI(); return; }
@@ -11586,6 +12634,10 @@ window.walPlotImportTest = {
     ['저장', 'Save'],
     ['닫기', 'Close'],
     ['공연 정보 수정', 'Edit Show Info'],
+    ['공연 통계', 'Show Stats'],
+    ['내 프로필', 'My profile'],
+    ['디자이너', 'Designer'],
+    ['스탭', 'Staff'],
     ['공연명', 'Show Title'],
     ['공연 날짜', 'Date'],
     ['공연 시간', 'Time'],
