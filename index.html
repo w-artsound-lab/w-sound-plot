@@ -281,7 +281,7 @@
   .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(2,132,199,0.35); }
 
   /* 모바일(≤640px): 작업 화면 6탭을 3열 × 2줄 대칭 정렬
-     첫 줄 전체 · INPUT · OUTPUT / 둘째 줄 인아웃 시트 · 배치도 · 체크리스트 */
+     첫 줄 전체 · 인아웃 시트 · INPUT / 둘째 줄 OUTPUT · 배치도 · 체크리스트 */
   @media (max-width: 640px) {
     .tabs { grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .tabs .tab {
@@ -1096,7 +1096,7 @@ body.wal-free [data-pro-lock] { opacity: .92; }
 .share-qr svg { display: block; width: 132px; height: 132px; }
 @media (max-width: 520px) { .share-qr svg { width: 112px; height: 112px; } }
 body.share-staff .top-actions { gap: 6px; }
-body.share-staff .project-strip { display: none; }
+body.share-staff .project-strip, body.share-staff .step-heading { display: none; }
 /* 스태프 공유 화면에서는 감독 전용 기능을 숨긴다 (탭·인라인 수정·배치도 보기/드래그·복사는 유지) */
 body.share-staff #exportMenuBtn,
 body.share-staff #inventoryBtn,
@@ -1883,7 +1883,8 @@ function createEmptyProject(title, date, venue) {
 let inventory = [];
 let projects = [];
 let activeProjId = null;
-let currentTab = 'inout';
+/* 2단계 첫 화면 = 전체(라이더 업로드 · 장비 개요). 라이더 분석·디자인 생성 직후에만 'inout'으로 이동 */
+let currentTab = 'summary';
 let invSubTab = 'list';
 let plotZoom = 1;
 let selectedPlotId = null;
@@ -3881,6 +3882,7 @@ function renderOnboarding(root) {
   bindOnboardingGearQuickAdd(root);
   document.getElementById('dlSampleCsvBtn').onclick = downloadSampleInventoryCsv;
   document.getElementById('goWorkspaceBtn')?.addEventListener('click', () => {
+    currentTab = 'summary'; /* 1단계 → 2단계 진입은 항상 전체 화면부터 */
     viewMode = 'workspace'; saveState(); render();
   });
   document.getElementById('invTabListBtn')?.addEventListener('click', () => { invSubTab = 'list'; render(); });
@@ -3932,6 +3934,7 @@ function renderOnboarding(root) {
       projects.push(p);
       activeProjId = p.id;
     }
+    currentTab = 'summary'; /* 1단계 → 2단계 진입은 항상 전체 화면부터 */
     viewMode = 'workspace'; saveState(); render();
   });
   root.querySelectorAll('[data-del-inv]').forEach(b => {
@@ -3952,6 +3955,10 @@ function unitForGear(name, cat) {
 
 function renderWorkspace(root) {
   const proj = activeProj();
+  /* 2단계 화면 제목 — 1단계(renderOnboarding) 제목과 같은 스타일로 통일 */
+  const stepHeadHtml = `
+    <div class="step-heading" style="font-size:17px;font-weight:800;margin-bottom:6px">${T('2단계 · 사운드 시스템 디자인', 'STEP 2 · Sound System Design')}</div>
+  `;
   /* 공연 전환 탭 목록 대신, 지금 열린 공연 제목 한 줄만 (클릭하면 공연 정보 수정) */
   const stripHtml = proj ? `
     <div class="project-strip">
@@ -3963,7 +3970,7 @@ function renderWorkspace(root) {
   ` : '';
 
   if (!proj) {
-    root.innerHTML = stripHtml + `
+    root.innerHTML = stepHeadHtml + stripHtml + `
       <div class="card">
         <div style="font-size:13px;font-weight:800;color:var(--accent);margin-bottom:6px">테크니컬 라이더 없이 디자인하기</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
@@ -4362,14 +4369,15 @@ function renderWorkspace(root) {
   }
 
   root.innerHTML = `
+    ${stepHeadHtml}
     ${stripHtml}
     <div class="tabs">
+      <button class="tab ${currentTab==='summary'?'active':''}" data-tab="summary">${esc(T('전체', 'All'))}</button>
       <button class="tab ${currentTab==='inout'?'active':''}" data-tab="inout">${esc(T('인아웃 시트', 'I/O Sheet'))}</button>
       <button class="tab ${currentTab==='inputs'?'active':''}" data-tab="inputs">INPUT <span class="tab-count">${(proj.inputs || []).length}</span></button>
       <button class="tab ${currentTab==='outputs'?'active':''}" data-tab="outputs">OUTPUT <span class="tab-count">${(proj.outputs || []).length}</span></button>
       <button class="tab ${currentTab==='plot'?'active':''}" data-tab="plot">${esc(T('배치도', 'Plot'))}</button>
       <button class="tab ${currentTab==='stage'?'active':''}" data-tab="stage">${esc(T('체크리스트', 'Checklist'))}</button>
-      <button class="tab ${currentTab==='summary'?'active':''}" data-tab="summary">${esc(T('전체', 'All'))}</button>
     </div>
     <div class="tab-pills">
       <button class="tab-pill" type="button" data-tab="inputs" title="${esc(T('무선 RF 채널 보기', 'View wireless RF channels'))}">${esc(T('무선 RF', 'Wireless RF'))} <b>${rfCount}</b></button>
@@ -8939,7 +8947,7 @@ function askNextStepAfterInventory() {
       activeProjId = p.id;
     }
     viewMode = 'workspace';
-    currentTab = 'inout';
+    currentTab = 'summary';
     saveState(); closeModal(); render();
     toast(T('다음 단계(공연 디자인)로 넘어갑니다.', 'Moving on to Show Design.'));
   };
@@ -11313,6 +11321,7 @@ window.walPlotImportTest = {
     ['전체 초기화', 'Reset All'],
     ['+ 새 공연', '+ New Show'],
     ['1단계 · 내 공연장 보유 장비 세팅', 'STEP 1 · Venue Equipment Setup'],
+    ['2단계 · 사운드 시스템 디자인', 'STEP 2 · Sound System Design'],
     ['내 공연장 보유 장비 세팅', 'Venue Equipment Setup'],
     ['공연장에 있는 콘솔, 스피커, 마이크를 한 번만 등록해 두면, 이후 어떤 라이더가 들어와도 우리 공연장 장비에 딱 맞춰 설계해 드려요.', 'Register your venue consoles, speakers, and mics once — every future rider will be automatically matched to your gear.'],
     ['보유 장비를 등록해 주세요', 'Register Your Venue Gear'],
@@ -11854,6 +11863,7 @@ window.walPlotImportTest = {
     ['이 카테고리에 미리 준비된 모델 태그가 없어요.', 'No standard model tags for this category.'],
     ['아래에 브랜드 · 모델을 직접 입력해 추가해 주세요.', 'Enter a brand and model below to add it.'],
     ['1단계 · 내 공연장/팀 보유 장비 세팅', 'STEP 1 · Venue Equipment Setup'],
+    ['2단계 · 사운드 시스템 디자인', 'STEP 2 · Sound System Design'],
     ['보유하고 계신 장비 리스트를 <b>Excel(.xlsx/.xls/.csv)</b>, <b>PDF</b>, <b>Word(.doc/.docx)</b>로 올리면, 이후 모든 공연의 테크니컬 라이더를 올릴 때 내 장비에 맞춰 자동으로 사운드 디자인을 만들어 드려요.', 'Upload your gear list (Excel, PDF, Word) once — every rider you upload afterwards is auto-designed to match your gear.'],
     ['장비명', 'Gear'],
     ['분류', 'Category'],
