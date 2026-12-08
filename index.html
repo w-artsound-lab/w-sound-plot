@@ -7244,7 +7244,7 @@ function openFeedbackModal(opts) {
   var preset = String(opts.message || '');
   openModal(
     '<div class="modal-title">' + esc(title || '피드백 · 제안하기') + '</div>'
-    + (title ? '<div class="fb-lead">' + T('방금 올린 파일과 추출 원문이 함께 전송됩니다. 내용을 확인하고 보내 주세요.', 'The file you just uploaded and the extracted text are sent together. Check and send.') + '</div>' : '')
+    + (title ? '<div class="fb-lead">' + T('방금 올린 파일과 추출 원문이 함께 전송됩니다. 내용을 확인하고, 필요하면 아래에 상황을 덧붙인 뒤 <b>[전송하기]</b>를 눌러 주세요.', 'The file you just uploaded and the extracted text are sent together. Check it, add any note below, then press <b>[Send now]</b>.') + '</div>' : '')
     + '<div class="fb-lead">' + T('소중한 피드백이 앱에 실제 반영될 경우, <b>향후 유료화 전환 시 선착순 10분께 정식 라이선스를 무료로</b> 드립니다.', 'The first 10 contributors whose feedback makes it into the app will receive a <b>free full license when paid plans launch.</b>') + '</div>'
     + '<div class="field"><label>연락처 (이메일 · 인스타 ID · 선택)</label>'
     + '<input id="fbContact" maxlength="120" placeholder="회신받을 연락처 (선택)" /></div>'
@@ -7262,7 +7262,7 @@ function openFeedbackModal(opts) {
     + '</div>'
     + '<div class="modal-actions">'
     + '<button class="btn" type="button" onclick="closeModal()">닫기</button>'
-    + '<button class="btn primary" id="fbSendBtn" type="button">의견 보내기</button>'
+    + '<button class="btn primary" id="fbSendBtn" type="button">' + (title ? '전송하기' : '의견 보내기') + '</button>'
     + '</div>'
   );
 
@@ -7305,10 +7305,8 @@ function openFeedbackModal(opts) {
     if (prevEl) prevEl.removeAttribute('src');
   };
   if (sendBtn) sendBtn.onclick = function () { sendFeedback(sendBtn); };
-  /* 인식 오류 제보 — 열자마자 한 번에 전송한다 (사용자가 복붙할 필요 없이 버튼 클릭 한 번) */
-  if (opts.autoSend && preset.trim().length >= 2 && sendBtn) {
-    setTimeout(function () { try { if (document.getElementById('fbSendBtn') === sendBtn) sendFeedback(sendBtn); } catch (e) {} }, 260);
-  }
+  /* 인식 오류 제보는 절대 자동으로 보내지 않는다 —
+     사용자가 내용을 확인하고 [전송하기]를 눌렀을 때만 전송한다. */
 }
 
 (function bindFeedbackButton() {
@@ -10931,11 +10929,12 @@ function walImportReportText(kind) {
   return L.join('\n');
 }
 function walOpenImportReport(kind) {
+  /* 제보 내용을 미리 채운 피드백 창을 열기만 한다.
+     전송은 사용자가 내용을 확인하고 [전송하기]를 눌렀을 때만 (sendFeedback). */
   var isInv = (kind === 'inventory');
   openFeedbackModal({
     title: isInv ? '장비 인식 제보' : '라이더 인식 제보',
-    message: walImportReportText(kind).slice(0, 2000),
-    autoSend: true
+    message: walImportReportText(kind).slice(0, 2000)
   });
 }
 function walGLinkError(msg) {
