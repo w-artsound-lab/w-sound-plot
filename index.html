@@ -7984,7 +7984,7 @@ function openProjInfoModal(proj, opts) {
   const pre = opts.prefill || null;   /* 캘린더에서 고른 일정으로 칸을 미리 채울 때 */
   const dt = (pre && (pre.date || pre.time))
     ? splitDateTime((pre.date || '') + ' ' + (pre.time || ''))
-    : splitDateTime(proj.date);
+    : splitDateTime((proj.date || '') + ' ' + (proj.time || ''));
   let staff = staffListOf(proj);
   openModal(`
     <div class="modal-title">${esc(T('공연 정보 수정', 'Edit Show Info'))}</div>
@@ -8044,7 +8044,10 @@ function openProjInfoModal(proj, opts) {
   document.getElementById('piCalBtn')?.addEventListener('click', function () {
     walCalendarPickModal(function (ev) {
       /* 고른 일정으로 이 모달을 다시 열어 칸을 채운다 (취소하면 원래 공연은 그대로) */
-      openProjInfoModal(proj, opts, { title: ev.title || '', date: ev.date || '', time: ev.time || '', venue: ev.location || '' });
+      /* prefill 로 넘겨야 공연명·날짜·시간·장소 칸이 실제로 채워진다 */
+      openProjInfoModal(proj, Object.assign({}, opts, {
+        prefill: { title: ev.title || '', date: ev.date || '', time: ev.time || '', venue: ev.location || '' }
+      }));
     });
   });
   document.getElementById('piSave').onclick = () => {
@@ -12176,7 +12179,13 @@ function walCalendarPickModal(onPick) {
   document.getElementById('icalLoadBtn').onclick = load;
   var inp = document.getElementById('icalUrlInput');
   if (inp) inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); load(); } };
-  if (icsSaved) { try { load(); } catch (e) {} }
+  /* ② 탭을 처음 열 때만 저장된 iCal 주소로 한 번 조회한다 (공연장 탭에서 이중 요청하지 않게) */
+  var icsLoaded = false;
+  tabBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.dataset.walTab === 'ics' && icsSaved && !icsLoaded) { icsLoaded = true; try { load(); } catch (e) {} }
+    });
+  });
 }
 
 /* =========================================================
