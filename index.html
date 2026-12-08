@@ -7360,70 +7360,99 @@ document.getElementById('brandHomeBtn')?.addEventListener('click', () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
+/* ── 📖 설명서 모달 ─────────────────────────────────────────────
+   부분 단어 치환(DICT)에 기대지 않고, EN 모드에서는 소개(Overview)와
+   사용 설명서(User Guide) 전체를 영문 전용 HTML로 그립니다(한영 짬뽕 방지).
+   KO 모드 문구는 기존 그대로이고, 1번 항목만 최신 동작(W 로고 → 브랜드 홈,
+   W Sound Plot 제목 → 초기 화면)에 맞게 다듬었습니다. */
+let walGuidePaint = null;
+window.addEventListener('wal-lang-change', function () {
+  const backdrop = document.getElementById('modalBackdrop');
+  if (!backdrop || !backdrop.classList.contains('open')) return;
+  if (!document.getElementById('guideModalBody')) return;
+  if (typeof walGuidePaint === 'function') { try { walGuidePaint(); } catch (e) {} }
+});
+
 function walOpenGuideModal(firstRun) {
   let gTab = 'guide';
-  const renderGuideBody = () => {
-    const bodyEl = document.getElementById('guideModalBody');
-    const bIntro = document.getElementById('gmTabIntro');
-    const bGuide = document.getElementById('gmTabGuide');
-    if (bIntro && bGuide) {
-      bIntro.className = gTab === 'intro' ? 'btn sm primary' : 'btn sm';
-      bGuide.className = gTab === 'guide' ? 'btn sm primary' : 'btn sm';
-    }
-    if (!bodyEl) return;
-    if (gTab === 'intro') {
-      bodyEl.innerHTML = `
-        <div style="font-size:13px;line-height:1.65">
-          <p style="margin-top:0"><b>W Sound Plot</b>은 공연장 음향감독과 엔지니어가 현장 보유 장비를 기준으로 테크니컬 라이더·인아웃 패치·무대 배치도를 한 번에 설계하는 실무 플래너입니다.</p>
-          <ul style="padding-left:18px;margin:8px 0">
-            <li><b>내 장비 자동 매칭</b>: Excel·PDF로 공연장 장비를 한 번만 등록하면 모든 디자인에 자동 적용</li>
-            <li><b>3가지 디자인 방식</b>: 5단계 위자드 · 텍스트/음성 입력 · 라이더 파일(PDF/Excel/Word) 자동 분석</li>
-            <li><b>외부 배치도 자동 변환</b>: 다른 앱에서 뽑은 배치도 PDF·이미지(PNG/JPG)를 올리면 소스·모니터 채널과 무대 위치를 자동으로 만듭니다</li>
-            <li><b>실시간 패치·배치도</b>: 채널 복제, 다중 선택 그룹 이동, 인아웃 시트 복사, 드래그 자유 배치</li>
-            <li><b>프로젝트 저장·내보내기</b>: <code>YYMMDD_공연명_사운드디자인.json</code> 저장 및 인쇄/PDF 출력</li>
-          </ul>
-        </div>
-      `;
-    } else {
-      bodyEl.innerHTML = `
-        <div style="font-size:12.5px;line-height:1.6;display:flex;flex-direction:column;gap:8px">
-          <div style="padding:8px 10px;border-radius:8px;background:var(--surface-2)"><b>1. 보유 장비 등록</b><br>로고(W Sound Plot)를 누르면 초기 화면으로 돌아옵니다. Excel·PDF·Word·CSV로 공연장 장비를 세팅하세요.</div>
-          <div style="padding:8px 10px;border-radius:8px;background:var(--surface-2)"><b>2. 공연 디자인 만들기</b><br><b>+ 새 공연</b> 또는 전체 탭에서 5단계 위자드, 텍스트·음성 입력, 라이더 파일 업로드 중 편한 방법으로 시작하세요.</div>
-          <div style="padding:8px 10px;border-radius:8px;background:var(--surface-2)"><b>3. 공연명·일시 수정</b><br>상단의 파란색 <b>공연명 칩(✏️)</b>을 누르면 공연명·날짜·시간·장소를 바로 수정할 수 있어요.</div>
-          <div style="padding:8px 10px;border-radius:8px;background:var(--surface-2)"><b>4. 패치 편집 & 인아웃 시트</b><br>채널 행을 탭해 여러 개 선택 후 ⬆️/⬇️ 그룹 이동, 번호 아래 <b>+복제</b>, 장비칸 클릭 시 보유 장비 태그 선택이 가능합니다.</div>
-          <div style="padding:8px 10px;border-radius:8px;background:var(--surface-2)"><b>5. 무대 배치도 자유 배치</b><br>배치도 탭에서 각 소스를 손가락/마우스로 끌어 원하는 위치에 배치하고, <b>🔄 기본 정렬</b>로 초기화할 수 있습니다. 다른 앱 배치도는 <b>🗺️ 외부 배치도 가져오기 (PDF·이미지)</b>로 올리면 채널과 위치가 자동으로 잡힙니다.</div>
-        </div>
-      `;
-    }
-  };
-  openModal(`
-    <div class="modal-title">📖 W Sound Plot 소개 · 설명서</div>
-    <div style="display:flex;gap:6px;margin-bottom:10px">
-      <button class="btn sm" id="gmTabIntro" type="button" style="flex:1">✨ 앱 소개</button>
-      <button class="btn sm primary" id="gmTabGuide" type="button" style="flex:1">📖 사용 설명서</button>
-    </div>
-    <div id="guideModalBody" style="max-height:360px;overflow-y:auto"></div>
-    <div class="no-i18n" data-free-hint style="margin-top:8px;font-size:10.5px;text-align:center;opacity:0.72"></div>
-    <div class="modal-actions">
-      ${firstRun ? '<label class="gm-remember"><input type="checkbox" id="gmHideAgain" /> 다시 열지 않음</label>' : ''}
-      <button class="btn" id="gmOpenPage" type="button">🌐 소개·설명서 전체 화면으로 보기</button><button class="btn primary" id="gmClose" type="button">닫기</button>
-    </div>
-  `);
-  document.getElementById('gmTabIntro').onclick = () => { gTab = 'intro'; renderGuideBody(); };
-  document.getElementById('gmTabGuide').onclick = () => { gTab = 'guide'; renderGuideBody(); };
-  var gmHide = document.getElementById('gmHideAgain');
-  if (gmHide) {
-    gmHide.checked = walWelcomeGuideHidden();
-    gmHide.onchange = function () { walSetWelcomeGuideHidden(gmHide.checked); };
+  let gmChecked = walWelcomeGuideHidden();
+
+  const card = (html) => `<div style="padding:8px 10px;border-radius:8px;background:var(--surface-2)">${html}</div>`;
+
+  const introBlock = (en) => en
+    ? `<div style="font-size:13px;line-height:1.65">
+        <p style="margin-top:0"><b>W Sound Plot</b> is a working planner for live-sound directors and engineers. Starting from the gear your venue already owns, it lays out the technical rider, the in/out patch sheet, and the stage plot in one pass.</p>
+        <ul style="padding-left:18px;margin:8px 0">
+          <li><b>Gear matching</b>: register your venue's gear once in Excel or PDF, and every design is matched to it automatically</li>
+          <li><b>Three ways to design</b>: 5-step wizard · text or voice input · automatic rider analysis (PDF · Excel · Word)</li>
+          <li><b>Plots from other apps</b>: upload a plot PDF or image (PNG/JPG) and the source and monitor channels and stage positions are built for you</li>
+          <li><b>Live patch and plot</b>: duplicate channels, move groups of selected channels, copy the I/O sheet, and drag sources anywhere on the stage</li>
+          <li><b>Save and export</b>: keep each show as a .json project file, and print the sheets or export them to PDF</li>
+        </ul>
+      </div>`
+    : `<div style="font-size:13px;line-height:1.65">
+        <p style="margin-top:0"><b>W Sound Plot</b>은 공연장 음향감독과 엔지니어가 현장 보유 장비를 기준으로 테크니컬 라이더·인아웃 패치·무대 배치도를 한 번에 설계하는 실무 플래너입니다.</p>
+        <ul style="padding-left:18px;margin:8px 0">
+          <li><b>내 장비 자동 매칭</b>: Excel·PDF로 공연장 장비를 한 번만 등록하면 모든 디자인에 자동 적용</li>
+          <li><b>3가지 디자인 방식</b>: 5단계 위자드 · 텍스트/음성 입력 · 라이더 파일(PDF/Excel/Word) 자동 분석</li>
+          <li><b>외부 배치도 자동 변환</b>: 다른 앱에서 뽑은 배치도 PDF·이미지(PNG/JPG)를 올리면 소스·모니터 채널과 무대 위치를 자동으로 만듭니다</li>
+          <li><b>실시간 패치·배치도</b>: 채널 복제, 다중 선택 그룹 이동, 인아웃 시트 복사, 드래그 자유 배치</li>
+          <li><b>프로젝트 저장·내보내기</b>: <code>YYMMDD_공연명_사운드디자인.json</code> 저장 및 인쇄/PDF 출력</li>
+        </ul>
+      </div>`;
+
+  const guideBlock = (en) => en
+    ? `<div style="font-size:12.5px;line-height:1.6;display:flex;flex-direction:column;gap:8px">
+        ${card('<b>1. Set Up Your Venue Gear</b><br>Tap the <b>W</b> logo to open the W ArtSound Lab site, and tap the <b>W Sound Plot</b> title to come back to the start screen. Set up your venue gear from Excel · PDF · Word · CSV.')}
+        ${card('<b>2. Create a Show Design</b><br>Start from <b>+ New Show</b>, or from the Overview tab, with the 5-step wizard, text · voice input, or a rider file upload — whichever is easiest.')}
+        ${card('<b>3. Edit the Title, Date &amp; Time</b><br>Tap the blue <b>Show Title chip (✏️)</b> at the top to edit the show title, date, time, and venue right there.')}
+        ${card('<b>4. Patch Editing &amp; I/O Sheet</b><br>Tap channel rows to select several, then ⬆️/⬇️ to move them as a group, <b>+Dup</b> under the channel number, and tap a gear cell to pick from your venue gear tags.')}
+        ${card('<b>5. Free Stage Plot Placement</b><br>In the Stage Plot tab, drag each source with your finger or mouse to where you want it, and use <b>🔄 Auto Layout</b> to reset. For a plot from another app, <b>🗺️ Import Stage Plot (PDF · Image)</b> builds the channels and positions automatically.')}
+      </div>`
+    : `<div style="font-size:12.5px;line-height:1.6;display:flex;flex-direction:column;gap:8px">
+        ${card('<b>1. 보유 장비 등록</b><br><b>W</b> 로고를 누르면 W ArtSound Lab 홈페이지로, <b>W Sound Plot</b> 제목을 누르면 초기 화면으로 돌아옵니다. Excel·PDF·Word·CSV로 공연장 장비를 세팅하세요.')}
+        ${card('<b>2. 공연 디자인 만들기</b><br><b>+ 새 공연</b> 또는 전체 탭에서 5단계 위자드, 텍스트·음성 입력, 라이더 파일 업로드 중 편한 방법으로 시작하세요.')}
+        ${card('<b>3. 공연명·일시 수정</b><br>상단의 파란색 <b>공연명 칩(✏️)</b>을 누르면 공연명·날짜·시간·장소를 바로 수정할 수 있어요.')}
+        ${card('<b>4. 패치 편집 &amp; 인아웃 시트</b><br>채널 행을 탭해 여러 개 선택 후 ⬆️/⬇️ 그룹 이동, 번호 아래 <b>+복제</b>, 장비칸 클릭 시 보유 장비 태그 선택이 가능합니다.')}
+        ${card('<b>5. 무대 배치도 자유 배치</b><br>배치도 탭에서 각 소스를 손가락/마우스로 끌어 원하는 위치에 배치하고, <b>🔄 기본 정렬</b>로 초기화할 수 있습니다. 다른 앱 배치도는 <b>🗺️ 외부 배치도 가져오기 (PDF·이미지)</b>로 올리면 채널과 위치가 자동으로 잡힙니다.')}
+      </div>`;
+
+  function paint() {
+    const en = (typeof walIsEn === 'function') ? walIsEn() : false;
+    openModal(`
+      <div class="modal-title">${en ? '📖 W Sound Plot Intro · Guide' : '📖 W Sound Plot 소개 · 설명서'}</div>
+      <div style="display:flex;gap:6px;margin-bottom:10px">
+        <button class="btn sm${gTab === 'intro' ? ' primary' : ''}" id="gmTabIntro" type="button" style="flex:1">${en ? '✨ Overview' : '✨ 앱 소개'}</button>
+        <button class="btn sm${gTab === 'guide' ? ' primary' : ''}" id="gmTabGuide" type="button" style="flex:1">${en ? '📖 User Guide' : '📖 사용 설명서'}</button>
+      </div>
+      <div id="guideModalBody" class="no-i18n" style="max-height:360px;overflow-y:auto">${gTab === 'intro' ? introBlock(en) : guideBlock(en)}</div>
+      <div class="no-i18n" data-free-hint style="margin-top:8px;font-size:10.5px;text-align:center;opacity:0.72"></div>
+      <div class="modal-actions">
+        ${firstRun ? `<label class="gm-remember"><input type="checkbox" id="gmHideAgain"${gmChecked ? ' checked' : ''} /> ${en ? "Don't show again" : '다시 열지 않음'}</label>` : ''}
+        <button class="btn" id="gmOpenPage" type="button">${en ? '🌐 Open Full Guide Page' : '🌐 소개·설명서 전체 화면으로 보기'}</button><button class="btn primary" id="gmClose" type="button">${en ? 'Close' : '닫기'}</button>
+      </div>
+    `);
+    document.getElementById('gmTabIntro').onclick = () => { gTab = 'intro'; paint(); };
+    document.getElementById('gmTabGuide').onclick = () => { gTab = 'guide'; paint(); };
+    const gmHide = document.getElementById('gmHideAgain');
+    if (gmHide) gmHide.onchange = function () { gmChecked = gmHide.checked; walSetWelcomeGuideHidden(gmChecked); };
+    document.getElementById('gmClose').onclick = function () {
+      if (gmHide) walSetWelcomeGuideHidden(gmChecked);
+      walGuidePaint = null;
+      closeModal();
+    };
+    document.getElementById('gmOpenPage').onclick = function () {
+      walGuidePaint = null;
+      closeModal();
+      window.open('guide.html', '_blank');
+    };
+    try { walFreeHintSync(); } catch (e) {}
   }
-  document.getElementById('gmClose').onclick = function () {
-    if (gmHide) walSetWelcomeGuideHidden(gmHide.checked);
-    closeModal();
-  };
-  document.getElementById('gmOpenPage').onclick = () => { closeModal(); window.open('guide.html', '_blank'); };
-  renderGuideBody();
-  try { walFreeHintSync(); } catch (e) {}
+
+  walGuidePaint = paint;
+  paint();
 }
+
 document.getElementById('openGuideModalBtn')?.addEventListener('click', (e) => {
   e.stopPropagation();
   walOpenGuideModal(false);
