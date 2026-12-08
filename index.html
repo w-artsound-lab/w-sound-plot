@@ -4376,7 +4376,6 @@ function renderWorkspace(root) {
               </div>
               <div class="ch-meta" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
                 <span class="no-i18n">${esc(ch.mic || ch.gear || '-')}</span>
-                ${(ch.mic || ch.gear) ? `<button type="button" class="icon-btn txt" style="height:22px;font-size:10px;padding:0 5px;flex-shrink:0;font-weight:700" title="모델명 복사" data-copy-txt="${esc(ch.mic || ch.gear)}">복사</button>` : ''}
                 <span class="no-i18n">· ${esc(ch.loc || ch.patch || '-')}${ch.note ? ' · ' + esc(ch.note) : ''}</span>
               </div>
             </div>
@@ -4434,7 +4433,6 @@ function renderWorkspace(root) {
               </div>
               <div class="ch-meta" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
                 <span class="no-i18n">${esc(ch.gear)}</span>
-                ${ch.gear ? `<button type="button" class="icon-btn txt" style="height:22px;font-size:10px;padding:0 5px;flex-shrink:0;font-weight:700" title="모델명 복사" data-copy-txt="${esc(ch.gear)}">복사</button>` : ''}
                 <span class="no-i18n">· ${esc(ch.loc)}${ch.note ? ' · ' + esc(ch.note) : ''}</span>
               </div>
             </div>
@@ -8177,7 +8175,7 @@ function openChannelModal(proj, kind, existing) {
       <div style="display:flex;gap:6px;align-items:center">
         <input id="cmGear" value="${esc(rawExistingGear)}" style="flex:1" />
         <button type="button" class="icon-btn" id="cmGearMic" title="음성으로 입력" style="width:36px;height:36px;flex-shrink:0;font-size:10px;padding:0;font-weight:700">음성</button>
-        <button type="button" class="icon-btn" id="cmCopyGearBtn" title="모델명 복사" style="width:36px;height:36px;flex-shrink:0;font-size:10px;padding:0;font-weight:700">복사</button>
+        <button type="button" class="icon-btn" id="cmCopyGearBtn" title="모델명 복사" style="width:auto;min-width:36px;height:36px;flex-shrink:0;font-size:10.5px;padding:0 8px;font-weight:700;white-space:nowrap">모델명 복사</button>
       </div>
       <div id="cmInvPicker" style="display:none;margin-top:6px;max-height:150px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);padding:6px"></div>
     </div>
