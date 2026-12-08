@@ -355,6 +355,56 @@
   .plot-node .plot-lbl {
     overflow: hidden; text-overflow: ellipsis; max-width: 132px;
   }
+
+  /* ---------- 무대 배치도 · SVG 아이콘 (요소·사람은 아이콘 카드, 채널은 작은 타입 아이콘) ---------- */
+  .plot-node .pi-badge { width:44px; height:44px; border-radius:12px; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(15,23,42,0.88); border:1.5px solid currentColor;
+    box-shadow:0 3px 10px rgba(0,0,0,0.45); }
+  .plot-node .pi-badge svg { width:29px; height:29px; display:block; }
+  .plot-node.has-icon { flex-direction:column; gap:3px; padding:0; min-width:0; width:66px; max-width:108px;
+    background:transparent; border:none; box-shadow:none; overflow:visible; color:#cbd5e1; }
+  .plot-node.has-icon .plot-lbl { max-width:88px; white-space:normal; font-size:9px; font-weight:800; line-height:1.15;
+    color:#f3f6fc; padding:1.5px 5px; border-radius:6px; letter-spacing:-0.01em;
+    background:rgba(15,23,42,0.74); border:1px solid rgba(148,163,184,0.38);
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:keep-all; }
+  .plot-node.has-icon.has-sub .plot-sub { color:rgba(226,232,240,0.75); background:rgba(15,23,42,0.62); padding:0 4px; border-radius:5px; font-weight:400; }
+  .plot-node.has-icon.mic { color:#7dd3fc; }
+  .plot-node.has-icon.inst { color:#fbbf24; }
+  .plot-node.has-icon.keys { color:#c4b5fd; }
+  .plot-node.has-icon.strings { color:#6ee7b7; }
+  .plot-node.has-icon.wedge { color:#5eead4; }
+  .plot-node.has-icon.iem { color:#d8b4fe; }
+  .plot-node.has-icon.speaker { color:#fca5a5; }
+  .plot-node.has-icon.other { color:#cbd5e1; }
+  .plot-node.has-icon.man { color:#e2e8f0; }
+  .plot-node.selected, .plot-node.multi-sel { z-index:3; }
+
+  /* 채널·출력 칩 — 왼쪽 작은 타입 아이콘 + 아래 모델명 부제 */
+  .plot-node.has-sub { flex-direction:column; gap:0; padding:5px 8px; }
+  .plot-head { display:flex; align-items:center; justify-content:center; gap:4px; min-width:0; max-width:100%; }
+  .pi-mini { width:17px; height:17px; border-radius:5px; flex:0 0 auto; color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(0,0,0,0.30); border:1px solid rgba(255,255,255,0.40); }
+  .pi-mini svg { width:12px; height:12px; display:block; }
+  .plot-sub { font-size:9.5px; font-weight:400; line-height:1.15; letter-spacing:.01em; margin-top:1px;
+    color:rgba(226,232,240,0.72); max-width:132px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .plot-sub.is-group { font-size:8.5px; max-width:110px; color:rgba(226,232,240,0.62); }
+  /* 좁은 화면: 아이콘 카드·채널 칩을 한 단계 작게 (겹침 방지) */
+  @media (max-width:560px) {
+    .plot-node.has-icon { width:56px; max-width:84px; gap:2px; }
+    .plot-node.has-icon .pi-badge { width:36px; height:36px; border-radius:10px; border-width:1.4px; }
+    .plot-node.has-icon .pi-badge svg { width:23px; height:23px; }
+    .plot-node.has-icon .plot-lbl { max-width:72px; font-size:8px; padding:1px 3px; line-height:1.1; }
+    .plot-node { max-width:118px; font-size:9.5px; }
+    .plot-node .plot-lbl { max-width:104px; }
+    .plot-sub { max-width:104px; font-size:9px; }
+    .plot-sub.is-group { max-width:96px; font-size:8px; }
+    .pi-mini { width:15px; height:15px; border-radius:4px; }
+    .pi-mini svg { width:11px; height:11px; }
+    .plot-node.has-sub { padding:3px 5px; }
+    .plot-node.has-sub .plot-lbl { font-size:9.5px; }
+  }
   .plot-hint { font-size: 11.5px; color: var(--text-muted); margin-bottom: 8px; }
 
   /* 1단계 업로드 박스 · 현재 반영된 파일 배지 */
@@ -406,10 +456,22 @@
   /* ---------- 무대 요소 프리셋 모달 ---------- */
   .plot-preset-sec { font-size:11.5px; font-weight:900; color:var(--text-muted); margin:12px 0 6px; letter-spacing:.02em; }
   .plot-preset-hint { font-size:12px; color:var(--text-muted); line-height:1.6; margin-bottom:4px; }
-  .plot-preset-grid { display:flex; flex-wrap:wrap; gap:6px; }
-  .plot-preset-chip { border:1.5px solid rgba(148,163,184,0.35); background:var(--surface-2); color:var(--text);
-    border-radius:999px; padding:8px 12px; font-size:12.5px; font-weight:800; font-family:inherit; cursor:pointer; }
+  .plot-preset-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
+  @media (max-width:560px) { .plot-preset-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; } }
+  .plot-preset-chip { display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center;
+    border:1.5px solid rgba(148,163,184,0.35); background:var(--surface-2); color:var(--text);
+    border-radius:12px; padding:9px 4px 8px; font-size:11px; font-weight:800; font-family:inherit; cursor:pointer;
+    line-height:1.2; min-height:84px; }
   .plot-preset-chip:active { transform:scale(0.97); }
+  .plot-preset-chip .pi-badge { width:40px; height:40px; border-radius:11px; border-width:1.4px; }
+  .plot-preset-chip .pi-badge svg { width:26px; height:26px; }
+  .plot-preset-chip .pl-chip-label { display:block; overflow-wrap:anywhere; }
+  .plot-preset-chip.mic { --pic:#38bdf8; } .plot-preset-chip.inst { --pic:#fbbf24; }
+  .plot-preset-chip.keys { --pic:#a78bfa; } .plot-preset-chip.strings { --pic:#34d399; }
+  .plot-preset-chip.wedge { --pic:#2dd4bf; } .plot-preset-chip.iem { --pic:#c084fc; }
+  .plot-preset-chip.speaker { --pic:#f87171; } .plot-preset-chip.other { --pic:#94a3b8; }
+  .plot-preset-chip.man { --pic:#cbd5e1; }
+  .plot-preset-chip .pi-badge { color:var(--pic, #94a3b8); }
   .plot-color-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
   .plot-color-chip { border:1.5px solid rgba(148,163,184,0.35); background:var(--surface-2); color:var(--text);
     border-radius:999px; padding:6px 10px; font-size:11.5px; font-weight:800; font-family:inherit; cursor:pointer; }
@@ -3699,9 +3761,7 @@ function renderWorkspace(root) {
         <div class="stage-wrap" id="stageCanvas" style="width:${zoomPct}%">
           ${curPdfPlot ? `<img src="${esc(curPdfPlot.url)}" alt="${esc(curPdfPlot.title)}" style="width:100%;height:auto;display:block;border-radius:10px;pointer-events:none;user-select:none" />` : renderStageCanvasBg(proj)}
           ${(proj.plot || []).filter(n => !plotHiddenIds(proj).has(n.id)).map(n => `
-            <div class="plot-node ${esc(n.type || 'other')} ${(n.members && n.members.length) ? '' : 'man'} ${n.id === selectedPlotId ? 'selected' : ''} ${plotMultiSel.indexOf(n.id) >= 0 ? 'multi-sel' : ''}" data-nid="${esc(n.id)}" style="left:${n.x}%;top:${n.y}%" title="${esc((n.title || n.label || '') + ((n.members && n.members.length) ? ' · ' + n.members.length + 'ch · 탭하면 세부 채널' : ' · 탭하면 정보'))}">
-              <span class="plot-lbl${n.noI18n ? ' no-i18n' : ''}">${esc(plotNodeLabel(n))}</span>
-            </div>
+            ${plotNodeHtml(n)}
           `).join('')}
           ${plotGroupsOf(proj).map(g => `
             <div class="plot-node plot-group ${g.id === selectedPlotId ? 'selected' : ''}" data-gid="${esc(g.id)}" style="left:${g.x}%;top:${g.y}%" title="${esc(T('그룹', 'Group'))} · ${esc(g.name)} · ${plotGroupChCount(proj, g)}ch">
@@ -3929,6 +3989,175 @@ function renderWorkspace(root) {
    무대 위 구조물·장비·사람을 이름으로 찾지 않고 터치 한 번에 놓는다.
    색은 기존 배치도 노드 색(.plot-node 타입)과 그대로 맞춘다.
    ========================================================= */
+/* =========================================================
+   무대 배치도 SVG 아이콘 세트 (25종 · 듀오톤)
+   ---------------------------------------------------------
+   모두 32×32 viewBox · stroke 1.8 · round cap/join 으로 선 굵기와 형태를 통일.
+   면은 currentColor 16%(은은한 채움), 외곽선은 currentColor(선명한 선).
+   노드 색(.plot-node 타입)을 그대로 물려받아 무대 위에서 한 세트로 보인다.
+   ========================================================= */
+var STAGE_ICON_SVG = {
+  podium: "<path d=\"M9.5 20.5h13v6.5h-13z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M6 27h20\"/><path d=\"M16 20.5v-4.6\"/><path d=\"M11.4 15.9l9-2.4v3.9l-9 2.4z\" fill=\"currentColor\" fill-opacity=\".16\"/>",
+  mc_podium: "<path d=\"M8 12.4h15.4l2.6 5.2H5.4z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M6 17.6h20l-2.2 9.4H8.2z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M24.3 12.4V9.4\"/><circle cx=\"24.3\" cy=\"7.8\" r=\"1.6\" fill=\"currentColor\" fill-opacity=\".16\"/>",
+  grand_piano: "<path d=\"M12 9.4h3.5c7 0 11.6 3.4 11.6 8.1 0 4.2-4.2 6.6-9.7 7.2-2.2.2-5.4.3-5.4.3z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M5.4 13h6.6v10.1H5.4z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M5.4 15.6h6.6M5.4 18.1h6.6M5.4 20.6h6.6\"/>",
+  drum_riser: "<path d=\"M5.5 25.6h21\"/><path d=\"M8 25.6v-4.2h16v4.2\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"16\" cy=\"16.6\" r=\"3.4\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M10.6 12.4l3.6 1.8M21.4 12.4l-3.6 1.8\"/><path d=\"M10.6 12.4v1.9M21.4 12.4v1.9\"/>",
+  choir_riser: "<path d=\"M21 12.4H11v3.4h13.5\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M25.5 15.8H8.5v3.4h19\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M27.5 19.2H6v4.4h23.5\"/>",
+  stairs_l: "<path d=\"M5 26.5h5.2v-5.2h5.2v-5.2h5.2v-5.2H27v15.6z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M5 26.5h5.2v-5.2h5.2v-5.2h5.2v-5.2H27\"/>",
+  stairs_r: "<path d=\"M27 26.5h-5.2v-5.2h-5.2v-5.2h-5.2v-5.2H5v15.6z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M27 26.5h-5.2v-5.2h-5.2v-5.2h-5.2v-5.2H5\"/>",
+  camera: "<path d=\"M7.4 12.4h12l1.6 0 1.6 1.6v5l-1.6 1.6H7.4l-1.6-1.6v-5z\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"21.4\" cy=\"16.5\" r=\"3.3\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M9.4 12.4v-2.2h4.2v2.2\"/><path d=\"M16 20.6v3.1\"/><path d=\"M16 23.7l-4.6 4.9M16 23.7l4.6 4.9\"/>",
+  rack: "<rect x=\"7.5\" y=\"6.5\" width=\"17\" height=\"19\" rx=\"2.2\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M7.5 12.6h17M7.5 18.7h17\"/><path d=\"M16.6 15.2h4.6M16.6 21.3h4.6\"/><circle cx=\"10.6\" cy=\"9.5\" r=\".9\" fill=\"currentColor\"/><circle cx=\"10.6\" cy=\"15.6\" r=\".9\" fill=\"currentColor\"/><circle cx=\"10.6\" cy=\"21.7\" r=\".9\" fill=\"currentColor\"/>",
+  foh: "<path d=\"M7.6 12.6h16.8l3.2 9.2H4.4z\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"9.6\" cy=\"15.4\" r=\"1\"/><circle cx=\"13.6\" cy=\"15.4\" r=\"1\"/><circle cx=\"17.6\" cy=\"15.4\" r=\"1\"/><circle cx=\"21.6\" cy=\"15.4\" r=\"1\"/><path d=\"M9.6 18.2v2.6M13.6 18.2v2.6M17.6 18.2v2.6M21.6 18.2v2.6\"/>",
+  speaker: "<rect x=\"9.4\" y=\"5.4\" width=\"13.2\" height=\"9.8\" rx=\"1.6\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"16\" cy=\"8.6\" r=\"2\"/><circle cx=\"16\" cy=\"12.6\" r=\"1.2\"/><path d=\"M16 15.2v5.2\"/><path d=\"M16 20.4l-4.8 7.1M16 20.4l4.8 7.1M16 20.4v7.1\"/>",
+  cable_bridge: "<path d=\"M4 26.6h6.2l4.2-9.4h3.2l4.2 9.4H28v-2.6h-4.6l-3.4-7.6h-8L8.6 24H4z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M11.4 21.4c2.2-3 7-3 9.2 0\"/>",
+  conductor: "<circle cx=\"13\" cy=\"9\" r=\"3\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M7.4 26v-4.9c0-3.1 2.5-5.6 5.6-5.6s5.6 2.5 5.6 5.6V26z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M17.6 15.4l7.6-7.3\"/><circle cx=\"26.2\" cy=\"7.2\" r=\"1.1\" fill=\"currentColor\"/>",
+  mc: "<circle cx=\"13.6\" cy=\"9\" r=\"3\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M8 26v-4.9c0-3.1 2.5-5.6 5.6-5.6 2 0 3.8 1 4.8 2.6\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"23.4\" cy=\"12.6\" r=\"2\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M22.3 14.3l-2.6 3.9\"/>",
+  vocal: "<circle cx=\"13\" cy=\"9.4\" r=\"2.8\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M8 26v-5c0-2.8 2.2-5.1 5-5.1s5 2.3 5 5.1v5z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M24 26.6V13.6\"/><path d=\"M21.2 26.6h5.6\"/><circle cx=\"24\" cy=\"11.8\" r=\"1.8\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M19.4 14.6l3.3-.9\"/>",
+  musician: "<ellipse cx=\"11.2\" cy=\"20.4\" rx=\"5.2\" ry=\"4.3\" fill=\"currentColor\" fill-opacity=\".16\"/><ellipse cx=\"13\" cy=\"15.4\" rx=\"3.4\" ry=\"2.9\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M15.6 13.2l6-6.6\"/><path d=\"M20.6 5.6l4 3.6-2 2.1-4-3.6z\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"11.2\" cy=\"20.4\" r=\"1.5\"/>",
+  choir: "<circle cx=\"16\" cy=\"9.4\" r=\"2.6\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M11.2 24.4v-4.6c0-2.6 2.1-4.7 4.8-4.7s4.8 2.1 4.8 4.7v4.6z\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"6.8\" cy=\"12.6\" r=\"2.1\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M3.2 24.4v-3.6c0-2 1.6-3.6 3.6-3.6.9 0 1.7.3 2.3.9\"/><circle cx=\"25.2\" cy=\"12.6\" r=\"2.1\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M28.8 24.4v-3.6c0-2-1.6-3.6-3.6-3.6-.9 0-1.7.3-2.3.9\"/>",
+  crew: "<circle cx=\"14.4\" cy=\"11.6\" r=\"3.1\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M7.6 26.4v-4.6c0-3.2 2.9-5.8 6.5-5.8s6.5 2.6 6.5 5.8v4.6z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M9.4 10.6a5 5 0 0 1 10 0\"/><path d=\"M19.4 10.6v2.2\"/><circle cx=\"19.4\" cy=\"14.1\" r=\"1.2\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M19.4 15.3c0 1.7-1.5 2.6-3 2.6\"/>",
+  camera_crew: "<circle cx=\"13.4\" cy=\"9.4\" r=\"2.8\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M8.4 26v-4.6c0-2.8 2.2-5 5-5s5 2.2 5 5V26z\" fill=\"currentColor\" fill-opacity=\".16\"/><rect x=\"17.4\" y=\"14.6\" width=\"10.2\" height=\"7.4\" rx=\"1.6\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"21.6\" cy=\"18.3\" r=\"2.4\"/><path d=\"M19.2 14.6v-1.7h3v1.7\"/>",
+  custom: "<path d=\"M16 5.4c4.5 0 8 3.5 8 7.8 0 5.6-8 13.4-8 13.4S8 18.8 8 13.2c0-4.3 3.5-7.8 8-7.8z\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"16\" cy=\"13\" r=\"2.7\"/>",
+  mic: "<circle cx=\"16\" cy=\"8.6\" r=\"4.4\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M11.8 11.8h8.4l-1 13.6h-6.4z\"/><path d=\"M12.5 15.6h7\"/><path d=\"M13.1 21.2h5.8\"/>",
+  keys: "<rect x=\"4.8\" y=\"10.8\" width=\"22.4\" height=\"11.6\" rx=\"2\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M9.4 22.4V10.8M14 22.4V10.8M18.6 22.4V10.8M23.2 22.4V10.8\"/><path d=\"M8 10.8h2.8v6.2H8zM12.6 10.8h2.8v6.2h-2.8zM17.2 10.8h2.8v6.2h-2.8zM21.8 10.8h2.8v6.2h-2.8z\" fill=\"currentColor\" fill-opacity=\".55\"/>",
+  wedge: "<path d=\"M16.6 8.4h9.2L28 24.8H4.2v-5.6z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M11.6 20.4h9.6\"/><path d=\"M4.2 24.8h23.8\"/>",
+  iem: "<path d=\"M11.2 8.6a5 5 0 0 1 7.2 4.7l-.7 4.9a2.8 2.8 0 0 1-5.1 1.1l-2.1-4.6a5 5 0 0 1 .7-6.1z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M18.2 17.6c1.9 1.1 2.5 2.9 1.6 4.6\"/><path d=\"M13 19.9l-1.2 6.3\"/>",
+  cabinet: "<rect x=\"7.6\" y=\"4.6\" width=\"16.8\" height=\"22.8\" rx=\"2.4\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"16\" cy=\"11.4\" r=\"3.4\"/><circle cx=\"16\" cy=\"20.6\" r=\"2.3\"/>"
+};
+
+/* 아이콘 SVG 마크업 (크기는 CSS 가 정한다) */
+function stageIconSvg(id) {
+  var inner = STAGE_ICON_SVG[id] || STAGE_ICON_SVG.custom;
+  return '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+    + 'stroke-linejoin="round" aria-hidden="true" focusable="false">' + inner + '</svg>';
+}
+
+/* 채널 타입별 기본 아이콘 (아이콘을 따로 고르지 않은 채널 칩이 쓴다) */
+var STAGE_TYPE_ICON = {
+  mic: 'mic', inst: 'drum_riser', keys: 'keys', strings: 'musician',
+  wedge: 'wedge', iem: 'iem', speaker: 'cabinet', other: 'custom', man: 'vocal'
+};
+
+/* 프리셋 이름 → 아이콘 (아이콘 정보 없이 저장된 예전 프로젝트도 아이콘을 갖게 한다)
+   STAGE_PRESET_GROUPS 는 아래에서 정의되므로 처음 쓸 때 만든다. */
+var STAGE_ICON_BY_LABEL = null;
+function stageIconLabelMap() {
+  if (STAGE_ICON_BY_LABEL) return STAGE_ICON_BY_LABEL;
+  var m = {};
+  (typeof STAGE_PRESET_GROUPS !== 'undefined' ? STAGE_PRESET_GROUPS : []).forEach(function (g) {
+    (g.items || []).forEach(function (it) {
+      if (!it.icon) return;
+      [it.ko, it.en].forEach(function (k) { if (k) m[String(k).trim()] = it.icon; });
+    });
+  });
+  STAGE_ICON_BY_LABEL = m;
+  return m;
+}
+
+function stageIconForNode(n) {
+  if (!n) return '';
+  if (n.icon && STAGE_ICON_SVG[n.icon]) return n.icon;
+  var cands = [n.labelKo, n.label, n.title];
+  for (var i = 0; i < cands.length; i++) {
+    var k = String(cands[i] || '').trim();
+    if (k && stageIconLabelMap()[k]) return stageIconLabelMap()[k];
+  }
+  return '';
+}
+/* 요소·사람 노드(카드)의 아이콘 — 없으면 타입 기본값 */
+function stageCardIcon(n) {
+  var own = stageIconForNode(n);
+  if (own) return own;
+  return STAGE_TYPE_ICON[(n && n.type) || 'other'] || 'custom';
+}
+/* 채널·출력 노드(칩)의 작은 아이콘 */
+function stageTypeIconForNode(n) {
+  return stageIconForNode(n) || STAGE_TYPE_ICON[(n && n.type) || 'other'] || 'custom';
+}
+
+/* ---------------------------------------------------------
+   마이크·스피커 모델명 부제
+   'Shure SM58' → 'SM58', 'Sennheiser SKM6000' → 'SKM6000' 처럼 브랜드를 떼고
+   한 줄로 줄인다. 묶인 채널은 첫 모델 + '외 N'.
+   --------------------------------------------------------- */
+var GEAR_BRAND_RE = /^(shure|sennheiser|akg|neumann|audio[\s-]?technica|beyerdynamic|dpa|electro[\s-]?voice|rode|lewitt|audix|schoeps|telefunken|countryman|line\s*6|d&b(\s*audiotechnik)?|l-?acoustics|meyer(\s*sound)?|jbl|qsc|rcf|yamaha|nexo|adamson|martin\s*audio|k-?array|turbosound|presonus|behringer|allen\s*&\s*heath|mackie|digico|soundcraft|midas|avid|focusrite|radial|boss|roland|genelec|adam|eve)\s+/i;
+
+function shortGearName(v) {
+  var t = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+  if (!t || /^[-–—\/?]+$/.test(t)) return '';
+  t = t.replace(GEAR_BRAND_RE, '');
+  t = t.replace(/\s*[\(\[].*$/, '').trim();
+  return t.slice(0, 18);
+}
+/* 채널/장비 객체에서 모델명을 꺼낸다 — 앱마다 필드 이름이 달라 순서대로 확인한다 */
+var GEAR_FIELD_ORDER = ['gear', 'micOrDi', 'mic', 'di', 'speaker', 'model', 'device'];
+function stageModelFrom(obj) {
+  if (!obj) return '';
+  if (typeof obj === 'string') return shortGearName(obj);
+  for (var i = 0; i < GEAR_FIELD_ORDER.length; i++) {
+    var s = shortGearName(obj[GEAR_FIELD_ORDER[i]]);
+    if (s) return s;
+  }
+  return '';
+}
+function stageNodeModelText(n) {
+  if (!n) return '';
+  var list = [];
+  var push = function (v) {
+    var s = shortGearName(v);
+    if (s && list.indexOf(s) < 0 && !/^(spare|예비|없음|n\/?a)$/i.test(s)) list.push(s);
+  };
+  push(stageModelFrom(n));
+  if (Array.isArray(n.members)) n.members.forEach(function (m) { push(stageModelFrom(m)); });
+  if (!list.length) return '';
+  if (list.length === 1) return list[0];
+  var head = list.slice(0, 2).join(' · ');
+  if (head.length > 18) head = list[0] + ' 외 ' + (list.length - 1);
+  else if (list.length > 2) head += ' 외';
+  return head;
+}
+
+/* 배치도 노드 HTML — 요소·사람은 아이콘 카드, 채널·출력은 아이콘+모델명 칩 */
+function plotNodeHtml(n) {
+  var type = (n && n.type) ? n.type : 'other';
+  var isCard = !(n.members && n.members.length);
+  var model = stageNodeModelText(n);
+  var cls = ['plot-node', type, isCard ? 'has-icon' : 'has-type'];
+  if (model) cls.push('has-sub');
+  if (n.id === selectedPlotId) cls.push('selected');
+  if (plotMultiSel.indexOf(n.id) >= 0) cls.push('multi-sel');
+  var label = esc(plotNodeLabel(n));
+  var lblCls = 'plot-lbl' + (n.noI18n ? ' no-i18n' : '');
+  var inner = '';
+  if (isCard) {
+    inner += '<span class="pi-badge">' + stageIconSvg(stageCardIcon(n)) + '</span>'
+      + '<span class="' + lblCls + '">' + label + '</span>';
+  } else {
+    inner += '<span class="plot-head"><span class="pi-mini">' + stageIconSvg(stageTypeIconForNode(n)) + '</span>'
+      + '<span class="' + lblCls + '">' + label + '</span></span>';
+  }
+  if (model) inner += '<span class="plot-sub' + ((n.members && n.members.length > 2) ? ' is-group' : '') + '">' + esc(model) + '</span>';
+  var title = (n.title || n.label || '') + (model ? ' · ' + model : '')
+    + ((n.members && n.members.length) ? ' · ' + n.members.length + 'ch · 탭하면 세부 채널' : ' · 탭하면 정보');
+  return '<div class="' + cls.join(' ') + '" data-nid="' + esc(n.id) + '" style="left:' + n.x + '%;top:' + n.y + '%" title="' + esc(title) + '">'
+    + inner + '</div>';
+}
+
+/* 캔버스(PNG 내보내기)에서 아이콘을 그리기 위해 SVG 문자열을 이미지로 만든다 */
+function stageIconImage(id, color, px) {
+  return new Promise(function (res) {
+    try {
+      var inner = (STAGE_ICON_SVG[id] || STAGE_ICON_SVG.custom).split('currentColor').join(color);
+      var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="' + px + '" height="' + px + '"'
+        + ' fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+        + inner + '</svg>';
+      var img = new Image();
+      img.onload = function () { res(img); };
+      img.onerror = function () { res(null); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+    } catch (e) { res(null); }
+  });
+}
+
 var STAGE_PRESET_GROUPS = [
   { title: ['무대 요소', 'Stage elements'], items: [
     { ko: '지휘자 단상', en: 'Conductor Podium', type: 'other' },
@@ -3954,6 +4183,27 @@ var STAGE_PRESET_GROUPS = [
     { ko: '촬영 스태프', en: 'Camera Crew', type: 'man' }
   ] }
 ];
+/* 프리셋마다 아이콘을 붙인다 (아이콘 세트 키) */
+STAGE_PRESET_GROUPS[0].items[0].icon = 'podium';
+STAGE_PRESET_GROUPS[0].items[1].icon = 'mc_podium';
+STAGE_PRESET_GROUPS[0].items[2].icon = 'grand_piano';
+STAGE_PRESET_GROUPS[0].items[3].icon = 'drum_riser';
+STAGE_PRESET_GROUPS[0].items[4].icon = 'choir_riser';
+STAGE_PRESET_GROUPS[0].items[5].icon = 'stairs_l';
+STAGE_PRESET_GROUPS[0].items[6].icon = 'stairs_r';
+STAGE_PRESET_GROUPS[0].items[7].icon = 'camera';
+STAGE_PRESET_GROUPS[0].items[8].icon = 'rack';
+STAGE_PRESET_GROUPS[0].items[9].icon = 'foh';
+STAGE_PRESET_GROUPS[0].items[10].icon = 'speaker';
+STAGE_PRESET_GROUPS[0].items[11].icon = 'cable_bridge';
+STAGE_PRESET_GROUPS[1].items[0].icon = 'conductor';
+STAGE_PRESET_GROUPS[1].items[1].icon = 'mc';
+STAGE_PRESET_GROUPS[1].items[2].icon = 'vocal';
+STAGE_PRESET_GROUPS[1].items[3].icon = 'musician';
+STAGE_PRESET_GROUPS[1].items[4].icon = 'choir';
+STAGE_PRESET_GROUPS[1].items[5].icon = 'crew';
+STAGE_PRESET_GROUPS[1].items[6].icon = 'camera_crew';
+
 var PLOT_TYPE_CHOICES = [
   ['man', '사람', 'Person'], ['other', '기타', 'Other'], ['mic', '마이크', 'Mic'], ['inst', '악기 / 라이저', 'Instrument / Riser'],
   ['keys', '피아노 · 키보드', 'Piano · Keys'], ['strings', '현악', 'Strings'], ['wedge', '웨지', 'Wedge'],
@@ -3975,11 +4225,12 @@ function nextPlotSpot(proj) {
   return { x: 50, y: 50 };
 }
 
-function addStageNode(proj, label, type, labelKo, labelEn) {
+function addStageNode(proj, label, type, labelKo, labelEn, icon) {
   if (!proj || !label) return;
   if (!Array.isArray(proj.plot)) proj.plot = [];
   var spot = nextPlotSpot(proj);
   var node = { id: uid(), type: type || 'other', label: String(label).slice(0, 40), x: spot.x, y: spot.y };
+  if (icon && STAGE_ICON_SVG[icon]) node.icon = icon;
   if (labelKo || labelEn) {
     node.labelKo = String(labelKo || label).slice(0, 40);
     node.labelEn = String(labelEn || label).slice(0, 40);
@@ -4001,8 +4252,9 @@ function openStageAddModal(proj) {
     return '<div class="plot-preset-sec">' + esc(T(g.title[0], g.title[1])) + '</div>'
       + '<div class="plot-preset-grid">'
       + g.items.map(function (it) {
-        return '<button type="button" class="plot-preset-chip" data-ko="' + esc(it.ko) + '" data-en="' + esc(it.en) + '" data-ptype="' + esc(it.type) + '">'
-          + esc(T(it.ko, it.en)) + '</button>';
+        return '<button type="button" class="plot-preset-chip ' + esc(it.type) + '" data-ko="' + esc(it.ko) + '" data-en="' + esc(it.en) + '" data-ptype="' + esc(it.type) + '" data-icon="' + esc(it.icon || '') + '">'
+          + '<span class="pi-badge">' + stageIconSvg(it.icon || 'custom') + '</span>'
+          + '<span class="pl-chip-label">' + esc(T(it.ko, it.en)) + '</span></button>';
       }).join('')
       + '</div>';
   }).join('');
@@ -4032,13 +4284,13 @@ function openStageAddModal(proj) {
     };
   });
   document.querySelectorAll('#modalBody .plot-preset-chip').forEach(function (b) {
-    b.onclick = function () { addStageNode(proj, T(b.dataset.ko, b.dataset.en), b.dataset.ptype, b.dataset.ko, b.dataset.en); };
+    b.onclick = function () { addStageNode(proj, T(b.dataset.ko, b.dataset.en), b.dataset.ptype, b.dataset.ko, b.dataset.en, b.dataset.icon); };
   });
   var nameEl = document.getElementById('stageNodeName');
   var addCustom = function () {
     var v = (nameEl && nameEl.value || '').trim();
     if (!v) { if (nameEl) nameEl.focus(); return; }
-    addStageNode(proj, v, chosenType, v, v);
+    addStageNode(proj, v, chosenType, v, v, stageIconLabelMap()[v] || 'custom');
     if (nameEl) { nameEl.value = ''; nameEl.focus(); }
   };
   document.getElementById('stageAddCustom').onclick = addCustom;
@@ -4244,120 +4496,219 @@ function renderStagePlotPNG(proj, pageImage) {
       var ctx = cv.getContext('2d');
       var mono = 'ui-monospace, "JetBrains Mono", "Consolas", monospace';
       var sans = '-apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
-
-      /* 배경 + 그리드 */
-      ctx.fillStyle = '#0b0f17'; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = 'rgba(148,163,184,0.10)'; ctx.lineWidth = 1;
-      for (var gx = 0; gx <= W; gx += 80) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
-      for (var gy = 0; gy <= H; gy += 80) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
-
-      /* 머리말 */
-      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = '#f3f6fc'; ctx.font = '800 34px ' + sans;
-      ctx.fillText(String(proj.title || T('무대 배치도', 'Stage Plot')).slice(0, 48), 60, 78);
-      ctx.fillStyle = '#93a1ba'; ctx.font = '20px ' + sans;
-      var meta = [proj.date, proj.venue].filter(Boolean).join('   ·   ');
-      ctx.fillText(meta || T('공연 정보 없음', 'No show details'), 60, 114);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#38bdf8'; ctx.font = '800 20px ' + sans;
-      ctx.fillText('W Sound Plot', W - 60, 74);
-      ctx.fillStyle = '#93a1ba'; ctx.font = '15px ' + mono;
-      ctx.fillText(T('사운드 시스템 디자인', 'SOUND SYSTEM DESIGN'), W - 60, 100);
-      ctx.strokeStyle = 'rgba(148,163,184,0.28)'; ctx.beginPath(); ctx.moveTo(60, 136); ctx.lineTo(W - 60, 136); ctx.stroke();
-
-      /* 무대 */
       var SX = 60, SY = 190, SW = W - 120, SH = 700;
-      ctx.save();
-      drawRoundRect(ctx, SX, SY, SW, SH, 18);
-      ctx.fillStyle = 'rgba(56,189,248,0.045)'; ctx.fill();
-      ctx.setLineDash([14, 9]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(56,189,248,0.55)'; ctx.stroke();
-      ctx.restore();
-      /* 스테이지 중앙·중간선 */
-      ctx.save(); ctx.setLineDash([10, 10]); ctx.strokeStyle = 'rgba(148,163,184,0.20)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(SX + SW / 2, SY + 40); ctx.lineTo(SX + SW / 2, SY + SH - 10); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(SX + 10, SY + SH / 2); ctx.lineTo(SX + SW - 10, SY + SH / 2); ctx.stroke();
-      ctx.restore();
-      ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(147,161,186,0.85)'; ctx.font = '700 17px ' + mono;
-      ctx.fillText('UPSTAGE · ' + T('무대 뒤', 'BACK OF STAGE'), SX + SW / 2, SY + 30);
 
-      /* 라이더 원본 도면이 있으면 배경으로 깐다 */
-      if (pageImage) {
-        try {
-          var iw = pageImage.width, ih = pageImage.height;
-          if (iw && ih) {
-            var sc = Math.min((SW - 20) / iw, (SH - 50) / ih);
-            var dw = iw * sc, dh = ih * sc;
-            ctx.save(); ctx.globalAlpha = 0.95;
-            ctx.drawImage(pageImage, SX + (SW - dw) / 2, SY + 44 + (SH - 54 - dh) / 2, dw, dh);
-            ctx.restore();
-          }
-        } catch (e) {}
-      }
-
-      /* 노드 */
       var hidden = plotHiddenIds(proj);
       var nodes = (proj.plot || []).filter(function (n) { return !hidden.has(n.id); });
+
+      /* 아이콘 SVG를 캔버스에 그릴 수 있게 미리 이미지로 만든다 */
+      var iconCache = {};
+      var pending = [];
       nodes.forEach(function (n) {
-        var cx = SX + SW * (Math.max(0, Math.min(100, Number(n.x) || 0)) / 100);
-        var cy = SY + SH * (Math.max(0, Math.min(100, Number(n.y) || 0)) / 100);
-        var label = stripPlotEmoji(n.label) || '( )';
-        ctx.font = '800 19px ' + sans;
-        var lines = wrapCanvasText(ctx, label, 230, 3);
-        var boxW = Math.max(112, Math.min(280, Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; })) + 30));
-        var boxH = Math.max(52, lines.length * 24 + 24);
         var col = PLOT_PNG_COLORS[n.type] || PLOT_PNG_COLORS.other;
-        ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
-        drawRoundRect(ctx, cx - boxW / 2, cy - boxH / 2, boxW, boxH, 11);
-        ctx.fillStyle = col.bg; ctx.fill();
-        ctx.restore();
-        ctx.lineWidth = 3; ctx.strokeStyle = col.bd;
-        drawRoundRect(ctx, cx - boxW / 2, cy - boxH / 2, boxW, boxH, 11); ctx.stroke();
-        ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.font = '800 19px ' + sans;
-        var startY = cy - (lines.length - 1) * 12;
-        lines.forEach(function (l, i) { ctx.fillText(l, cx, startY + i * 24); });
-        ctx.textBaseline = 'alphabetic';
+        var isCard = !(n.members && n.members.length);
+        var specs = isCard
+          ? [[stageCardIcon(n), col.bd, 128]]
+          : [[stageTypeIconForNode(n), '#ffffff', 64]];
+        specs.forEach(function (sp) {
+          var id = sp[0], color = sp[1], px = sp[2];
+          if (!id) return;
+          var key = id + '|' + color + '|' + px;
+          if (Object.prototype.hasOwnProperty.call(iconCache, key)) return;
+          iconCache[key] = null;
+          pending.push(stageIconImage(id, color, px).then(function (img) { iconCache[key] = img; }));
+        });
       });
 
-      /* 묶인 그룹 */
-      (plotGroupsOf(proj) || []).forEach(function (g) {
-        var cx = SX + SW * (Math.max(0, Math.min(100, Number(g.x) || 0)) / 100);
-        var cy = SY + SH * (Math.max(0, Math.min(100, Number(g.y) || 0)) / 100);
-        var label = stripPlotEmoji(g.name) + ' (' + plotGroupChCount(proj, g) + 'ch)';
-        ctx.font = '800 19px ' + sans;
-        var boxW = Math.max(150, Math.min(320, ctx.measureText(label).width + 34));
-        var boxH = 56;
-        ctx.save();
-        drawRoundRect(ctx, cx - boxW / 2, cy - boxH / 2, boxW, boxH, 11);
-        ctx.fillStyle = 'rgba(15,23,42,0.94)'; ctx.fill();
-        ctx.setLineDash([9, 6]); ctx.lineWidth = 3; ctx.strokeStyle = '#7dd3fc'; ctx.stroke();
-        ctx.restore();
-        ctx.fillStyle = '#e0f2fe'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(label, cx, cy + 1);
-        ctx.textBaseline = 'alphabetic';
+      Promise.all(pending).then(function () {
+        try {
+          /* 배경 + 그리드 */
+          ctx.fillStyle = '#0b0f17'; ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = 'rgba(148,163,184,0.10)'; ctx.lineWidth = 1;
+          for (var gx = 0; gx <= W; gx += 80) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+          for (var gy = 0; gy <= H; gy += 80) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+          /* 머리말 */
+          ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+          ctx.fillStyle = '#f3f6fc'; ctx.font = '800 34px ' + sans;
+          ctx.fillText(String(proj.title || T('무대 배치도', 'Stage Plot')).slice(0, 48), 60, 78);
+          ctx.fillStyle = '#93a1ba'; ctx.font = '20px ' + sans;
+          var meta = [proj.date, proj.venue].filter(Boolean).join('   ·   ');
+          ctx.fillText(meta || T('공연 정보 없음', 'No show details'), 60, 114);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#38bdf8'; ctx.font = '800 20px ' + sans;
+          ctx.fillText('W Sound Plot', W - 60, 74);
+          ctx.fillStyle = '#93a1ba'; ctx.font = '15px ' + mono;
+          ctx.fillText(T('사운드 시스템 디자인', 'SOUND SYSTEM DESIGN'), W - 60, 100);
+          ctx.strokeStyle = 'rgba(148,163,184,0.28)'; ctx.beginPath(); ctx.moveTo(60, 136); ctx.lineTo(W - 60, 136); ctx.stroke();
+
+          /* 무대 */
+          ctx.save();
+          drawRoundRect(ctx, SX, SY, SW, SH, 18);
+          ctx.fillStyle = 'rgba(56,189,248,0.045)'; ctx.fill();
+          ctx.setLineDash([14, 9]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(56,189,248,0.55)'; ctx.stroke();
+          ctx.restore();
+          /* 스테이지 중앙·중간선 */
+          ctx.save(); ctx.setLineDash([10, 10]); ctx.strokeStyle = 'rgba(148,163,184,0.20)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(SX + SW / 2, SY + 40); ctx.lineTo(SX + SW / 2, SY + SH - 10); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(SX + 10, SY + SH / 2); ctx.lineTo(SX + SW - 10, SY + SH / 2); ctx.stroke();
+          ctx.restore();
+          ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(147,161,186,0.85)'; ctx.font = '700 17px ' + mono;
+          ctx.fillText('UPSTAGE · ' + T('무대 뒤', 'BACK OF STAGE'), SX + SW / 2, SY + 30);
+
+          /* 라이더 원본 도면이 있으면 배경으로 깐다 */
+          if (pageImage) {
+            try {
+              var iw = pageImage.width, ih = pageImage.height;
+              if (iw && ih) {
+                var sc = Math.min((SW - 20) / iw, (SH - 50) / ih);
+                var dw = iw * sc, dh = ih * sc;
+                ctx.save(); ctx.globalAlpha = 0.95;
+                ctx.drawImage(pageImage, SX + (SW - dw) / 2, SY + 44 + (SH - 54 - dh) / 2, dw, dh);
+                ctx.restore();
+              }
+            } catch (e) {}
+          }
+
+          /* ---------- 요소·사람 = 아이콘 카드 ---------- */
+          var drawIconCard = function (n, cx, cy) {
+            var icon = stageCardIcon(n);
+            var model = stageNodeModelText(n);
+            var col = PLOT_PNG_COLORS[n.type] || PLOT_PNG_COLORS.other;
+            var badge = 86;
+            var label = stripPlotEmoji(plotNodeLabel(n)) || '( )';
+            ctx.font = '800 17px ' + sans;
+            var lines = wrapCanvasText(ctx, label, 150, 2);
+            var labelH = lines.length * 21 + 9;
+            var subH = model ? 21 : 0;
+            var totalH = badge + 7 + labelH + subH;
+            var by = cy - totalH / 2;
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(0,0,0,0.60)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+            drawRoundRect(ctx, cx - badge / 2, by, badge, badge, 22);
+            ctx.fillStyle = 'rgba(15,23,42,0.92)'; ctx.fill();
+            ctx.restore();
+            ctx.lineWidth = 2.6; ctx.strokeStyle = col.bd;
+            drawRoundRect(ctx, cx - badge / 2, by, badge, badge, 22); ctx.stroke();
+
+            var img = iconCache[icon + '|' + col.bd + '|128'];
+            if (img) { try { ctx.drawImage(img, cx - 28, by + 15, 56, 56); } catch (e) {} }
+
+            /* 라벨 칩 */
+            var ly = by + badge + 7;
+            var labelW = Math.min(168, Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; })) + 18);
+            ctx.save();
+            drawRoundRect(ctx, cx - labelW / 2, ly, labelW, labelH, 7);
+            ctx.fillStyle = 'rgba(15,23,42,0.82)'; ctx.fill();
+            ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.stroke();
+            ctx.restore();
+            ctx.fillStyle = '#f3f6fc'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = '800 17px ' + sans;
+            lines.forEach(function (l, i) { ctx.fillText(l, cx, ly + labelH / 2 + (i - (lines.length - 1) / 2) * 21); });
+            if (model) {
+              ctx.font = '400 14px ' + sans; ctx.fillStyle = 'rgba(226,232,240,0.72)';
+              ctx.fillText(model, cx, ly + labelH + 11);
+            }
+            ctx.textBaseline = 'alphabetic';
+          };
+
+          /* ---------- 채널·출력 = 칩 (타입 아이콘 + 모델명) ---------- */
+          var drawPill = function (n, cx, cy) {
+            var label = stripPlotEmoji(plotNodeLabel(n)) || '( )';
+            var model = stageNodeModelText(n);
+            var col = PLOT_PNG_COLORS[n.type] || PLOT_PNG_COLORS.other;
+            var iconW = 28, gap = 7;
+            ctx.font = '800 19px ' + sans;
+            var lines = wrapCanvasText(ctx, label, 200, 2);
+            var textW = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; }));
+            if (model) {
+              ctx.font = '400 14px ' + sans;
+              textW = Math.max(textW, ctx.measureText(model).width);
+            }
+            var contentW = iconW + gap + textW;
+            var contentH = lines.length * 24 + (model ? 19 : 0);
+            var boxW = Math.max(118, Math.min(320, contentW + 28));
+            var boxH = Math.max(52, contentH + 20);
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+            drawRoundRect(ctx, cx - boxW / 2, cy - boxH / 2, boxW, boxH, 11);
+            ctx.fillStyle = col.bg; ctx.fill();
+            ctx.restore();
+            ctx.lineWidth = 3; ctx.strokeStyle = col.bd;
+            drawRoundRect(ctx, cx - boxW / 2, cy - boxH / 2, boxW, boxH, 11); ctx.stroke();
+
+            var left = cx - contentW / 2;
+            var icY = cy - contentH / 2;
+            ctx.save();
+            drawRoundRect(ctx, left, icY, iconW, iconW, 7);
+            ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.fill();
+            ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.stroke();
+            ctx.restore();
+            var im = iconCache[stageTypeIconForNode(n) + '|#ffffff|64'];
+            if (im) { try { ctx.drawImage(im, left + 4.5, icY + 4.5, 19, 19); } catch (e) {} }
+
+            var tx = left + iconW + gap;
+            ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#f8fafc'; ctx.font = '800 19px ' + sans;
+            var startY = cy - contentH / 2 + 12;
+            lines.forEach(function (l, i) { ctx.fillText(l, tx, startY + i * 24); });
+            if (model) {
+              ctx.fillStyle = 'rgba(226,232,240,0.72)'; ctx.font = '400 14px ' + sans;
+              ctx.fillText(model, tx, startY + lines.length * 24 + 3);
+            }
+            ctx.textBaseline = 'alphabetic';
+          };
+
+          nodes.forEach(function (n) {
+            var cx = SX + SW * (Math.max(0, Math.min(100, Number(n.x) || 0)) / 100);
+            var cy = SY + SH * (Math.max(0, Math.min(100, Number(n.y) || 0)) / 100);
+            if (n.members && n.members.length) drawPill(n, cx, cy);
+            else drawIconCard(n, cx, cy);
+          });
+
+          /* 묶인 그룹 */
+          (plotGroupsOf(proj) || []).forEach(function (g) {
+            var cx = SX + SW * (Math.max(0, Math.min(100, Number(g.x) || 0)) / 100);
+            var cy = SY + SH * (Math.max(0, Math.min(100, Number(g.y) || 0)) / 100);
+            var label = stripPlotEmoji(g.name) + ' (' + plotGroupChCount(proj, g) + 'ch)';
+            ctx.font = '800 19px ' + sans;
+            var boxW = Math.max(150, Math.min(320, ctx.measureText(label).width + 34));
+            var boxH = 56;
+            ctx.save();
+            drawRoundRect(ctx, cx - boxW / 2, cy - boxH / 2, boxW, boxH, 11);
+            ctx.fillStyle = 'rgba(15,23,42,0.94)'; ctx.fill();
+            ctx.setLineDash([9, 6]); ctx.lineWidth = 3; ctx.strokeStyle = '#7dd3fc'; ctx.stroke();
+            ctx.restore();
+            ctx.fillStyle = '#e0f2fe'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(label, cx, cy + 1);
+            ctx.textBaseline = 'alphabetic';
+          });
+
+          /* 객석 */
+          ctx.fillStyle = 'rgba(56,189,248,0.16)';
+          ctx.fillRect(SX, SY + SH + 16, SW, 40);
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+          ctx.strokeRect(SX, SY + SH + 16, SW, 40);
+          ctx.fillStyle = '#7dd3fc'; ctx.textAlign = 'center';
+          ctx.font = '800 19px ' + mono;
+          ctx.fillText('▼  AUDIENCE · ' + T('객석 방향', 'AUDIENCE'), W / 2, SY + SH + 43);
+
+          /* 꼬리말 */
+          ctx.textAlign = 'right'; ctx.fillStyle = '#64748b'; ctx.font = '15px ' + sans;
+          ctx.fillText('© W ArtSound Lab · W Sound Plot', W - 60, H - 16);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#64748b'; ctx.font = '15px ' + mono;
+          ctx.fillText('IN ' + (proj.inputs || []).length + 'ch · OUT ' + (proj.outputs || []).length + 'ch', 60, H - 16);
+
+          resolve(cv);
+        } catch (e) { reject(e); }
       });
-
-      /* 객석 */
-      ctx.fillStyle = 'rgba(56,189,248,0.16)';
-      ctx.fillRect(SX, SY + SH + 16, SW, 40);
-      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
-      ctx.strokeRect(SX, SY + SH + 16, SW, 40);
-      ctx.fillStyle = '#7dd3fc'; ctx.textAlign = 'center';
-      ctx.font = '800 19px ' + mono;
-      ctx.fillText('▼  AUDIENCE · ' + T('객석 방향', 'AUDIENCE'), W / 2, SY + SH + 43);
-
-      /* 꼬리말 */
-      ctx.textAlign = 'right'; ctx.fillStyle = '#64748b'; ctx.font = '15px ' + sans;
-      ctx.fillText('© W ArtSound Lab · W Sound Plot', W - 60, H - 16);
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#64748b'; ctx.font = '15px ' + mono;
-      ctx.fillText('IN ' + (proj.inputs || []).length + 'ch · OUT ' + (proj.outputs || []).length + 'ch', 60, H - 16);
-
-      resolve(cv);
     } catch (err) { reject(err); }
   });
 }
+
 function shareStagePlot(proj) {
   var plotPages = Array.isArray(proj.plotPages) ? proj.plotPages : [];
   var idx = Number.isInteger(proj.activePlotIdx) ? proj.activePlotIdx : 0;
