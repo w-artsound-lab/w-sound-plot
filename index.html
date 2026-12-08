@@ -1480,6 +1480,14 @@ const CAT_LABELS = {
   wired: '유선 마이크',
   accessories: 'DI · 스탠드 · 기타'
 };
+/* 분류 탭을 영문 모드에서 알파벳 순으로 정렬할 때 쓰는 영문명 */
+const CAT_LABELS_EN = {
+  consoles: 'Console · I/O',
+  speakers: 'Speaker · Monitor',
+  wireless: 'Wireless · IEM',
+  wired: 'Wired Mic',
+  accessories: 'DI · Stands · Misc'
+};
 
 const BRAND_PRESETS = {
   consoles: ['DiGiCo', 'Avid', 'Yamaha', 'Allen & Heath', 'Midas', 'Soundcraft', 'Behringer'],
@@ -4471,7 +4479,18 @@ function plotNodeLabel(n) {
 }
 
 function openStageAddModal(proj) {
-  var groupsHtml = STAGE_PRESET_GROUPS.map(function (g) {
+  /* 프리셋 칩도 사전순 — 섹션은 제목 알파벳·가나다 순, 섹션 안 항목도 같은 기준 */
+  var presetGroups = STAGE_PRESET_GROUPS.slice().map(function (g) {
+    return { title: g.title, items: g.items.slice().sort(function (a, b) {
+      return T(a.ko, a.en).localeCompare(T(b.ko, b.en), walIsEn() ? 'en' : 'ko', { sensitivity: 'base' });
+    }) };
+  });
+  if (walIsEn()) {
+    presetGroups.sort(function (a, b) { return T(a.title[0], a.title[1]).localeCompare(T(b.title[0], b.title[1]), 'en', { sensitivity: 'base' }); });
+  } else {
+    presetGroups.sort(function (a, b) { return T(a.title[0], a.title[1]).localeCompare(T(b.title[0], b.title[1]), 'ko', { sensitivity: 'base' }); });
+  }
+  var groupsHtml = presetGroups.map(function (g) {
     return '<div class="plot-preset-sec">' + esc(T(g.title[0], g.title[1])) + '</div>'
       + '<div class="plot-preset-grid">'
       + g.items.map(function (it) {
@@ -5200,8 +5219,15 @@ function isCustomCategory(key) {
 }
 /* 기본 카테고리 + 내가 추가한 카테고리 (탭 · 드롭다운 공통 목록) */
 function allCategories() {
-  return GEAR_CATALOG.map(c => ({ key: c.key, label: c.label, items: c.items, custom: false }))
+  const list = GEAR_CATALOG.map(c => ({ key: c.key, label: c.label, en: CAT_LABELS_EN[c.key] || c.label, items: c.items, custom: false }))
     .concat(loadCustomCategories().map(c => ({ key: c.key, label: c.ko, en: c.en, items: [], custom: true })));
+  /* 분류 탭도 사전순 — 한국어 모드는 가나다, 영문 모드는 A→Z */
+  const en = walIsEn();
+  return list.sort((a, b) => {
+    const la = en ? (a.en || a.label) : a.label;
+    const lb = en ? (b.en || b.label) : b.label;
+    return String(la).localeCompare(String(lb), en ? 'en' : 'ko', { sensitivity: 'base' });
+  });
 }
 /* 화면에 보여 줄 분류명 (한글 기본 · 영문은 언어 토글이 번역) */
 function catLabel(key) {
@@ -5618,6 +5644,8 @@ function gearChipHtml(cat, attr) {
     if (!b.brand) return -1;
     return String(a.brand).localeCompare(String(b.brand), 'en', { sensitivity: 'base' }) || String(a.brand).localeCompare(String(b.brand), 'en');
   });
+  /* 브랜드 안의 모델도 알파벳(A→Z)·가나다 순 (SD7 → SD10 → SD12처럼 숫자는 자연 순서) */
+  arr.forEach(g => g.items.sort((a, b) => String(a.model || '').localeCompare(String(b.model || ''), 'en', { sensitivity: 'base', numeric: true }) || String(a.model || '').localeCompare(String(b.model || ''), 'en', { numeric: true })));
   return arr.map(g => `
     <div class="chip-brand-group">
       <div class="chip-brand-head">${esc(g.brand || T('브랜드 미지정', 'No brand'))}<span class="chip-brand-count">${g.items.length}</span>${g.brand ? '' : `<span class="chip-brand-sub">${esc(T('이름만 등록된 태그', 'Name-only tags'))}</span>`}</div>
@@ -5829,7 +5857,7 @@ function openAddInventoryModal(existing) {
   const isEdit = !!existing;
   const initCat = existing?.category || 'wired';
   const initBrand = existing?.brand || '';
-  const presetsFor = c => BRAND_PRESETS[c] || [];
+  const presetsFor = c => (BRAND_PRESETS[c] || []).slice().sort((a, b) => String(a).localeCompare(String(b), 'en', { sensitivity: 'base' }));
   const isCustom = initBrand && !presetsFor(initCat).includes(initBrand);
   /* 기본 + 내가 추가한 카테고리 모두 드롭다운에 (기존 장비의 분류가 목록에 없으면 그것도 보존) */
   const catList = allCategories();
@@ -6483,7 +6511,8 @@ function openChannelModal(proj, kind, existing) {
     ...BRAND_PRESETS.speakers,
     ...BRAND_PRESETS.wireless
   ];
-  const allBrands = Array.from(new Set(kind === 'input' ? inputBrands : outputBrands));
+  const allBrands = Array.from(new Set(kind === 'input' ? inputBrands : outputBrands))
+    .sort((a, b) => String(a).localeCompare(String(b), 'en', { sensitivity: 'base' }));
   const rawExistingGear = kind === 'input' ? (existing?.mic || existing?.gear || '') : (existing?.gear || '');
   const rawExistingLoc = existing?.loc || existing?.patch || '';
   const guessedBrand = existing?.brand || inferBrandFromModel(rawExistingGear);
@@ -6557,7 +6586,10 @@ function openChannelModal(proj, kind, existing) {
     const sorted = [...fallbackInv].sort((a, b) => {
       const aMatch = selBrand && ((a.brand||'').toLowerCase() === selBrand.toLowerCase() || (a.name||'').toLowerCase().includes(selBrand.toLowerCase())) ? 0 : 1;
       const bMatch = selBrand && ((b.brand||'').toLowerCase() === selBrand.toLowerCase() || (b.name||'').toLowerCase().includes(selBrand.toLowerCase())) ? 0 : 1;
-      return aMatch - bMatch;
+      if (aMatch !== bMatch) return aMatch - bMatch;
+      const ab = `${a.brand || ''} ${a.name || ''}`.trim();
+      const bb = `${b.brand || ''} ${b.name || ''}`.trim();
+      return ab.localeCompare(bb, 'en', { sensitivity: 'base' });
     });
     if (!sorted.length) {
       invPicker.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:6px">등록된 보유 장비가 없어요.</div>';
@@ -7305,17 +7337,17 @@ function openStepDesignWizard(targetProjId) {
       `;
     } else if (st.step === 2) {
       const genres = [
-        ['band', '밴드 · 대중음악'],
-        ['fusion', '퓨전 · 크로스오버 (전체 악기)'],
-        ['classic', '클래식 · 합창'],
-        ['gugak', '국악 · 전통공연'],
-        ['event', '강연 · 기념식 · 행사'],
-        ['musical', '뮤지컬 · 연극']
-      ];
+        ['band', '밴드 · 대중음악', 'Band · Pop'],
+        ['fusion', '퓨전 · 크로스오버 (전체 악기)', 'Fusion · Crossover (all instruments)'],
+        ['classic', '클래식 · 합창', 'Classical · Choir'],
+        ['gugak', '국악 · 전통공연', 'Gugak · Traditional'],
+        ['event', '강연 · 기념식 · 행사', 'Lecture · Ceremony · Event'],
+        ['musical', '뮤지컬 · 연극', 'Musical · Theater']
+      ].sort((a, b) => (walIsEn() ? a[2] : a[1]).localeCompare(walIsEn() ? b[2] : b[1], walIsEn() ? 'en' : 'ko'));
       body = `
         <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">장르를 고르면 다음 단계에서 해당 장르의 주요 악기가 자동으로 맞춰져요.</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
-          ${genres.map(([k, lbl]) => `<button type="button" class="btn sm ${st.genre===k?'primary':''}" data-wz-genre="${k}" data-lbl="${lbl}" style="padding:10px 6px">${lbl}</button>`).join('')}
+          ${genres.map(([k, lbl, en]) => `<button type="button" class="btn sm ${st.genre===k?'primary':''}" data-wz-genre="${k}" data-lbl="${esc(T(lbl, en))}" style="padding:10px 6px">${esc(T(lbl, en))}</button>`).join('')}
         </div>
         <div class="field">
           <label>장르 직접 입력 (입력 시 전체 악기 선택 가능)</label>
@@ -7372,9 +7404,11 @@ function openStepDesignWizard(targetProjId) {
         </div>
         <div style="font-size:12.5px;font-weight:700;margin-bottom:6px">보컬 · 사회 · 무선 마이크 채널 수</div>
         <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px">
-          ${[['mc','사회/멘트 (RF 핸드)'],['vocal','보컬 (RF/유선)'],['lav','핀/헤드셋 (RF 바디팩)']].map(([k,lbl]) => `
+          ${[['mc', '사회/멘트 (RF 핸드)', 'MC / Announce (RF handheld)'], ['vocal', '보컬 (RF/유선)', 'Vocal (RF / wired)'], ['lav', '핀/헤드셋 (RF 바디팩)', 'Lav / Headset (RF bodypack)']]
+            .sort((a, b) => (walIsEn() ? a[2] : a[1]).localeCompare(walIsEn() ? b[2] : b[1], walIsEn() ? 'en' : 'ko'))
+            .map(([k, lbl, en]) => `
             <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface-2);padding:7px 10px;border-radius:8px;border:1px solid var(--border)">
-              <span style="font-size:12.5px;font-weight:700">${lbl}</span>
+              <span style="font-size:12.5px;font-weight:700">${esc(T(lbl, en))}</span>
               <div style="display:flex;align-items:center;gap:6px">
                 <button type="button" class="mini-btn" data-wz-dec="${k}">-</button>
                 <span style="min-width:22px;text-align:center;font-weight:800">${st[k]}</span>
@@ -7395,9 +7429,11 @@ function openStepDesignWizard(targetProjId) {
       body = `
         <div style="font-size:12.5px;font-weight:700;margin-bottom:8px">출력(모니터 · PA · 송출) 종류 선택</div>
         <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
-          ${[['wedge','무대 웨지 모니터'],['iem','인이어 (IEM)']].map(([k,lbl]) => `
+          ${[['wedge', '무대 웨지 모니터', 'Stage wedge monitor'], ['iem', '인이어 (IEM)', 'In-ear (IEM)']]
+            .sort((a, b) => (walIsEn() ? a[2] : a[1]).localeCompare(walIsEn() ? b[2] : b[1], walIsEn() ? 'en' : 'ko'))
+            .map(([k, lbl, en]) => `
             <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface-2);padding:8px 10px;border-radius:8px;border:1px solid var(--border)">
-              <span style="font-size:12.5px;font-weight:700">${lbl}</span>
+              <span style="font-size:12.5px;font-weight:700">${esc(T(lbl, en))}</span>
               <div style="display:flex;align-items:center;gap:6px">
                 <button type="button" class="mini-btn" data-wz-dec="${k}">-</button>
                 <span style="min-width:22px;text-align:center;font-weight:800">${st[k]}</span>
@@ -7407,10 +7443,9 @@ function openStepDesignWizard(targetProjId) {
           `).join('')}
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
-          <button type="button" class="btn sm ${st.mainPa?'primary':''}" data-wz-inst="mainPa" data-tp="bool">메인 PA L/R ${st.mainPa?'✓':''}</button>
-          <button type="button" class="btn sm ${st.sidefill?'primary':''}" data-wz-inst="sidefill" data-tp="bool">사이드필 L/R ${st.sidefill?'✓':''}</button>
-          <button type="button" class="btn sm ${st.frontfill?'primary':''}" data-wz-inst="frontfill" data-tp="bool">프론트/딜레이 필 ${st.frontfill?'✓':''}</button>
-          <button type="button" class="btn sm ${st.rec?'primary':''}" data-wz-inst="rec" data-tp="bool">녹음/영상 송출 ${st.rec?'✓':''}</button>
+          ${[['mainPa', '메인 PA L/R', 'Main PA L/R'], ['sidefill', '사이드필 L/R', 'Side fill L/R'], ['frontfill', '프론트/딜레이 필', 'Front / Delay fill'], ['rec', '녹음/영상 송출', 'Record / Broadcast']]
+            .sort((a, b) => (walIsEn() ? a[2] : a[1]).localeCompare(walIsEn() ? b[2] : b[1], walIsEn() ? 'en' : 'ko'))
+            .map(([k, lbl, en]) => `<button type="button" class="btn sm ${st[k]?'primary':''}" data-wz-inst="${k}" data-tp="bool">${esc(T(lbl, en))} ${st[k]?'✓':''}</button>`).join('')}
         </div>
         <div class="field">
           <label>기타 아웃풋 직접 입력 (쉼표로 구분)</label>
