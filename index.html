@@ -3996,8 +3996,8 @@ function renderWorkspace(root) {
         </div>
         <div style="font-size:13px;font-weight:800;color:var(--text-muted);margin-bottom:6px">테크니컬 라이더 파일이 있는 경우</div>
         <div class="upload-box" id="wsUploadRiderEmpty" data-drop="rider">
-          <div class="upload-title" style="font-size:14px">테크니컬 라이더 업로드 (Excel · PDF · Word · Pages · Google Docs/Sheets/Slides)</div>
-          <div class="upload-sub">기기 파일을 클릭하거나 끌어다 놓으면(드래그 앤 드롭) 패치와 배치도가 자동 생성돼요 · 구글 드라이브의 Google Docs/Sheets/Slides도 선택할 수 있어요</div>
+          <div class="upload-title" style="font-size:14px">${T('테크니컬 라이더 업로드 (Excel · PDF · Word · Pages · Google Docs/Sheets/Slides)', 'Upload Technical Rider (Excel · PDF · Word · Pages · Google Docs/Sheets/Slides)')}</div>
+          <div class="upload-sub">${T('기기 파일을 클릭하거나 끌어다 놓으면(드래그 앤 드롭) 패치와 배치도가 자동 생성돼요 · 구글 드라이브의 Google Docs/Sheets/Slides도 선택할 수 있어요', 'Tap or drag & drop a device file — the patch and stage plot are generated automatically. Google Docs/Sheets/Slides in Google Drive can be picked too.')}</div>
         </div>
         ${IS_STANDALONE_DIST ? '' : '<button class="btn" id="wsDriveRiderEmpty" type="button" style="width:100%;margin-top:8px;justify-content:center">구글 드라이브에서 라이더 연결하기</button>'}
       </div>
@@ -4035,8 +4035,8 @@ function renderWorkspace(root) {
         </div>
         <div style="font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:6px">테크니컬 라이더 파일 반영</div>
         <div class="upload-box" id="wsUploadRiderBtn" style="padding:12px" data-drop="rider">
-          <div class="upload-title" style="font-size:13.5px">테크니컬 라이더 업로드 (Excel · PDF · Word · Pages · Google Docs/Sheets/Slides)</div>
-          <div class="upload-sub">${proj.riderName ? '현재 반영된 파일: ' + esc(proj.riderName) : '기기 파일을 클릭하거나 끌어다 놓으면(드래그 앤 드롭) 자동 구성해요'}<br>※ 구글 드라이브의 Google Docs/Sheets/Slides도 선택할 수 있어요.<br>※ HWP 파일은 PDF(또는 Word/Excel)로 저장 후 업로드 부탁드립니다.</div>
+          <div class="upload-title" style="font-size:13.5px">${T('테크니컬 라이더 업로드 (Excel · PDF · Word · Pages · Google Docs/Sheets/Slides)', 'Upload Technical Rider (Excel · PDF · Word · Pages · Google Docs/Sheets/Slides)')}</div>
+          <div class="upload-sub">${proj.riderName ? T('현재 반영된 파일: ', 'Current file: ') + esc(proj.riderName) : T('기기 파일을 클릭하거나 끌어다 놓으면(드래그 앤 드롭) 자동 구성해요', 'Tap or drag & drop a device file and it is built automatically')}<br>${T('※ 구글 드라이브의 Google Docs/Sheets/Slides도 선택할 수 있어요.', '※ Google Docs/Sheets/Slides in Google Drive can be picked too.')}<br>${T('※ HWP 파일은 PDF(또는 Word/Excel)로 저장 후 업로드 부탁드립니다.', '※ For HWP files, save as PDF (or Word/Excel) and upload.')}</div>
         </div>
         ${IS_STANDALONE_DIST ? '' : '<button class="btn sm" id="wsDriveRiderBtn" type="button" style="width:100%;margin-top:8px;justify-content:center">구글 드라이브에서 라이더 연결하기</button>'}
       </div>
