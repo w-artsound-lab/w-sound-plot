@@ -666,6 +666,11 @@ html[data-theme="light"], html[data-theme="paper"] {
 .lic-badge:active { transform: scale(0.97); }
 .lic-badge:hover { filter: brightness(1.12); }
 .lic-badge.free { color: var(--text-muted); border-color: rgba(148,163,184,0.45); background: rgba(148,163,184,0.14); }
+/* 무료 오픈 종료 후 — 잠긴 버튼에 작은 🔒 표시 (평소에는 보이지 않음) */
+body.wal-free [data-pro-lock]::after {
+  content: "🔒"; font-size: 9.5px; line-height: 1; margin-left: 3px; opacity: .9;
+}
+body.wal-free [data-pro-lock] { opacity: .92; }
 .lic-badge.pro { color: var(--amber); border-color: rgba(251,191,36,0.62); background: var(--amber-dim); }
 .lic-badge.beta { color: var(--purple); border-color: rgba(167,139,250,0.62); background: var(--purple-dim); }
 .lic-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
@@ -767,12 +772,12 @@ html[data-theme="light"], html[data-theme="paper"] {
       <button class="btn sm" id="undoBtn" type="button" title="실행 취소 (Undo)">↩️</button>
       <button class="btn sm" id="redoBtn" type="button" title="다시 실행 (Redo)">↪️</button>
       <button class="btn sm" id="syncUpdateBtn" type="button" title="공유 상태 실시간 동기화/업데이트">🔄 업데이트</button>
-      <button class="btn sm primary" id="saveProjectBtn" type="button" title="현재 공연을 공연명_사운드디자인.json 파일로 저장">💾 프로젝트 저장</button>
-      <button class="btn sm" id="saveAsProjectBtn" type="button" title="파일 이름을 직접 정해서 프로젝트 저장">📝 다른 이름으로 저장</button>
+      <button class="btn sm primary" id="saveProjectBtn" data-pro-lock type="button" title="현재 공연을 공연명_사운드디자인.json 파일로 저장">💾 프로젝트 저장</button>
+      <button class="btn sm" id="saveAsProjectBtn" data-pro-lock type="button" title="파일 이름을 직접 정해서 프로젝트 저장">📝 다른 이름으로 저장</button>
       <button class="btn sm" id="loadProjectBtn" type="button" title="저장된 프로젝트(.json) 파일 불러오기">📂 프로젝트 불러오기</button>
       <button class="btn sm" id="shareStaffBtn" type="button" title="공연명·일시·장소와 전체 INPUT/OUTPUT 패치를 텍스트로 정리해 스태프에게 보냅니다">📤 스태프와 공유하기</button>
       <button class="btn sm" id="inventoryBtn" type="button">🏛️ 내 보유 장비</button>
-      <button class="btn sm" id="exportMenuBtn" type="button">💾 다운로드·내보내기</button>
+      <button class="btn sm" id="exportMenuBtn" data-pro-lock type="button">💾 다운로드·내보내기</button>
       <button class="btn sm danger" id="topResetRiderBtn" type="button">🧹 라이더 초기화</button>
       <button class="btn sm danger" id="topResetAllBtn" type="button">🗑️ 전체 초기화</button>
       <button class="btn sm primary" id="newProjBtn" type="button">+ 새 공연</button>
@@ -1306,6 +1311,7 @@ function walSubmitLicense() {
 function walBadgeSync() {
   var b = document.getElementById('licBadge');
   var t = walTier();
+  try { document.body.classList.toggle('wal-free', t === 'free'); } catch (e) {}
   if (b) {
     if (t === 'pro') { b.className = 'lic-badge pro'; b.innerHTML = '👑 PRO 정품 인증됨'; b.title = 'PRO 정품 인증됨 — 눌러서 라이선스 정보 보기'; }
     else if (t === 'beta') { b.className = 'lic-badge beta'; b.innerHTML = '🧪 BETA 테스터'; b.title = '베타 테스터 인증됨 — 눌러서 라이선스 정보 보기'; }
