@@ -85,21 +85,9 @@
       var(--surface); }
  .hero h1 { font-size:24px; line-height:1.32; margin:0 0 8px; letter-spacing:-0.025em; }
  .hero .lead { font-size:14.5px; color:var(--muted); margin:0; }
+ .hero .lead strong { color:var(--text); font-weight:700; }
+ .hero .lead .wmark { font-family:var(--mono); font-weight:800; color:var(--amber); }
  .hero .maker { margin-top:12px; font-size:12.5px; color:var(--muted); font-family:var(--mono); }
-
- /* ---------- 브랜드 철학 ---------- */
- .philo { border-radius:18px; padding:20px 18px; margin:0 0 16px;
-     border:1.5px solid rgba(251,191,36,0.38);
-     background:
-      radial-gradient(120% 130% at 100% 0%, rgba(251,191,36,0.15), transparent 55%),
-      var(--surface); }
- .philo .philo-eyebrow { font-size:10.5px; font-weight:800; letter-spacing:.16em; color:var(--amber); font-family:var(--mono); }
- .philo h3 { font-size:16.5px; margin:8px 0 10px; letter-spacing:-0.02em; }
- .philo .philo-w { font-family:var(--mono); font-weight:800; color:var(--amber); }
- .philo p { margin:0 0 9px; font-size:13.5px; line-height:1.75; color:var(--muted); word-break:keep-all; overflow-wrap:break-word; }
- .philo .philo-quote { font-size:13.8px; color:var(--text); font-weight:600; line-height:1.72; word-break:keep-all; overflow-wrap:break-word;
-     border-left:3px solid var(--amber); padding-left:11px; margin:11px 0 9px; }
- .philo .philo-sig { font-family:var(--mono); font-size:11.5px; color:var(--muted); margin-top:2px; }
 
  /* ---------- 특징 카드 ---------- */
  .feat-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
@@ -181,10 +169,10 @@
   <button class="tab" id="tabManual" role="tab" type="button"><span class="lang-ko">사용 설명서</span><span class="lang-en" hidden>User Guide</span></button>
  </div>
  <section class="pane" id="paneIntro"><div class="lang-ko"><div class="hero"> <h1>무대 사운드 시스템 디자인을<br>30분에서 3분으로.</h1> <p class="lead">
-    공연장 보유 장비를 등록해 두면, 테크니컬 라이더를 읽거나 몇 번의 선택만으로
-    <b class="accent">INPUT/OUTPUT 패치 · 인아웃 시트 · 무대 배치도</b>를 한 번에 만들어 주는
-    현장 음향감독용 웹 앱입니다. 설치 없이 브라우저에서 바로 실행됩니다.
-   </p> <div class="maker">W Sound Plot · by W ArtSound Lab · 제작: 우성민</div> </div> <div class="philo"> <div class="philo-eyebrow">BRAND PHILOSOPHY</div> <h3>W, 두 개의 U — <span class="philo-w">You &amp; You</span></h3> <p>로고의 <b class="philo-w">W</b>는 두 개의 <b>U</b>, 곧 <b>나와 너</b>(You &amp; You)를 겹쳐 놓은 이름입니다. 한 글자 안에 나와 너를 함께 담았습니다.</p> <p class="philo-quote">공연장의 중심은 장비가 아니라 사람입니다. 무대 위 아티스트와 엔지니어, 그리고 관객(나와 너)을 잇고, 현장의 수고를 덜어 사람에게 시간을 돌려주는 도구를 만듭니다.</p> <p>그래서 이 앱은 장비 목록을 내세우기보다, 공연 당일의 손과 발이 되어 드립니다. 미리 해 둘 수 있는 일을 대신 해 두고, 그렇게 남은 시간을 사람에게 돌려드립니다.</p> <div class="philo-sig">— W ArtSound Lab · 제작: 우성민</div> </div> <h2 class="section">핵심 장점 6가지</h2> <div class="feat-grid"> <div class="feat"> <h3>1. 보유 장비 자동 매칭</h3> <p>공연장 장비 리스트(Excel · PDF · Word · Pages)를 한 번 올려 두면, 라이더를 만들 때마다
+    <strong>공연장의 중심은 장비가 아니라 사람입니다.</strong><br>
+    나와 너(<span class="wmark">W=U+U</span>) — 현장의 음향감독과 무대 스태프가 더 편리한 환경에서 일하고
+    긴밀히 소통할 수 있도록 만든 실무 플래너입니다.
+   </p> <div class="maker">W Sound Plot · by W ArtSound Lab · 제작: 우성민</div> </div> <h2 class="section">핵심 장점 6가지</h2> <div class="feat-grid"> <div class="feat"> <h3>1. 보유 장비 자동 매칭</h3> <p>공연장 장비 리스트(Excel · PDF · Word · Pages)를 한 번 올려 두면, 라이더를 만들 때마다
       그 공연장에 실제로 있는 콘솔·마이크·스피커 모델명으로 자동 채워집니다. 직접 추가·수량 수정도 됩니다.
       모델을 톡톡 탭해 바로 추가하고, 카테고리 맨 끝의 <b class="k">+</b> 버튼으로 <b>내 카테고리</b>도 만들 수 있습니다.</p> </div> <div class="feat"> <h3>2. 라이더 파일 자동 분석 <span class="tag pro">PRO</span></h3> <p>테크니컬 라이더 PDF·Excel을 올리면 콘솔 레이아웃과 인아웃 시트에서 INPUT/OUTPUT 채널을 읽어
       패치를 자동 생성하고, 무대 배치도 페이지까지 뽑아 보여 줍니다.</p> </div> <div class="feat"> <h3>3. 5단계 위자드 · 음성 입력</h3> <p>라이더가 없어도 됩니다. 장르 → 악기 → 채널 수 → 아웃풋 순서로 5단계만 고르면 라이더가 완성됩니다.
@@ -214,10 +202,10 @@
      <span class="tag beta"> BETA 테스터</span>로 표시됩니다. 사용 중 불편한 점을 알려 주시면 제품에 반영합니다.</p> </details> <footer> <b style="color:var(--text)">© W ArtSound Lab</b> · W Sound Plot · 제작: 우성민<br>
    문의 · 앱 하단 <b> 피드백 · 제안하기</b>로 의견을 보내 주세요
   </footer></div><div class="lang-en" hidden><div class="hero"> <h1>Stage sound system design,<br>from 30 minutes to 3.</h1> <p class="lead">
-    Register your venue's gear once, then read a technical rider — or just make a few choices —
-    and it builds your <b class="accent">INPUT/OUTPUT patch · I/O sheet · stage plot</b> in one pass.
-    A web app for working sound engineers. Nothing to install; it runs right in the browser.
-   </p> <div class="maker">W Sound Plot · by W ArtSound Lab · made by Woosungmin</div> </div> <div class="philo"> <div class="philo-eyebrow">BRAND PHILOSOPHY</div> <h3>W, two U’s — <span class="philo-w">You &amp; You</span></h3> <p>The <b class="philo-w">W</b> in our mark is two <b>U</b>’s — <b>you and you</b> — folded into one letter. One shape, holding both the self and the other.</p> <p class="philo-quote">The centre of a venue is not the equipment but the people. We build a tool that connects the artists and engineers on stage with the audience in the hall — you and you — and gives time back to people by taking the weight off the day.</p> <p>So rather than putting a gear list first, this app becomes an extra pair of hands on show day. It does the work that can be done ahead of time, and hands the hours it saves back to people.</p> <div class="philo-sig">— W ArtSound Lab · made by Woosungmin</div> </div> <h2 class="section">Six key strengths</h2> <div class="feat-grid"> <div class="feat"> <h3>1. Automatic gear matching</h3> <p>Upload your venue's equipment list once (Excel · PDF · Word · Pages) and every rider is filled in with the console, mic and speaker models that venue actually owns. You can add items and change quantities yourself.
+    <strong>People are at the heart of every stage, not gear.</strong><br>
+    Two <span class="wmark">U</span>'s (You &amp; You) — built so sound engineers and stage crews can work
+    smoother and communicate closer.
+   </p> <div class="maker">W Sound Plot · by W ArtSound Lab · made by Woosungmin</div> </div> <h2 class="section">Six key strengths</h2> <div class="feat-grid"> <div class="feat"> <h3>1. Automatic gear matching</h3> <p>Upload your venue's equipment list once (Excel · PDF · Word · Pages) and every rider is filled in with the console, mic and speaker models that venue actually owns. You can add items and change quantities yourself.
       Tap a model to add it right away, and use the <b class="k">+</b> button at the end of the category list to create <b>your own category</b> too.</p> </div> <div class="feat"> <h3>2. Automatic rider file analysis <span class="tag pro">PRO</span></h3> <p>Upload a technical rider PDF or Excel and it reads the INPUT/OUTPUT channels from the console layout and I/O sheet,
       generates the patch automatically, and even extracts the stage plot page for you.</p> </div> <div class="feat"> <h3>3. 5-step wizard · voice input</h3> <p>No rider? No problem. Pick five steps in order — genre → instruments → channels → outputs — and the rider is done.
       You can also say it out loud: “3 vocals, 8 drums, 4 wedges.”</p> </div> <div class="feat"> <h3>4. Live INPUT/OUTPUT · I/O sheet</h3> <p>Channel numbers stay fixed while you move sources, select several rows to move them as a group, and use <b class="k">+Duplicate</b>
