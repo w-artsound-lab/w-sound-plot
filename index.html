@@ -816,7 +816,8 @@ body.wal-free [data-pro-lock] { opacity: .92; }
 <div class="toast" id="toast"></div>
 
 <input type="file" id="invFileInput" accept=".xlsx,.xls,.csv,.pdf,.doc,.docx,.pages,.gdoc,.gsheet,.txt" style="display:none" />
-<input type="file" id="riderFileInput" accept=".xlsx,.xls,.csv,.pdf,.doc,.docx,.pages,.gdoc,.gsheet,.txt" style="display:none" />
+<input type="file" id="riderFileInput" accept=".xlsx,.xls,.csv,.pdf,.doc,.docx,.pages,.gdoc,.gsheet,.txt,.png,.jpg,.jpeg,.webp" style="display:none" />
+<input type="file" id="plotImportInput" accept=".pdf,.png,.jpg,.jpeg,.webp" style="display:none" />
 <input type="file" id="jsonImportInput" accept=".json" style="display:none" />
 
 <script id="embeddedStateScript" type="application/json">null</script>
@@ -1473,6 +1474,20 @@ function undoAction() {
   render();
   toast('실행 취소 (Undo)');
 }
+/* 예전 코드가 부르던 pushHistory() — 지금 상태를 실행 취소 스택에 넣는다.
+   (generateDesignFromSpec 이 기존 공연에 디자인을 덮어쓰기 전에 호출한다.
+    이 함수가 없어서 'pushHistory is not defined' 오류로 생성이 실패했다.) */
+function pushHistory() {
+  var cur = snapshotNow();
+  if (undoStack[undoStack.length - 1] !== cur) {
+    undoStack.push(cur);
+    if (undoStack.length > 30) undoStack.shift();
+  }
+  redoStack.length = 0;
+  lastSnapshotStr = cur;
+  updateUndoRedoButtons();
+}
+
 function redoAction() {
   if (!redoStack.length) return toast('다시 실행할 작업이 없어요.');
   undoStack.push(snapshotNow());
@@ -1973,11 +1988,48 @@ function bytesToLatin1(u8) {
   return out;
 }
 
+/* PDF ASCII85Decode 필터 해제 (~> 로 끝나는 85진 표기) */
+function pdfA85Decode(src) {
+  let s = '';
+  for (let i = 0; i < src.length; i += 8192) {
+    s += String.fromCharCode.apply(null, src.subarray(i, Math.min(src.length, i + 8192)));
+  }
+  const out = [];
+  let buf = [];
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c === 126) break;                       /* ~> 종료 */
+    if (c <= 32) continue;                      /* 공백·개행 */
+    if (c === 60 && s.charCodeAt(i + 1) === 126) { i++; continue; }  /* <~ 시작 */
+    if (c === 122 && buf.length === 0) { out.push(0, 0, 0, 0); continue; }  /* z = 0 4바이트 */
+    if (c < 33 || c > 117) continue;
+    buf.push(c - 33);
+    if (buf.length === 5) {
+      let v = 0;
+      for (let k = 0; k < 5; k++) v = v * 85 + buf[k];
+      out.push((v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255);
+      buf = [];
+    }
+  }
+  if (buf.length > 1) {
+    const n = buf.length;
+    while (buf.length < 5) buf.push(84);
+    let v = 0;
+    for (let k = 0; k < 5; k++) v = v * 85 + buf[k];
+    const bytes = [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255];
+    for (let k = 0; k < n - 1; k++) out.push(bytes[k]);
+  }
+  const u8 = new Uint8Array(out.length);
+  for (let k = 0; k < out.length; k++) u8[k] = out[k];
+  return u8;
+}
+
 async function parsePdfTextInBrowser(buf) {
   const u8 = new Uint8Array(buf);
   const raw = bytesToLatin1(u8);
   const streams = []; // { objId, txt }
-  const streamRe = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
+  /* '~>endstream' 처럼 endstream 앞에 개행이 없는 PDF(ReportLab 등)도 읽도록 \r?\n 을 선택으로 둔다 */
+  const streamRe = /stream\r?\n([\s\S]*?)endstream/g;
   let m;
   while ((m = streamRe.exec(raw)) !== null) {
     const pre = raw.slice(Math.max(0, m.index - 600), m.index);
@@ -1986,30 +2038,36 @@ async function parsePdfTextInBrowser(buf) {
     const objId = objMatches.length ? objMatches[objMatches.length - 1][1] : null;
     const nlIdx = m[0].indexOf('\n');
     const chunkStart = m.index + (nlIdx >= 0 ? nlIdx + 1 : 7);
-    const slice = u8.subarray(chunkStart, chunkStart + m[1].length);
+    let sliceEnd = chunkStart + m[1].length;
+    while (sliceEnd > chunkStart && (u8[sliceEnd - 1] === 10 || u8[sliceEnd - 1] === 13)) sliceEnd--;
+    const slice = u8.subarray(chunkStart, sliceEnd);
     if (slice.length > 1500000) continue;
+    /* 스트림 필터 — ASCII85(ReportLab·일부 한국 앱 PDF) → Flate 순서로 벗긴다 */
+    let data = slice;
+    if (/\/ASCII85Decode/.test(pre)) {
+      try { data = pdfA85Decode(slice); } catch (_a85) { data = slice; }
+    }
     let txt = '';
-    try {
-      if (typeof DecompressionStream !== 'undefined') {
+    if (typeof DecompressionStream !== 'undefined') {
+      try {
+        const ds = new DecompressionStream('deflate');
+        const w = ds.writable.getWriter();
+        w.write(data);
+        w.close();
+        const ab = await new Response(ds.readable).arrayBuffer();
+        txt = bytesToLatin1(new Uint8Array(ab));
+      } catch (_e1) {
         try {
-          const ds = new DecompressionStream('deflate');
-          const w = ds.writable.getWriter();
-          w.write(slice);
-          w.close();
-          const ab = await new Response(ds.readable).arrayBuffer();
-          txt = bytesToLatin1(new Uint8Array(ab));
-        } catch (_e1) {
           const ds2 = new DecompressionStream('deflate-raw');
           const w2 = ds2.writable.getWriter();
-          w2.write(slice.length > 2 ? slice.subarray(2) : slice);
+          w2.write(data.length > 2 ? data.subarray(2) : data);
           w2.close();
           const ab2 = await new Response(ds2.readable).arrayBuffer();
           txt = bytesToLatin1(new Uint8Array(ab2));
-        }
+        } catch (_e2) { txt = ''; }
       }
-    } catch(e) {
-      txt = bytesToLatin1(slice);
     }
+    if (!txt) txt = bytesToLatin1(data);   /* 압축이 없는 스트림 */
     if (txt) streams.push({ objId, txt });
   }
 
@@ -2193,6 +2251,7 @@ async function parsePdfTextInBrowser(buf) {
       }
     }
     if (!items.length) continue;
+    try { if (window.__walPdfItems) window.__walPdfItems.push(items.slice()); } catch (_hw) {}
     const pageHead = items.slice(0, 35).map(x => x[2]).join(' ').toUpperCase();
     const byY = new Map();
     for (const [yk, x, s] of items) {
@@ -3597,6 +3656,7 @@ function renderWorkspace(root) {
             <button class="mini-btn" type="button" id="zoomResetBtn" style="border:none;font-family:var(--mono)">${zoomPct}%</button>
             <button class="mini-btn" type="button" id="zoomInBtn" style="border:none">➕</button>
           </div>
+          <button class="btn sm" id="importStagePlotBtn" type="button" title="${esc(T('다른 앱에서 뽑은 배치도 PDF·이미지를 올리면 소스·모니터와 무대 위치를 자동으로 만들어요', 'Upload a plot PDF or image from another app to build the patch and stage positions automatically'))}">🗺️ ${esc(T('외부 배치도 가져오기 (PDF·이미지)', 'Import Stage Plot (PDF · Image)'))}</button>
           <button class="btn sm" id="autoLayoutPlotBtn" type="button" title="현재 인풋·아웃풋 패치 기준으로 기본 위치 재정렬">🔄 기본 정렬</button>
           <button class="btn sm plot-group-btn ${plotGroupMode ? 'on' : ''}" id="plotGroupModeBtn" type="button" title="${esc(T('여러 노드를 탭해 하나의 그룹으로 묶습니다', 'Tap several nodes to group them'))}">🔗 ${esc(T('여러 개 탭해서 그룹 묶기', 'Select & Group Items'))}${plotMultiSel.length ? ' · ' + plotMultiSel.length : ''}</button>
           ${plotMultiSel.length >= 2 ? `<button class="btn sm primary" id="makeGroupBtn" type="button">📦 그룹으로 묶기 (${plotMultiSel.length}개)</button>` : ''}
@@ -4391,6 +4451,7 @@ function bindPlotHandlers(proj) {
   document.getElementById('zoomInBtn').onclick = () => setZoom(plotZoom + 0.35);
   document.getElementById('zoomOutBtn').onclick = () => setZoom(plotZoom - 0.35);
   document.getElementById('zoomResetBtn').onclick = () => setZoom(1);
+  document.getElementById('importStagePlotBtn')?.addEventListener('click', () => { if (typeof window.walPlotImportPick === 'function') window.walPlotImportPick(); });
   document.getElementById('autoLayoutPlotBtn')?.addEventListener('click', () => { syncPlotNodesFromPatch(proj, true); selectedPlotId = null; saveState(); render(); toast('패치 기준으로 무대 배치도를 기본 정렬했어요.'); });
   document.getElementById('plotGroupModeBtn')?.addEventListener('click', () => {
     plotGroupMode = !plotGroupMode;
@@ -6959,6 +7020,7 @@ function walOpenGuideModal(firstRun) {
           <ul style="padding-left:18px;margin:8px 0">
             <li><b>내 장비 자동 매칭</b>: Excel·PDF로 공연장 장비를 한 번만 등록하면 모든 디자인에 자동 적용</li>
             <li><b>3가지 디자인 방식</b>: 5단계 위자드 · 텍스트/음성 입력 · 라이더 파일(PDF/Excel/Word) 자동 분석</li>
+            <li><b>외부 배치도 자동 변환</b>: 다른 앱에서 뽑은 배치도 PDF·이미지(PNG/JPG)를 올리면 소스·모니터 채널과 무대 위치를 자동으로 만듭니다</li>
             <li><b>실시간 패치·배치도</b>: 채널 복제, 다중 선택 그룹 이동, 인아웃 시트 복사, 드래그 자유 배치</li>
             <li><b>프로젝트 저장·내보내기</b>: <code>YYMMDD_공연명_사운드디자인.json</code> 저장 및 인쇄/PDF 출력</li>
           </ul>
@@ -6971,7 +7033,7 @@ function walOpenGuideModal(firstRun) {
           <div style="padding:8px 10px;border-radius:8px;background:var(--surface-2)"><b>2. 공연 디자인 만들기</b><br><b>+ 새 공연</b> 또는 전체 탭에서 5단계 위자드, 텍스트·음성 입력, 라이더 파일 업로드 중 편한 방법으로 시작하세요.</div>
           <div style="padding:8px 10px;border-radius:8px;background:var(--surface-2)"><b>3. 공연명·일시 수정</b><br>상단의 파란색 <b>공연명 칩(✏️)</b>을 누르면 공연명·날짜·시간·장소를 바로 수정할 수 있어요.</div>
           <div style="padding:8px 10px;border-radius:8px;background:var(--surface-2)"><b>4. 패치 편집 & 인아웃 시트</b><br>채널 행을 탭해 여러 개 선택 후 ⬆️/⬇️ 그룹 이동, 번호 아래 <b>+복제</b>, 장비칸 클릭 시 보유 장비 태그 선택이 가능합니다.</div>
-          <div style="padding:8px 10px;border-radius:8px;background:var(--surface-2)"><b>5. 무대 배치도 자유 배치</b><br>배치도 탭에서 각 소스를 손가락/마우스로 끌어 원하는 위치에 배치하고, <b>🔄 기본 정렬</b>로 초기화할 수 있습니다.</div>
+          <div style="padding:8px 10px;border-radius:8px;background:var(--surface-2)"><b>5. 무대 배치도 자유 배치</b><br>배치도 탭에서 각 소스를 손가락/마우스로 끌어 원하는 위치에 배치하고, <b>🔄 기본 정렬</b>로 초기화할 수 있습니다. 다른 앱 배치도는 <b>🗺️ 외부 배치도 가져오기 (PDF·이미지)</b>로 올리면 채널과 위치가 자동으로 잡힙니다.</div>
         </div>
       `;
     }
@@ -7288,6 +7350,11 @@ document.getElementById('invFileInput').onchange = (e) => {
 /* 테크니컬 라이더 파일 처리 — 클릭 선택과 드래그 앤 드롭이 같은 경로를 쓴다 */
 async function processRiderFile(file) {
   if (!file) return;
+  /* 이미지(PNG·JPG)는 텍스트 라이더가 아니라 무대 배치도다 → 배치도 자동 변환기로 넘긴다 */
+  if (/\.(png|jpe?g|webp|bmp|gif)$/i.test(file.name || '') && typeof window.walPlotImportFile === 'function') {
+    window.walPlotImportFile(file);
+    return;
+  }
   if (!walGateFeature('rider')) return;
   showProgress('테크니컬 라이더 분석 및 디자인 생성', file.name, 5);
   try {
@@ -7324,7 +7391,7 @@ document.getElementById('riderFileInput').onchange = (e) => {
    ========================================================= */
 var WAL_DROP_ACCEPT = {
   inventory: ['.xlsx', '.xls', '.csv', '.pdf', '.doc', '.docx', '.pages', '.gdoc', '.gsheet', '.txt'],
-  rider: ['.xlsx', '.xls', '.csv', '.pdf', '.doc', '.docx', '.pages', '.gdoc', '.gsheet', '.txt']
+  rider: ['.xlsx', '.xls', '.csv', '.pdf', '.doc', '.docx', '.pages', '.gdoc', '.gsheet', '.txt', '.png', '.jpg', '.jpeg', '.webp']
 };
 
 function walDropZone(el) {
@@ -7678,6 +7745,731 @@ if (!IS_STANDALONE_DIST) {
 }
 </script>
 <script>
+/* =========================================================
+   🗺️ 외부 스테이지 플롯(PDF · 이미지) 자동 가져오기 — WPI
+   ---------------------------------------------------------
+   다른 앱(Sound Designer · Excel→PDF · 밴드 라이더 PDF · 손그림 스캔)에서
+   뽑은 배치도를 올리면, 글자(라벨)와 그 위치 좌표를 읽어
+   INPUT / OUTPUT 패치와 무대 배치도 노드를 한 번에 만들어 준다.
+
+     · PDF   : 내장 PDF 엔진이 뽑은 텍스트 아이템(문자열 + 절대 좌표)을 사용
+     · 이미지 : Tesseract.js(CDN) OCR → 단어별 바운딩 박스
+
+   좌표는 모두 배치도 캔버스 기준 0~100% 로 변환해 그대로 배치한다.
+   ========================================================= */
+var WPI_IMG_RE = /\.(png|jpe?g|webp|bmp|gif)$/i;
+var WPI_FILE_ACCEPT = '.pdf,.png,.jpg,.jpeg,.webp';
+
+/* ---------- 라벨 분류 규칙 (위에서부터 먼저 맞는 것 하나) ---------- */
+var WPI_RULES = [
+  /* 무대 설비 = OUTPUT */
+  { key: 'iem', kind: 'out', out: 'iem', type: 'iem', name: 'IEM', gear: ['iem', '인이어', 'psm'], ko: 'IEM',
+    re: /\biem\b|in\s*-?\s*ear|인이어|이어폰|psm\s*\d*/i },
+  { key: 'wedge', kind: 'out', out: 'wedge', type: 'wedge', name: 'Mon', gear: ['wedge', 'm12', 'monitor', '12'], ko: '웨지',
+    re: /\bwedge\b|웨지|floor\s*mon|\bmon(?:itor)?\b|모니터|^m\s*\d{1,2}$/i },
+  { key: 'side', kind: 'out', out: 'side', type: 'speaker', name: 'Side Fill', gear: ['side', 'x40', 'fill'], ko: '사이드필',
+    re: /side\s*-?\s*fill|사이드\s*필|사이드\s*스피커|\bside\b/i },
+  { key: 'front', kind: 'out', out: 'front', type: 'speaker', name: 'Front Fill', gear: ['front', 'fill', 'apron'], ko: '프론트필',
+    re: /front\s*-?\s*fill|apron|프론트\s*필|에이프런/i },
+  { key: 'sub', kind: 'out', out: 'sub', type: 'speaker', name: 'Sub', gear: ['sub', '우퍼', 'woofer'], ko: '서브우퍼',
+    re: /\bsub\b|sub\s*-?\s*woofer|서브\s*우퍼|우퍼/i },
+  { key: 'main', kind: 'out', out: 'main', type: 'speaker', name: 'Main', gear: ['main', 'pa', 'line'], ko: '메인 PA',
+    re: /\bmain\b|\bpa\b|line\s*array|메인/i },
+
+  /* 드럼 (먼저 잡아야 'Drum' 보다 상세 라벨이 우선) */
+  { key: 'kick', kind: 'in', type: 'inst', name: 'Kick', gear: ['dk7', 'drum', 'beta52', 'sm57'], ko: '킥',
+    re: /\bkick\b|\bkik\b|bass\s*drum|킥|베이스\s*드럼|\bbd\b/i },
+  { key: 'snare', kind: 'in', type: 'inst', name: 'Snare', gear: ['dk7', 'drum', 'sm57'], ko: '스네어',
+    re: /snare|\bsn\b|\bsd\b|스네어/i },
+  { key: 'hat', kind: 'in', type: 'inst', name: 'HH', gear: ['dk7', 'drum', 'sm81'], ko: '하이햇',
+    re: /hi\s*-?\s*hat|\bhh\b|하이햇/i },
+  { key: 'tom', kind: 'in', type: 'inst', name: 'Tom', gear: ['dk7', 'drum', 'md421'], ko: '탐',
+    re: /\btoms?\b|floor\s*tom|\bft\b|탐\s*\d*|팀파니/i },
+  { key: 'oh', kind: 'in', type: 'inst', name: 'OH', gear: ['dk7', 'drum', 'sm81'], ko: '오버헤드',
+    re: /over\s*-?\s*head|\boh\b|\bov\b|심벌|cymbal/i },
+  { key: 'drumkit', kind: 'in', type: 'inst', name: 'Drum Kit', gear: ['dk7', 'drum', 'beta52'], ko: '드럼',
+    re: /\bdrum\s*(?:kit|set|s)?\b|드럼|perc(?:ussion)?\b|cajon|카혼|퍼커션|drum\s*riser/i },
+
+  /* 악기 · 보컬 */
+  { key: 'bass', kind: 'in', type: 'strings', name: 'Bass', gear: ['di', 'radial', 'di box'], ko: '베이스',
+    re: /\bbass\b|베이스|콘트라|\bbg\b/i },
+  { key: 'guitar', kind: 'in', type: 'strings', name: 'Guitar', gear: ['di', 'radial', 'sm57'], ko: '기타',
+    re: /guitar|gtr\s*\d*|\bgt\s*\d*|기타|acoustic|어쿠스틱/i },
+  { key: 'piano', kind: 'in', type: 'keys', name: 'Piano', gear: ['pm40', 'c414', 'piano', 'km184'], ko: '피아노',
+    re: /\bpiano\b|\bpf\b|grand\s*piano|피아노/i, not: /e\.?\s*piano|전자\s*피아노|synth|신디/i },
+  { key: 'keys', kind: 'in', type: 'keys', name: 'Keys', gear: ['di', 'radial', 'key'], ko: '키보드',
+    re: /\bkeys?\b|\bkb\s*\d*\b|keyboard|synth|신디|건반|organ|오르간|e\.?\s*piano|전자\s*피아노/i },
+  { key: 'acc', kind: 'in', type: 'keys', name: 'Accordion', gear: ['di', 'radial'], ko: '아코디언',
+    re: /\bacc\b|\baccd\b|accordion|아코디언/i },
+  { key: 'vocal', kind: 'in', type: 'mic', name: 'Vocal', gear: ['skm', 'ur', 'hand', '무선'], ko: '보컬',
+    re: /vocal|\bvox\b|\bvoc\b|\bmc\b|singer|보컬|가수|성악|choir|합창|코러스|chorus| narrat|내레이션/i },
+  { key: 'brass', kind: 'in', type: 'inst', name: 'Brass', gear: ['sm58', 'beta', 'dynamic', 'sm57'], ko: '관악',
+    re: /trumpet|tpt|trombone|tbn|\bsax|색소폰|saxophone|\bhorn\b|tuba|brass|트럼펫|트롬본|호른|튜바|flute|플룻|플루트|clarinet|클라리넷|oboe|오보에|\bwind|관악/i },
+  { key: 'strings', kind: 'in', type: 'strings', name: 'Strings', gear: ['4099', 'sk6212', 'clip'], ko: '현악',
+    re: /violin|\bvln\b|viola|cello|\bvc\b|바이올린|비올라|첼로|현악|\bstring/i },
+  { key: 'gugak', kind: 'in', type: 'inst', name: 'Gugak', gear: ['4099', 'sk6212'], ko: '국악',
+    re: /가야금|거문고|해금|대금|소금|피리|태평소|아쟁|장구|국악/i },
+  { key: 'playback', kind: 'in', type: 'other', name: 'MTR', gear: ['di', 'radial'], ko: '재생',
+    re: /\bmtr\b|\bmr\b|playback|트랙|\bbgm\b|laptop|노트북|macbook|맥북|\bpc\b|영상|click/i },
+  { key: 'cond', kind: 'in', type: 'other', name: 'Conductor', gear: ['c414', 'mic'], ko: '지휘',
+    re: /\bcond(?:uctor)?\b|지휘/i }
+];
+
+/* 배치도에 있지만 채널로 만들지 않는 글자(도면 머리말·범례·연락처 등) */
+var WPI_SKIP = /^(?:stage\s*plot|plot|stage|upstage|downstage|audience|aud\b|house|foh|front of house|console|mix(?:er)?|legend|scale|drawn|checked|date|title|rev\.?\s*\w*|version|sheet|page|no\.?|tel|fax|e-?mail|www|http\S*|@\S*|\d+(?:\.\d+)?\s*(?:m|ft|cm|mm|mtr))\b/i;
+
+/* ---------- 작은 유틸 ---------- */
+function wpiT(ko, en) { return (typeof T === 'function') ? T(ko, en) : ko; }
+function wpiClamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function wpiNum(n) { return Math.round(Number(n) * 10) / 10; }
+
+function wpiClassify(text) {
+  var raw = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+  if (!raw) return null;
+  var s = raw.toLowerCase().replace(/[_·•"'"'`~!?()[\]{}<>]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!s || s.length > 32) return null;
+  if (WPI_SKIP.test(s)) return null;
+  if (/^\d+$/.test(s)) return null;
+  for (var i = 0; i < WPI_RULES.length; i++) {
+    var r = WPI_RULES[i];
+    if (r.not && r.not.test(s)) continue;
+    if (r.re.test(s)) return r;
+  }
+  return null;
+}
+
+/* 라벨에 붙은 번호(VOCAL 1, GTR 2 …)를 뽑아 이름에 살린다 */
+function wpiTagOf(text, rule) {
+  var m = String(text || '').match(/([A-Za-z가-힣])\s*[-_ ]?\s*(\d{1,2})\s*$/);
+  if (m && !/\d.*\d/.test(String(text))) return m[2];
+  return '';
+}
+
+/* ---------- 1) PDF: 텍스트 아이템 + 절대 좌표 ---------- */
+/* parsePdfTextInBrowser 안에서 window.__walPdfItems 로 아이템 배열을 넘겨받는다.
+   (index.html 내부 훅 — 각 페이지의 [y, x, 문자열] 목록) */
+async function wpiPdfPages(buf) {
+  var pages = [];
+  try {
+    window.__walPdfItems = [];
+    await parsePdfTextInBrowser(buf);
+    pages = window.__walPdfItems || [];
+  } catch (e) {
+    pages = [];
+  } finally {
+    try { delete window.__walPdfItems; } catch (_) { window.__walPdfItems = null; }
+  }
+  return pages.map(function (items) {
+    return items.map(function (it) {
+      var s = String(it[2] || '').trim();
+      return { y: Number(it[0]) || 0, x: Number(it[1]) || 0, t: s, w: s.length * 4.9 };
+    }).filter(function (it) { return it.t; });
+  }).filter(function (items) { return items.length; });
+}
+
+/* ---------- 2) 이미지: Tesseract.js OCR ---------- */
+var WPI_TESS_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+
+function wpiLoadScript(src) {
+  return new Promise(function (resolve, reject) {
+    var s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    var done = false;
+    s.onload = function () { if (!done) { done = true; resolve(); } };
+    s.onerror = function () { if (!done) { done = true; reject(new Error('cdn_error')); } };
+    document.head.appendChild(s);
+    setTimeout(function () { if (!done) { done = true; reject(new Error('cdn_timeout')); } }, 25000);
+  });
+}
+
+async function wpiLoadTesseract() {
+  if (window.Tesseract && window.Tesseract.recognize) return window.Tesseract;
+  await wpiLoadScript(WPI_TESS_CDN);
+  if (window.Tesseract && window.Tesseract.recognize) return window.Tesseract;
+  throw new Error('tesseract_unavailable');
+}
+
+function wpiOcrWords(node, out, depth) {
+  if (!node || depth > 7) return;
+  if (Array.isArray(node)) {
+    for (var i = 0; i < node.length; i++) wpiOcrWords(node[i], out, depth + 1);
+    return;
+  }
+  if (typeof node !== 'object') return;
+  var kids = node.words || node.symbols || node.lines || node.blocks || node.paragraphs;
+  if (node.bbox && typeof node.text === 'string' && node.text.trim() && !kids) {
+    out.push(node);
+    return;
+  }
+  if (kids) wpiOcrWords(kids, out, depth + 1);
+}
+
+function wpiImageSize(file) {
+  return new Promise(function (resolve) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      resolve({ w: img.naturalWidth || 1, h: img.naturalHeight || 1, url: url });
+    };
+    img.onerror = function () { resolve({ w: 1, h: 1, url: url }); };
+    img.src = url;
+  });
+}
+
+/* 배경 도면을 앱 배치도 캔버스 비율(16:10)에 맞춰 여백과 함께 담는다.
+   → 그림 좌표와 노드 좌표가 1:1로 겹친다. (저장 공간 절약을 위해 1600px로 축소) */
+function wpiLetterbox(url, cw, ch, cb) {
+  var img = new Image();
+  img.onload = function () {
+    try {
+      var cv = document.createElement('canvas');
+      cv.width = cw; cv.height = ch;
+      var ctx = cv.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, cw, ch);
+      var iw = img.naturalWidth || cw, ih = img.naturalHeight || ch;
+      var s = Math.min(cw / iw, ch / ih);
+      var ox = (cw - iw * s) / 2, oy = (ch - ih * s) / 2;
+      ctx.drawImage(img, ox, oy, iw * s, ih * s);
+      cb({ url: cv.toDataURL('image/jpeg', 0.85), w: cw, h: ch, ox: ox, oy: oy, s: s });
+    } catch (e) { cb(null); }
+  };
+  img.onerror = function () { cb(null); };
+  img.src = url;
+}
+
+async function wpiImagePages(file, prog) {
+  var Tesseract = await wpiLoadTesseract();
+  prog(wpiT('이미지 글자 인식(OCR) 중...', 'Reading text from image (OCR)...'), 35);
+  var logger = function (m) {
+    if (!m) return;
+    var pct = Math.round((m.progress || 0) * 100);
+    if (m.status === 'recognizing text') {
+      prog(wpiT('이미지 글자 인식(OCR) 중... ', 'Reading text from image (OCR)... ') + pct + '%', 35 + pct * 0.55);
+    }
+  };
+  var res;
+  try {
+    res = await Tesseract.recognize(file, 'kor+eng', { logger: logger });   /* 한국어 라벨도 읽는다 */
+  } catch (e) {
+    res = await Tesseract.recognize(file, 'eng', { logger: logger });
+  }
+  var data = (res && res.data) || {};
+  var words = [];
+  if (Array.isArray(data.words) && data.words.length) words = data.words;
+  else wpiOcrWords(data.blocks || data, words, 0);
+  var items = [];
+  words.forEach(function (w) {
+    var t = String(w.text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return;
+    if (typeof w.confidence === 'number' && w.confidence < 35) return;
+    var b = w.bbox || {};
+    var x0 = Number(b.x0), x1 = Number(b.x1), y0 = Number(b.y0), y1 = Number(b.y1);
+    if (!isFinite(x0) || !isFinite(x1) || !isFinite(y0) || !isFinite(y1)) return;
+    items.push({ x: x0, y: (y0 + y1) / 2, t: t, w: Math.max(4, x1 - x0) });
+  });
+  return [items];
+}
+
+/* ---------- 3) 글자 → 라벨 블록(같은 줄 인접 단어 합치기) ---------- */
+function wpiMergeRuns(items, rowTol, gapX) {
+  var rows = new Map();
+  items.forEach(function (it) {
+    var k = Math.round(it.y / rowTol);
+    if (!rows.has(k)) rows.set(k, []);
+    rows.get(k).push(it);
+  });
+  var out = [];
+  rows.forEach(function (row) {
+    row.sort(function (a, b) { return a.x - b.x; });
+    var cur = null;
+    row.forEach(function (it) {
+      var w = it.w || (it.t.length * 4.9);
+      if (cur && it.x >= cur.x && it.x - (cur.x + cur.w) <= gapX) {
+        cur.text += ' ' + it.t;
+        cur.w = Math.max(cur.w, it.x + w - cur.x);
+      } else {
+        if (cur) out.push(cur);
+        cur = { x: it.x, y: it.y, text: it.t, w: w };
+      }
+    });
+    if (cur) out.push(cur);
+  });
+  return out;
+}
+
+/* ---------- 4) 인식 결과 → 채널 · 배치 모델 ----------
+   opts: { normalize:'bbox'|'page', w, h, padX, padY } */
+function wpiBuildModel(merged, opts) {
+  var o = opts || {};
+  var found = [];
+  merged.forEach(function (it) {
+    var rule = wpiClassify(it.text);
+    if (!rule) return;
+    found.push({ text: String(it.text).replace(/\s+/g, ' ').trim(), rule: rule, x: it.x, y: it.y, w: it.w || 4 });
+  });
+  if (!found.length) return { inputs: [], outputs: [], labels: [] };
+
+  /* 좌표 정규화 → 배치도 0~100% */
+  if (o.normalize === 'page') {
+    var W = Math.max(1, o.w || 1), H = Math.max(1, o.h || 1);
+    found.forEach(function (f) {
+      f.px = wpiClamp(((f.x + f.w / 2) / W) * 100, 2, 96);
+      f.py = wpiClamp((f.y / H) * 100, 3, 95);
+    });
+  } else {
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    found.forEach(function (f) {
+      minX = Math.min(minX, f.x); maxX = Math.max(maxX, f.x + f.w);
+      minY = Math.min(minY, f.y); maxY = Math.max(maxY, f.y);
+    });
+    var spanX = Math.max(1, maxX - minX), spanY = Math.max(1, maxY - minY);
+    found.forEach(function (f) {
+      var cx = ((f.x + f.w / 2) - minX) / spanX;
+      var cy = (maxY - f.y) / spanY;                  /* PDF 는 위로 갈수록 y 가 크다 */
+      f.px = wpiClamp(4 + cx * 92, 4, 96);
+      f.py = wpiClamp(7 + cy * 78, 6, 85);
+    });
+  }
+
+  /* 같은 자리에서 두 번 읽힌 라벨 제거 */
+  var labels = [];
+  found.forEach(function (f) {
+    var dup = labels.some(function (l) {
+      return l.rule.key === f.rule.key && Math.abs(l.px - f.px) < 3 && Math.abs(l.py - f.py) < 4;
+    });
+    if (!dup) labels.push(f);
+  });
+
+  /* 같은 줄(위아래 6%) 안에서는 왼쪽 → 오른쪽 순으로 번호가 붙도록 정렬 */
+  labels.sort(function (a, b) {
+    var ra = Math.round(a.py / 6), rb = Math.round(b.py / 6);
+    if (ra !== rb) return ra - rb;
+    return a.px - b.px;
+  });
+
+  var zoneOf = function (f, isOut) {
+    var v = f.py < 34 ? 'Upstage' : (f.py < 64 ? 'Stage' : 'Downstage');
+    var h = f.px < 36 ? 'L' : (f.px > 64 ? 'R' : 'C');
+    return v + ' ' + h;
+  };
+
+  /* ---- INPUT ---- */
+  var inLabels = labels.filter(function (f) { return f.rule.kind === 'in'; });
+  var pieceKeys = { kick: 1, snare: 1, hat: 1, tom: 1, oh: 1 };
+  var hasPieces = inLabels.some(function (f) { return pieceKeys[f.rule.key]; });
+  var used = {};
+  var inputs = [];
+  var addInput = function (name, rule, f, extra) {
+    var key = rule.gear.join(' ');
+    var had = (typeof findGear === 'function') ? findGear('wired', rule.gear, '') : '';
+    var gear = had;
+    if (rule.key === 'vocal') gear = findGear('wireless', rule.gear, 'Wireless Handheld');
+    else if (rule.key === 'bass' || rule.key === 'guitar' || rule.key === 'keys' || rule.key === 'acc' || rule.key === 'playback') gear = findGear('accessories', rule.gear, 'DI Box');
+    else if (rule.key === 'strings' || rule.key === 'gugak') gear = findGear('wireless', rule.gear, 'Wireless Bodypack + Clip');
+    if (!gear) gear = (rule.gear || []).join(' ');
+    var p48 = /piano|keys|acc|strings|gugak|playback|choir/.test(rule.key);
+    inputs.push(Object.assign({
+      name: name,
+      gear: gear,
+      loc: zoneOf(f, false),
+      p48: p48,
+      wireless: /vocal|strings|gugak/.test(rule.key),
+      note: wpiT('외부 배치도 인식', 'from imported plot'),
+      pos: { x: wpiNum(f.px), y: wpiNum(f.py) },
+      src: f.text
+    }, extra || {}));
+  };
+
+  /* 드럼 조각이 하나도 없고 'DRUMS' 만 있으면 기본 드럼 세트로 펼친다 */
+  var drumSet = ['Kick', 'Snare', 'HH', 'Tom', 'OH L', 'OH R'];
+  inLabels.forEach(function (f) {
+    if (f.rule.key === 'drumkit' && hasPieces) return;
+    if (f.rule.key === 'drumkit') {
+      drumSet.forEach(function (n, i) {
+        addInput(n, { key: i === 5 ? 'oh' : (i === 0 ? 'kick' : i === 1 ? 'snare' : i === 2 ? 'hat' : 'tom'),
+          gear: ['dk7', 'drum', 'beta52', 'sm57'], ko: '드럼' }, f, { note: wpiT('드럼 세트 기본 채널', 'drum kit default channel') });
+      });
+      return;
+    }
+    var base = f.rule.name;
+    var tag = wpiTagOf(f.text, f.rule);
+    var same = labels.filter(function (g) { return g.rule.key === f.rule.key; });
+    var name = base;
+    if (base === 'Mon') name = base;
+    else if ((f.rule.key === 'oh' || f.rule.key === 'tom') && !tag) name = base + (same.length > 1 ? ' ' + (same.indexOf(f) === 0 ? 'L' : 'R') : '');
+    else if (same.length > 1) name = base + ' ' + (tag || (same.indexOf(f) + 1));
+    else if (tag) name = base + ' ' + tag;
+    if (used[name]) name = name + ' ' + (Object.keys(used).length + 1);
+    used[name] = 1;
+    addInput(name, f.rule, f);
+  });
+
+  /* ---- OUTPUT ---- */
+  var outLabels = labels.filter(function (f) { return f.rule.kind === 'out'; });
+  var outputs = [];
+  var addOut = function (name, rule, f, extra) {
+    var gear;
+    if (rule.out === 'iem') gear = findGear('wireless', rule.gear, 'Wireless IEM');
+    else gear = findGear('speakers', rule.gear, rule.name);
+    outputs.push(Object.assign({
+      name: name,
+      gear: gear || rule.name,
+      loc: zoneOf(f, true),
+      iem: rule.out === 'iem',
+      note: wpiT('외부 배치도 인식', 'from imported plot'),
+      pos: { x: wpiNum(f.px), y: wpiNum(f.py) },
+      src: f.text
+    }, extra || {}));
+  };
+  var byKey = function (k) {
+    return outLabels.filter(function (f) { return f.rule.key === k; })
+      .sort(function (a, b) { return a.px - b.px; });
+  };
+  byKey('wedge').forEach(function (f, i) { addOut('Mon ' + (i + 1), f.rule, f); });
+  byKey('iem').forEach(function (f, i) { addOut('IEM ' + (i + 1), f.rule, f); });
+  var sides = byKey('side');
+  if (sides.length === 1) addOut('Side Fill', sides[0].rule, sides[0]);
+  else if (sides.length >= 2) {
+    addOut('Side Fill L', sides[0].rule, sides[0]);
+    addOut('Side Fill R', sides[sides.length - 1].rule, sides[sides.length - 1]);
+  }
+  var fronts = byKey('front');
+  if (fronts.length) addOut('Front Fill', fronts[0].rule, fronts[0]);
+  var subs = byKey('sub');
+  if (subs.length) addOut('Sub', subs[0].rule, subs[0]);
+  var mains = byKey('main');
+  if (mains.length) addOut('Main L/R', mains[0].rule, mains[0]);
+
+  return {
+    inputs: inputs,
+    outputs: outputs,
+    labels: labels,
+    ignored: merged.length - labels.length
+  };
+}
+
+/* ---------- 5) 미리보기 모달 ---------- */
+function wpiMiniMapHtml(model) {
+  var dots = [];
+  model.inputs.forEach(function (c) {
+    dots.push('<span class="wpi-dot in" style="left:' + c.pos.x + '%;top:' + c.pos.y + '%" title="' + WPI_Esc(c.name) + '">' + WPI_Esc(c.name) + '</span>');
+  });
+  model.outputs.forEach(function (c) {
+    dots.push('<span class="wpi-dot out" style="left:' + c.pos.x + '%;top:' + c.pos.y + '%" title="' + WPI_Esc(c.name) + '">' + WPI_Esc(c.name) + '</span>');
+  });
+  return '<div class="wpi-maplbl">▲ ' + WPI_Esc(wpiT('UPSTAGE (무대 뒤)', 'UPSTAGE')) + '</div>'
+    + '<div class="wpi-map">'
+    + dots.join('')
+    + '<div class="wpi-map-down">' + WPI_Esc(wpiT('▼ AUDIENCE (객석) ▼', '▼ AUDIENCE ▼')) + '</div>'
+    + '</div>';
+}
+
+function WPI_Esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function wpiChips(list, kind) {
+  return list.map(function (c) {
+    return '<span class="wpi-chip ' + kind + '">' + WPI_Esc(c.name) + '<i>' + WPI_Esc(c.loc || '') + '</i></span>';
+  }).join('');
+}
+
+var WPI_STATE = null;
+
+function wpiShowPreview(model, ctx) {
+  WPI_STATE = { model: model, ctx: ctx || {} };
+  var m = model;
+  var srcLabel = m.source === 'ocr'
+    ? wpiT('이미지 OCR 인식', 'Image OCR')
+    : wpiT('PDF 텍스트 좌표', 'PDF text & coordinates');
+  var pageBtns = '';
+  if (m.pages && m.pages.length > 1) {
+    pageBtns = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px">'
+      + m.pages.map(function (p, i) {
+        return '<button class="btn sm ' + (i === m.pageIdx ? 'primary' : '') + '" type="button" data-wpi-page="' + i + '">'
+          + wpiT('도면 ', 'Page ') + (p.pageNo || (i + 1)) + ' · ' + p.count + '</button>';
+      }).join('') + '</div>';
+  }
+  var none = (!m.inputs.length && !m.outputs.length);
+  var html = ''
+    + '<div class="modal-title">🗺️ ' + WPI_Esc(wpiT('외부 스테이지 플롯 가져오기', 'Import External Stage Plot')) + '</div>'
+    + '<div style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px">'
+    + WPI_Esc(m.fileName) + ' · ' + WPI_Esc(srcLabel)
+    + (m.pageCount > 1 ? ' · ' + WPI_Esc(wpiT((m.pageIdx + 1) + '/' + m.pageCount + '쪽', 'page ' + (m.pageIdx + 1) + ' of ' + m.pageCount)) : '')
+    + '</div>'
+    + '<div class="wpi-count">'
+    + '<b>' + m.inputs.length + '</b> ' + WPI_Esc(wpiT('소스(INPUT)', 'inputs'))
+    + ' <span>·</span> <b>' + m.outputs.length + '</b> ' + WPI_Esc(wpiT('출력(OUTPUT)', 'outputs'))
+    + '</div>'
+    + pageBtns
+    + (none ? '<div class="wpi-none">' + WPI_Esc(wpiT('이 도면에서 악기·모니터 이름을 찾지 못했어요. 글자가 그림(이미지)으로만 되어 있으면 이미지(PNG·JPG)로 올려 주세요.', 'No instrument or monitor labels were found. If the text is part of a picture, upload it as PNG/JPG so OCR can read it.')) + '</div>' : '')
+    + (none ? '' : wpiMiniMapHtml(m))
+    + (m.inputs.length ? '<div class="wpi-sec">' + WPI_Esc(wpiT('INPUT 소스', 'INPUT sources')) + '</div><div class="wpi-chips">' + wpiChips(m.inputs, 'in') + '</div>' : '')
+    + (m.outputs.length ? '<div class="wpi-sec">' + WPI_Esc(wpiT('OUTPUT 모니터·스피커', 'OUTPUT monitors & speakers')) + '</div><div class="wpi-chips">' + wpiChips(m.outputs, 'out') + '</div>' : '')
+    + (m.ignored ? '<div class="wpi-ignored">' + WPI_Esc(wpiT('도면의 글자 ' + m.ignored + '개는 채널과 무관해 건너뛰었어요.', m.ignored + ' other texts were skipped.')) + '</div>' : '')
+    + '<div class="wpi-actions">'
+    + '<button class="btn" id="wpiCancelBtn" type="button">' + WPI_Esc(wpiT('취소', 'Cancel')) + '</button>'
+    + (none ? '<button class="btn" id="wpiPickBtn" type="button">' + WPI_Esc(wpiT('다른 파일 고르기', 'Choose another file')) + '</button>'
+      : '<button class="btn" id="wpiApplyCurBtn" type="button">' + WPI_Esc(wpiT('현재 공연에 반영', 'Apply to current show')) + '</button>'
+        + '<button class="btn primary" id="wpiApplyNewBtn" type="button">' + WPI_Esc(wpiT('새 공연으로 만들기', 'Create new show')) + '</button>')
+    + '</div>';
+  openModal(html);
+  var q = function (s) { return document.querySelector(s); };
+  q('#wpiCancelBtn').onclick = closeModal;
+  if (q('#wpiPickBtn')) q('#wpiPickBtn').onclick = function () { closeModal(); wpiPickFile(); };
+  if (q('#wpiApplyNewBtn')) q('#wpiApplyNewBtn').onclick = function () { wpiApply('new'); };
+  if (q('#wpiApplyCurBtn')) q('#wpiApplyCurBtn').onclick = function () { wpiApply('current'); };
+  document.querySelectorAll('[data-wpi-page]').forEach(function (b) {
+    b.onclick = function () {
+      var i = Number(b.getAttribute('data-wpi-page'));
+      if (!WPI_STATE || !WPI_STATE.ctx.pages || !WPI_STATE.ctx.pages[i]) return;
+      var p = WPI_STATE.ctx.pages[i];
+      var rebuilt = wpiBuildModel(p.merged, WPI_STATE.ctx.opts);
+      rebuilt.source = WPI_STATE.ctx.source;
+      rebuilt.fileName = WPI_STATE.ctx.fileName;
+      rebuilt.bgUrl = WPI_STATE.ctx.bgUrl || '';
+      rebuilt.pages = WPI_STATE.ctx.pages.map(function (x, k) {
+        return { pageNo: x.pageNo || (k + 1), count: x.count, merged: x.merged };
+      });
+      rebuilt.pageIdx = i;
+      rebuilt.pageCount = WPI_STATE.ctx.pages.length;
+      wpiShowPreview(rebuilt, WPI_STATE.ctx);
+    };
+  });
+}
+
+/* ---------- 6) 현재 프로젝트에 반영 ---------- */
+function wpiApply(mode) {
+  if (!WPI_STATE) return;
+  var m = WPI_STATE.model;
+  if (!m || (!m.inputs.length && !m.outputs.length)) { toast(wpiT('반영할 채널이 없어요.', 'Nothing to apply.')); return; }
+  var proj = null;
+  if (mode === 'new') {
+    if (typeof walGuardNewProject === 'function' && !walGuardNewProject()) return;
+    proj = createEmptyProject(m.title || wpiT('외부 배치도 공연', 'Imported Stage Plot'), '', '');
+    proj.riderName = m.fileName || '';
+    projects.unshift(proj);
+    activeProjId = proj.id;
+  } else {
+    proj = (typeof activeProj === 'function') ? activeProj() : null;
+    if (!proj) {
+      proj = createEmptyProject(m.title || wpiT('외부 배치도 공연', 'Imported Stage Plot'), '', '');
+      proj.riderName = m.fileName || '';
+      projects.unshift(proj);
+      activeProjId = proj.id;
+    }
+  }
+
+  var posByKey = {};
+  proj.inputs = m.inputs.map(function (c, i) {
+    posByKey['in:' + (i + 1)] = c.pos;
+    return {
+      ch: i + 1,
+      name: c.name,
+      brand: (typeof inferBrandFromModel === 'function') ? inferBrandFromModel(c.gear || '') : '',
+      mic: c.gear || '-',
+      gear: c.gear || '-',
+      loc: c.loc || '-',
+      patch: c.loc || '-',
+      p48: !!c.p48,
+      phantom: !!c.p48,
+      wireless: !!c.wireless,
+      note: c.note || ''
+    };
+  });
+  proj.outputs = m.outputs.map(function (c, i) {
+    posByKey['out:' + (i + 1)] = c.pos;
+    return {
+      ch: i + 1,
+      name: c.name,
+      gear: c.gear || '-',
+      loc: c.loc || '-',
+      iem: !!c.iem,
+      note: c.note || ''
+    };
+  });
+
+  /* 배경 도면(이미지에서 가져온 경우) + 배치 노드 재생성 */
+  if (m.bgUrl) {
+    proj.plotPages = [{ title: m.fileName || wpiT('외부 배치도', 'Imported plot'), url: m.bgUrl }];
+    proj.activePlotIdx = 0;
+  } else {
+    proj.plotPages = [];
+    proj.activePlotIdx = 0;
+  }
+  proj.plot = [];
+  proj.stageGroups = [];
+  syncPlotNodesFromPatch(proj, true);
+
+  (proj.plot || []).forEach(function (node) {
+    var isOut = String(node.srcKey || '').indexOf('gout:') === 0;
+    var ps = (node.members || []).map(function (mm) {
+      return posByKey[(isOut ? 'out:' : 'in:') + mm.ch];
+    }).filter(Boolean);
+    if (!ps.length) return;
+    var x = ps.reduce(function (a, p) { return a + p.x; }, 0) / ps.length;
+    var y = ps.reduce(function (a, p) { return a + p.y; }, 0) / ps.length;
+    node.x = wpiNum(wpiClamp(x, 4, 94));
+    node.y = wpiNum(wpiClamp(y, 6, 90));
+  });
+
+  proj.notes = (proj.notes || []).concat([{
+    id: 'n_' + Date.now(),
+    text: wpiT('외부 배치도 변환: ', 'Imported plot: ') + (m.fileName || '') + ' (IN ' + proj.inputs.length + ' / OUT ' + proj.outputs.length + ')'
+  }]);
+  proj.checks = [{ id: uid(), text: wpiT('원본 배치도와 채널 번호·위치 대조', 'Check channel numbers & positions against the original plot'), done: false }]
+    .concat(proj.checks || []);
+
+  viewMode = 'workspace';
+  currentTab = 'plot';
+  saveState();
+  render();
+  closeModal();
+  WPI_STATE = null;
+  toast(wpiT('배치도를 변환했어요 — IN ' + proj.inputs.length + 'ch · OUT ' + proj.outputs.length + 'ch (위치를 끌어 미세 조정하세요)',
+    'Plot imported — IN ' + proj.inputs.length + 'ch · OUT ' + proj.outputs.length + 'ch (drag to fine-tune)'));
+}
+
+/* ---------- 7) 파일 읽기 오케스트레이션 ---------- */
+async function wpiProcess(file) {
+  if (!file) return;
+  var name = String(file.name || '');
+  var isPdf = /\.pdf$/i.test(name);
+  var isImg = WPI_IMG_RE.test(name);
+  if (!isPdf && !isImg) {
+    toast(wpiT('PDF · PNG · JPG · WEBP 파일만 읽을 수 있어요.', 'Only PDF · PNG · JPG · WEBP can be read.'));
+    return;
+  }
+  showProgress(wpiT('외부 스테이지 플롯 읽기', 'Reading external stage plot'), wpiT('파일을 여는 중...', 'Opening file...'), 6);
+  var prog = function (step, pct) { showProgress(wpiT('외부 스테이지 플롯 읽기', 'Reading external stage plot'), step, pct); };
+  try {
+    var pages = [], opts = {}, bgUrl = '', source = 'pdf', pageCount = 0;
+    if (isPdf) {
+      var buf = await file.arrayBuffer();
+      if (!buf || !buf.byteLength) throw new Error('empty');
+      var rawPages = await wpiPdfPages(buf);
+      pageCount = rawPages.length;
+      prog(wpiT('글자 위치 분석 중...', 'Analyzing label positions...'), 60);
+      rawPages.forEach(function (items, i) {
+        var merged = wpiMergeRuns(items, 6, 18);
+        var mm = wpiBuildModel(merged, { normalize: 'bbox' });
+        pages.push({ pageNo: i + 1, merged: merged, count: mm.inputs.length + mm.outputs.length });
+      });
+      opts = { normalize: 'bbox' };
+    } else {
+      source = 'ocr';
+      var dims = await wpiImageSize(file);
+      var items2 = await wpiImagePages(file, prog);
+      prog(wpiT('배치도 좌표 계산 중...', 'Mapping coordinates...'), 92);
+      var box = await new Promise(function (res) { wpiLetterbox(dims.url, 1600, 1000, res); });
+      try { URL.revokeObjectURL(dims.url); } catch (e) {}
+      if (box) {
+        bgUrl = box.url;
+        opts = { normalize: 'page', w: box.w, h: box.h };
+        items2 = items2.map(function (list) {
+          return list.map(function (it) {
+            return { x: box.ox + it.x * box.s, y: box.oy + it.y * box.s, t: it.t, w: Math.max(4, it.w * box.s) };
+          });
+        });
+      } else {
+        opts = { normalize: 'page', w: dims.w, h: dims.h };
+      }
+      var merged2 = wpiMergeRuns(items2[0] || [], 14, 24);
+      pages.push({ pageNo: 1, merged: merged2, count: wpiBuildModel(merged2, opts).inputs.length });
+    }
+
+    var bestIdx = 0, bestCount = -1;
+    pages.forEach(function (p, i) {
+      var model = wpiBuildModel(p.merged, opts);
+      p.count = model.inputs.length + model.outputs.length;
+      if (p.count > bestCount) { bestCount = p.count; bestIdx = i; }
+    });
+    if (!pages.length || bestCount <= 0) {
+      hideProgress();
+      var empty = {
+        fileName: name, source: source, inputs: [], outputs: [], labels: [], ignored: 0,
+        pages: pages, pageIdx: bestIdx, pageCount: pageCount, bgUrl: bgUrl
+      };
+      wpiShowPreview(empty, { pages: pages, opts: opts, source: source, fileName: name, bgUrl: bgUrl, file: file });
+      return;
+    }
+    var best = wpiBuildModel(pages[bestIdx].merged, opts);
+    best.source = source;
+    best.fileName = name;
+    best.title = name.replace(/\.[^.]+$/, '');
+    best.bgUrl = bgUrl;
+    best.pageIdx = bestIdx;
+    best.pageCount = pageCount || pages.length;
+    best.pages = pages.map(function (p, i) { return { pageNo: p.pageNo, count: p.count, merged: p.merged }; });
+    hideProgress();
+    wpiShowPreview(best, { pages: pages, opts: opts, source: source, fileName: name, bgUrl: bgUrl, file: file });
+  } catch (err) {
+    hideProgress();
+    var msg = String((err && err.message) || err);
+    if (/cdn_error|cdn_timeout|tesseract_unavailable/.test(msg)) {
+      toast(wpiT('이미지 글자 인식(OCR)을 불러오지 못했어요. 인터넷 연결을 확인하거나 PDF로 올려 주세요.', 'Could not load OCR. Check your connection, or upload a PDF instead.'));
+    } else if (msg === 'empty') {
+      toast(wpiT('파일을 읽지 못했어요 (0바이트). 다시 저장해 올려 주세요.', 'Could not read the file (0 bytes).'));
+    } else {
+      toast(wpiT('배치도를 읽지 못했어요: ', 'Could not read the plot: ') + msg);
+    }
+  }
+}
+
+function wpiPickFile() {
+  if (typeof walGateFeature === 'function' && !walGateFeature('rider')) return;
+  var el = document.getElementById('plotImportInput');
+  if (el) { el.value = ''; el.click(); }
+}
+
+/* 툴바 버튼이 여는 숨은 파일 입력 */
+document.addEventListener('change', function (e) {
+  var el = e.target;
+  if (!el || el.id !== 'plotImportInput') return;
+  var f = el.files && el.files[0];
+  try { el.value = ''; } catch (_) {}
+  if (f) wpiProcess(f);
+});
+
+/* 전역 등록 — 툴바 버튼 · 라이더 업로드(이미지)에서 호출 */
+window.walPlotImportPick = wpiPickFile;
+window.walPlotImportFile = wpiProcess;
+window.walPlotImportTest = {
+  classify: wpiClassify,
+  mergeRuns: wpiMergeRuns,
+  buildModel: wpiBuildModel,
+  pdfPages: wpiPdfPages,
+  imagePages: wpiImagePages
+};
+</script>
+
+<style>
+/* 외부 배치도 가져오기 미리보기 */
+.wpi-count { font-size:14px; font-weight:800; color:var(--accent); margin:2px 0 6px; }
+.wpi-count span { opacity:0.5; margin:0 4px; }
+.wpi-maplbl { font-size:10.5px; font-weight:800; letter-spacing:.04em; color:var(--text-muted); margin:8px 0 3px; text-align:center; }
+.wpi-map { position:relative; width:100%; height:212px; border:2px dashed var(--stage-border, var(--border)); border-radius:12px; background:var(--stage-floor, var(--surface-2)); margin:0 0 10px; overflow:hidden; }
+.wpi-map-down { position:absolute; left:0; right:0; text-align:center; font-size:10.5px; font-weight:800; letter-spacing:.04em; color:var(--text-muted); }
+.wpi-map-down { bottom:4px; color:var(--accent); }
+.wpi-dot { position:absolute; transform:translate(-50%,-50%); font-size:10px; font-weight:800; line-height:1.15; padding:2px 5px; border-radius:6px; white-space:nowrap; }
+.wpi-dot.in { background:rgba(56,189,248,0.18); border:1px solid #38bdf8; color:var(--text); }
+.wpi-dot.out { background:rgba(251,191,36,0.18); border:1px solid #fbbf24; color:var(--text); }
+.wpi-sec { font-size:12px; font-weight:800; color:var(--text-muted); margin:8px 0 4px; }
+.wpi-chips { display:flex; flex-wrap:wrap; gap:5px; }
+.wpi-chip { font-size:11.5px; font-weight:700; padding:3px 7px; border-radius:999px; border:1px solid var(--border); background:var(--surface-2); }
+.wpi-chip.in { border-color:rgba(56,189,248,0.55); }
+.wpi-chip.out { border-color:rgba(251,191,36,0.55); }
+.wpi-chip i { font-style:normal; font-weight:500; opacity:0.65; margin-left:5px; font-size:10.5px; }
+.wpi-none { font-size:13px; line-height:1.6; color:var(--text-muted); background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin:8px 0; }
+.wpi-ignored { font-size:11.5px; color:var(--text-muted); margin-top:8px; }
+.wpi-actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; margin-top:14px; }
+</style>
+
+<script>
 (function(){
   const LANG_KEY = 'wal_lang_v1';
   let curLang = 'ko';
@@ -7751,6 +8543,15 @@ if (!IS_STANDALONE_DIST) {
     ['🗺️ 무대 배치도 (자유 배치 모드)', '🗺️ Stage Plot (Free Drag Mode)'],
     ['🗺️ 무대 배치도 (라이더 원본 도면)', '🗺️ Stage Plot (Original Rider)'],
     ['🔄 기본 정렬', '🔄 Auto Layout'],
+    ['🗺️ 외부 배치도 가져오기 (PDF·이미지)', '🗺️ Import Stage Plot (PDF · Image)'],
+    ['외부 배치도 가져오기 (PDF·이미지)', 'Import Stage Plot (PDF · Image)'],
+    ['다른 앱에서 뽑은 배치도 PDF·이미지를 올리면 소스·모니터와 무대 위치를 자동으로 만들어요', 'Upload a plot PDF or image from another app to build the patch and stage positions automatically'],
+    ['외부 스테이지 플롯 가져오기', 'Import External Stage Plot'],
+    ['이미지 OCR 인식', 'Image OCR'],
+    ['PDF 텍스트 좌표', 'PDF text & coordinates'],
+    ['새 공연으로 만들기', 'Create new show'],
+    ['현재 공연에 반영', 'Apply to current show'],
+    ['다른 파일 고르기', 'Choose another file'],
     ['+ 아이콘', '+ Icon'],
     ['아이콘 비우기', 'Clear Icons'],
     ['+ 채널 추가', '+ Add Channel'],
