@@ -506,12 +506,12 @@
   body.plot-fs .stage-viewport {
     height: 100dvh; width: 100vw; border: 0; border-radius: 0;
     padding: calc(52px + env(safe-area-inset-top)) 0 0; box-sizing: border-box;
-    display: block;
+    display: flex; align-items: center; justify-content: flex-start;
     background:
       radial-gradient(circle at 50% 40%, rgba(56,189,248,0.10), transparent 60%),
       var(--stage-bg);
   }
-  body.plot-fs .stage-wrap { margin: 0 auto; }
+  body.plot-fs .stage-wrap { flex: 0 0 auto; margin: 0; }
   body.plot-fs .plot-fs-bar { display: flex; }
   .plot-fs-bar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 80;
@@ -533,7 +533,7 @@
     backdrop-filter: blur(6px);
   }
   .plot-grp-bar .btn { white-space: nowrap; }
-  body.plot-fs .plot-grp-bar { position: sticky; top: 0; margin: 0 8px 6px; }
+  body.plot-fs .plot-grp-bar { position: fixed; top: calc(50px + env(safe-area-inset-top)); left: 8px; right: 8px; z-index: 79; margin: 0; }
 
   /* 1단계 업로드 박스 · 현재 반영된 파일 배지 */
   .inv-file-badge { display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:center;
