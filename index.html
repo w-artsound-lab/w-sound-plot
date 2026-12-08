@@ -1214,11 +1214,11 @@ input#plotBgOpacity::-moz-range-thumb { width: 12px; height: 12px; border-radius
   cursor: pointer; text-align: left; font-family: inherit; width: 100%;
 }
 .stats-show:hover, .stats-show:active { border-color: var(--accent); }
-.stats-show .sd { flex: 0 0 auto; min-width: 70px; font-family: var(--mono); font-size: 11px; color: var(--text-muted); padding-top: 1px; }
-.stats-show .sb { flex: 1 1 auto; min-width: 0; }
-.stats-show .st { font-size: 13px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.stats-show .sm { font-size: 11px; color: var(--text-muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; }
-.stats-badges { flex: 0 0 auto; display: flex; gap: 4px; }
+.stats-show .sd { flex: 0 0 auto; min-width: 62px; font-family: var(--mono); font-size: 11px; color: var(--text-muted); padding-top: 1px; white-space: nowrap; }
+.stats-show .sb { flex: 1 1 auto; min-width: 0; display: block; overflow: hidden; }
+.stats-show .st { display: block; font-size: 13px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stats-show .sm { display: block; font-size: 11px; color: var(--text-muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stats-badges { flex: 0 0 auto; display: flex; gap: 4px; white-space: nowrap; }
 .stats-badge { font-family: var(--mono); font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); white-space: nowrap; }
 .stats-kv { display: grid; grid-template-columns: 76px minmax(0,1fr); gap: 5px 8px; margin: 0; font-size: 12.5px; }
 .stats-kv dt { color: var(--text-muted); font-weight: 700; }
@@ -10169,19 +10169,20 @@ function walSaveProfile(prof) {
   try { localStorage.setItem(WAL_PROFILE_KEY, JSON.stringify(prof || {})); } catch (e) {}
 }
 function walRoleDef(key) { return WAL_ROLE_DEFS.find(r => r.key === key) || null; }
-function walProfileRoleLabel(p, short) {
+function walProfileRoleLabel(p) {
   p = p || walProfile();
-  if (p.role === 'custom') return p.roleText || (short ? 'Custom' : T('직접 입력', 'Custom'));
+  if (p.role === 'custom') return p.roleText || T('직접 입력', 'Custom');
   var r = walRoleDef(p.role);
   if (!r) return '';
-  return short ? r.short : T(r.ko, r.en);
+  /* 화면 언어에 맞춰 표시한다 — 한국어 모드에서 (Designer) 처럼 영어가 섞이지 않게 */
+  return T(r.ko, r.en);
 }
 /* 공유 이름 칩: '이름 (역할)' — 역할이 없으면 이름만 */
 function walProfileChip(p) {
   p = p || walProfile();
   var nm = p.name || '';
   if (!nm) return '';
-  var rl = walProfileRoleLabel(p, true);
+  var rl = walProfileRoleLabel(p);
   return rl ? nm + ' (' + rl + ')' : nm;
 }
 /* 새 공연의 디자이너 · 스탭 칸 기본값 */
