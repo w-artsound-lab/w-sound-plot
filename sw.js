@@ -7,20 +7,21 @@
    - 아이콘·매니페스트 같은 고정 파일은 '캐시 우선': 빠르고 오프라인에서도 동작.
    - v126: 앱 설치 안내 팝업을 화면 정가운데 카드로
    - v127: 무대 요소 크기 조절 · 그룹 정렬 · 새 업데이트 알림 배너 (v3.2)
+   - v128: W Sound Plot 아이콘을 W 로고 가족(아크·배치 노드)으로 교체
 */
-const CACHE_VERSION = 'wal-pro-v127';
+const CACHE_VERSION = 'wal-pro-v128';
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 
 const PRECACHE = [
   './',
   './index.html',
   './guide.html',
-  './manifest.webmanifest?v=3.2',
-  './icon.svg?v=3.2',
-  './icon-192.png?v=3.2',
-  './icon-512.png?v=3.2',
-  './icon-maskable-512.png?v=3.2',
-  './apple-touch-icon.png?v=3.2'
+  './manifest.webmanifest?v=3.3',
+  './icon.svg?v=3.3',
+  './icon-192.png?v=3.3',
+  './icon-512.png?v=3.3',
+  './icon-maskable-512.png?v=3.3',
+  './apple-touch-icon.png?v=3.3'
 ];
 
 self.addEventListener('install', (event) => {
