@@ -2873,6 +2873,35 @@ input.field::-webkit-search-cancel-button{ -webkit-appearance:none; }
   border:.5px solid var(--border); background:transparent; color:var(--text-muted);
   font-size:11.5px; font-weight:600; white-space:nowrap; }
 .nps-links .btn:active{ background:var(--surface-2); }
+/* ── 라이트 테마: 장비 목록 카드·행 테두리가 배경에 묻히지 않게 ──────────
+   (2026-12-10 사용자 제보 — 전체 사용장비 목록 2열 카드/리스트의 테두리가 사라짐) */
+html[data-theme="light"] .inv-item,
+html[data-theme="light"] .gear-summary-card,
+html[data-theme="light"] .ch-card,
+html[data-theme="light"] .stats-show,
+html[data-theme="light"] .stats-card,
+html[data-theme="light"] .stats-people-box,
+html[data-theme="light"] .io-row,
+html[data-theme="paper"] .inv-item,
+html[data-theme="paper"] .gear-summary-card,
+html[data-theme="paper"] .ch-card{
+  border-color:rgba(60,60,67,.16) !important;
+  box-shadow:0 1px 2px rgba(15,23,42,.05);
+}
+html[data-theme="light"] .inv-item:hover,
+html[data-theme="light"] .gear-summary-card:hover{ border-color:rgba(60,60,67,.26) !important; }
+/* 배치도 Undo / Redo — 모바일 툴바(PC는 상단 ↩ ↪ 가 이미 있으므로 숨김)
+   390px 한 줄에 다 들어가도록 모바일에서만 버튼·간격을 조금 줄인다 */
+.plot-undo-btn{ display:none; }
+.plot-undo-btn.is-off{ opacity:.34; pointer-events:none; }
+@media (max-width:767px){
+  .plot-undo-btn{ display:inline-flex; }
+  .plot-grp-bar{ gap:4px; padding:5px 6px; }
+  .plot-grp-bar .plot-tsep{ display:none; }
+  .plot-grp-bar .plot-ico{ width:32px; height:32px; }
+  .plot-grp-bar .plot-ico svg{ width:17px; height:17px; }
+  .plot-grp-bar .plot-zoom-btn{ min-width:44px; padding:0 5px; font-size:11px; }
+}
 @media (min-width:768px){
   .nps-list{ max-height:300px; }
   .nps-links .btn{ font-size:12.5px; }
@@ -3656,7 +3685,7 @@ function walOpenWhatsNew() {
    앱 아이콘 · 이름 · 한 줄 소개 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사
    개인 실명은 쓰지 않는다 (© W ArtSound Lab)
    ========================================================= */
-var WAL_ABOUT = { ver: '3.8', build: 'sw v178', date: '2026-12-10', icon: 'icon-192.png' };
+var WAL_ABOUT = { ver: '3.8', build: 'sw v179', date: '2026-12-10', icon: 'icon-192.png' };
 function walAboutHtml() {
   var ko = (document.documentElement.lang !== 'en');
   var T2 = function (a, b) { return (typeof T === 'function') ? T(a, b) : (ko ? a : b); };
@@ -3761,6 +3790,11 @@ function updateUndoRedoButtons() {
   const r = document.getElementById('redoBtn');
   if (u) u.style.opacity = undoStack.length ? '1' : '0.4';
   if (r) r.style.opacity = redoStack.length ? '1' : '0.4';
+  /* 배치도 툴바(모바일) — 되돌릴 것이 없으면 흐리게 */
+  const pu = document.getElementById('plotUndoBtn');
+  const pr = document.getElementById('plotRedoBtn');
+  if (pu) pu.classList.toggle('is-off', !undoStack.length);
+  if (pr) pr.classList.toggle('is-off', !redoStack.length);
 }
 function undoAction() {
   if (!undoStack.length) return toast('되돌릴 작업이 없어요.');
@@ -7777,6 +7811,8 @@ function renderWorkspace(root) {
         <div class="plot-grp-bar" id="plotToolsBar" role="toolbar" aria-label="${esc(T('배치도 도구', 'Plot tools'))}">
           <button class="plot-ico accent" id="addPlotBtn" type="button" title="${esc(T('무대 요소·사람 골라 추가', 'Add stage elements and people'))}" aria-label="${esc(T('아이콘 추가', 'Add icon'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.2"/><path d="M12 8.2v7.6"/><path d="M8.2 12h7.6"/></svg></button>
           <button class="plot-ico${plotLocked ? ' on' : ''}" id="plotLockBtn" type="button" aria-pressed="${plotLocked ? 'true' : 'false'}" title="${esc(plotLocked ? T('편집 잠금을 풀고 아이콘을 다시 옮길 수 있게 합니다', 'Unlock to move icons again') : T('배치도 편집을 잠급니다 — 보기·줌만 됩니다', 'Lock the plot — view and zoom only'))}" aria-label="${esc(plotLocked ? T('잠금 해제', 'Unlock') : T('잠금', 'Lock'))}">${lockSvg}</button>
+          <button class="plot-ico plot-undo-btn" id="plotUndoBtn" type="button" title="${esc(T('실행 취소 (Undo)', 'Undo'))}" aria-label="${esc(T('실행 취소', 'Undo'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 5.6 5 9.8l4.2 4.2"/><path d="M5 9.8h8.4a5.2 5.2 0 0 1 0 10.4H9.6"/></svg></button>
+          <button class="plot-ico plot-undo-btn" id="plotRedoBtn" type="button" title="${esc(T('다시 실행 (Redo)', 'Redo'))}" aria-label="${esc(T('다시 실행', 'Redo'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.8 5.6 19 9.8l-4.2 4.2"/><path d="M19 9.8h-8.4a5.2 5.2 0 0 0 0 10.4h3.8"/></svg></button>
           <button class="plot-ico" id="plotFsBtn" type="button" aria-pressed="false" title="${esc(T('헤더를 숨기고 배치도만 화면 가득 보기', 'Hide the header and view the plot full screen'))}" aria-label="${esc(T('전체 화면', 'Fullscreen'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.8H4.6a.8.8 0 0 0-.8.8v3.9"/><path d="M15.5 3.8h3.9a.8.8 0 0 1 .8.8v3.9"/><path d="M15.5 20.2h3.9a.8.8 0 0 0 .8-.8v-3.9"/><path d="M8.5 20.2H4.6a.8.8 0 0 1-.8-.8v-3.9"/></svg></button>
           <button class="plot-ico plot-zoom-btn" id="zoomResetBtn" type="button" aria-haspopup="true" aria-expanded="false" title="${esc(T('배율 — 눌러서 확대·축소', 'Zoom — tap to zoom in or out'))}" aria-label="${esc(T('배율', 'Zoom'))}"><span id="zoomResetTxt">${zoomPct}%</span><svg class="caret" viewBox="0 0 12 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1.2 6 5.8 11 1.2"/></svg></button>
           <span class="plot-tsep" aria-hidden="true"></span>
@@ -9790,6 +9826,10 @@ function bindPlotHandlers(proj) {
       : T('배치도 잠금을 풀었어요. 이제 아이콘을 옮길 수 있습니다.', 'Plot unlocked — you can move icons again.'));
   };
   document.getElementById('plotLockBtn')?.addEventListener('click', togglePlotLock);
+  /* 배치도 Undo / Redo — 모바일에서 도면 위 작업을 바로 되돌린다 */
+  document.getElementById('plotUndoBtn')?.addEventListener('click', undoAction);
+  document.getElementById('plotRedoBtn')?.addEventListener('click', redoAction);
+  try { updateUndoRedoButtons(); } catch (e) {}
   document.getElementById('fsLockBtn')?.addEventListener('click', togglePlotLock);
   if (plotLocked) {
     ['addPlotBtn', 'autoLayoutPlotBtn', 'clearPlotBtn', 'plotPasteBtn'].forEach(id => {
@@ -14006,31 +14046,10 @@ function openTextDesignModal(targetProjId) {
    5단계 질문·텍스트/음성 입력은 공연을 연 뒤 2단계 '디자인 다시 하기'에서 한다.
    ═══════════════════════════════════════════════════════════════════════ */
 
-/* ── 회의 데이터에서 음향 장비를 구조화한다 ─────────────────────────────
-   { name, category, qty, notes }[]
-   W Stage Meet 이 저장할 때(soundItems)와, 예전 데이터를 여기서 읽을 때 같은 규칙.
-   category 는 W Sound Plot 이 채널·출력으로 바로 옮기는 값이다. */
-var WAL_SND_RULES = [
-  { cat: 'mc',       name: '사회자 마이크', re: /(?:사회자|사회|멘트|\bMC\b|내빈)/i },
-  { cat: 'lav',      name: '핀 마이크',   re: /(?:핀\s*마이크|헤드셋|라발리에|\blav\b)/i },
-  { cat: 'wireless', name: '무선 마이크', re: /(?:무선\s*(?:마이크|mic)|핸드\s*마이크|핸드헬드|핸디\s*마이크|RF\s*마이크)/i },
-  { cat: 'wired',    name: '유선 마이크', re: /(?:유선\s*(?:마이크|mic))/i },
-  { cat: 'vocal',    name: '보컬',       re: /(?:보컬|싱어|가수|vocal|singer)/i },
-  { cat: 'piano',    name: '피아노',     re: /(?:그랜드\s*피아노|업라이트\s*피아노|피아노|piano)/i },
-  { cat: 'drum',     name: '드럼',       re: /(?:드럼|drum)/i },
-  { cat: 'keys',     name: '키보드',     re: /(?:건반|신스|키보드|keyboard|synth)/i },
-  { cat: 'bass',     name: '베이스',     re: /(?:베이스\s*기타|베이스|bass)/i },
-  { cat: 'guitar',   name: '기타',       re: /(?:일렉\s*기타|일렉기타|통기타|어쿠스틱\s*기타|기타(?!\s*사항)|guitar)/i },
-  { cat: 'string',   name: '현악',       re: /(?:바이올린|비올라|첼로|현악|violin|cello)/i },
-  { cat: 'wind',     name: '관악',       re: /(?:색소폰|섹소폰|플루트|트럼펫|클라리넷|관악|sax|flute)/i },
-  { cat: 'gugak',    name: '국악',       re: /(?:가야금|거문고|해금|대금|피리|아쟁|장구|국악)/i },
-  { cat: 'di',       name: 'DI',        re: /(?:\bDI\b|디아이|DI\s*박스)/i },
-  { cat: 'wedge',    name: '무대 웨지',  re: /(?:웨지|모니터\s*스피커|플로어\s*모니터|wedge)/i },
-  { cat: 'iem',      name: 'IEM',       re: /(?:인이어|\biem\b)/i },
-  { cat: 'playback', name: 'MR 재생',    re: /(?:\bmr\b|노트북|음원|재생|반주)/i },
-  { cat: 'rec',      name: '녹음 송출',  re: /(?:녹음|송출|레코딩)/i },
-  { cat: 'stand',    name: '마이크 스탠드', re: /(?:마이크\s*스탠드|스탠드|보면대)/i }
-];
+/* ── W Stage Meet 이 회의를 저장할 때 남기는 구조화 데이터 ────────────
+   structuredSound = { inputs:[{ label, equipment, qty, wireless, note }], outputs:[...], summaryText }
+   W Sound Plot 은 이 값을 가장 먼저 읽어 INPUT/OUTPUT 채널·장비를 만든다.
+   (이 값이 없는 예전 회의록만 아래 문장 규칙으로 뽑는다 — fallback) */
 /* 낱말 바로 뒤에 붙은 수량 — "무선 마이크 2개", "무선 마이크 (2대)" */
 function walSndQtyNear(text, m) {
   if (!m) return 0;
@@ -14038,22 +14057,57 @@ function walSndQtyNear(text, m) {
   var n = tail.match(/(\d+)/);
   return n ? Math.min(24, Math.max(1, parseInt(n[1], 10))) : 0;
 }
-/* lines: [{ text, qty }] → { name, category, qty, notes }[] (카테고리당 1건, 수량은 최대값) */
-function walSoundItemsFrom(lines) {
-  var out = [], seen = {};
-  (lines || []).forEach(function (ln) {
-    var text = String((ln && ln.text) || '').trim();
-    if (!text) return;
-    WAL_SND_RULES.forEach(function (r) {
-      var m = r.re.exec(text);
-      if (!m) return;
-      var q = Math.min(24, Math.max(1, Number(ln.qty) || walSndQtyNear(text, m) || 1));
-      if (seen[r.cat]) { seen[r.cat].qty = Math.max(seen[r.cat].qty, q); return; }
-      seen[r.cat] = { name: r.name, category: r.cat, qty: q, notes: text.slice(0, 120) };
-      out.push(seen[r.cat]);
+function walSdQty(v) {
+  var n = parseInt(String(v == null ? '' : v).replace(/[^0-9]/g, ''), 10);
+  return isFinite(n) && n > 0 ? Math.min(24, n) : 1;
+}
+/* 구조화된 음향(마이크·출력) + 회의 문장(악기) → 사운드 디자인 스펙 */
+function walMeetSpecFromStructured(sd, text) {
+  sd = sd || {};
+  var spec = { mainPa: true, customChannels: [], customOutputs: [] };
+  var labels = [];
+  (sd.inputs || []).forEach(function (it) {
+    var label = String((it && (it.label || it.equipment)) || '').trim();
+    var eq = String((it && it.equipment) || '');
+    labels.push(label + ' ' + eq);
+    var wireless = !!it.wireless || /무선|wireless|핸드/i.test(eq + ' ' + label);
+    var isDi = /\bDI\b|DI\s*(?:박스|box)/i.test(eq + ' ' + label);
+    spec.customChannels.push({
+      name: label || T('마이크', 'Mic'),
+      qty: walSdQty(it && it.qty),
+      wireless: wireless,
+      di: isDi && !wireless,
+      mic: eq || '',
+      note: (it && it.note) || ''
     });
   });
-  return out;
+  (sd.outputs || []).forEach(function (it) {
+    var label = String((it && (it.label || it.equipment)) || '').trim();
+    var eq = label + ' ' + String((it && it.equipment) || '');
+    labels.push(eq);
+    var q = walSdQty(it && it.qty);
+    if (/인이어|IEM|in-?ear/i.test(eq)) { spec.iem = (Number(spec.iem) || 0) + q; return; }
+    if (/웨지|모니터|wedge|monitor/i.test(eq)) { spec.wedge = (Number(spec.wedge) || 0) + q; return; }
+    if (/사이드|side/i.test(eq)) { spec.sidefill = true; return; }
+    if (/프론트|front/i.test(eq)) { spec.frontfill = true; return; }
+    if (/메인|main|\bPA\b/i.test(eq)) { spec.mainPa = true; return; }
+    for (var i = 0; i < q; i++) spec.customOutputs.push(label || T('출력', 'Output'));
+  });
+  /* 악기(피아노·드럼·현악·국악 …)는 문장에서만 알 수 있다 —
+     구조화 항목에 같은 이름이 이미 있으면 두 번 세지 않는다 */
+  var p = parseFreeTextToSpec(text || '');
+  var joined = labels.join(' ');
+  [['piano', /피아노|piano/i], ['drum', /드럼|drum/i], ['keys', /건반|키보드|keyboard/i],
+   ['bass', /베이스|bass/i], ['violin', /바이올린|현악|violin/i], ['cello', /첼로|cello/i],
+   ['wind', /색소폰|플룻|플루트|트럼펫|관악|sax/i], ['gugak', /가야금|거문고|해금|대금|국악/i],
+   ['cajon', /카혼|퍼커션|percussion/i], ['choir', /합창|choir/i],
+   ['mr', /MR|노트북|음원|반주/i], ['rec', /녹음|송출|recording/i]].forEach(function (pair) {
+    var k = pair[0], re = pair[1];
+    if (!p[k]) return;
+    if (re.test(joined)) return;              /* 이미 구조화 항목에 있음 */
+    spec[k] = p[k];
+  });
+  return spec;
 }
 
 /* ── W Stage Meet 이 이 기기에 저장해 둔 회의 원본 ── */
@@ -14097,7 +14151,6 @@ function walWsmKeySentences(lines, n) {
 /* 회의 한 건 → W Sound Plot 프로젝트 페이로드 (.json 으로 보낸 것과 같은 모양) */
 function walWsmPayload(s) {
   if (!s) return null;
-  var items = (Array.isArray(s.soundItems) && s.soundItems.length) ? s.soundItems.slice() : walSoundItemsFrom(walWsmSoundLines(s));
   var pp = (s.parts && s.parts.sound) || {};
   var notes = [], checks = [];
   var nid = function () { return 'n_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); };
@@ -14120,6 +14173,7 @@ function walWsmPayload(s) {
     if (rec.manual) notes.push({ id: nid(), text: T('[회의 메모] ', '[Meeting notes] ') + String(rec.manual).replace(/\n+/g, ' / ') });
   }
   if (s.meeting && s.meeting.attendees) notes.push({ id: nid(), text: T('참석: ', 'Attendees: ') + s.meeting.attendees });
+  var sd = (s.structuredSound && typeof s.structuredSound === 'object') ? s.structuredSound : null;
   return {
     type: 'w_artsound_project',
     savedAt: new Date().toISOString(),
@@ -14135,7 +14189,10 @@ function walWsmPayload(s) {
       checks: checks,
       notes: notes,
       meeting: s.meeting || null,
-      soundItems: items,
+      /* 회의를 저장할 때 W Stage Meet 이 뽑아 둔 음향·무대·조명 구조화 데이터 */
+      structuredSound: sd,
+      structuredStage: Array.isArray(s.structuredStage) ? s.structuredStage : [],
+      structuredLight: Array.isArray(s.structuredLight) ? s.structuredLight : [],
       gearChecks: {}
     }
   };
@@ -14203,37 +14260,6 @@ function walMeetRecentHTML() {
   return '<div class="nps-sec"><b>' + esc(T('W STAGE MEET 최근 회의', 'W STAGE MEET · RECENT')) + '</b><i></i></div>' + rows;
 }
 
-/* ── 구조화된 음향 항목 → 사운드 디자인 스펙 (generateDesignFromSpec 입력) ── */
-function walMeetSpecFromItems(items) {
-  var spec = { mainPa: true, customChannels: [] };
-  var add = function (k, n) { spec[k] = (Number(spec[k]) || 0) + n; };
-  (items || []).forEach(function (it) {
-    var q = Math.min(24, Math.max(1, Number(it && it.qty) || 1));
-    switch (String((it && it.category) || '')) {
-      case 'mc': add('mc', q); break;
-      case 'vocal': add('vocal', q); break;
-      case 'lav': add('lav', q); break;
-      case 'piano': spec.piano = true; break;
-      case 'keys': add('keys', q); break;
-      case 'drum': spec.drum = true; break;
-      case 'bass': add('bass', q); break;
-      case 'guitar': add('egtr', q); break;
-      case 'string': add('violin', q); break;
-      case 'wind': add('wind', q); break;
-      case 'gugak': add('gugak', q); break;
-      case 'wedge': add('wedge', q); break;
-      case 'iem': add('iem', q); break;
-      case 'playback': spec.mr = true; break;
-      case 'rec': spec.rec = true; break;
-      case 'wireless': spec.customChannels.push({ name: it.name || T('무선 마이크', 'Wireless mic'), qty: q, wireless: true }); break;
-      case 'wired': spec.customChannels.push({ name: it.name || T('유선 마이크', 'Wired mic'), qty: q }); break;
-      case 'di': spec.customChannels.push({ name: it.name || 'DI', qty: q, di: true }); break;
-      case 'stand': spec.stands = (Number(spec.stands) || 0) + q; break;
-      default: break;
-    }
-  });
-  return spec;
-}
 function walSpecHasChannels(spec) {
   if (!spec) return false;
   var keys = ['mc', 'vocal', 'lav', 'keys', 'egtr', 'agtr', 'bass', 'violin', 'cello', 'wind', 'gugak', 'wedge', 'iem', 'mtr'];
@@ -14243,7 +14269,7 @@ function walSpecHasChannels(spec) {
   if ((spec.customInstruments || []).length) return true;
   return false;
 }
-/* 예전 회의 데이터(구조화 필드 없음) — 메모·체크 문장에서 같은 규칙으로 뽑는다 */
+/* 예전 회의 데이터(구조화 필드 없음) — 메모·체크 문장에서 뽑는다 */
 function walMeetSpecFromText(proj) {
   var txt = ((proj.notes || []).map(walNoteText).join('\n') + '\n' + (proj.checks || []).map(walNoteText).join('\n'));
   var spec = parseFreeTextToSpec(txt);
@@ -14261,12 +14287,15 @@ function walMeetSpecFromText(proj) {
   return spec;
 }
 /* ── 회의 → 채널·장비 (메모·체크만 들어가고 채널이 비어 있던 문제를 메운다) ──
+   ① W Stage Meet 구조화 데이터(structuredSound)  ② 예전 회의록은 문장에서
    이미 채널이 있는 공연은 건드리지 않는다. */
 function walApplyMeetSoundDesign(proj) {
   if (!proj) return null;
   if ((proj.inputs || []).length) return null;
-  var items = Array.isArray(proj.soundItems) ? proj.soundItems : null;
-  var spec = (items && items.length) ? walMeetSpecFromItems(items) : walMeetSpecFromText(proj);
+  var sd = (proj.structuredSound && typeof proj.structuredSound === 'object') ? proj.structuredSound : null;
+  var hasSd = !!(sd && (((sd.inputs || []).length) || ((sd.outputs || []).length)));
+  var text = ((proj.notes || []).map(walNoteText).join('\n') + '\n' + (proj.checks || []).map(walNoteText).join('\n'));
+  var spec = hasSd ? walMeetSpecFromStructured(sd, text) : walMeetSpecFromText(proj);
   if (!walSpecHasChannels(spec)) return null;
   var keepChecks = (proj.checks || []).slice();
   var stands = Number(spec.stands) || 0;
@@ -14292,7 +14321,7 @@ function walApplyMeetSoundDesign(proj) {
   }
   saveState();
   render();
-  return { inputs: (fresh.inputs || []).length, outputs: (fresh.outputs || []).length, items: (items && items.length) || 0 };
+  return { inputs: (fresh.inputs || []).length, outputs: (fresh.outputs || []).length, structured: hasSd };
 }
 
 /* ── 시트에서 고른 일정·공연으로 새 공연 만들기 ── */
