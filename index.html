@@ -523,8 +523,16 @@
   }
   .plot-node.is-resizable .pi-badge { width:26px; height:26px; border-radius:8px; }
   .plot-node.is-resizable .pi-badge svg { width:17px; height:17px; }
-  .plot-node.is-resizable .plot-cap { max-width:none; }
+  .plot-node.is-resizable .plot-cap { max-width:none; min-width:0; }
   .plot-node.is-resizable .plot-lbl { max-width:100%; }
+  /* 얇게 줄인 스크린 — 배지를 감추고 라벨 한 줄만 가운데로 (얇은 LED 배너) */
+  .plot-node.is-resizable.rz-thin { padding:0 6px; gap:0; }
+  .plot-node.is-resizable.rz-thin .pi-badge { display:none; }
+  .plot-node.is-resizable.rz-thin .plot-cap { padding:0; background:none; border:none; border-radius:0; gap:0; }
+  .plot-node.is-resizable.rz-thin .plot-lbl { font-size:8.5px; line-height:1; letter-spacing:0; }
+  .plot-node.is-resizable.rz-thin .plot-sub { display:none; }
+  .plot-node.is-resizable.rz-hairline { padding:0 4px; border-radius:6px; }
+  .plot-node.is-resizable.rz-hairline .plot-lbl { font-size:7px; font-weight:700; line-height:1; }
   .node-rz { position:absolute; z-index:4; display:none; background:var(--accent);
     border:1.5px solid #04202e; border-radius:5px; box-shadow:0 1px 4px rgba(0,0,0,0.5); }
   .plot-node.selected .node-rz { display:block; }
@@ -4758,9 +4766,9 @@ function openPlotDetail(node, proj) {
         return '<div class="stage-rz-panel" style="margin-top:12px;padding-top:10px;border-top:1px dashed rgba(148,163,184,0.4)">'
           + '<div style="font-size:12px;font-weight:800;margin-bottom:6px">' + esc(T('크기 — 무대에서 핸들을 끌어도 됩니다', 'Size — you can also drag the handles on stage')) + '</div>'
           + '<div class="field"><label>' + esc(T('가로 길이', 'Width')) + ' <span id="rzWVal" style="color:var(--accent);font-weight:800">' + Math.round(STAGE_NODE_RZ_BASE * sc.w) + 'px</span></label>'
-          + '<input type="range" id="rzWRange" min="0.6" max="6" step="0.1" value="' + sc.w + '" /></div>'
+          + '<input type="range" id="rzWRange" min="' + STAGE_NODE_RZ_MIN_W + '" max="' + STAGE_NODE_RZ_MAX_W + '" step="0.1" value="' + sc.w + '" /></div>'
           + '<div class="field"><label>' + esc(T('세로 길이', 'Height')) + ' <span id="rzHVal" style="color:var(--accent);font-weight:800">' + Math.round(STAGE_NODE_RZ_BASE * sc.h) + 'px</span></label>'
-          + '<input type="range" id="rzHRange" min="0.5" max="3" step="0.1" value="' + sc.h + '" /></div>'
+          + '<input type="range" id="rzHRange" min="' + STAGE_NODE_RZ_MIN_H + '" max="' + STAGE_NODE_RZ_MAX_H + '" step="0.01" value="' + sc.h + '" /></div>'
           + '</div>';
       })()}
     `);
@@ -4774,9 +4782,10 @@ function openPlotDetail(node, proj) {
     });
     if (rzH) rzH.addEventListener('input', () => {
       node.hScale = Number(rzH.value);
-      const val = document.getElementById('rzHVal'); if (val) val.textContent = Math.round(STAGE_NODE_RZ_BASE * node.hScale) + 'px';
+      const hPx = Math.round(STAGE_NODE_RZ_BASE * node.hScale);
+      const val = document.getElementById('rzHVal'); if (val) val.textContent = hPx + 'px';
       const el = document.querySelector('.plot-node[data-nid="' + node.id + '"]');
-      if (el) el.style.height = Math.round(STAGE_NODE_RZ_BASE * node.hScale) + 'px';
+      if (el) { el.style.height = hPx + 'px'; stageRzApplyClasses(el, hPx); }
     });
     if (rzW) rzW.addEventListener('change', () => { saveState(); });
     if (rzH) rzH.addEventListener('change', () => { saveState(); });
@@ -6257,6 +6266,24 @@ function stageIsResizable(n) {
   var RZ_ICONS = { led_screen: 1, video_screen: 1, choir_riser: 1, drum_riser: 1, orchestra: 1, stage: 1, band: 1, riser: 1 };
   return !!(n.icon && RZ_ICONS[String(n.icon)]);
 }
+/* 크기 조절 범위 — 세로는 96px × 0.15 ≈ 14px까지 줄일 수 있다(무대 위 얇은 LED 배너). */
+var STAGE_NODE_RZ_BASE = 96;   /* 크기 조절 기준(1.0) 픽셀 */
+var STAGE_NODE_RZ_MIN_W = 0.6, STAGE_NODE_RZ_MAX_W = 6;
+var STAGE_NODE_RZ_MIN_H = 0.15, STAGE_NODE_RZ_MAX_H = 3;
+/* 얇아진 노드는 배지를 감추고 라벨만 남긴다 (겹침·깨짐 방지) */
+var STAGE_RZ_THIN_PX = 34;      /* 이 아래로 얇아지면 라벨 전용 */
+var STAGE_RZ_HAIRLINE_PX = 22;  /* 이 아래는 더 작은 글자 */
+function stageRzClassNames(px) {
+  var out = '';
+  if (px < STAGE_RZ_THIN_PX) out += ' rz-thin';
+  if (px < STAGE_RZ_HAIRLINE_PX) out += ' rz-hairline';
+  return out;
+}
+function stageRzApplyClasses(el, px) {
+  if (!el) return;
+  el.classList.toggle('rz-thin', px < STAGE_RZ_THIN_PX);
+  el.classList.toggle('rz-hairline', px < STAGE_RZ_HAIRLINE_PX);
+}
 function stageNodeScale(n) {
   var defW = 1, defH = 1;
   var ic = String((n && n.icon) || '');
@@ -6266,9 +6293,11 @@ function stageNodeScale(n) {
   var w = Number(n && n.wScale), h = Number(n && n.hScale);
   if (!isFinite(w) || w <= 0) w = defW;
   if (!isFinite(h) || h <= 0) h = defH;
-  return { w: Math.max(0.6, Math.min(6, w)), h: Math.max(0.5, Math.min(3, h)) };
+  return {
+    w: Math.max(STAGE_NODE_RZ_MIN_W, Math.min(STAGE_NODE_RZ_MAX_W, w)),
+    h: Math.max(STAGE_NODE_RZ_MIN_H, Math.min(STAGE_NODE_RZ_MAX_H, h))
+  };
 }
-var STAGE_NODE_RZ_BASE = 96;   /* 크기 조절 기준(1.0) 픽셀 */
 
 function plotNodeHtml(n) {
   var type = (n && n.type) ? n.type : 'other';
@@ -6300,10 +6329,15 @@ function plotNodeHtml(n) {
   var title = (n.title || n.label || '') + (model ? ' · ' + model : '')
     + ((n.members && n.members.length) ? ' · ' + n.members.length + 'ch · 탭하면 세부 채널' : ' · 탭하면 정보');
   var rz = stageIsResizable(n);
-  if (rz) { cls.push('is-resizable'); if (n.icon) cls.push('ic-' + String(n.icon).replace(/[^a-z0-9_]/gi, '')); }
   var sc = rz ? stageNodeScale(n) : null;
+  var hPx = rz ? STAGE_NODE_RZ_BASE * sc.h : 0;
+  if (rz) {
+    cls.push('is-resizable'); if (n.icon) cls.push('ic-' + String(n.icon).replace(/[^a-z0-9_]/gi, ''));
+    var rzCls = stageRzClassNames(hPx);
+    if (rzCls) cls.push(rzCls.trim());
+  }
   var sizeStyle = rz
-    ? ';width:' + Math.round(STAGE_NODE_RZ_BASE * sc.w) + 'px;height:' + Math.round(STAGE_NODE_RZ_BASE * sc.h) + 'px'
+    ? ';width:' + Math.round(STAGE_NODE_RZ_BASE * sc.w) + 'px;height:' + Math.round(hPx) + 'px'
     : '';
   var rzHtml = rz
     ? '<span class="node-rz node-rz-w" data-rid="' + esc(n.id) + '" data-rz="w" title="' + esc(T('가로로 늘이지기', 'Drag to widen')) + '"></span>'
@@ -7590,13 +7624,15 @@ function bindPlotHandlers(proj) {
       e.stopPropagation();
       const s = rz.s || 1;
       if (rz.kind === 'w') {
-        const w = Math.max(0.6, Math.min(6, rz.w0 + (e.clientX - rz.x0) / (STAGE_NODE_RZ_BASE * s)));
+        const w = Math.max(STAGE_NODE_RZ_MIN_W, Math.min(STAGE_NODE_RZ_MAX_W, rz.w0 + (e.clientX - rz.x0) / (STAGE_NODE_RZ_BASE * s)));
         rz.node.wScale = Math.round(w * 100) / 100;
         rz.el.style.width = Math.round(STAGE_NODE_RZ_BASE * rz.node.wScale) + 'px';
       } else {
-        const hh = Math.max(0.5, Math.min(3, rz.h0 + (e.clientY - rz.y0) / (STAGE_NODE_RZ_BASE * s)));
+        const hh = Math.max(STAGE_NODE_RZ_MIN_H, Math.min(STAGE_NODE_RZ_MAX_H, rz.h0 + (e.clientY - rz.y0) / (STAGE_NODE_RZ_BASE * s)));
         rz.node.hScale = Math.round(hh * 100) / 100;
-        rz.el.style.height = Math.round(STAGE_NODE_RZ_BASE * rz.node.hScale) + 'px';
+        const hPx = Math.round(STAGE_NODE_RZ_BASE * rz.node.hScale);
+        rz.el.style.height = hPx + 'px';
+        stageRzApplyClasses(rz.el, hPx);
       }
     });
     h.addEventListener('pointerup', () => {

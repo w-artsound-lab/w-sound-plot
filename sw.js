@@ -14,8 +14,9 @@
    - v133: 앱 아이콘·헤더 배지 포인트를 우측 상단 큰 마크로 (스피커 캐비닛+콘+음파) · 자산 캐시 3.6
    - v137: 설명서(guide.html) 하단에 앱 설치 버튼 · 자동 업데이트 안내 · 설치 안내 카드
    - v138: W Stage Meet 회의 결과(.json) 불러오기 (새 공연 · ☰ 메뉴) · 회의 노트를 공연 화면에
+   - v144: LED·영상 스크린 세로 높이 하한 48px → 14px(얇은 LED 배너) · 얇아지면 라벨만 남김
 */
-const CACHE_VERSION = 'wal-pro-v143';
+const CACHE_VERSION = 'wal-pro-v144';
 /* v139: 공통 토글 스위치 · 딥 네이비/시안 브랜드 컬러 · W Stage Meet 회의 결과 받기 */
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 
