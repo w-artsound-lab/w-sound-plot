@@ -13047,6 +13047,7 @@ function walCalendarPickModal(onPick) {
   };
   var vDrawCands = function () {
     if (!vCandBox) return;
+    if (vEvents.length) { vCandBox.innerHTML = ''; return; }
     if (!vCands.length && !vRemaining) { vCandBox.innerHTML = ''; return; }
     vCandBox.innerHTML = '<div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">' + esc(T('후보 주소', 'Candidate addresses')) + '</div>'
       + vCands.slice(0, 6).map(function (u) {
@@ -13098,7 +13099,7 @@ function walCalendarPickModal(onPick) {
       }
       vEvents = j.events || [];
       vVenue = j.venue || { name: name, url: u, source: u ? 'manual' : '' };
-      vCands = (j.candidates || []); vRemaining = j.remaining || 0;
+      vCands = []; vRemaining = j.remaining || 0;
       vRender();
       if (vEvents.length) toast(T('공연 ' + vEvents.length + '개를 불러왔어요.', vEvents.length + ' shows loaded.'));
     } catch (err) {
