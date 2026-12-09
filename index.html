@@ -448,7 +448,8 @@
   .stage-wrap {
     position: relative; width: 100%; aspect-ratio: 16 / 10; min-height: 260px;
     background: var(--stage-bg);
-    overflow: hidden; user-select: none;
+    overflow: hidden; user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
   .plot-node {
     position: absolute; transform: translate(-50%, -50%) scale(var(--plot-node-scale, 1));
@@ -5843,7 +5844,10 @@ function openPlotDetail(node, proj) {
     const io = plotIoLinkOf(node);
     const inRows = plotIoRowsFor(proj, 'input', io.in);
     const outRows = plotIoRowsFor(proj, 'output', io.out);
-    const kindTxt = node.gear || node.type || T('무대 아이콘', 'Stage icon');
+    const kindTxt = (() => {
+      const td = PLOT_TYPE_CHOICES.find(d => d[0] === node.type);
+      return node.gear || (td ? T(td[1], td[2]) : T('무대 아이콘', 'Stage icon'));
+    })();
     openModal(`
       <div style="display:flex;gap:10px;align-items:center;min-width:0">
         ${em ? `<div style="width:38px;height:38px;border-radius:10px;background:rgba(15,23,42,0.9);border:1.5px solid rgba(148,163,184,0.45);display:grid;place-items:center;font-size:21px;line-height:1;flex:0 0 auto">${esc(em)}</div>` : ''}
