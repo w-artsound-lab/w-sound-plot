@@ -15,7 +15,7 @@
    - v137: 설명서(guide.html) 하단에 앱 설치 버튼 · 자동 업데이트 안내 · 설치 안내 카드
    - v138: W Stage Meet 회의 결과(.json) 불러오기 (새 공연 · ☰ 메뉴) · 회의 노트를 공연 화면에
 */
-const CACHE_VERSION = 'wal-pro-v141';
+const CACHE_VERSION = 'wal-pro-v142';
 /* v139: 공통 토글 스위치 · 딥 네이비/시안 브랜드 컬러 · W Stage Meet 회의 결과 받기 */
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 

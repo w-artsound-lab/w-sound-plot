@@ -610,6 +610,17 @@
     margin-top:10px; padding:5px 11px; border-radius:999px; font-size:11.5px; font-weight:700;
     background:var(--green-dim); color:var(--green); border:1.5px solid rgba(52,211,153,0.45); max-width:100%; }
   .inv-file-badge b { color:var(--text); font-weight:800; word-break:break-all; }
+  /* 라이트 배경에서는 녹색 글자가 흐려 보인다 — 진한 청록 + 옅은 배지 배경으로 */
+  html[data-theme="light"] .inv-file-badge,
+  html[data-theme="paper"] .inv-file-badge {
+    background: rgba(3,105,161,0.10); color: #0369a1;
+    border-color: rgba(3,105,161,0.45); font-weight: 800;
+  }
+  html[data-theme="light"] .inv-file-badge b,
+  html[data-theme="paper"] .inv-file-badge b { color: #0A1432; }
+  /* 다크 배경에서는 기존처럼 밝게 */
+  html[data-theme="dark"] .inv-file-badge,
+  html[data-theme="navy"] .inv-file-badge { color: #6EE7B7; }
 
   /* 1단계 → 디자인 화면 이동 버튼 (시인성) */
   .go-design-btn { background:linear-gradient(135deg,#1d4ed8,#4f46e5) !important; color:#fff !important;
