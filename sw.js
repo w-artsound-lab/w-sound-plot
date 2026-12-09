@@ -16,8 +16,9 @@
    - v138: W Stage Meet 회의 결과(.json) 불러오기 (새 공연 · ☰ 메뉴) · 회의 노트를 공연 화면에
    - v144: LED·영상 스크린 세로 높이 하한 48px → 14px(얇은 LED 배너) · 얇아지면 라벨만 남김
    - v145: 배치도 아이콘 INPUT/OUTPUT 채널 연결 · 아이콘 그룹 접기/펼치기 · 꽹과리와 클래식·밴드 악기 추가
+   - v146: 배치도 드래그 사각형 다중 선택 · ⌘/Ctrl·Shift+클릭 선택 · Esc 선택 해제 · Delete 삭제
 */
-const CACHE_VERSION = 'wal-pro-v145';
+const CACHE_VERSION = 'wal-pro-v146';
 /* v139: 공통 토글 스위치 · 딥 네이비/시안 브랜드 컬러 · W Stage Meet 회의 결과 받기 */
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 

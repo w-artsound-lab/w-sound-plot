@@ -566,6 +566,9 @@
   .io-empty { font-size:11px; color:var(--text-muted); padding:4px 2px 6px; }
   .io-save-row { display:flex; align-items:center; gap:8px; margin-top:9px; flex-wrap:wrap; }
   .io-save-row .io-hint { margin-top:0; }
+  /* 드래그 사각형(마퀴)으로 한꺼번에 선택 */
+  .plot-marquee { position:absolute; display:none; z-index:6; pointer-events:none;
+    border:1.5px dashed var(--accent); background:rgba(19,198,214,0.12); border-radius:6px; }
   .node-rz { position:absolute; z-index:4; display:none; background:var(--accent);
     border:1.5px solid #04202e; border-radius:5px; box-shadow:0 1px 4px rgba(0,0,0,0.5); }
   .plot-node.selected .node-rz { display:block; }
@@ -4670,6 +4673,52 @@ function syncPlotNodesFromPatch(proj, resetPositions = false) {
 }
 
 /* 그룹/소스 노드의 세부 채널 목록 팝업 */
+/* 배치도 키보드 — Esc: 선택 해제 · Delete/Backspace: 선택한 노드 삭제 */
+function plotStageKeydown(e) {
+  if (!e || !e.key) return;
+  const t = e.target;
+  const tag = String((t && t.tagName) || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select' || (t && t.isContentEditable)) return;
+  const backdrop = document.getElementById('modalBackdrop');
+  const modalOpen = !!(backdrop && backdrop.classList.contains('open'));
+  if (e.key === 'Escape') {
+    /* 모달·전체 화면은 각자의 Esc 처리를 먼저 따른다 */
+    if (modalOpen || document.body.classList.contains('plot-fs')) return;
+    if (PLOT_MARQUEE_HIDE) PLOT_MARQUEE_HIDE();
+    if (plotMultiSel.length || selectedPlotId || plotGroupMode) {
+      plotMultiSel = [];
+      selectedPlotId = null;
+      plotGroupMode = false;
+      render();
+    }
+    return;
+  }
+  if (e.key !== 'Delete' && e.key !== 'Backspace') return;
+  if (!plotMultiSel.length || viewMode !== 'workspace' || currentTab !== 'plot') return;
+  const proj = activeProj();
+  if (!proj || !Array.isArray(proj.plot)) return;
+  const ids = plotMultiSel.slice();
+  const manual = ids.filter(id => {
+    const n = proj.plot.find(x => x.id === id);
+    return n && !n.srcKey && !(n.members && n.members.length);
+  });
+  if (!manual.length) {
+    toast(T('INPUT·OUTPUT 시트에서 온 노드는 시트에서 지워야 사라집니다.', 'Nodes that come from the INPUT/OUTPUT sheet are removed from the sheet.'));
+    return;
+  }
+  e.preventDefault();
+  let ok = true;
+  try { ok = window.confirm(T('선택한 요소 ' + manual.length + '개를 배치도에서 삭제할까요? (실행 취소로 되돌릴 수 있습니다)', 'Delete ' + manual.length + ' selected item(s) from the plot? (Undo restores them)')); } catch (_) { ok = true; }
+  if (!ok) return;
+  proj.plot = proj.plot.filter(n => manual.indexOf(n.id) < 0);
+  (proj.stageGroups || []).forEach(g => { g.nodeIds = (g.nodeIds || []).filter(id => manual.indexOf(id) < 0); });
+  proj.stageGroups = (proj.stageGroups || []).filter(g => (g.nodeIds || []).length > 1);
+  plotMultiSel = [];
+  selectedPlotId = null;
+  saveState();
+  render();
+  toast(T(manual.length + '개를 삭제했어요. 실행 취소로 되돌릴 수 있습니다.', 'Deleted ' + manual.length + ' item(s). Undo restores them.'));
+}
 /* =========================================================
    무대 배치도 — 선택 묶기 / 그룹 해제
    ========================================================= */
@@ -5890,7 +5939,7 @@ function renderWorkspace(root) {
       <div class="plot-hint" style="font-size:12px;color:var(--text-muted);margin-bottom:8px">${(SHARE.mode === 'staff')
         ? T('노드를 짧게 탭하면 그 그룹의 세부 채널이 열리고, <b>끌면 위치</b>를 옮길 수 있어요. 왼쪽 <b>SNAPSHOT</b> 번호로 스테이지별 배치를 바꿔 볼 수 있습니다.', 'Tap a node to open its channels, and <b>drag to move</b> it. Use the <b>SNAPSHOT</b> numbers on the left to switch stage layouts.')
         : (plotGroupMode
-        ? T('<b style="color:var(--accent)">선택 묶기 모드 — 묶을 노드를 2개 이상 탭하세요.</b>', '<b style="color:var(--accent)">Select & Group mode — tap two or more nodes.</b>')
+        ? T('<b style="color:var(--accent)">선택 묶기 모드 — 묶을 노드를 2개 이상 탭하거나, 빈 곳을 드래그해 한 번에 감싸세요.</b>', '<b style="color:var(--accent)">Select & Group mode — tap two or more nodes, or drag a box around them.</b>')
         : T('파트별로 묶어 표시합니다. <b>노드를 짧게 탭하면 그 그룹의 세부 채널(CH·장비·패치 위치·48V)</b>이 열리고, <b>끌면 위치</b>를 옮길 수 있어요. <b>여러 개 탭해서 그룹 묶기</b>로 원하는 노드끼리 직접 묶고, 왼쪽 <b>SNAPSHOT</b>(+ 버튼)으로 스테이지별 배치를 나누어 저장하세요.', 'Nodes are grouped by part. <b>Tap a node to open its channels (CH · gear · patch loc · 48V)</b>, and <b>drag to move</b> it. Use <b>Select & Group Items</b> to group any nodes yourself, and keep a separate layout for each stage in the <b>SNAPSHOT</b> slots on the left (+ button).'))}</div>
       <div class="plot-fs-bar" id="plotFsBar">
         <button class="btn sm" id="fsExitBtn" type="button" title="${esc(T('전체 화면 나가기 (Esc)', 'Exit fullscreen (Esc)'))}">✕ ${esc(T('나가기', 'Exit'))}</button>
@@ -5971,6 +6020,7 @@ function renderWorkspace(root) {
               <span class="plot-lbl">${esc(g.name)} (${plotGroupChCount(proj, g)}ch)</span>
             </div>
           `).join('')}
+          <div class="plot-marquee" id="plotMarquee" aria-hidden="true"></div>
         </div>
         </div>
       </div>
@@ -7878,6 +7928,7 @@ function bindPlotHandlers(proj) {
   let pinchStartDist = 0, pinchStartZoom = 1;
   canvas.addEventListener('touchstart', e => {
     if (e.touches.length === 2) {
+      if (PLOT_MARQUEE_HIDE) PLOT_MARQUEE_HIDE();
       pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
       pinchStartZoom = plotZoom;
     }
@@ -7984,8 +8035,21 @@ function bindPlotHandlers(proj) {
       if (tapHandled) return;
       tapHandled = true;
       /* 끌지 않고 짧게 탭한 경우 */
-      if (gid) { openStageGroupDetail(proj, gid); }
-      else if (plotGroupMode) {
+      const mod = !!(e && (e.metaKey || e.ctrlKey || e.shiftKey));
+      if (gid) {
+        /* 수식키(⌘·Ctrl·Shift) + 클릭은 팝업을 열지 않는다 */
+        if (!mod) openStageGroupDetail(proj, gid);
+        return;
+      }
+      if (mod) {
+        /* Cmd·Ctrl·Shift + 클릭 — 그룹 선택 모드 없이도 다중 선택에 넣거나 뺀다 */
+        const i = plotMultiSel.indexOf(nid);
+        if (i >= 0) plotMultiSel.splice(i, 1); else plotMultiSel.push(nid);
+        selectedPlotId = nid;
+        render();
+        return;
+      }
+      if (plotGroupMode) {
         const i = plotMultiSel.indexOf(nid);
         if (i >= 0) plotMultiSel.splice(i, 1); else plotMultiSel.push(nid);
         render();
@@ -7997,6 +8061,91 @@ function bindPlotHandlers(proj) {
     el.addEventListener('pointerup', finishPointer);
     el.addEventListener('pointercancel', () => { dragId = null; dragGid = null; downPt = null; dragStarts = null; });
   });
+
+  /* 빈 곳을 드래그해 감싼 노드를 한 번에 선택 (마퀴 선택)
+     - 그룹 선택 모드: 터치·마우스 모두
+     - 그룹 선택 모드가 아니어도 PC 마우스는 빈 곳 드래그로 선택할 수 있다 */
+  (function initPlotMarquee() {
+    const mq = document.getElementById('plotMarquee');
+    if (!mq || !canvas) return;
+    let active = false;
+    let box = null;
+    const hide = () => { active = false; box = null; if (mq) mq.style.display = 'none'; };
+    PLOT_MARQUEE_HIDE = hide;
+    const localPt = (e) => {
+      const r = canvas.getBoundingClientRect();
+      return { x: Math.max(0, Math.min(r.width, e.clientX - r.left)), y: Math.max(0, Math.min(r.height, e.clientY - r.top)) };
+    };
+    const paint = (a, b) => {
+      mq.style.left = Math.min(a.x, b.x) + 'px';
+      mq.style.top = Math.min(a.y, b.y) + 'px';
+      mq.style.width = Math.abs(a.x - b.x) + 'px';
+      mq.style.height = Math.abs(a.y - b.y) + 'px';
+    };
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      if (e.target && e.target.closest && e.target.closest('.plot-node')) return;
+      if (e.target && e.target.closest && e.target.closest('.node-rz')) return;
+      const isMouse = e.pointerType === 'mouse' || e.pointerType === 'pen';
+      if (!plotGroupMode && !isMouse) return;
+      const p = localPt(e);
+      active = true;
+      box = { x0: p.x, y0: p.y, x1: p.x, y1: p.y, cx0: e.clientX, cy0: e.clientY, moved: false };
+      paint({ x: box.x0, y: box.y0 }, { x: box.x1, y: box.y1 });
+      mq.style.display = 'block';
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!active || !box) return;
+      if (Math.hypot(e.clientX - box.cx0, e.clientY - box.cy0) > 4) box.moved = true;
+      const p = localPt(e);
+      box.x1 = p.x; box.y1 = p.y;
+      paint({ x: box.x0, y: box.y0 }, { x: box.x1, y: box.y1 });
+      if (e.cancelable) e.preventDefault();
+    });
+    const finishMarquee = (e) => {
+      if (!active || !box) return;
+      const b = box;
+      hide();
+      const cr = canvas.getBoundingClientRect();
+      const rect = {
+        left: cr.left + Math.min(b.x0, b.x1), right: cr.left + Math.max(b.x0, b.x1),
+        top: cr.top + Math.min(b.y0, b.y1), bottom: cr.top + Math.max(b.y0, b.y1)
+      };
+      if (b.moved) {
+        const hits = [];
+        canvas.querySelectorAll('.plot-node[data-nid]').forEach(el => {
+          const nb = el.getBoundingClientRect();
+          if (nb.right < rect.left || nb.left > rect.right || nb.bottom < rect.top || nb.top > rect.bottom) return;
+          hits.push(el.dataset.nid);
+        });
+        plotMultiSel = hits;
+        selectedPlotId = hits.length ? hits[0] : null;
+        render();
+        toast(hits.length
+          ? T(hits.length + '개를 선택했어요. [그룹으로 묶기]를 누르면 하나로 묶입니다.', 'Selected ' + hits.length + '. Press [Group] to group them.')
+          : T('선택된 요소가 없어요. 노드를 감싸 드래그해 보세요.', 'Nothing selected — drag a box around the nodes.'));
+        return;
+      }
+      /* 움직임이 거의 없는 빈 바탕 클릭 — 선택·테두리를 모두 해제 */
+      if (plotMultiSel.length || selectedPlotId) {
+        plotMultiSel = [];
+        selectedPlotId = null;
+        render();
+      }
+    };
+    canvas.addEventListener('pointerup', finishMarquee);
+    canvas.addEventListener('pointercancel', hide);
+    /* 그룹 선택 모드에서는 빈 곳 드래그가 화면 스크롤로 새지 않게 한다 */
+    try { canvas.style.touchAction = plotGroupMode ? 'none' : ''; } catch (_) {}
+  })();
+
+  /* 키보드 — Cmd/Ctrl/Shift+클릭은 노드 핸들러에서, Esc·Delete는 문서에서 받는다 */
+  if (!window.__walPlotKeysBound) {
+    window.__walPlotKeysBound = true;
+    document.addEventListener('keydown', plotStageKeydown);
+  }
+
 
   /* 무대 요소 크기 조절 — LED·영상 스크린·합창단 라이저 등은 선택하면 핸들이 뜨고,
      오른쪽·아래 핸들을 끌면 가로·세로로 늘어난다. (스냅샷 · Undo · Live 공유에 그대로 저장) */
