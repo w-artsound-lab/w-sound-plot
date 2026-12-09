@@ -10,7 +10,7 @@
    - v128: W Sound Plot 아이콘을 W 로고 가족(아크·배치 노드)으로 교체
    - v130: 헤더 로고를 새 아이콘으로 (배지에 꽉 차게)
 */
-const CACHE_VERSION = 'wal-pro-v130';
+const CACHE_VERSION = 'wal-pro-v131';
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 
 const PRECACHE = [
