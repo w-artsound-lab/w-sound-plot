@@ -2748,18 +2748,18 @@ function walOpenWhatsNew() {
    앱 아이콘 · 이름 · 한 줄 소개 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사
    개인 실명은 쓰지 않는다 (© W ArtSound Lab)
    ========================================================= */
-var WAL_ABOUT = { ver: '3.5', build: 'sw v160', date: '2026-12-09', icon: 'icon-192.png' };
+var WAL_ABOUT = { ver: '3.5', build: 'sw v161', date: '2026-12-10', icon: 'icon-192.png' };
 function walAboutHtml() {
   var ko = (document.documentElement.lang !== 'en');
   var T2 = function (a, b) { return ko ? a : b; };
   var upd = ko ? [
-    '공연장 · 공연명 자동 추천 — 몇 글자만 처도 후보가 뜨고 한 번 누르면 바로 찾기',
-    '공연장 이름으로 찾을 때 기기에 남아 있던 예전 주소를 보내지 않음 · 서버가 확인한 주소로 스스로 고침',
-    '디지털 믹서 18종 채널 내보내기 · 한글→영문 이름 변환 · 1단계 보유 장비 접기'
+    '쓰지 않던 구글 드라이브 계정 연결 창을 없앴습니다 — 계정 선택 버튼도 사라져 화면이 깔끔해졌습니다',
+    '라이더 파일은 기기 파일 선택창에서 Google 드라이브를 골라 올리고, 문서·시트·슬라이드는 링크를 붙여 넣어 불러옵니다 (그대로)',
+    '앱 코드 정리 — 남아 있던 서버 목록 호출을 덜어 냄'
   ] : [
-    'Venue and show name suggestions — a few letters bring matches, one tap loads them',
-    'Search by venue name no longer sends an old saved address · the verified address heals itself',
-    'Mixer channel export for 18 consoles · Korean names become English · folded STEP 1 gear list'
+    'Removed the unused Google Drive account window — the account buttons are gone and the screen is cleaner',
+    'Upload a rider from Google Drive via the device file picker, or paste a Docs · Sheets · Slides link (unchanged)',
+    'Code cleanup — an unused server list call was dropped'
   ];
   return `
     <div class="modal-title" style="padding-right:36px">${esc(T2('이 앱에 대해서', 'About this app'))}</div>
@@ -6127,7 +6127,6 @@ function renderWorkspace(root) {
           <div class="upload-title" style="font-size:14px">${T('테크니컬 라이더 업로드 (Excel · PDF · Word · Pages)', 'Upload Technical Rider (Excel · PDF · Word · Pages)')}</div>
           <div class="upload-sub">${T('기기 파일을 클릭하거나 끌어다 놓으면(드래그 앤 드롭) 패치와 배치도가 자동 생성돼요', 'Tap or drag & drop a device file — the patch and stage plot are generated automatically.') + '<br>' + T('※ Google Docs · Sheets · Slides는 아래 링크 입력칸에 공유 주소를 붙여 넣어 주세요.', 'For Google Docs · Sheets · Slides, paste the share link below.')}</div>
         </div>
-        ${IS_STANDALONE_DIST ? '' : '<button class="btn" id="wsDriveRiderEmpty" type="button" style="width:100%;margin-top:8px;justify-content:center">구글 드라이브에서 라이더 연결하기</button>'}
       </div>
       ${gLinkRowHtml('rider', 'wsRiderEmpty')}
     `;
@@ -6136,7 +6135,6 @@ function renderWorkspace(root) {
     bindGLink('rider', 'wsRiderEmpty');
     document.getElementById('emptyTextBtn').onclick = () => openTextDesignModal(null);
     document.getElementById('wsUploadRiderEmpty').onclick = () => { if (!walGateFeature('rider')) return; document.getElementById('riderFileInput').click(); };
-    document.getElementById('wsDriveRiderEmpty')?.addEventListener('click', () => openGoogleDriveRiderModal());
     return;
   }
 
@@ -6198,7 +6196,6 @@ function renderWorkspace(root) {
           <div class="upload-sub">${proj.riderName ? '' : T('기기 파일을 클릭하거나 끌어다 놓으면(드래그 앤 드롭) 자동 구성해요', 'Tap or drag & drop a device file and it is built automatically')}<br>${T('※ Google Docs · Sheets · Slides는 아래 링크 입력칸에 공유 주소를 붙여 넣어 주세요.', 'For Google Docs · Sheets · Slides, paste the share link below.')}<br>${T('※ HWP 파일은 PDF(또는 Word/Excel)로 저장 후 업로드 부탁드립니다.', '※ For HWP files, save as PDF (or Word/Excel) and upload.')}</div>
           ${proj.riderName ? `<div class="inv-file-badge">${esc(T('현재 반영된 파일', 'Loaded file'))}: <b>${esc(proj.riderName)}</b></div>` : ''}
         </div>
-        ${IS_STANDALONE_DIST ? '' : '<button class="btn sm" id="wsDriveRiderBtn" type="button" style="width:100%;margin-top:8px;justify-content:center">구글 드라이브에서 라이더 연결하기</button>'}
       </div>
       ${gLinkRowHtml('rider', 'wsRider')}
 
@@ -6621,7 +6618,6 @@ function renderWorkspace(root) {
   document.getElementById('wsStepDesignBtn')?.addEventListener('click', () => openStepDesignWizard(proj.id));
   document.getElementById('wsTextDesignBtn')?.addEventListener('click', () => openTextDesignModal(proj.id));
   document.getElementById('wsUploadRiderBtn')?.addEventListener('click', () => { if (!walGateFeature('rider')) return; document.getElementById('riderFileInput').click(); });
-  document.getElementById('wsDriveRiderBtn')?.addEventListener('click', () => openGoogleDriveRiderModal());
   bindGLink('rider', 'wsRider');
 
   root.querySelectorAll('[data-acc-dec]').forEach(b => b.onclick = () => {
@@ -12304,7 +12300,6 @@ document.getElementById('newProjBtn').onclick = () => {
     <div style="font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:6px">테크니컬 라이더 파일이 있는 경우</div>
     <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
       <button class="btn" id="npRiderBtn">테크니컬 라이더 업로드 (기기 · Google 드라이브)</button>
-      ${IS_STANDALONE_DIST ? '' : '<button class="btn" id="npDriveRiderBtn">구글 드라이브에서 라이더 연결하기</button>'}
     </div>
     <div style="display:flex;flex-direction:column;gap:8px">
       <button class="btn" id="npBlankBtn">빈 공연으로 시작하기</button>
@@ -12316,7 +12311,6 @@ document.getElementById('newProjBtn').onclick = () => {
   document.getElementById('npStepBtn').onclick = () => { closeModal(); openStepDesignWizard(null); };
   document.getElementById('npTextBtn').onclick = () => { closeModal(); openTextDesignModal(null); };
   document.getElementById('npRiderBtn').onclick = () => { if (!walGateFeature('rider')) return; closeModal(); document.getElementById('riderFileInput').click(); };
-  document.getElementById('npDriveRiderBtn')?.addEventListener('click', () => { closeModal(); openGoogleDriveRiderModal(); });
   document.getElementById('npBlankBtn').onclick = () => {
     const p = createEmptyProject('새 공연 ' + (projects.length + 1), '', '');
     projects.unshift(p); activeProjId = p.id; viewMode = 'workspace';
@@ -12450,174 +12444,6 @@ document.getElementById('openGuideModalBtn')?.addEventListener('click', (e) => {
   e.stopPropagation();
   walOpenGuideModal(false);
 });
-
-function openGoogleDriveRiderModal() {
-  let curAcct = 'gumiartsound@gmail.com';
-  let curQuery = '';
-
-  const iconForMime = (mime, name) => {
-    const m = (mime || '').toLowerCase();
-    const n = (name || '').toLowerCase();
-    if (m.includes('spreadsheet') || n.endsWith('.xlsx') || n.endsWith('.xls') || n.endsWith('.csv')) return '';
-    if (m.includes('presentation') || n.endsWith('.ppt') || n.endsWith('.pptx')) return '';
-    if (m.includes('document') || n.endsWith('.doc') || n.endsWith('.docx') || n.endsWith('.hwp') || n.endsWith('.hwpx')) return '';
-    if (m.includes('pdf') || n.endsWith('.pdf')) return '';
-    return '';
-  };
-
-  const formatSize = (sz) => {
-    const n = Number(sz);
-    if (!n) return '';
-    if (n < 1024) return n + 'B';
-    if (n < 1024 * 1024) return Math.round(n / 1024) + 'KB';
-    return (n / (1024 * 1024)).toFixed(1) + 'MB';
-  };
-
-  openModal(`
-    <div class="modal-title">구글 드라이브에서 라이더 연결</div>
-    <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
-      <button class="btn sm primary" id="gdAcctGumi" type="button" style="flex:1">gumiartsound@</button>
-      <button class="btn sm" id="gdAcctImp" type="button" style="flex:1">imp028@</button>
-    </div>
-    <div style="display:flex;gap:6px;margin-bottom:10px">
-      <input id="gdSearchInput" type="text" placeholder="파일명 검색 (예: 라포엠, 음향, 라이더)" style="flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px" />
-      <button class="btn sm primary" id="gdSearchBtn" type="button">검색</button>
-    </div>
-    <div id="gdListBox" style="max-height:320px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:6px">
-      <div style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px">불러오는 중...</div>
-    </div>
-    <div class="modal-actions"><button class="btn" id="gdCloseBtn" type="button">닫기</button></div>
-  `);
-
-  document.getElementById('gdCloseBtn').onclick = closeModal;
-
-  const updateAcctButtons = () => {
-    const b1 = document.getElementById('gdAcctGumi');
-    const b2 = document.getElementById('gdAcctImp');
-    if (b1 && b2) {
-      b1.className = curAcct === 'gumiartsound@gmail.com' ? 'btn sm primary' : 'btn sm';
-      b2.className = curAcct === 'imp028@gmail.com' ? 'btn sm primary' : 'btn sm';
-    }
-  };
-
-  const loadFiles = async () => {
-    const box = document.getElementById('gdListBox');
-    if (!box) return;
-    box.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px">구글 드라이브 목록을 불러오는 중...</div>';
-    try {
-      const qs = new URLSearchParams({ account: curAcct });
-      if (curQuery) qs.set('q', curQuery);
-      const r = await fetch('api/drive-list?' + qs.toString());
-      const j = await r.json();
-      if (!j.ok) {
-        box.innerHTML = `<div style="padding:16px;text-align:center;color:#ef4444;font-size:12.5px">목록을 불러오지 못했어요: ${esc(j.error || '오류')}</div>`;
-        return;
-      }
-      const files = j.files || [];
-      if (!files.length) {
-        box.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px">표시할 파일이 없어요.</div>';
-        return;
-      }
-      box.innerHTML = files.map((f, idx) => `
-        <div class="inv-item gd-file-row" data-idx="${idx}" style="cursor:pointer;padding:8px 10px;border-radius:8px;margin-bottom:4px">
-          <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1">
-            <span style="font-size:18px;flex-shrink:0">${iconForMime(f.mimeType, f.name)}</span>
-            <div style="min-width:0;flex:1">
-              <div style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</div>
-              <div style="font-size:11px;color:var(--text-muted)">${esc(f.modifiedTime || '')} ${formatSize(f.size) ? '· ' + formatSize(f.size) : ''}</div>
-            </div>
-          </div>
-          <span style="font-size:11.5px;font-weight:700;color:var(--accent);flex-shrink:0">연결 ▸</span>
-        </div>
-      `).join('');
-
-      box.querySelectorAll('.gd-file-row').forEach(row => {
-        row.onclick = async () => {
-          const file = files[Number(row.dataset.idx)];
-          if (!file) return;
-          closeModal();
-          showProgress('구글 드라이브 라이더 연결', `${file.name} 내려받아 분석하는 중...`, 35);
-          try {
-            const ir = await fetch('api/drive-import-rider', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                account: curAcct,
-                fileId: file.id,
-                filename: file.name,
-                mimeType: file.mimeType
-              })
-            });
-            const ij = await ir.json();
-            if (ij.needsAgentImport) {
-              closeProgressModal();
-              try {
-                localStorage.setItem('sdt_pending_drive_rider', JSON.stringify({
-                  account: curAcct,
-                  id: file.id,
-                  name: file.name,
-                  mimeType: file.mimeType,
-                  requestedAt: new Date().toISOString()
-                }));
-              } catch (_) {}
-              openModal(`
-                <div class="modal-title">드라이브 파일 연결 요청</div>
-                <div style="font-size:13px;line-height:1.55;margin-bottom:12px">
-                  <b>${esc(file.name)}</b> 파일은 보안 정책상 만복이가 직접 드라이브에서 내려받아 패치와 배치도까지 한 번에 연결해 드려야 해요.
-                </div>
-                <div style="display:flex;flex-direction:column;gap:8px">
-                  <a class="btn primary" href="prompt:W Sound Plot에서 선택한 구글 드라이브 라이더 파일을 연결해 주세요." style="text-decoration:none;justify-content:center">만복이에게 연결 요청하기</a>
-                  <button class="btn" id="gdPromptCancelBtn" type="button">닫기</button>
-                </div>
-              `);
-              document.getElementById('gdPromptCancelBtn').onclick = closeModal;
-              return;
-            }
-            if (!ij.ok) throw new Error(ij.error || '파일 분석 실패');
-            showProgress('구글 드라이브 라이더 연결', '사운드 디자인 생성 중...', 90);
-            const p = buildDesignFromRider(ij);
-            projects.unshift(p);
-            activeProjId = p.id;
-            viewMode = 'workspace';
-            currentTab = 'inout';
-            saveState();
-            closeProgressModal();
-            render();
-            toast(`드라이브 파일 "${file.name}"에서 ${p.inputs.length}ch 입력 · ${p.outputs.length}ch 출력을 연결했어요!`);
-          } catch (err) {
-            closeProgressModal();
-            toast('드라이브 연결 실패: ' + err.message);
-          }
-        };
-      });
-    } catch (e) {
-      box.innerHTML = `<div style="padding:16px;text-align:center;color:#ef4444;font-size:12.5px">연결 오류: ${esc(e.message)}</div>`;
-    }
-  };
-
-  document.getElementById('gdAcctGumi').onclick = () => {
-    curAcct = 'gumiartsound@gmail.com';
-    updateAcctButtons();
-    loadFiles();
-  };
-  document.getElementById('gdAcctImp').onclick = () => {
-    curAcct = 'imp028@gmail.com';
-    updateAcctButtons();
-    loadFiles();
-  };
-  document.getElementById('gdSearchBtn').onclick = () => {
-    curQuery = (document.getElementById('gdSearchInput')?.value || '').trim();
-    loadFiles();
-  };
-  document.getElementById('gdSearchInput').onkeydown = (e) => {
-    if (e.key === 'Enter') {
-      curQuery = (e.target.value || '').trim();
-      loadFiles();
-    }
-  };
-
-  loadFiles();
-}
 
 document.getElementById('exportMenuBtn').onclick = () => {
   if (!walGateFeature('export')) return;
@@ -17380,7 +17206,6 @@ window.walPlotImportTest = {
     ['바꿀 내용 없음', 'No changes'],
     ['파일 읽기 오류:', 'File read error:'],
     ['라이더 분석에 실패했어요.', 'Rider analysis failed.'],
-    ['드라이브 연결 실패:', 'Drive connection failed:'],
     ['라이선스 인증에 실패했습니다.', 'License authentication failed.'],
     ['라이선스 서버 응답이 없습니다. 잠시 후 다시 시도해 주세요.', 'No response from the license server. Please try again shortly.'],
     ['공유 요약을 만들지 못했어요.', 'Could not build the share summary.'],
@@ -17391,9 +17216,6 @@ window.walPlotImportTest = {
     ['되돌릴 작업이 없어요.', 'Nothing to undo.'],
     ['테크니컬 라이더 분석 및 디자인 생성', 'Analyze rider & build design'],
     ['라이더 자동 작성', 'Auto-build rider'],
-    ['구글 드라이브에서 라이더 연결하기', 'Connect a rider from Google Drive'],
-    ['구글 드라이브 목록을 불러오는 중...', 'Loading Google Drive files...'],
-    ['표시할 파일이 없어요.', 'No files to show.'],
     ['등록된 INPUT이 없어요.', 'No INPUT channels yet.'],
     ['등록된 OUTPUT이 없어요.', 'No OUTPUT channels yet.'],
     ['브라우저 내장 엔진으로 분석 중...', 'Analyzing with the built-in engine...'],
@@ -17572,7 +17394,6 @@ window.walPlotImportTest = {
     ['단계별 질문·선택으로 라이더 작성 (5단계)', 'Build a rider step by step (5 steps)'],
     ['텍스트 · 음성으로 직접 입력해서 디자인하기', 'Design by typing or voice'],
     ['테크니컬 라이더 업로드 (기기 · Google 드라이브)', 'Upload a technical rider (device · Google Drive)'],
-    ['구글 드라이브에서 라이더 연결하기', 'Connect a rider from Google Drive'],
     ['브랜드 선택 (또는 직접 입력)', 'Brand (pick one or type your own)'],
     ['브랜드 선택 안 함', 'No brand'],
     ['저장하기', 'Save'], ['추가하기', 'Add'],
