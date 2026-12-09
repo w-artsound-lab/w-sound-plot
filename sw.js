@@ -32,7 +32,7 @@
    - v160: 이름·공연장 입력 예시에서 특정 개인·기관 이름을 빼고 빈칸으로 정리
    - v161: 쓰지 않는 '구글 드라이브에서 라이더 연결' 창과 개인 메일 버튼을 앱 코드에서 완전히 제거
 */
-const CACHE_VERSION = 'wal-pro-v161';
+const CACHE_VERSION = 'wal-pro-v162';
 /* v139: 공통 토글 스위치 · 딥 네이비/시안 브랜드 컬러 · W Stage Meet 회의 결과 받기 */
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 
