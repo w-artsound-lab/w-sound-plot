@@ -154,9 +154,10 @@
   .brand-row2 { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .brand-title { font-weight: 900; font-size: 14.5px; line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap; }
   .brand-guide-btn {
-    flex-shrink: 0; margin: 0; padding: 1px 7px; border-radius: 999px;
+    flex-shrink: 0; margin: 0; padding: 0 7px; height: 18px; display: inline-flex; align-items: center;
+    border-radius: 999px;
     border: 1px solid var(--border); background: var(--surface-2); color: var(--accent);
-    font-family: inherit; font-size: 10px; font-weight: 800; line-height: 1.4;
+    font-family: inherit; font-size: 9.5px; font-weight: 800; line-height: 1.4;
     cursor: pointer; white-space: nowrap;
     transition: background .15s, border-color .15s;
   }
@@ -1206,11 +1207,11 @@ body.wal-free [data-pro-lock] { opacity: .92; }
   /* 앱명 아래 줄에 [설명서] 알약 + 부제(by W ArtSound Lab) — 스위치 2개와 ☰ 가 한 줄에 들어간다 */
   .brand-text { gap: 1px; }
   .brand-line1 { gap: 5px; }
-  .brand-sub { display: block; font-size: 9.5px; }
+  .brand-sub { display: block; font-size: 10px; }
   .brand-badge { width: 36px; height: 36px; border-radius: 11px; }
   .brand-text { min-height: 36px; gap: 1px; }
-  .brand-title { font-size: 15px; }
-  .brand-guide-btn { padding: 1px 7px; font-size: 10px; }
+  .brand-title { font-size: 14.5px; }
+  .brand-guide-btn { padding: 0 7px; font-size: 9.5px; height: 18px; }
   .brand-sub { font-size: 10px; }
   .menu-btn { padding: 0 8px; }
   .menu-btn-txt { display: none; }
@@ -1609,12 +1610,12 @@ body.share-staff .home-bar, body.share-staff #homeStatsPanel { display: none; }
             <div class="brand-title">W Sound Plot</div>
           </div>
           <div class="brand-row2">
-            <button type="button" class="brand-guide-btn" id="openGuideModalBtn">설명서</button>
             <div class="brand-sub" id="subStatus"><span id="brandSubText">사운드 디자인 · by W ArtSound Lab</span></div>
           </div>
         </div>
       </div>
       <div class="topbar-tools">
+        <button type="button" class="brand-guide-btn" id="openGuideModalBtn">설명서</button>
         <button class="wal-switch" id="langBtn" type="button" role="switch" aria-checked="false" aria-label="한영 전환" title="한국어 / English 전환">
           <span class="wal-switch-ico on">KOR</span>
           <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
