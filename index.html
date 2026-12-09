@@ -2152,7 +2152,10 @@ html[data-theme="light"] .tab-pill, html[data-theme="paper"] .tab-pill{ backgrou
 .ch-view-toggle{ border:0; background:var(--ios-track); border-radius:8px; padding:2px; }
 .ch-view-toggle button.on{ background:var(--ios-seg); color:var(--text); box-shadow:var(--ios-seg-shadow); }
 
-/* ── 입력칸 ───────────────────────────────────────────────────── */
+/* ── 입력칸 · 체크박스 ──────────────────────────────────────── */
+input[type="checkbox"], input[type="radio"]{ accent-color:var(--accent); }
+.fb-lead{ background:var(--surface-2); border:0; border-radius:12px; color:var(--text); }
+.fb-lead b{ color:var(--accent); }
 input[type="text"], input[type="number"], input[type="date"], input[type="time"],
 input[type="search"], input[type="email"], input[type="password"], input[type="url"], textarea, select{
   font-family:var(--sans);
