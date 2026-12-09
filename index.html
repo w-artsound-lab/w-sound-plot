@@ -1739,7 +1739,7 @@ body.share-staff .home-bar, body.share-staff #homeStatsPanel { display: none; }
 .wmx-table th:nth-child(2) { width: 21%; }
 .wmx-table th:nth-child(4) { width: 84px; }
 .wmx-table th:nth-child(5) { width: 106px; }
-.wmx-table th:nth-child(6) { width: 62px; }
+.wmx-table th:nth-child(6) { width: 70px; }
 .wmx-table th { position: sticky; top: 0; z-index: 1; background: var(--surface-2); font-size: 10.5px; font-weight: 800; letter-spacing: .03em; color: var(--text-muted); text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
 .wmx-table td { padding: 4px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap; }
 .wmx-table tr:last-child td { border-bottom: 0; }
@@ -17569,14 +17569,25 @@ var WMX = (function () {
     });
   }
 
-  function colorChip(c) {
-    /* 실제 콘솔 색을 화면에서도 알아볼 수 있게 대표색으로 보여 준다 */
-    var map = {
-      RD: '#e23b3b', YE: '#e8c81e', GN: '#2fb35a', CY: '#25b6c9', BL: '#3d6ce0', MG: '#d043c0', WH: '#e6ecf7', OFF: '#55607a',
-      Red: '#e23b3b', Yellow: '#e8c81e', Green: '#2fb35a', Cyan: '#25b6c9', Blue: '#3d6ce0', Magenta: '#d043c0', White: '#e6ecf7', Orange: '#e8862a', Purple: '#8b5cf6', Off: '#55607a'
-    };
-    var hex = map[String(c)] || (typeof c === 'number' ? (['#55607a', '#e23b3b', '#2fb35a', '#e8c81e', '#3d6ce0', '#d043c0', '#25b6c9', '#e6ecf7', '#55607a', '#e23b3b', '#2fb35a', '#e8c81e', '#3d6ce0', '#d043c0', '#25b6c9', '#e6ecf7'][c] || '#55607a') : '#55607a');
-    return '<span class="wmx-sw" style="background:' + hex + '"></span>';
+  var PAL_HEX = {
+    RD: '#e23b3b', YE: '#e8c81e', GN: '#2fb35a', CY: '#25b6c9', BL: '#3d6ce0', MG: '#d043c0', WH: '#e6ecf7', OFF: '#55607a',
+    Red: '#e23b3b', Yellow: '#e8c81e', Green: '#2fb35a', Cyan: '#25b6c9', Blue: '#3d6ce0', Magenta: '#d043c0', White: '#e6ecf7', Orange: '#e8862a', Purple: '#8b5cf6', Off: '#55607a'
+  };
+  /* X Air · M Air 색 번호(0-15) */
+  var XAIR_HEX = ['#55607a', '#e23b3b', '#2fb35a', '#e8c81e', '#3d6ce0', '#d043c0', '#25b6c9', '#e6ecf7', '#3a4152', '#8e2a2a', '#1f6b38', '#8a7a12', '#2a478f', '#7a2770', '#186c76', '#97a3b8'];
+  var XAIR_LABEL = ['OFF', 'RD', 'GN', 'YE', 'BL', 'MG', 'CY', 'WH', 'OFFi', 'RDi', 'GNi', 'YEi', 'BLi', 'MGi', 'CYi', 'WHi'];
+  /* WING 색 번호(1-18) */
+  var WING_HEX = { 1: '#3E62D0', 2: '#0181FE', 3: '#5933FC', 4: '#05CDCB', 5: '#01B144', 6: '#94CA04', 7: '#ECDE01', 8: '#C2681A', 9: '#E0223E', 10: '#FF7976', 11: '#FF33FA', 12: '#9D35FF', 13: '#FFB91F', 14: '#26C1FF', 15: '#FF5D2E', 16: '#33E5A7', 17: '#707070', 18: '#E0E0E0' };
+  var WING_LABEL = { 1: 'Blue', 2: 'R.Blue', 3: 'Violet', 4: 'Teal', 5: 'Green', 6: 'Lime', 7: 'Yellow', 8: 'Amber', 9: 'Red', 10: 'Salmon', 11: 'Magenta', 12: 'Purple', 13: 'Gold', 14: 'Sky', 15: 'Orange', 16: 'Mint', 17: 'Gray', 18: 'White' };
+
+  function colorInfo(c, pal) {
+    if (pal === 'wing') return { hex: WING_HEX[c] || '#55607a', label: WING_LABEL[c] || String(c) };
+    if (pal === 'xair') return { hex: XAIR_HEX[c] || '#55607a', label: XAIR_LABEL[c] || String(c) };
+    return { hex: PAL_HEX[String(c)] || '#55607a', label: String(c) };
+  }
+  function colorChip(c, pal) {
+    var ci = colorInfo(c, pal);
+    return '<span class="wmx-sw" style="background:' + ci.hex + '"></span>';
   }
 
   function previewHtml() {
@@ -17591,7 +17602,7 @@ var WMX = (function () {
         + '<td class="wmx-ch">' + (r.kind === 'in' ? 'IN ' : 'OUT ') + esc(String(r.ch)) + '</td>'
         + '<td class="wmx-orig no-i18n">' + esc(r.orig || '-') + '</td>'
         + '<td class="wmx-out"><input class="wmx-in no-i18n" data-wmx-name="' + i + '" type="text" value="' + esc(r.out) + '" maxlength="' + (d.max || 64) + '" aria-label="' + esc(T('내보낼 이름', 'Exported name')) + '" /></td>'
-        + '<td class="wmx-col"><span class="wmx-colin">' + colorChip(r.color) + '<span class="no-i18n">' + esc(String(r.color)) + '</span></span></td>'
+        + '<td class="wmx-col"><span class="wmx-colin">' + colorChip(r.color, d.pal) + '<span class="no-i18n">' + esc(colorInfo(r.color, d.pal).label) + '</span></span></td>'
         + '<td class="wmx-cat no-i18n">' + esc(T(CAT_LABEL[r.cat][0], CAT_LABEL[r.cat][1])) + '</td>'
         + '<td class="wmx-len' + (over || nonAscii ? ' over' : '') + '">' + r.out.length + (d.max ? '/' + d.max : '') + (nonAscii ? ' !' : '') + '</td>'
         + '</tr>';
