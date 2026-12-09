@@ -26,7 +26,7 @@
    - v153: 믹서 내보내기 다듬기 — 이름 끝 번호 유지 · WING/X Air 색 이름 표시 · SQ/Qu 6자 규격
    - v154: 불러오는 방법을 콘솔별 1→2→3 순서로 (내보내기 창 · 설명서 STEP 7)
 */
-const CACHE_VERSION = 'wal-pro-v154';
+const CACHE_VERSION = 'wal-pro-v155';
 /* v139: 공통 토글 스위치 · 딥 네이비/시안 브랜드 컬러 · W Stage Meet 회의 결과 받기 */
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 
