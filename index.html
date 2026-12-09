@@ -77,17 +77,18 @@
     }
   }
   html[data-theme="dark"] {
-    --bg: #0b0f17; --surface: #121826; --surface-2: #1a2234; --surface-3: #222c42;
+    /* W ArtSound Lab 공통 — 딥 네이비 #030C29 / 카드 #0A1432 */
+    --bg: #030C29; --surface: #0A1432; --surface-2: #101E33; --surface-3: #182848;
     --border: rgba(255,255,255,0.09); --text: #f3f6fc; --text-muted: #93a1ba;
-    --accent: #38bdf8; --accent-dim: rgba(56,189,248,0.16);
+    --accent: #13C6D6; --accent-dim: rgba(19,198,214,0.16);
     --stage-bg: #0f172a; --stage-floor: rgba(30,41,59,0.55); --stage-border: #475569;
     --stage-grid: rgba(255,255,255,0.06); --stage-text: #f8fafc; --stage-muted: #94a3b8;
     --tab-bg: #1e293b; --tab-border: #334155; --tab-text: #e2e8f0;
   }
   html[data-theme="light"] {
-    --bg: #f1f5f9; --surface: #ffffff; --surface-2: #f8fafc; --surface-3: #e2e8f0;
+    --bg: #F4F7FC; --surface: #ffffff; --surface-2: #EEF3FA; --surface-3: #DDE6F4;
     --border: rgba(15,23,42,0.10); --text: #0f172a; --text-muted: #475569;
-    --accent: #0284c7; --accent-dim: rgba(2,132,199,0.12);
+    --accent: #0B7C96; --accent-dim: rgba(11,124,150,0.12);
     --stage-bg: #f8fafc; --stage-floor: rgba(226,232,240,0.60); --stage-border: #94a3b8;
     --stage-grid: rgba(15,23,42,0.06); --stage-text: #0f172a; --stage-muted: #475569;
     --tab-bg: #f8fafc; --tab-border: #cbd5e1; --tab-text: #1e293b;
@@ -150,6 +151,7 @@
     gap: 3px; min-width: 0; min-height: 52px;
   }
   .brand-line1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .brand-row2 { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .brand-title { font-weight: 700; font-size: 17px; line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap; }
   .brand-guide-btn {
     flex-shrink: 0; margin: 0; padding: 2px 8px; border-radius: 999px;
@@ -808,6 +810,22 @@
   .theme-switch.is-en .theme-switch-thumb { transform: translateX(16px); }
   .theme-switch-ico { font-size: 12px; line-height: 1; color: var(--text); }
 
+  /* ── W ArtSound Lab 공통 토글 스위치 (BRAND-UI-GUIDE 5장) ── */
+  .wal-switch{display:inline-flex;align-items:center;gap:5px;padding:0 2px;border:0;background:none;
+    border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent;flex:none;line-height:1}
+  .wal-switch-track{position:relative;width:36px;height:20px;border-radius:999px;flex:none;
+    background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);transition:background .18s,border-color .18s}
+  .wal-switch-thumb{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+    background:#EEF3FF;box-shadow:0 1px 3px rgba(0,0,0,.45);transition:transform .18s ease}
+  .wal-switch[aria-checked="true"] .wal-switch-thumb{transform:translateX(16px)}
+  .wal-switch-ico{font-size:10.5px;font-weight:800;line-height:1;letter-spacing:.02em;
+    color:rgba(238,243,255,.55);transition:color .18s}
+  .wal-switch-ico.on{color:#F1B846}
+  html[data-theme="light"] .wal-switch-track{background:rgba(10,20,50,.08);border-color:rgba(10,20,50,.16)}
+  html[data-theme="light"] .wal-switch-thumb{background:#FFFFFF}
+  html[data-theme="light"] .wal-switch-ico{color:rgba(10,20,50,.45)}
+  html[data-theme="light"] .wal-switch-ico.on{color:#A6700A}
+
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(0,0,0,0.65);
     display: none; align-items: flex-end; justify-content: center;
@@ -1177,6 +1195,25 @@ body.wal-free [data-pro-lock] { opacity: .92; }
 @media (max-width: 768px) {
   .topbar-tools { width: 100%; flex: 1 0 100%; justify-content: flex-start; }
   .topbar-tools .menu-btn { margin-left: auto; }
+}
+/* ── 공통 1줄 헤더 (BRAND-UI-GUIDE 4장) — 폰에서도 [아이콘+앱명] [KOR|EN][☀️|🌙][☰] 한 줄 ── */
+@media (max-width: 560px) {
+  .topbar-head { flex-wrap: nowrap !important; row-gap: 0; gap: 8px; align-items: center; }
+  .topbar-tools { width: auto !important; flex: 0 0 auto !important; flex-wrap: nowrap !important; justify-content: flex-end !important; gap: 5px; }
+  .brand { gap: 9px; flex: 1 1 auto; min-width: 0; overflow: hidden; }
+  .brand-text, .brand-line1, .brand-row2 { min-width: 0; overflow: hidden; }
+  .brand-title { overflow: hidden; text-overflow: ellipsis; }
+  /* 앱명 아래 줄에 [설명서] 알약 + 부제(by W ArtSound Lab) — 스위치 2개와 ☰ 가 한 줄에 들어간다 */
+  .brand-text { gap: 1px; }
+  .brand-line1 { gap: 5px; }
+  .brand-sub { display: block; font-size: 9.5px; }
+  .brand-badge { width: 36px; height: 36px; border-radius: 11px; }
+  .brand-text { min-height: 36px; gap: 1px; }
+  .brand-title { font-size: 15px; }
+  .brand-guide-btn { padding: 1px 7px; font-size: 10px; }
+  .brand-sub { font-size: 10px; }
+  .menu-btn { padding: 0 8px; }
+  .menu-btn-txt { display: none; }
 }
 
 /* 상단 헤더 오른쪽 도구줄 — 배지와 토글의 높이·수직 중심선 통일 */
@@ -1570,20 +1607,23 @@ body.share-staff .home-bar, body.share-staff #homeStatsPanel { display: none; }
         <div class="brand-text">
           <div class="brand-line1">
             <div class="brand-title">W Sound Plot</div>
-            <button type="button" class="brand-guide-btn" id="openGuideModalBtn">설명서</button>
           </div>
-          <div class="brand-sub" id="subStatus"><span id="brandSubText">사운드 시스템 디자인 AI 플래너 · by W ArtSound Lab</span></div>
+          <div class="brand-row2">
+            <button type="button" class="brand-guide-btn" id="openGuideModalBtn">설명서</button>
+            <div class="brand-sub" id="subStatus"><span id="brandSubText">사운드 디자인 · by W ArtSound Lab</span></div>
+          </div>
         </div>
       </div>
       <div class="topbar-tools">
-        <button class="theme-switch" id="langBtn" type="button" role="switch" aria-checked="false" aria-label="한영 전환" title="한국어 / English 전환">          <span class="theme-switch-ico" style="font-size:10.5px;font-weight:800">KOR</span>
-          <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
-          <span class="theme-switch-ico" style="font-size:10.5px;font-weight:800">EN</span>
+        <button class="wal-switch" id="langBtn" type="button" role="switch" aria-checked="false" aria-label="한영 전환" title="한국어 / English 전환">
+          <span class="wal-switch-ico on">KOR</span>
+          <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
+          <span class="wal-switch-ico">EN</span>
         </button>
-        <button class="theme-switch" id="themeBtn" type="button" role="switch" aria-checked="false" aria-label="다크/화이트 모드 전환">
-        <span class="theme-switch-ico">☀️</span>
-        <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
-        <span class="theme-switch-ico">🌙</span>
+        <button class="wal-switch" id="themeBtn" type="button" role="switch" aria-checked="false" aria-label="다크/라이트 모드 전환" title="라이트 / 다크 전환">
+          <span class="wal-switch-ico">☀️</span>
+          <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
+          <span class="wal-switch-ico on">🌙</span>
         </button>
         <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-haspopup="true" aria-label="메뉴 열기" title="메뉴"><span class="menu-btn-ico">☰</span><span class="menu-btn-txt" id="menuBtnTxt">메뉴 열기</span></button>
       </div>
@@ -10044,15 +10084,24 @@ function resolveInitialTheme() {
   } catch(e) {}
   return 'light';   /* 기본값은 밝은 화면(라이트). 토글을 누르면 다크로 전환됩니다. */
 }
+/* 공통 스위치 상태 — aria-checked 는 '오른쪽(EN / 다크)'이 켜졌을 때 true */
+function walSwitchPaint(id, rightOn) {
+  const btn = document.getElementById(id);
+  if (!btn) return;
+  btn.setAttribute('aria-checked', rightOn ? 'true' : 'false');
+  btn.classList.toggle('is-en', rightOn);
+  btn.classList.toggle('is-dark', rightOn);
+  const icos = btn.querySelectorAll('.wal-switch-ico, .theme-switch-ico');
+  if (icos.length >= 2) {
+    icos[0].classList.toggle('on', !rightOn);
+    icos[1].classList.toggle('on', rightOn);
+  }
+}
 function applyTheme(t) {
   const mode = (t === 'dark') ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', mode);
   try { localStorage.setItem(LS_THEME_KEY, mode); } catch(e) {}
-  const btn = document.getElementById('themeBtn');
-  if (btn) {
-    btn.classList.toggle('is-dark', mode === 'dark');
-    btn.setAttribute('aria-checked', mode === 'dark' ? 'true' : 'false');
-  }
+  walSwitchPaint('themeBtn', mode === 'dark');
 }
 applyTheme(resolveInitialTheme());
 
@@ -12100,6 +12149,83 @@ document.getElementById('jsonImportInput').onchange = async (e) => {
     toast('잘못된 JSON 파일입니다.');
   }
 };
+
+/* =========================================================
+   W Stage Meet 회의 결과 받기 (파트 앱 자동 전송)
+   ---------------------------------------------------------
+   두 앱은 같은 도메인(w-artsound-lab.github.io)이라 localStorage 를 함께 쓴다.
+   Meet 이 회의록을 저장할 때마다 음향 파트 결과를 wal_meet_inbox_v1 에 넣어 두고,
+   여기서 열 때 가져간다. ?meet=1 로 열면(Meet 의 [보내기]·[플롯 앱 열기]) 바로 불러온다.
+   ========================================================= */
+var WAL_MEET_INBOX_KEY = 'wal_meet_inbox_v1';
+function walMeetInboxTake() {
+  try {
+    var raw = localStorage.getItem(WAL_MEET_INBOX_KEY);
+    if (!raw) return null;
+    var o = JSON.parse(raw);
+    return (o && o.payload) ? o : null;
+  } catch (e) { return null; }
+}
+function walMeetInboxClear() { try { localStorage.removeItem(WAL_MEET_INBOX_KEY); } catch (e) {} }
+function walImportMeetPayload(payload, quiet) {
+  try {
+    var data = (payload && payload.project) ? payload : { type: 'w_artsound_project', project: payload };
+    var impProj = walNormalizeImportedProject(data.project);
+    if (!impProj) throw new Error('project');
+    ensureShowMeta(impProj);
+    var existIdx = projects.findIndex(function (p) { return p.id === impProj.id; });
+    if (existIdx >= 0) projects[existIdx] = impProj; else projects.unshift(impProj);
+    activeProjId = impProj.id;
+    viewMode = 'workspace'; currentTab = 'summary';
+    saveState(); render();
+    if (!quiet) {
+      toast(T('W Stage Meet 회의 결과를 불러왔어요: ', 'W Stage Meet minutes imported: ') + (impProj.title || T('프로젝트', 'project'))
+        + ' · ' + T('메모 ', 'notes ') + (impProj.notes || []).length + ' · ' + T('체크 ', 'checks ') + (impProj.checks || []).length);
+    } else {
+      toast(T('W Stage Meet 회의 결과를 받았어요 · ', 'Received W Stage Meet minutes · ') + (impProj.title || ''));
+    }
+    return true;
+  } catch (e) { return false; }
+}
+function walMeetInboxPrompt() {
+  var box = walMeetInboxTake();
+  if (!box) return;
+  var title = (box.payload && box.payload.project && box.payload.project.title) || box.showTitle || '';
+  var el = document.createElement('div');
+  el.id = 'walMeetInboxBar';
+  el.style.cssText = 'position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:70;' +
+    'max-width:540px;margin:0 auto;padding:12px 13px;border-radius:16px;display:flex;align-items:center;gap:10px;' +
+    'background:var(--surface);border:1px solid rgba(241,184,70,.45);box-shadow:0 18px 40px -18px rgba(0,0,0,.6)';
+  el.innerHTML = '<span style="font-size:18px;flex:none">🤝</span>' +
+    '<div style="flex:1;min-width:0"><b style="display:block;font-size:12.5px;font-weight:800">' +
+      esc(T('W Stage Meet 회의 결과가 도착했어요', 'W Stage Meet minutes arrived')) + '</b>' +
+      '<span style="display:block;font-size:11px;color:var(--text-muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
+      esc(title) + '</span></div>' +
+    '<button class="btn btn-sm" id="walMeetLater" type="button" style="flex:none">' + esc(T('나중에', 'Later')) + '</button>' +
+    '<button class="btn btn-sm primary" id="walMeetTake" type="button" style="flex:none">' + esc(T('불러오기', 'Import')) + '</button>';
+  document.body.appendChild(el);
+  document.getElementById('walMeetLater').onclick = function () { el.remove(); };
+  document.getElementById('walMeetTake').onclick = function () {
+    if (walImportMeetPayload(box.payload, false)) walMeetInboxClear();
+    el.remove();
+  };
+}
+(function walMeetInboxOnLoad() {
+  setTimeout(function () {
+    try {
+      var box = walMeetInboxTake();
+      if (!box) return;
+      /* ?meet=1 — Meet 에서 [보내기]로 넘어온 경우 바로 불러온다 */
+      if (/[?&]meet=1\b/.test(location.search || '')) {
+        if (walImportMeetPayload(box.payload, false)) walMeetInboxClear();
+        try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]meet=1/, '')); } catch (e) {}
+        return;
+      }
+      /* 그냥 열었을 때는 조용히 알려 주고 고르게 한다 */
+      walMeetInboxPrompt();
+    } catch (e) {}
+  }, 1100);
+})();
 
 loadState();
 /* ?share=XXXXXX 로 들어오면 내 공연 대신 공유된 공연을 불러온다 */
@@ -16112,11 +16238,7 @@ window.walPlotImportTest = {
         const next = toEn ? translateAttr(orig, true) : orig;
         if (el.getAttribute('aria-label') !== next) el.setAttribute('aria-label', next);
       });
-      const btn = document.getElementById('langBtn');
-      if (btn) {
-        btn.classList.toggle('is-en', toEn);
-        btn.setAttribute('aria-checked', toEn ? 'true' : 'false');
-      }
+      walSwitchPaint('langBtn', !!toEn);
       document.documentElement.lang = toEn ? 'en' : 'ko';
       /* 브라우저 탭 제목도 언어에 맞춰 바꿔 준다 */
       document.title = toEn
