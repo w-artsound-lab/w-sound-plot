@@ -37,9 +37,10 @@
    - v166: 바텀시트(모달) 회색 핸들을 아래로 끌어 닫기 · 톡 눌러 닫기 (터치·마우스)
    - v169: 전체 화면 툴바 장면 이름이 잘리지 않게
    - v174: 앱 간 연동 ON AIR 도트를 골드→시안 그라데이션에서 빨간색(#FF3B30) + 빨간 펄스 링으로
+   - v175: 설명서 '고급 기능(Pro)' 괄호 표기를 Pro 필 배지로 통일
    - v168: 인아웃 시트 가로스크롤·CH 고정·열 선택 · 배치도 잠금/전체화면/장면 이름/다중 선택 · 라이더 접힘 · RF 미니 · 체크리스트 편집
 */
-const CACHE_VERSION = 'wal-pro-v174';
+const CACHE_VERSION = 'wal-pro-v175';
 /* v139: 공통 토글 스위치 · 딥 네이비/시안 브랜드 컬러 · W Stage Meet 회의 결과 받기 */
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 
