@@ -635,15 +635,21 @@
       radial-gradient(circle at 50% 40%, rgba(56,189,248,0.10), transparent 60%),
       var(--stage-bg);
   }
-  body.plot-fs .stage-wrap { flex: 0 0 auto; margin: 0; }
+  body.plot-fs .stage-wrap { flex: 0 0 auto; margin: 0; min-height: calc(100dvh - 104px); }
   body.plot-fs .plot-fs-bar { display: flex; }
   .plot-fs-bar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 80;
     align-items: center; gap: 6px; padding: 6px 8px;
     padding-top: calc(6px + env(safe-area-inset-top));
+    padding-right: calc(46px + env(safe-area-inset-right));
     background: rgba(9,14,24,0.94); border-bottom: 1px solid var(--border);
     overflow-x: auto; white-space: nowrap;
   }
+  .plot-fs-x { position: fixed; z-index: 82; top: calc(8px + env(safe-area-inset-top));
+    right: calc(8px + env(safe-area-inset-right)); width: 34px; height: 34px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    display: none; place-items: center; font-size: 15px; font-weight: 800; cursor: pointer; line-height: 1; }
+  body.plot-fs .plot-fs-x { display: grid; }
   .plot-fs-bar .btn { white-space: nowrap; }
   .plot-fs-bar .fs-zoom { display: inline-flex; align-items: center; gap: 2px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 2px 4px; flex: 0 0 auto; }
   .plot-fs-bar .fs-zoom .mini-btn { border: none; }
@@ -2338,6 +2344,139 @@ footer .btn.sm:hover{ background:rgba(120,120,128,.12); }
 .fb-open-btn{ border:0; background:transparent; color:var(--accent); }
 
 </style>
+<style id="wspOpsSkin">
+/* ===== 2026-12-10 현장 개선 =====================================
+   인아웃 시트(가로 스크롤·CH 고정·열 선택) · 배치도 잠금/장면 ·
+   다중 선택 · 체크리스트 · 장비 목록 보기 · RF 미니 아이콘
+   ================================================================ */
+
+/* ── 인아웃 시트: 가로 스크롤 + CH 열 고정 ── */
+.io-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.io-table td.io-ch, .io-table th.io-ch { position: sticky; left: 0; z-index: 2; background: var(--surface); }
+.io-table th.io-ch { z-index: 3; background: var(--surface-2); }
+.io-table tr:nth-child(even) td.io-ch { background: var(--surface); }
+.io-table td.io-ch { box-shadow: 1px 0 0 var(--border); }
+.io-table td.io-c-name { min-width: 148px; }
+.io-table td.io-c-mic  { min-width: 128px; }
+.io-table td.io-c-stand{ min-width: 82px; }
+.io-table td.io-c-loc  { min-width: 122px; }
+.io-table td.io-c-note { min-width: 112px; }
+.io-table .io-in.name { min-width: 140px; }
+.io-table .io-in.dim  { min-width: 114px; }
+.io-col-bar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin: 2px 0 8px; font-size: 10.5px; color: var(--text-muted); }
+.io-col-bar .io-col-lab { font-weight: 800; letter-spacing: .04em; }
+.io-col-chip { border: 1px solid var(--border); background: var(--surface-2); color: var(--text-muted);
+  border-radius: 999px; padding: 3px 9px; font-size: 10.5px; font-weight: 700; font-family: inherit;
+  cursor: pointer; line-height: 1.3; white-space: nowrap; }
+.io-col-chip.on { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+
+/* ── 패치 행: 무선 채널 RF·배터리 미니 아이콘 ── */
+.rf-mini { display: inline-flex; align-items: center; gap: 2px; height: 21px; padding: 0 4px;
+  border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-muted);
+  cursor: pointer; flex: 0 0 auto; line-height: 1; }
+.rf-mini svg { display: block; }
+.rf-mini.live { color: var(--green); border-color: rgba(52,199,89,.5); background: var(--green-dim); }
+.rf-mini.warn { color: var(--amber); border-color: rgba(255,159,10,.5); background: var(--amber-dim); }
+.rf-mini.danger { color: var(--red); border-color: rgba(255,69,58,.5); background: var(--red-dim); }
+.rf-mini:active { opacity: .72; }
+.ch-left .rf-mini { width: 44px; justify-content: center; }
+.ch-actions .ch-dup-btn.act { height: 30px; min-width: 38px; border-radius: 8px; font-size: 10px; }
+
+/* ── 배치도: 잠금 · 장면(SCENE) 이름 · 다중 선택 ── */
+.plot-lock-btn { display: inline-flex; align-items: center; gap: 5px; }
+.plot-lock-btn.on { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); }
+.plot-lock-badge { position: absolute; top: 8px; right: 8px; z-index: 8; display: none;
+  align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px;
+  background: var(--amber-dim); border: 1px solid var(--amber); color: var(--amber);
+  font-size: 10.5px; font-weight: 800; pointer-events: none; }
+.stage-viewport.is-locked .plot-lock-badge { display: inline-flex; }
+.stage-viewport.is-locked .plot-node { pointer-events: none; touch-action: pan-x pan-y pinch-zoom; cursor: default; }
+.stage-viewport.is-locked .node-rz, .stage-viewport.is-locked .plot-marquee { display: none !important; }
+.plot-scene-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: -2px 0 8px; }
+.plot-scene-lab { font-size: 9.5px; font-weight: 900; letter-spacing: .08em; color: var(--text-muted); }
+.plot-scene-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border);
+  background: var(--surface-2); border-radius: 999px; padding: 4px 11px 4px 10px; font-size: 11.5px;
+  font-weight: 800; color: var(--text); cursor: pointer; font-family: inherit; max-width: 62vw; }
+.plot-scene-chip .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plot-scene-chip svg { color: var(--accent); flex: 0 0 auto; }
+.plot-scene-chip:active { opacity: .75; }
+.plot-scene-sel { font-family: inherit; font-size: 11.5px; font-weight: 700; padding: 4px 8px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text); max-width: 46vw; }
+.plot-group-btn { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--border);
+  background: var(--surface-2); color: var(--text); font-weight: 800; }
+.plot-group-btn::before { content: ''; width: 10px; height: 10px; border: 1.5px dashed currentColor;
+  border-radius: 3px; flex: 0 0 auto; opacity: .85; }
+.plot-group-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.plot-group-btn.on::before { border-style: solid; }
+/* 배치도 컴팩트 툴바 규격 — 다중 선택·정렬 아이콘 모두 같은 30px 정사각 버튼 */
+.plot-grp-bar { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; overflow-x: auto;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 3px 0; }
+.plot-grp-bar::-webkit-scrollbar { display: none; }
+.plot-grp-bar .sa-btn, .plot-grp-bar .plot-ms-btn, .plot-grp-bar .plot-group-btn {
+  width: 30px; height: 30px; min-width: 30px; padding: 0; border-radius: 8px; }
+.plot-grp-bar .stage-align-bar { flex-wrap: nowrap; gap: 4px; margin: 0; padding: 0; border: 0; }
+.plot-grp-bar .stage-align-title { font-size: 9px; letter-spacing: .06em; flex: 0 0 auto; }
+.sa-btn { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); cursor: pointer; flex: 0 0 auto; line-height: 1; }
+.sa-btn:active:not(:disabled) { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+.sa-btn:disabled { opacity: .38; cursor: default; }
+.plot-ms-btn { position: relative; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; flex: 0 0 auto; }
+.plot-ms-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 0 2px var(--accent-dim); }
+.plot-ms-btn .ms-n { position: absolute; top: -5px; right: -5px; min-width: 15px; height: 15px; border-radius: 999px;
+  background: var(--green); color: #04202e; font-size: 9px; font-weight: 900; display: grid; place-items: center;
+  padding: 0 3px; line-height: 1; }
+.plot-grp-bar .plot-make-group { height: 30px; padding: 0 11px; border-radius: 8px; font-size: 11.5px;
+  font-weight: 800; white-space: nowrap; flex: 0 0 auto; }
+.plot-lp-ring { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%;
+  border: 2px solid var(--accent); background: var(--accent-dim); pointer-events: none; z-index: 5; display: none; }
+
+/* ── 체크리스트 · 특이사항 행 ── */
+.chk-row { display: flex; align-items: center; gap: 8px; padding: 7px 2px; border-bottom: 1px solid var(--border); }
+.chk-row:last-of-type { border-bottom: 0; }
+.chk-mark { width: 24px; height: 24px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 7px;
+  border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text-muted);
+  font-size: 11px; font-weight: 800; cursor: pointer; }
+.chk-row.done .chk-mark { border-color: var(--green); background: var(--green-dim); color: var(--green); }
+.chk-text { flex: 1; min-width: 0; font-size: 13px; line-height: 1.5; cursor: pointer; overflow-wrap: anywhere; }
+.chk-row.done .chk-text { text-decoration: line-through; color: var(--text-muted); }
+.chk-acts { display: inline-flex; gap: 4px; flex: 0 0 auto; }
+.chk-add-bottom { margin-top: 9px; width: 100%; justify-content: center; }
+
+/* ── 전체 사용장비 목록: 리스트형 · 카드형 ── */
+.gear-view-toggle { display: inline-flex; gap: 2px; padding: 2px; border-radius: 8px;
+  background: var(--surface-2); border: 1px solid var(--border); }
+.gear-view-toggle button { border: none; background: transparent; color: var(--text-muted);
+  font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px; cursor: pointer; font-family: inherit; }
+.gear-view-toggle button.on { background: var(--accent); color: #fff; }
+.gear-list { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 12px;
+  overflow: hidden; background: var(--surface); }
+.gear-list-row { display: flex; align-items: center; gap: 8px; padding: 7px 11px;
+  border-bottom: 1px solid var(--border); font-size: 12.5px; min-width: 0; }
+.gear-list-row:last-child { border-bottom: 0; }
+.gear-list-name { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
+.gear-list-ch { color: var(--text-muted); font-size: 11px; min-width: 0; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; }
+
+/* ── 라이더 반영 접기 (1단계 접기와 같은 모양) ── */
+.rider-fold-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.rider-fold-head .ob-fold-btn { flex: 1 1 auto; }
+
+/* ── 배치도 아이템 팝업(가운데) — 간결한 요약 ── */
+.modal-backdrop.modal-centered { padding: 14px; }
+.cm-ch-row { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 10px; }
+.modal-backdrop.modal-centered .modal { max-height: calc(100dvh - 28px); overflow-y: auto; }
+.plot-mini-list { display: flex; flex-direction: column; gap: 5px; margin: 8px 0 2px; }
+.plot-mini-row { display: flex; align-items: baseline; gap: 7px; padding: 6px 9px; border-radius: 8px;
+  background: var(--surface-2); border: 1px solid var(--border); font-size: 12.5px; min-width: 0; }
+.plot-mini-row .ch { font-family: var(--mono); font-size: 10.5px; font-weight: 800; color: var(--accent); flex: 0 0 auto; }
+.plot-mini-row.out .ch { color: var(--green); }
+.plot-mini-row .nm { font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plot-mini-row .gr { color: var(--text-muted); font-size: 11.5px; min-width: 0; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; }
+.plot-mini-type { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+#plotDetailMore[hidden] { display: none !important; }
+</style>
 </head>
 <body>
 <div class="app">
@@ -2580,8 +2719,8 @@ function walFreeHintText() {
     return en ? 'Beta test period ended · a license is required'
               : '베타 테스트 기간 종료 · 정식 라이선스 필요';
   }
-  return en ? 'Beta Test Period: Until Dec 31'
-            : '베타 테스트 기간 12월 31일까지';
+  return en ? 'All features free until Dec 31 · basics stay free after'
+            : '12월 31일까지 전 기능 무료 · 이후에도 기본 기능은 무료';
 }
 function walFreeHintSync() {
   var list = document.querySelectorAll('[data-free-hint]');
@@ -2810,16 +2949,15 @@ function walFeatureBody(feature) {
       + '<div class="lic-mini">다른 키로 바꾸려면 아래에 새 키를 입력하세요. (기기를 옮길 때 같은 키를 다시 입력해도 됩니다.)</div>';
   }
   if (walTier() === 'open') {
-    return '<div class="lic-panel"><b>베타 테스트 기간 · 향후 유료 전환 예정</b><br>'
+    return '<div class="lic-panel"><b>12월 31일까지 전 기능 무료</b><br>'
       + '<b>2026.12.31까지</b> 모든 기능을 무료로 사용하실 수 있습니다.<br>'
-      + '소중한 피드백이 앱에 실제 반영될 경우, <b>향후 유료화 전환 시 선착순 10분께 정식 라이선스를 무료로</b> 드립니다.</div>'
-      + '<ul class="lic-list">'
-      + '<li>무제한 공연 프로젝트 · 테크니컬 라이더 파일 자동 분석</li>'
-      + '<li>프로젝트 저장 · 다운로드·내보내기 · 무대 배치도 SNAPSHOT</li>'
-      + '</ul>'
+      + '유료 전환 후에도 <b>기본 기능</b>(단일 공연 패치·인아웃 시트 수동 편집, 무대 배치도, 보유 장비 1세트 등 개인 현장 작업 대부분)은 <b>기간 제한 없이 계속 무료</b>입니다.</div>'
+      + '<div class="lic-panel" style="margin-top:8px"><b>고급 기능 (Pro)</b>만 QLab 방식의 현장 친화적 라이선스로 전환됩니다.<br>'
+      + '실시간 스태프 공유(LIVE) · 디지털 믹서 내보내기 · AI 테크니컬 라이더 분석 · 클라우드 공연 DB</div>'
       + '<div class="lic-panel" style="margin-top:8px;font-size:11.5px;color:var(--text-muted)">'
-      + '<b>EN</b> Beta Test Period · Paid Plan Coming Soon — everything is free until Dec 31, 2026. '
-      + 'The first 10 contributors whose feedback makes it into the app will receive a <b>free full license when paid plans launch.</b></div>'
+      + '소중한 피드백이 앱에 실제 반영될 경우, <b>향후 유료화 전환 시 선착순 10분께 정식 라이선스를 무료로</b> 드립니다.</div>'
+      + '<div class="lic-panel" style="margin-top:8px;font-size:11.5px;color:var(--text-muted)">'
+      + '<b>EN</b> Everything is free until Dec 31, 2026. After the paid transition, <b>basic features</b> (single-show patch · I/O sheet editing, stage plot, one venue gear set — most personal on-site work) <b>stay free with no time limit</b>. Only <b>advanced features</b> (LIVE staff sharing, digital mixer export, AI rider analysis, cloud show DB) move to a QLab-style, crew-friendly Pro licence.</div>'
       + '<div class="lic-mini">의견은 앱 아래 <b>피드백 · 제안하기</b>로 보내 주세요. 정식 라이선스 키가 이미 있으시면 아래에 입력해 두시면 베타 테스트 기간이 끝난 뒤에도 그대로 쓰실 수 있습니다.</div>';
   }
   return '<div class="lic-panel">지금은 정품 인증 전 상태입니다. 베타 테스트 기간이 끝나 정식 라이선스 키를 입력하면 모든 기능이 열립니다.</div>'
@@ -2849,7 +2987,7 @@ function walOpenProModal(feature) {
     + '</div>'
     + (openMode
       ? '<div class="lic-buy">'
-        + '<b>앞으로</b> — 베타 테스트 기간은 <b>2026.12.31</b>에 종료되고, 그 뒤에는 정식 라이선스가 필요한 유료 버전으로 전환될 예정입니다. (기기 수·가격 등 자세한 안내는 전환 시점에 앱과 협회 공지로 다시 알려 드리겠습니다.)<br>'
+        + '<b>앞으로</b> — <b>12월 31일까지는 전 기능 무료</b>입니다. 유료 전환 후에도 <b>기본 기능</b>(단일 공연 패치·인아웃 시트 수동 편집, 무대 배치도, 보유 장비 1세트 등 개인 현장 작업 대부분)은 <b>계속 무료</b>이고, <b>고급 기능</b>(실시간 공유 LIVE · 디지털 믹서 내보내기 · AI 라이더 분석 · 클라우드 DB)만 QLab 방식의 현장 친화적 Pro 라이선스로 전환됩니다. (단기·구독·영구 등 가격·기간은 전환 시점에 앱과 협회 공지로 알려 드리겠습니다.)<br>'
         + '<b>1개 키당 기기 2대까지</b> 등록됩니다. (PC 1대 + 폰 1대처럼 두 기기까지 사용 가능)'
         + (lic ? '<div class="lic-mini">현재 인증: ' + lic.key + '</div>' : '')
         + '</div>'
@@ -3053,6 +3191,7 @@ function createEmptyProject(title, date, venue) {
     id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
     title: title || '새 공연 사운드 디자인',
     date: date || '',
+    time: '',
     venue: venue || '',
     designer: __pd.designer,
     staff: __pd.staff.slice(),
@@ -5177,7 +5316,7 @@ function renderStageCanvasBg(proj) {
     return true;
   }).length;
   return `
-    <svg viewBox="0 0 1000 625" style="position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none">
+    <svg viewBox="0 0 1000 625" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none">
       <defs>
         <pattern id="grid50bg" width="50" height="50" patternUnits="userSpaceOnUse">
           <path d="M 50 0 L 0 0 0 50" fill="none" stroke="var(--stage-grid)" stroke-width="1"/>
@@ -5418,6 +5557,7 @@ function plotStageKeydown(e) {
     return;
   }
   if (e.key !== 'Delete' && e.key !== 'Backspace') return;
+  if (plotLocked) return;   /* 잠금 중에는 삭제키도 막는다 */
   if (!plotMultiSel.length || viewMode !== 'workspace' || currentTab !== 'plot') return;
   const proj = activeProj();
   if (!proj || !Array.isArray(proj.plot)) return;
@@ -5488,17 +5628,95 @@ var STAGE_ALIGN_DEFS = [
   ['left', '좌', 'Left'], ['hcenter', '가로중앙', 'H-center'], ['right', '우', 'Right'],
   ['hdist', '좌우 배분', 'Spread ↔'], ['vdist', '상하 배분', 'Spread ↕']
 ];
-function stageAlignBarHtml() {
-  return '<div class="stage-align-bar">'
-    + '<div class="stage-align-title">' + esc(T('그룹 정렬', 'Align group')) + '</div>'
+/* 표준 정렬 아이콘 — 기준선 + 막대 (피그마/키노트 스타일 단색 SVG) */
+function stageAlignIconSvg(mode) {
+  var s = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">';
+  var line = '<path d="'; 
+  var bars = function (x, y, w, h) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="1.2" fill="currentColor"/>'; };
+  if (mode === 'left') return s + '<path d="M3 3.5v17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' + bars(3, 6, 13, 4.6) + bars(3, 13.4, 8.5, 4.6) + '</svg>';
+  if (mode === 'hcenter') return s + '<path d="M12 3.5v17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' + bars(5.5, 6, 13, 4.6) + bars(7.75, 13.4, 8.5, 4.6) + '</svg>';
+  if (mode === 'right') return s + '<path d="M21 3.5v17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' + bars(8, 6, 13, 4.6) + bars(12.5, 13.4, 8.5, 4.6) + '</svg>';
+  if (mode === 'top') return s + '<path d="M3.5 3h17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' + bars(6, 3, 4.6, 13) + bars(13.4, 3, 4.6, 8.5) + '</svg>';
+  if (mode === 'vcenter') return s + '<path d="M3.5 12h17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' + bars(6, 5.5, 4.6, 13) + bars(13.4, 7.75, 4.6, 8.5) + '</svg>';
+  if (mode === 'bottom') return s + '<path d="M3.5 21h17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' + bars(6, 8, 4.6, 13) + bars(13.4, 12.5, 4.6, 8.5) + '</svg>';
+  if (mode === 'hdist') return s + bars(4, 6, 3.2, 12) + bars(10.4, 6, 3.2, 12) + bars(16.8, 6, 3.2, 12) + '<path d="M3 4.5v-1.5h18v1.5" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/>' + '</svg>';
+  if (mode === 'vdist') return s + bars(6, 4, 12, 3.2) + bars(6, 10.4, 12, 3.2) + bars(6, 16.8, 12, 3.2) + '</svg>';
+  return s + '</svg>';
+}
+function plotMultiIconSvg() {
+  /* 점선 사각형(마퀴 선택) + 작은 커서 — 정렬 아이콘과 같은 규격의 단색 SVG */
+  return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
+    + '<path stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.8 2.1" d="M3.5 3.5h10v10h-10z"/>'
+    + '<path fill="currentColor" d="M12.6 10.8l2.5 8.6 1.9-3.3 3.6-.5z"/>'
+    + '</svg>';
+}
+/* 장면(Scene) 이름 적기 — SNAPSHOT 슬롯의 레이블 */
+function openSceneNameModal(proj, n) {
+  if (!proj) return;
+  n = Math.max(1, Math.min(STAGE_SNAP_SLOTS, Number(n) || 1));
+  var snaps = (proj.stageSnapshots && typeof proj.stageSnapshots === 'object') ? proj.stageSnapshots : {};
+  var s = snaps[String(n)];
+  var cur = (s && s.name) ? String(s.name) : '';
+  openModal(
+    '<div class="modal-title">' + esc(T('장면 ' + n + ' 이름', 'Scene ' + n + ' name')) + '</div>'
+    + '<div class="plot-preset-hint">' + esc(T('이 장면을 부를 이름을 적어 두세요. 예: 오프닝 · 1부 오케스트라 · 초청가수', 'Name this scene — e.g. Opening · Act 1 Orchestra · Guest singer')) + '</div>'
+    + '<div class="field"><input id="sceneNameInput" maxlength="24" value="' + esc(cur) + '" placeholder="' + esc(T('예: 오프닝', 'e.g. Opening')) + '" /></div>'
+    + '<div class="modal-actions">'
+    + '<button class="btn" type="button" onclick="closeModal()">' + esc(T('닫기', 'Close')) + '</button>'
+    + '<button class="btn primary" id="sceneNameSave" type="button">' + esc(T('이름 저장', 'Save name')) + '</button>'
+    + '</div>', { center: true });
+  var inp = document.getElementById('sceneNameInput');
+  var doSave = function () {
+    var v = inp ? String(inp.value || '').trim().slice(0, 24) : '';
+    if (!proj.stageSnapshots || typeof proj.stageSnapshots !== 'object') proj.stageSnapshots = {};
+    /* 아직 저장된 슬롯이 없으면 지금 배치를 이 장면으로 저장해 두고 이름을 붙인다 */
+    if (!proj.stageSnapshots[String(n)]) { proj.activeSnapshot = n; stageSnapshotSaveCurrent(proj); }
+    var tgt = proj.stageSnapshots[String(n)];
+    if (tgt) tgt.name = v;
+    saveState(); closeModal(); render();
+    toast(v ? T('장면 이름을 “' + v + '”(으)로 저장했어요.', 'Scene name saved: ' + v) : T('장면 이름을 지웠어요.', 'Scene name cleared.'));
+  };
+  document.getElementById('sceneNameSave')?.addEventListener('click', doSave);
+  if (inp) {
+    inp.addEventListener('keydown', function (e) {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Enter') { e.preventDefault(); doSave(); }
+    });
+    setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) {} }, 60);
+  }
+}
+function openPlotPageNameModal(proj) {
+  if (!proj || !Array.isArray(proj.plotPages) || !proj.plotPages.length) return;
+  var i = Number.isInteger(proj.activePlotIdx) ? proj.activePlotIdx : 0;
+  var pg = proj.plotPages[i];
+  if (!pg) return;
+  openModal(
+    '<div class="modal-title">' + esc(T('배경 도면 이름', 'Background plot name')) + '</div>'
+    + '<div class="plot-preset-hint">' + esc(T('가져온 도면을 구분하기 쉬운 이름으로 바꿉니다.', 'Rename the imported plot so you can tell drawings apart.')) + '</div>'
+    + '<div class="field"><input id="plotPageNameInput" maxlength="40" value="' + esc(pg.title || '') + '" placeholder="' + esc(T('예: 1부 오케스트라 도면', 'e.g. Act 1 orchestra plot')) + '" /></div>'
+    + '<div class="modal-actions"><button class="btn" type="button" onclick="closeModal()">' + esc(T('닫기', 'Close')) + '</button>'
+    + '<button class="btn primary" id="plotPageNameSave" type="button">' + esc(T('이름 저장', 'Save name')) + '</button></div>', { center: true });
+  document.getElementById('plotPageNameSave')?.addEventListener('click', function () {
+    var v = String((document.getElementById('plotPageNameInput') || {}).value || '').trim().slice(0, 40);
+    pg.title = v || pg.title;
+    saveState(); closeModal(); render();
+    toast(T('도면 이름을 저장했어요.', 'Plot name saved.'));
+  });
+}
+function stageAlignBarHtml(enabledCount) {
+  var n = (enabledCount == null) ? 0 : Number(enabledCount) || 0;
+  return '<div class="stage-align-bar" data-align-count="' + n + '">'
+    + '<div class="stage-align-title">' + esc(T('정렬', 'Align')) + '</div>'
     + STAGE_ALIGN_DEFS.map(function (d) {
-      return '<button type="button" class="btn sm stage-align-btn" data-align="' + d[0] + '">' + esc(T(d[1], d[2])) + '</button>';
+      var lab = T(d[1], d[2]);
+      return '<button type="button" class="sa-btn stage-align-btn" data-align="' + d[0] + '" title="' + esc(lab) + '" aria-label="' + esc(lab) + '"' + (n < 2 ? ' disabled' : '') + '>' + stageAlignIconSvg(d[0]) + '</button>';
     }).join('')
     + '</div>';
 }
 function bindStageAlignBar(root, proj, ids) {
   if (!root) return;
   root.querySelectorAll('[data-align]').forEach(function (b) {
+    if (b.disabled) return;
     b.onclick = function () { applyStageAlign(proj, ids, b.getAttribute('data-align')); };
   });
 }
@@ -5556,13 +5774,13 @@ function openStageGroupDetail(proj, gid) {
     `<div class="modal-title">${esc(g.name)} <span style="font-size:12px;color:var(--text-muted);font-weight:600">(${rows.length}ch)</span></div>`
     + `<div class="plot-detail-wrap"><table class="plot-detail-tbl"><thead><tr><th>CH</th><th>${esc(T('소스 / 대상', 'Source / Target'))}</th><th>${esc(T('장비 · 마이크', 'Gear / Mic'))}</th><th>${esc(T('패치 위치', 'Patch Loc'))}</th></tr></thead><tbody>${body}</tbody></table></div>`
     + '<div class="lic-buy" style="border-top:1px dashed rgba(148,163,184,0.4);margin-top:12px;padding-top:10px;font-size:11.5px;color:var(--text-muted)">' + esc(T('이 그룹에 묶인 노드들입니다. 그룹을 풀면 각 채널이 개별 노드로 돌아갑니다.', 'Nodes grouped here. Ungroup to bring each channel back as its own node.')) + '</div>'
-    + stageAlignBarHtml()
+    + stageAlignBarHtml((g.nodeIds || []).length)
     + `<div class="modal-actions">`
     + `<button class="btn primary" id="stageGroupCopyBtn" type="button">${esc(T('복사', 'Copy'))}</button>`
     + `<button class="btn danger" id="stageUngroupBtn" type="button" style="font-weight:800">${esc(T('그룹 해제', 'Ungroup'))}</button>`
     + `<button class="btn" type="button" onclick="closeModal()">${esc(T('닫기', 'Close'))}</button>`
     + `</div>`
-  );
+  , { center: true });
   bindStageAlignBar(document.getElementById('modalBody'), proj, (g.nodeIds || []).slice());
   const gcopy = document.getElementById('stageGroupCopyBtn');
   if (gcopy) gcopy.onclick = () => { if (plotCopyFromIds(proj, (g.nodeIds || []).slice(), [g.id])) closeModal(); };
@@ -5577,37 +5795,88 @@ function openStageGroupDetail(proj, gid) {
 }
 
 function openPlotDetail(node, proj) {
+  /* 배치도 아이템을 누르면 화면 가운데 팝업 — 이름 · 마이크(장비) · 연결 채널만 간결하게.
+     긴 편집 폼은 [수정]을 눌렀을 때만 펼친다. */
   if (!node) return;
   const members = Array.isArray(node.members) ? node.members : [];
+  const title = node.title || node.label || T('아이콘', 'Icon');
+  const rowsHtml = (list, isOut) => {
+    const rows = list.slice(0, 14).map(m => `
+      <div class="plot-mini-row${isOut ? ' out' : ''}">
+        <span class="ch">${isOut ? 'OUT' : 'IN'} ${esc(m.ch)}</span>
+        <span class="nm">${esc(m.name || '-')}</span>
+        <span class="gr">${esc((m.gear && m.gear !== '-') ? m.gear : (m.mic && m.mic !== '-' ? m.mic : ''))}</span>
+      </div>`).join('');
+    const more = list.length > 14 ? `<div class="plot-mini-type">+ ${list.length - 14}</div>` : '';
+    return rows ? `<div class="plot-mini-list">${rows}</div>${more}` : '';
+  };
+  const actionsHtml = `<div class="modal-actions" style="margin-top:14px">
+      <button class="btn primary" type="button" id="plotDetailEditBtn">${esc(T('수정', 'Edit'))}</button>
+      <button class="btn danger" type="button" id="plotDelNodeBtn">${esc(T('삭제', 'Delete'))}</button>
+      <button class="btn" type="button" onclick="closeModal()">${esc(T('닫기', 'Close'))}</button>
+    </div>`;
+  const bindEditToggle = () => {
+    const btn = document.getElementById('plotDetailEditBtn');
+    const box = document.getElementById('plotDetailMore');
+    if (!btn || !box) return;
+    btn.onclick = () => {
+      const open = box.hidden;
+      box.hidden = !open;
+      btn.textContent = open ? T('수정 닫기', 'Close edit') : T('수정', 'Edit');
+      if (open) setTimeout(() => { try { box.scrollIntoView({ block: 'nearest' }); } catch (e) {} }, 30);
+    };
+  };
+  const bindDelete = () => {
+    const b = document.getElementById('plotDelNodeBtn');
+    if (!b) return;
+    b.onclick = () => {
+      if (proj && Array.isArray(proj.plot)) proj.plot = proj.plot.filter(n => n.id !== node.id);
+      selectedPlotId = null;
+      saveState(); closeModal(); render();
+      toast(T('배치도에서 아이콘을 지웠어요. (패치 시트 채널은 그대로)', 'Removed the icon from the plot (sheet channels stay).'));
+    };
+  };
+
   if (!members.length) {
     const em = stageEmojiForNode(node);
+    const io = plotIoLinkOf(node);
+    const inRows = plotIoRowsFor(proj, 'input', io.in);
+    const outRows = plotIoRowsFor(proj, 'output', io.out);
+    const kindTxt = node.gear || node.type || T('무대 아이콘', 'Stage icon');
     openModal(`
-      <div class="lic-head" style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
-        ${em ? `<div style="width:44px;height:44px;border-radius:12px;background:rgba(15,23,42,0.9);border:1.5px solid rgba(148,163,184,0.45);display:grid;place-items:center;font-size:24px;line-height:1">${esc(em)}</div>` : ''}
-        <div><div style="font-weight:800;font-size:15px">${esc(node.label || '아이콘')}</div>
-        <div style="font-size:11.5px;color:var(--text-muted)">직접 추가한 아이콘</div></div>
+      <div style="display:flex;gap:10px;align-items:center;min-width:0">
+        ${em ? `<div style="width:38px;height:38px;border-radius:10px;background:rgba(15,23,42,0.9);border:1.5px solid rgba(148,163,184,0.45);display:grid;place-items:center;font-size:21px;line-height:1;flex:0 0 auto">${esc(em)}</div>` : ''}
+        <div style="min-width:0"><div class="modal-title" style="font-size:16px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(title)}</div>
+        <div class="plot-mini-type">${esc(kindTxt)}</div></div>
       </div>
-      ${plotIoPanelHtml(node, proj)}
-      <div class="modal-actions">
-        <button class="btn primary" type="button" id="plotCopyBtn">${esc(T('복사', 'Copy'))}</button>
-        <button class="btn" type="button" id="plotDupBtn">${esc(T('복제', 'Duplicate'))}</button>
-        <button class="btn" type="button" id="plotIconBtn">${esc(T('아이콘 · 이모지 바꾸기', 'Change icon / emoji'))}</button>
-        <button class="btn" type="button" onclick="closeModal()">닫기</button>
-        <button class="btn danger" id="plotDelNodeBtn" type="button">이 아이콘 삭제</button>
+      ${rowsHtml(inRows, false)}
+      ${rowsHtml(outRows, true)}
+      ${(!inRows.length && !outRows.length) ? `<div class="plot-mini-type" style="margin-top:8px">${esc(T('연결된 채널 없음', 'No linked channels'))}</div>` : ''}
+      ${actionsHtml}
+      <div id="plotDetailMore" hidden>
+        <div style="border-top:1px dashed rgba(148,163,184,0.4);margin:14px 0 10px"></div>
+        <div class="modal-actions" style="margin:0 0 10px">
+          <button class="btn" type="button" id="plotCopyBtn">${esc(T('복사', 'Copy'))}</button>
+          <button class="btn" type="button" id="plotDupBtn">${esc(T('복제', 'Duplicate'))}</button>
+          <button class="btn" type="button" id="plotIconBtn">${esc(T('아이콘 바꾸기', 'Change icon'))}</button>
+        </div>
+        ${(() => {
+          if (!stageIsResizable(node)) return '';
+          const sc = stageNodeScale(node);
+          return '<div class="stage-rz-panel" style="padding-top:8px;border-top:1px dashed rgba(148,163,184,0.4)">'
+            + '<div style="font-size:12px;font-weight:800;margin-bottom:6px">' + esc(T('크기', 'Size')) + '</div>'
+            + '<div class="field"><label>' + esc(T('가로', 'Width')) + ' <span id="rzWVal" style="color:var(--accent);font-weight:800">' + Math.round(STAGE_NODE_RZ_BASE * sc.w) + 'px</span></label>'
+            + '<input type="range" id="rzWRange" min="' + STAGE_NODE_RZ_MIN_W + '" max="' + STAGE_NODE_RZ_MAX_W + '" step="0.1" value="' + sc.w + '" /></div>'
+            + '<div class="field"><label>' + esc(T('세로', 'Height')) + ' <span id="rzHVal" style="color:var(--accent);font-weight:800">' + Math.round(STAGE_NODE_RZ_BASE * sc.h) + 'px</span></label>'
+            + '<input type="range" id="rzHRange" min="' + STAGE_NODE_RZ_MIN_H + '" max="' + STAGE_NODE_RZ_MAX_H + '" step="0.01" value="' + sc.h + '" /></div>'
+            + '</div>';
+        })()}
+        ${plotIoPanelHtml(node, proj)}
       </div>
-      ${(() => {
-        if (!stageIsResizable(node)) return '';
-        const sc = stageNodeScale(node);
-        return '<div class="stage-rz-panel" style="margin-top:12px;padding-top:10px;border-top:1px dashed rgba(148,163,184,0.4)">'
-          + '<div style="font-size:12px;font-weight:800;margin-bottom:6px">' + esc(T('크기 — 무대에서 핸들을 끌어도 됩니다', 'Size — you can also drag the handles on stage')) + '</div>'
-          + '<div class="field"><label>' + esc(T('가로 길이', 'Width')) + ' <span id="rzWVal" style="color:var(--accent);font-weight:800">' + Math.round(STAGE_NODE_RZ_BASE * sc.w) + 'px</span></label>'
-          + '<input type="range" id="rzWRange" min="' + STAGE_NODE_RZ_MIN_W + '" max="' + STAGE_NODE_RZ_MAX_W + '" step="0.1" value="' + sc.w + '" /></div>'
-          + '<div class="field"><label>' + esc(T('세로 길이', 'Height')) + ' <span id="rzHVal" style="color:var(--accent);font-weight:800">' + Math.round(STAGE_NODE_RZ_BASE * sc.h) + 'px</span></label>'
-          + '<input type="range" id="rzHRange" min="' + STAGE_NODE_RZ_MIN_H + '" max="' + STAGE_NODE_RZ_MAX_H + '" step="0.01" value="' + sc.h + '" /></div>'
-          + '</div>';
-      })()}
-    `);
+    `, { center: true });
     bindPlotIoPanel(node, proj);
+    bindEditToggle();
+    bindDelete();
     const rzW = document.getElementById('rzWRange');
     const rzH = document.getElementById('rzHRange');
     if (rzW) rzW.addEventListener('input', () => {
@@ -5631,56 +5900,28 @@ function openPlotDetail(node, proj) {
     if (dupBtn) dupBtn.onclick = () => plotDuplicateNode(proj, node);
     const iconBtn = document.getElementById('plotIconBtn');
     if (iconBtn) iconBtn.onclick = () => openNodeIconModal(node, proj);
-    const delBtn = document.getElementById('plotDelNodeBtn');
-    if (delBtn) delBtn.onclick = () => {
-      if (proj && Array.isArray(proj.plot)) proj.plot = proj.plot.filter(n => n.id !== node.id);
-      selectedPlotId = null;
-      saveState(); closeModal(); render(); toast('아이콘을 삭제했어요.');
-    };
     return;
   }
 
   const isOut = /^gout:/.test(node.srcKey || '');
-  const rows = members.map(m => {
-    const opts = [];
-    if (m.p48) opts.push('48V');
-    if (m.wireless) opts.push('무선');
-    if (m.iem) opts.push('IEM');
-    if (isOut && !m.iem) opts.push('웨지');
-    const gear = (m.gear && m.gear !== '-') ? m.gear : '-';
-    return `<tr>
-      <td class="ch">${esc(isOut ? 'OUT ' + m.ch : 'IN ' + m.ch)}</td>
-      <td><b>${esc(m.name || '-')}</b>${m.note ? `<div style="font-size:11px;color:var(--text-muted)">${esc(m.note)}</div>` : ''}</td>
-      <td>${esc(gear)}</td>
-      <td>${esc(m.loc || '-')}</td>
-      <td style="white-space:nowrap;color:var(--text-muted)">${esc(opts.join(' · ') || '-')}</td>
-    </tr>`;
-  }).join('');
-
-  const total = members.length;
   openModal(`
-    <div style="display:flex;gap:10px;align-items:center;margin-bottom:4px">
-      <div style="width:34px;height:34px;border-radius:10px;background:rgba(56,189,248,0.18);display:grid;place-items:center;font-size:14px;font-weight:800;color:var(--accent)">${total}</div>
-      <div>
-        <div style="font-weight:800;font-size:15px">${esc(node.title || node.label || '소스')}</div>
-        <div style="font-size:11.5px;color:var(--text-muted)">${isOut ? 'OUTPUT' : 'INPUT'} ${total}채널 · 무대 배치도에서 묶인 그룹</div>
+    <div style="display:flex;gap:10px;align-items:center;min-width:0">
+      <div style="width:34px;height:34px;border-radius:10px;background:rgba(56,189,248,0.18);display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--accent);flex:0 0 auto">${members.length}</div>
+      <div style="min-width:0">
+        <div class="modal-title" style="font-size:16px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(title)}</div>
+        <div class="plot-mini-type">${isOut ? 'OUTPUT' : 'INPUT'} ${members.length}ch</div>
       </div>
     </div>
-    <div class="plot-detail-wrap" style="margin-top:10px">
-      <table class="plot-detail-tbl">
-        <thead><tr><th>CH</th><th>소스 / 대상</th><th>장비 · 마이크</th><th>패치 위치</th><th>옵션</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
+    ${rowsHtml(members.map(m => ({ ch: m.ch, name: m.name, gear: m.gear, mic: m.mic })), isOut)}
+    ${actionsHtml}
+    <div id="plotDetailMore" hidden>
+      <div style="border-top:1px dashed rgba(148,163,184,0.4);margin:14px 0 10px"></div>
+      ${plotIoPanelHtml(node, proj)}
     </div>
-    <div class="modal-actions">
-      <button class="btn" type="button" onclick="closeModal()">닫기</button>
-    </div>
-    <div class="lic-buy" style="border-top:1px dashed rgba(148,163,184,0.4);margin-top:12px;padding-top:10px;font-size:11.5px;color:var(--text-muted)">
-      이 그룹은 같은 파트의 채널을 하나로 묶어 표시한 것입니다. 위치는 그대로 드래그해 옮길 수 있어요.
-    </div>
-    ${plotIoPanelHtml(node, proj)}
-  `);
+  `, { center: true });
   bindPlotIoPanel(node, proj);
+  bindEditToggle();
+  bindDelete();
 }
 
 /* =========================================================
@@ -6258,6 +6499,189 @@ function chViewToggleHtml() {
     + `<button type="button" class="${chViewMode === 'card' ? 'on' : ''}" data-ch-view="card">${esc(T('2열 카드', '2-Column'))}</button>`
     + `</div>`;
 }
+
+/* =========================================================
+   인아웃 시트 열 선택 · 전체 사용장비 목록 보기 방식 · 라이더 접기
+   (화면에서 고른 값은 기기에 저장해 다음에 열어도 그대로)
+   ========================================================= */
+var LS_IO_COLS_KEY = 'wsp_io_cols_v1';
+var LS_GEAR_VIEW_KEY = 'wsp_gear_view_v1';
+var LS_PLOT_LOCK_KEY = 'wsp_plot_lock_v1';
+var ioCols = { mic: true, stand: true, loc: true, note: true };
+try {
+  var __ioCols = JSON.parse(localStorage.getItem(LS_IO_COLS_KEY) || 'null');
+  if (__ioCols && typeof __ioCols === 'object') {
+    ['mic', 'stand', 'loc', 'note'].forEach(function (k) { if (Object.prototype.hasOwnProperty.call(__ioCols, k)) ioCols[k] = !!__ioCols[k]; });
+  }
+} catch (e) {}
+function ioColOn(k) { return ioCols[k] !== false; }
+function ioColChipsHtml(kind) {
+  var micLab = kind === 'output' ? T('스피커/IEM', 'Speaker / IEM') : T('마이크/장비', 'Mic / Gear');
+  var defs = [['mic', micLab], ['stand', T('스탠드', 'Stand')], ['loc', T('패치 위치', 'Patch Loc')], ['note', T('메모', 'Note')]];
+  return '<div class="io-col-bar" data-io-cols="' + kind + '">'
+    + '<span class="io-col-lab">' + esc(T('열', 'Columns')) + '</span>'
+    + defs.filter(function (d) { return !(kind === 'output' && d[0] === 'stand'); }).map(function (d) {
+      return '<button type="button" class="io-col-chip' + (ioColOn(d[0]) ? ' on' : '') + '" data-io-col="' + d[0] + '" aria-pressed="' + (ioColOn(d[0]) ? 'true' : 'false') + '">' + esc(d[1]) + '</button>';
+    }).join('')
+    + '</div>';
+}
+function ioTableMinWidth(kind) {
+  var w = 64 + 150;
+  if (ioColOn('mic')) w += 132;
+  if (kind !== 'output' && ioColOn('stand')) w += 88;
+  if (ioColOn('loc')) w += 126;
+  if (ioColOn('note')) w += 118;
+  return w;
+}
+function setIoCol(k) {
+  if (k !== 'mic' && k !== 'stand' && k !== 'loc' && k !== 'note') return;
+  ioCols[k] = !ioColOn(k);
+  if (!ioColOn('mic') && !ioColOn('stand') && !ioColOn('loc') && !ioColOn('note')) ioCols[k] = true; /* 마지막 하나는 남긴다 */
+  try { localStorage.setItem(LS_IO_COLS_KEY, JSON.stringify(ioCols)); } catch (e) {}
+  var sy = window.scrollY;
+  render();
+  window.scrollTo(0, sy);
+}
+
+var gearViewMode = 'card';
+try { var __gv = localStorage.getItem(LS_GEAR_VIEW_KEY); if (__gv === 'list' || __gv === 'card') gearViewMode = __gv; } catch (e) {}
+function gearViewToggleHtml() {
+  return '<div class="gear-view-toggle" title="' + esc(T('전체 사용장비 목록 보기 방식', 'Gear list layout')) + '">'
+    + '<button type="button" class="' + (gearViewMode === 'list' ? 'on' : '') + '" data-gear-view="list">' + esc(T('리스트형', 'List')) + '</button>'
+    + '<button type="button" class="' + (gearViewMode === 'card' ? 'on' : '') + '" data-gear-view="card">' + esc(T('카드형', 'Cards')) + '</button>'
+    + '</div>';
+}
+function setGearView(v) {
+  gearViewMode = (v === 'list') ? 'list' : 'card';
+  try { localStorage.setItem(LS_GEAR_VIEW_KEY, gearViewMode); } catch (e) {}
+  var sy = window.scrollY;
+  render();
+  window.scrollTo(0, sy);
+}
+
+/* 라이더 반영 카드 접기 — 이미 반영된 라이더가 있으면 닫힘이 기본 */
+var riderFoldByProj = {};
+function riderFoldOpen(proj) {
+  var id = (proj && proj.id) || '_';
+  if (!Object.prototype.hasOwnProperty.call(riderFoldByProj, id)) riderFoldByProj[id] = !(proj && proj.riderName);
+  return !!riderFoldByProj[id];
+}
+
+/* =========================================================
+   배치도 잠금 — 손가락으로 훑거나 줌할 때 아이콘이 밀리지 않게
+   ========================================================= */
+var plotLocked = false;
+try { plotLocked = localStorage.getItem(LS_PLOT_LOCK_KEY) === '1'; } catch (e) {}
+function setPlotLocked(v) {
+  plotLocked = !!v;
+  try { localStorage.setItem(LS_PLOT_LOCK_KEY, plotLocked ? '1' : '0'); } catch (e) {}
+}
+
+/* =========================================================
+   W RF Plot 연동 — 같은 주소(깃허브 페이지)에서 저장한 채널시트를 읽어
+   무선 마이크·IEM 채널에 주파수 · RF 신호 · 배터리를 작은 아이콘으로 보여 준다.
+   · wrf_sheet_v1  : W RF Plot의 채널 시트(이름 · 주파수 · 그룹/채널 · 모델)
+   · wrf_live_v1   : 실시간 스냅샷(있으면 실제 RF·배터리 표시 — {at, channels:[{name,freq,rssi,battery}]})
+   두 키 모두 읽기만 한다(쓰지 않음).
+   ========================================================= */
+var RF_LINK = { rows: [], live: [], at: 0 };
+function rfNorm(s) {
+  return String(s || '').toLowerCase().replace(/\s+/g, '').replace(/[\(\)\[\]\{\}\-_·.,/]/g, '');
+}
+function rfReadLink() {
+  var out = { rows: [], live: [], at: 0 };
+  try {
+    var raw = localStorage.getItem('wrf_sheet_v1');
+    var arr = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(arr)) out.rows = arr.filter(function (r) { return r && r.name; });
+  } catch (e) {}
+  try {
+    var lv = localStorage.getItem('wrf_live_v1');
+    var o = lv ? JSON.parse(lv) : null;
+    if (o && Array.isArray(o.channels)) { out.live = o.channels; out.at = Number(o.at) || 0; }
+  } catch (e) {}
+  return out;
+}
+function rfFindFor(name) {
+  var n = rfNorm(name);
+  if (!n) return null;
+  var i;
+  /* 1) 이름이 같거나 한쪽이 다른 쪽을 포함 */
+  for (i = 0; i < RF_LINK.rows.length; i++) if (rfNorm(RF_LINK.rows[i].name) === n) return RF_LINK.rows[i];
+  for (i = 0; i < RF_LINK.rows.length; i++) {
+    var rn = rfNorm(RF_LINK.rows[i].name);
+    if (rn && n && (rn.indexOf(n) >= 0 || n.indexOf(rn) >= 0)) return RF_LINK.rows[i];
+  }
+  /* 2) 이름이 다르면 주파수 순서(대기) — 표시하지 않는다 */
+  return null;
+}
+function rfLiveFor(row) {
+  if (!row) return null;
+  var n = rfNorm(row.name);
+  for (var i = 0; i < RF_LINK.live.length; i++) {
+    var c = RF_LINK.live[i];
+    if (!c) continue;
+    if (rfNorm(c.name) === n) return c;
+    if (row.freq && c.freq && Math.abs(Number(c.freq) - Number(row.freq)) < 5000) return c;
+  }
+  return null;
+}
+function rfBarsSvg(q) {
+  /* q: 0(대기) ~ 4(강) — 작은 막대 4개 */
+  var on = Math.max(0, Math.min(4, Number(q) || 0));
+  var hs = [4, 6, 8, 10];
+  var bars = hs.map(function (h, i) {
+    return '<rect x="' + (i * 3) + '" y="' + (10 - h) + '" width="2.2" height="' + h + '" rx="0.8" fill="currentColor" opacity="' + (i < on ? '1' : '0.25') + '"/>';
+  }).join('');
+  return '<svg width="13" height="11" viewBox="0 0 12 11" aria-hidden="true">' + bars + '</svg>';
+}
+function rfBattSvg(pct) {
+  var p = (pct == null || isNaN(Number(pct))) ? null : Math.max(0, Math.min(100, Number(pct)));
+  var w = p == null ? 0 : Math.round(10 * p / 100);
+  var inner = p == null ? '' : '<rect x="1.6" y="3.1" width="' + Math.max(0.6, w) + '" height="5.8" rx="0.6" fill="currentColor"/>';
+  return '<svg width="17" height="12" viewBox="0 0 17 12" aria-hidden="true">'
+    + '<rect x="0.8" y="1.6" width="13.4" height="8.8" rx="2" fill="none" stroke="currentColor" stroke-width="1.3" opacity="' + (p == null ? '0.4' : '0.95') + '"/>'
+    + '<rect x="14.8" y="4.4" width="1.4" height="3.2" rx="0.6" fill="currentColor" opacity="' + (p == null ? '0.35' : '0.9') + '"/>'
+    + inner + '</svg>';
+}
+/* 무선 마이크/RF 입력 · IEM 출력 채널의 미니 아이콘 (아니면 '') */
+function rfMiniHtml(ch, kind) {
+  var isRf = kind === 'output' ? !!(ch && (ch.iem || ch.wireless)) : !!(ch && (ch.wireless || ch.rf));
+  if (!isRf) return '';
+  var name = (ch && (ch.name || ch.mic || ch.gear)) || '';
+  var row = rfFindFor(name);
+  var live = rfLiveFor(row);
+  var rssi = live && (live.rssi != null ? live.rssi : live.rf != null ? live.rf : null);
+  var batt = live && (live.battery != null ? live.battery : live.batt) != null ? (live.battery != null ? live.battery : live.batt) : null;
+  var q = 0, cls = '';
+  if (rssi != null) {
+    var r = Number(rssi);
+    q = r >= -55 ? 4 : r >= -65 ? 3 : r >= -75 ? 2 : 1;
+    cls = q <= 1 ? 'danger' : q === 2 ? 'warn' : 'live';
+  }
+  if (batt != null && Number(batt) <= 20) cls = 'danger';
+  else if (batt != null && Number(batt) <= 40 && cls !== 'danger') cls = 'warn';
+  var bits = [];
+  if (row) {
+    if (row.freq) bits.push((Number(row.freq) / 1e6).toFixed(3) + ' MHz');
+    if (row.group) bits.push(row.group + (row.ch ? ' · ' + row.ch : ''));
+  }
+  if (rssi != null) bits.push('RF ' + Math.round(Number(rssi)) + ' dBm');
+  if (batt != null) bits.push(T('배터리 ', 'Battery ') + Math.round(Number(batt)) + '%');
+  if (!bits.length) bits.push(T('W RF Plot 연동 대기', 'Waiting for W RF Plot'));
+  var tip = name + ' · ' + bits.join(' · ') + ' — ' + T('W RF Plot 열기', 'Open W RF Plot');
+  return '<button type="button" class="rf-mini ' + cls + '" data-rf-mini="1" title="' + esc(tip) + '" aria-label="' + esc(tip) + '">'
+    + rfBarsSvg(q) + rfBattSvg(batt) + '</button>';
+}
+function openRfMini(ev) {
+  if (ev) { try { ev.stopPropagation(); ev.preventDefault(); } catch (e) {} }
+  var url = 'https://w-artsound-lab.github.io/w-rf-plot/';
+  try {
+    var w = window.open(url, '_blank', 'noopener');
+    if (!w) location.href = url;
+  } catch (e) { try { location.href = url; } catch (e2) {} }
+  toast(T('W RF Plot을 열었어요. 채널 시트와 같은 이름이면 RF·배터리가 여기로 연결됩니다.', 'Opened W RF Plot — channels with the same name link their RF and battery here.'));
+}
 /* 토글을 누르면 화면을 다시 그려서 문장이 통째로 바뀌게 한다 (한영 짬뽕 방지) */
 window.addEventListener('wal-lang-change', function () {
   try { render(); } catch (e) {}
@@ -6514,6 +6938,8 @@ function projNotesCardHtml(proj) {
 
 function renderWorkspace(root) {
   const proj = activeProj();
+  /* W RF Plot이 저장해 둔 채널 시트를 한 번만 읽어 둔다(채널마다 localStorage를 읽지 않게) */
+  try { RF_LINK = rfReadLink(); } catch (e) { RF_LINK = { rows: [], live: [], at: 0 }; }
   /* 2단계 화면 제목 — 1단계(renderOnboarding) 제목과 같은 스타일로 통일 */
   const stepHeadHtml = `
     <div class="step-head-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
@@ -6622,18 +7048,41 @@ function renderWorkspace(root) {
           <button class="btn primary sm" id="wsStepDesignBtn" type="button" style="padding:10px 6px;justify-content:center;text-align:center">단계별 선택으로 디자인</button>
           <button class="btn sm" id="wsTextDesignBtn" type="button" style="padding:10px 6px;justify-content:center;text-align:center">텍스트 · 음성 입력</button>
         </div>
-        <div style="font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:6px">테크니컬 라이더 파일 반영</div>
-        <div class="upload-box" id="wsUploadRiderBtn" style="padding:12px" data-drop="rider">
-          <div class="upload-title" style="font-size:13.5px">${T('테크니컬 라이더 업로드 (Excel · PDF · Word · Pages)', 'Upload Technical Rider (Excel · PDF · Word · Pages)')}</div>
-          <div class="upload-sub">${proj.riderName ? '' : T('기기 파일을 클릭하거나 끌어다 놓으면(드래그 앤 드롭) 자동 구성해요', 'Tap or drag & drop a device file and it is built automatically')}<br>${T('※ Google Docs · Sheets · Slides는 아래 링크 입력칸에 공유 주소를 붙여 넣어 주세요.', 'For Google Docs · Sheets · Slides, paste the share link below.')}<br>${T('※ HWP 파일은 PDF(또는 Word/Excel)로 저장 후 업로드 부탁드립니다.', '※ For HWP files, save as PDF (or Word/Excel) and upload.')}</div>
-          ${proj.riderName ? `<div class="inv-file-badge">${esc(T('현재 반영된 파일', 'Loaded file'))}: <b>${esc(proj.riderName)}</b></div>` : ''}
-        </div>
+        ${(() => {
+          const rfOpen = riderFoldOpen(proj);
+          return `<div class="rider-fold-head">
+          <button class="ob-fold-btn" id="wsRiderFoldBtn" type="button" aria-expanded="${rfOpen ? 'true' : 'false'}" aria-controls="wsRiderFoldBody">
+            <span class="ob-fold-t">${esc(T('테크니컬 라이더 파일 반영', 'Technical Rider File'))}</span>
+            ${proj.riderName ? `<span class="ob-fold-meta">${esc(T('반영됨', 'Loaded'))}</span>` : ''}
+            <span class="ob-fold-ic">${rfOpen ? esc(T('접기', 'Close')) + ' ▴' : esc(T('펼치기', 'Open')) + ' ▾'}</span>
+          </button>
+          </div>
+          ${proj.riderName ? `<div class="inv-file-badge" style="margin:0 0 6px">${esc(T('현재 반영된 파일', 'Loaded file'))}: <b>${esc(proj.riderName)}</b></div>` : ''}
+          <div class="ob-fold-body" id="wsRiderFoldBody"${rfOpen ? '' : ' hidden'}>
+          <div class="upload-box" id="wsUploadRiderBtn" style="padding:12px" data-drop="rider">
+            <div class="upload-title" style="font-size:13.5px">${T('테크니컬 라이더 업로드 (Excel · PDF · Word · Pages)', 'Upload Technical Rider (Excel · PDF · Word · Pages)')}</div>
+            <div class="upload-sub">${proj.riderName ? '' : T('기기 파일을 클릭하거나 끌어다 놓으면(드래그 앤 드롭) 자동 구성해요', 'Tap or drag & drop a device file and it is built automatically')}<br>${T('※ Google Docs · Sheets · Slides는 아래 링크 입력칸에 공유 주소를 붙여 넣어 주세요.', 'For Google Docs · Sheets · Slides, paste the share link below.')}<br>${T('※ HWP 파일은 PDF(또는 Word/Excel)로 저장 후 업로드 부탁드립니다.', '※ For HWP files, save as PDF (or Word/Excel) and upload.')}</div>
+          </div>
+          ${gLinkRowHtml('rider', 'wsRider')}
+          </div>`;
+        })()}
       </div>
-      ${gLinkRowHtml('rider', 'wsRider')}
 
       <div class="section-bar">
         <div class="section-title">전체 사용장비 목록 (${list.length}종)</div>
+        ${gearViewToggleHtml()}
       </div>
+      ${gearViewMode === 'list' ? `
+      <div class="gear-list">
+        ${list.length ? list.map(g => `
+          <div class="gear-list-row">
+            <span class="gear-list-name">${esc(g.name)}</span>
+            ${catBadgeHtml(g.cat, g.cat, g.name)}
+            <span class="gear-list-ch">${esc(g.chs.join(', '))}</span>
+            <span class="qty-pill" style="font-size:11.5px;padding:2px 9px">${g.count}${unitForGear(g.name, g.cat)}</span>
+          </div>
+        `).join('') : '<div class="gear-list-row" style="color:var(--text-muted)">아직 배정된 장비가 없어요.</div>'}
+      </div>` : `
       <div class="gear-summary-grid">
         ${list.length ? list.map(g => `
           <div class="gear-summary-card">
@@ -6648,7 +7097,7 @@ function renderWorkspace(root) {
             <span class="qty-pill">${g.count}${unitForGear(g.name, g.cat)}</span>
           </div>
         `).join('') : '<div class="card" style="color:var(--text-muted)">아직 배정된 장비가 없어요. 위에서 테크니컬 라이더를 올리거나 INPUT/OUTPUT 탭에서 추가해 보세요.</div>'}
-      </div>
+      </div>`}
 
       <div class="section-bar" style="margin-top:14px">
         <div class="section-title">스탠드 · 악세서리</div>
@@ -6687,22 +7136,24 @@ function renderWorkspace(root) {
     const inRows = (proj.inputs || []).map(ch => `
       <tr>
         <td class="io-ch">CH ${esc(ch.ch)}</td>
-        <td>${ioIn('name', ch.ch, ch.name)}</td>
-        <td>${ioIn('mic', ch.ch, ch.mic || ch.gear || '', 'dim')}</td>
-        <td>${standSelectHtml(ch, { attr: `data-stand-io="${esc(ch.ch)}"` })}</td>
-        <td>${ioIn('loc', ch.ch, ch.loc || ch.patch || '', 'dim')}</td>
-        <td>${ioIn('note', ch.ch, ch.note || '', 'dim')}</td>
+        <td class="io-c-name">${ioIn('name', ch.ch, ch.name)}</td>
+        ${ioColOn('mic') ? `<td class="io-c-mic">${ioIn('mic', ch.ch, ch.mic || ch.gear || '', 'dim')}</td>` : ''}
+        ${ioColOn('stand') ? `<td class="io-c-stand">${standSelectHtml(ch, { attr: `data-stand-io="${esc(ch.ch)}"` })}</td>` : ''}
+        ${ioColOn('loc') ? `<td class="io-c-loc">${ioIn('loc', ch.ch, ch.loc || ch.patch || '', 'dim')}</td>` : ''}
+        ${ioColOn('note') ? `<td class="io-c-note">${ioIn('note', ch.ch, ch.note || '', 'dim')}</td>` : ''}
       </tr>
     `).join('');
     const outRows = (proj.outputs || []).map(ch => `
       <tr>
         <td class="io-ch out">OUT ${esc(ch.ch)}</td>
-        <td>${ioOut('name', ch.ch, ch.name)}</td>
-        <td>${ioOut('gear', ch.ch, ch.gear || '', 'dim')}</td>
-        <td>${ioOut('loc', ch.ch, ch.loc || ch.patch || '', 'dim')}</td>
-        <td>${ioOut('note', ch.ch, ch.note || '', 'dim')}</td>
+        <td class="io-c-name">${ioOut('name', ch.ch, ch.name)}</td>
+        ${ioColOn('mic') ? `<td class="io-c-mic">${ioOut('gear', ch.ch, ch.gear || '', 'dim')}</td>` : ''}
+        ${ioColOn('loc') ? `<td class="io-c-loc">${ioOut('loc', ch.ch, ch.loc || ch.patch || '', 'dim')}</td>` : ''}
+        ${ioColOn('note') ? `<td class="io-c-note">${ioOut('note', ch.ch, ch.note || '', 'dim')}</td>` : ''}
       </tr>
     `).join('');
+    const inColCount = 2 + (ioColOn('mic') ? 1 : 0) + (ioColOn('stand') ? 1 : 0) + (ioColOn('loc') ? 1 : 0) + (ioColOn('note') ? 1 : 0);
+    const outColCount = 2 + (ioColOn('mic') ? 1 : 0) + (ioColOn('loc') ? 1 : 0) + (ioColOn('note') ? 1 : 0);
     bodyHtml = `
       ${proj.riderFallback ? `<div class="card rider-fallback" style="padding:11px 12px;margin-bottom:10px;border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.08)">
         <div style="font-size:12.5px;font-weight:800;color:var(--red);margin-bottom:4px"> ${esc(T('양식을 자동으로 모두 읽지 못해 기본 예시로 열렸습니다', 'The format could not be fully read, so a basic example was opened'))}</div>
@@ -6719,27 +7170,33 @@ function renderWorkspace(root) {
       </div>
       <div style="font-size:11.5px;color:var(--text-muted);margin:-2px 0 8px">${esc(T('표 안의 칸을 바로 눌러 고칠 수 있어요 — 고치면 배치도·장비 목록에 바로 반영되고, 되돌리기(Undo)도 돼요.', 'Tap any cell to edit it — changes apply to the stage plot and gear list right away, and can be undone.'))}</div>
       ${standBarHtml(proj)}
-      <div class="card" data-keep-scroll="io-in" style="padding:10px;margin-bottom:12px;overflow-x:auto">
+      <div class="card" data-keep-scroll="io-in" style="padding:10px;margin-bottom:12px">
         <div style="font-size:12.5px;font-weight:800;color:var(--accent);margin-bottom:6px">INPUT PATCH (${proj.inputs.length} ch)</div>
-        <table class="io-table">
+        ${ioColChipsHtml('input')}
+        <div class="io-scroll">
+        <table class="io-table in" style="min-width:${ioTableMinWidth('input')}px">
           <thead>
             <tr>
-              <th>CH</th><th>${esc(T('소스(명칭)', 'Source'))}</th><th>${esc(T('마이크/장비', 'Mic / Gear'))}</th><th>${esc(T('스탠드', 'Stand'))}</th><th>${esc(T('패치 위치', 'Patch Loc'))}</th><th>${esc(T('메모', 'Note'))}</th>
+              <th class="io-ch">CH</th><th>${esc(T('소스(명칭)', 'Source'))}</th>${ioColOn('mic') ? `<th>${esc(T('마이크/장비', 'Mic / Gear'))}</th>` : ''}${ioColOn('stand') ? `<th>${esc(T('스탠드', 'Stand'))}</th>` : ''}${ioColOn('loc') ? `<th>${esc(T('패치 위치', 'Patch Loc'))}</th>` : ''}${ioColOn('note') ? `<th>${esc(T('메모', 'Note'))}</th>` : ''}
             </tr>
           </thead>
-          <tbody>${inRows || `<tr><td colspan="6" class="io-empty">${esc(T('등록된 INPUT이 없어요.', 'No inputs yet.'))}</td></tr>`}</tbody>
+          <tbody>${inRows || `<tr><td colspan="${inColCount}" class="io-empty">${esc(T('등록된 INPUT이 없어요.', 'No inputs yet.'))}</td></tr>`}</tbody>
         </table>
+        </div>
       </div>
-      <div class="card" data-keep-scroll="io-out" style="padding:10px;overflow-x:auto">
+      <div class="card" data-keep-scroll="io-out" style="padding:10px">
         <div style="font-size:12.5px;font-weight:800;color:var(--accent);margin-bottom:6px">OUTPUT PATCH (${proj.outputs.length} ch)</div>
-        <table class="io-table">
+        ${ioColChipsHtml('output')}
+        <div class="io-scroll">
+        <table class="io-table out" style="min-width:${ioTableMinWidth('output')}px">
           <thead>
             <tr>
-              <th>CH</th><th>${esc(T('출력(명칭)', 'Output'))}</th><th>${esc(T('스피커/IEM', 'Speaker / IEM'))}</th><th>${esc(T('패치 위치', 'Patch Loc'))}</th><th>${esc(T('메모', 'Note'))}</th>
+              <th class="io-ch">CH</th><th>${esc(T('출력(명칭)', 'Output'))}</th>${ioColOn('mic') ? `<th>${esc(T('스피커/IEM', 'Speaker / IEM'))}</th>` : ''}${ioColOn('loc') ? `<th>${esc(T('패치 위치', 'Patch Loc'))}</th>` : ''}${ioColOn('note') ? `<th>${esc(T('메모', 'Note'))}</th>` : ''}
             </tr>
           </thead>
-          <tbody>${outRows || `<tr><td colspan="5" class="io-empty">${esc(T('등록된 OUTPUT이 없어요.', 'No outputs yet.'))}</td></tr>`}</tbody>
+          <tbody>${outRows || `<tr><td colspan="${outColCount}" class="io-empty">${esc(T('등록된 OUTPUT이 없어요.', 'No outputs yet.'))}</td></tr>`}</tbody>
         </table>
+        </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
           <button class="btn sm" id="addInBtnSheet" type="button">+ ${esc(T('INPUT 추가', 'Add INPUT'))}</button>
           <button class="btn sm" id="addOutBtnSheet" type="button">+ ${esc(T('OUTPUT 추가', 'Add OUTPUT'))}</button>
@@ -6782,7 +7239,7 @@ function renderWorkspace(root) {
           <div class="ch-card ${isSel ? 'selected' : ''}" data-sel-in="${idx}">
             <div class="ch-left">
               <div class="ch-num">CH ${esc(ch.ch)}</div>
-              <button class="ch-dup-btn" type="button" title="이 채널 복제해서 다음 채널 추가" data-dup-in="${idx}">+복제</button>
+              ${rfMiniHtml(ch, 'input')}
             </div>
             <div class="ch-body">
               <div class="ch-top">
@@ -6799,6 +7256,7 @@ function renderWorkspace(root) {
             <div class="ch-actions">
               <button class="icon-btn" title="소스 위로" data-move-in="${idx}" data-dir="-1" ${upDis?'disabled style="opacity:0.35"':''}>↑</button>
               <button class="icon-btn" title="소스 아래로" data-move-in="${idx}" data-dir="1" ${dnDis?'disabled style="opacity:0.35"':''}>↓</button>
+              <button class="ch-dup-btn act" type="button" title="이 채널 복제해서 다음 채널 추가" data-dup-in="${idx}">+복제</button>
               <button class="icon-btn txt" data-edit-in="${esc(ch.ch)}" style="font-size:10.5px;padding:0 6px;font-weight:700">수정</button>
               <button class="icon-btn" data-del-in="${esc(ch.ch)}">✕</button>
             </div>
@@ -6841,7 +7299,7 @@ function renderWorkspace(root) {
           <div class="ch-card ${isSel ? 'selected' : ''}" data-sel-out="${idx}">
             <div class="ch-left">
               <div class="ch-num out">OUT ${esc(ch.ch)}</div>
-              <button class="ch-dup-btn" type="button" title="이 출력 복제해서 다음 출력 추가" data-dup-out="${idx}">+복제</button>
+              ${rfMiniHtml(ch, 'output')}
             </div>
             <div class="ch-body">
               <div class="ch-top">
@@ -6856,6 +7314,7 @@ function renderWorkspace(root) {
             <div class="ch-actions">
               <button class="icon-btn" title="소스 위로" data-move-out="${idx}" data-dir="-1" ${upDis?'disabled style="opacity:0.35"':''}>↑</button>
               <button class="icon-btn" title="소스 아래로" data-move-out="${idx}" data-dir="1" ${dnDis?'disabled style="opacity:0.35"':''}>↓</button>
+              <button class="ch-dup-btn act" type="button" title="이 출력 복제해서 다음 출력 추가" data-dup-out="${idx}">+복제</button>
               <button class="icon-btn txt" data-edit-out="${esc(ch.ch)}" style="font-size:10.5px;padding:0 6px;font-weight:700">수정</button>
               <button class="icon-btn" data-del-out="${esc(ch.ch)}">✕</button>
             </div>
@@ -6877,6 +7336,11 @@ function renderWorkspace(root) {
     const bgPct = Math.round(bgAlpha * 100);
     const bgOpacity = bgShow ? bgAlpha : 0;
     const bgTitle = curPdfPlot ? String(curPdfPlot.title || '') : '';
+    const actSnapNo = Number(proj.activeSnapshot) || 1;
+    const actSnap = (proj.stageSnapshots && typeof proj.stageSnapshots === 'object') ? proj.stageSnapshots[String(actSnapNo)] : null;
+    const sceneLabel = (actSnap && actSnap.name) ? String(actSnap.name) : T('장면 ' + actSnapNo, 'Scene ' + actSnapNo);
+    const scenePencil = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.2 8.8a2.55 2.55 0 0 0-3.6-3.6L4.4 16.4 4 20z"/><path d="M13.9 6.7l3.4 3.4"/></svg>';
+    const lockSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/>' + (plotLocked ? '<path d="M8 10.5V7.5a4 4 0 0 1 7.4-2.1"/>' : '<path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>') + '</svg>';
     bodyHtml = `
       <div class="section-bar">
         <div class="section-title">무대 배치도 ${curPdfPlot ? '(라이더 원본 도면)' : '(자유 배치 모드)'}</div>
@@ -6889,28 +7353,42 @@ function renderWorkspace(root) {
           <button class="btn sm" id="autoLayoutPlotBtn" type="button" title="현재 인풋·아웃풋 패치 기준으로 기본 위치 재정렬">기본 정렬</button>
           <button class="btn sm${(plotClip && plotClip.nodes && plotClip.nodes.length) ? ' is-ready' : ''}" id="plotPasteBtn" type="button"${(plotClip && plotClip.nodes && plotClip.nodes.length) ? '' : ' disabled'} title="${esc(T('복사한 요소를 붙여넣기 (Ctrl/⌘+V)', 'Paste the copied element (Ctrl/⌘+V)'))}">${esc(T('붙여넣기', 'Paste'))}</button>
           <button class="btn sm primary" id="addPlotBtn" type="button" title="${esc(T('무대 요소·사람을 골라 바로 추가', 'Add stage elements and people'))}">+ 아이콘</button>
-          <button class="btn sm" id="plotFsBtn" type="button" title="${esc(T('헤더를 숨기고 배치도만 화면 가득 보기', 'Hide the header and view the plot full screen'))}">${esc(T('전체 화면', 'Fullscreen'))}</button>
+          <button class="btn sm plot-lock-btn${plotLocked ? ' on' : ''}" id="plotLockBtn" type="button" aria-pressed="${plotLocked ? 'true' : 'false'}" title="${esc(plotLocked ? T('편집 잠금을 풀고 아이콘을 다시 옮길 수 있게 합니다', 'Unlock to move icons again') : T('배치도 편집을 잠급니다 — 보기·줌만 됩니다', 'Lock the plot — view and zoom only'))}">${lockSvg}${esc(plotLocked ? T('잠금 해제', 'Unlock') : T('잠금', 'Lock'))}</button>
+          <button class="btn sm" id="plotFsBtn" type="button" aria-pressed="false" title="${esc(T('헤더를 숨기고 배치도만 화면 가득 보기', 'Hide the header and view the plot full screen'))}">${esc(T('전체 화면', 'Fullscreen'))}</button>
           <button class="btn sm" id="plotShotBtn" type="button" title="${esc(T('현재 배치도를 PNG 이미지로 저장·공유', 'Save or share the plot as a PNG'))}">${esc(T('배치도 이미지 · 공유', 'Save / Share Plot'))}</button>
-          <button class="btn sm danger" id="clearPlotBtn" type="button">아이콘 비우기</button>
+          <button class="btn sm danger" id="clearPlotBtn" type="button"${plotLocked ? ' disabled style="opacity:.4"' : ''}>아이콘 비우기</button>
         </div>
+      </div>
+      <div class="plot-scene-bar">
+        <span class="plot-scene-lab">SCENE</span>
+        <button class="plot-scene-chip" id="plotSceneBtn" type="button" title="${esc(T('이 장면의 이름을 적거나 바꿉니다', 'Name or rename this scene'))}">
+          <span class="nm">${esc(sceneLabel)}</span>${scenePencil}
+        </button>
+        ${plotPages.length > 1 ? `
+        <select class="plot-scene-sel" id="plotPageSel" title="${esc(T('배경 도면 고르기', 'Choose background plot'))}">
+          ${plotPages.map((pg, i) => `<option value="${i}"${i === activePlotIdx ? ' selected' : ''}>${esc(pg.title || T('도면 ' + (i + 1), 'Plot ' + (i + 1)))}</option>`).join('')}
+        </select>
+        <button class="plot-scene-chip" id="plotPageRenameBtn" type="button" style="font-size:10.5px;padding:3px 9px" title="${esc(T('배경 도면 이름 바꾸기', 'Rename the background plot'))}">${esc(T('도면 이름', 'Plot name'))}${scenePencil}</button>` : ''}
       </div>
       <div class="plot-hint" style="font-size:12px;color:var(--text-muted);margin-bottom:8px">${(SHARE.mode === 'staff')
         ? T('노드를 짧게 탭하면 그 그룹의 세부 채널이 열리고, <b>끌면 위치</b>를 옮길 수 있어요. 왼쪽 <b>SNAPSHOT</b> 번호로 스테이지별 배치를 바꿔 볼 수 있습니다.', 'Tap a node to open its channels, and <b>drag to move</b> it. Use the <b>SNAPSHOT</b> numbers on the left to switch stage layouts.')
         : (plotGroupMode
         ? T('<b style="color:var(--accent)">선택 묶기 모드 — 묶을 노드를 2개 이상 탭하거나, 빈 곳을 드래그해 한 번에 감싸세요.</b>', '<b style="color:var(--accent)">Select & Group mode — tap two or more nodes, or drag a box around them.</b>')
-        : T('파트별로 묶어 표시합니다. <b>노드를 짧게 탭하면 그 그룹의 세부 채널(CH·장비·패치 위치·48V)</b>이 열리고, <b>끌면 위치</b>를 옮길 수 있어요. <b>여러 개 탭해서 그룹 묶기</b>로 원하는 노드끼리 직접 묶고, 왼쪽 <b>SNAPSHOT</b>(+ 버튼)으로 스테이지별 배치를 나누어 저장하세요.', 'Nodes are grouped by part. <b>Tap a node to open its channels (CH · gear · patch loc · 48V)</b>, and <b>drag to move</b> it. Use <b>Select & Group Items</b> to group any nodes yourself, and keep a separate layout for each stage in the <b>SNAPSHOT</b> slots on the left (+ button).'))}</div>
+        : T('파트별로 묶어 표시합니다. <b>노드를 짧게 탭하면 그 그룹의 세부 채널(CH·장비·패치 위치·48V)</b>이 열리고, <b>끌면 위치</b>를 옮길 수 있어요. <b>다중 선택</b>을 켠 뒤 노드를 탭하거나, 빈 곳을 길게(약 0.3초) 눌러 그대로 끌면 사각형으로 한 번에 골라 <b>그룹 묶기</b>를 할 수 있고, 왼쪽 <b>SNAPSHOT</b>(+ 버튼)으로 스테이지별 배치를 나누어 저장하세요.', 'Nodes are grouped by part. <b>Tap a node to open its channels (CH · gear · patch loc · 48V)</b>, and <b>drag to move</b> it. Turn on <b>Multi-Select</b> and tap nodes, or press and hold an empty spot (~0.3s) and drag a box around them, then <b>Group</b>. Keep a separate layout for each stage in the <b>SNAPSHOT</b> slots on the left (+ button).'))}</div>
+      <button class="plot-fs-x" id="fsExitX" type="button" title="${esc(T('전체 화면 나가기 (Esc)', 'Exit fullscreen (Esc)'))}" aria-label="${esc(T('전체 화면 나가기', 'Exit fullscreen'))}">✕</button>
       <div class="plot-fs-bar" id="plotFsBar">
         <button class="btn sm" id="fsExitBtn" type="button" title="${esc(T('전체 화면 나가기 (Esc)', 'Exit fullscreen (Esc)'))}">✕ ${esc(T('나가기', 'Exit'))}</button>
+        <button class="btn sm plot-lock-btn${plotLocked ? ' on' : ''}" id="fsLockBtn" type="button" aria-pressed="${plotLocked ? 'true' : 'false'}" title="${esc(T('배치도 편집 잠금', 'Lock plot editing'))}">${lockSvg}${esc(plotLocked ? T('잠금 해제', 'Unlock') : T('잠금', 'Lock'))}</button>
+        <button class="btn sm" id="fsSnapPrev" type="button" title="${esc(T('이전 스냅샷', 'Previous snapshot'))}">◀</button>
+        <button class="btn sm" id="fsSceneBtn" type="button" title="${esc(T('이 장면의 이름을 적거나 바꿉니다', 'Name or rename this scene'))}" style="max-width:120px;overflow:hidden;text-overflow:ellipsis"><span class="fs-snap">${actSnapNo}</span> · ${esc(sceneLabel)}</button>
+        <button class="btn sm" id="fsSnapNext" type="button" title="${esc(T('다음 스냅샷', 'Next snapshot'))}">▶</button>
         <span class="fs-zoom">
           <button class="mini-btn" type="button" id="fsZoomOutBtn" title="${esc(T('축소', 'Zoom out'))}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h12"/></svg></button>
           <button class="mini-btn" type="button" id="fsZoomResetBtn" style="font-family:var(--mono);min-width:46px">${zoomPct}%</button>
           <button class="mini-btn" type="button" id="fsZoomInBtn" title="${esc(T('확대', 'Zoom in'))}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v12"/><path d="M6 12h12"/></svg></button>
         </span>
-        <button class="btn sm" id="fsSnapPrev" type="button" title="${esc(T('이전 스냅샷', 'Previous snapshot'))}">◀</button>
-        <span class="fs-snap" id="fsSnapLabel">${Number(proj.activeSnapshot) || 1}</span>
-        <button class="btn sm" id="fsSnapNext" type="button" title="${esc(T('다음 스냅샷', 'Next snapshot'))}">▶</button>
         <button class="btn sm" id="fsAutoBtn" type="button" title="${esc(T('패치 기준으로 기본 위치 재정렬', 'Auto layout by patch'))}">${esc(T('기본 정렬', 'Auto layout'))}</button>
-        <button class="btn sm plot-group-btn ${plotGroupMode ? 'on' : ''}" id="fsGroupBtn" type="button" title="${esc(T('여러 노드를 탭해 하나의 그룹으로 묶습니다', 'Tap several nodes to group them'))}">${esc(T('그룹 묶기', 'Group'))}${plotMultiSel.length ? ' · ' + plotMultiSel.length : ''}</button>
+        <button class="btn sm plot-group-btn ${plotGroupMode ? 'on' : ''}" id="fsGroupBtn" type="button" title="${esc(T('다중 선택 — 켜면 탭해서 여러 개를 고르고 그룹으로 묶습니다', 'Multi-Select — turn on and tap several items to group them'))}" aria-label="${esc(T('다중 선택', 'Multi-Select'))}">${esc(T('다중 선택', 'Multi-Select'))}${plotMultiSel.length ? ' · ' + plotMultiSel.length : ''}</button>
         ${plotMultiSel.length >= 2 ? `<button class="btn sm primary" id="fsMakeGroupBtn" type="button">${esc(T('묶기', 'Group'))} (${plotMultiSel.length})</button>` : ''}
       </div>
       <div class="plot-shell">
@@ -6940,7 +7418,8 @@ function renderWorkspace(root) {
             return out;
           })()}
         </div>
-        <div class="stage-viewport" id="stageViewport">
+        <div class="stage-viewport${plotLocked ? ' is-locked' : ''}" id="stageViewport">
+        <span class="plot-lock-badge">${lockSvg}${esc(T('편집 잠금', 'Editing locked'))}</span>
         <div class="plot-bg-bar" title="${esc(T('이 스냅샷에 깔 배경 도면입니다. 스냅샷마다 따로 가져오거나 바꿀 수 있어요.', 'The background plot of this snapshot — each snapshot can have its own.'))}">
           ${curPdfPlot ? `
           <div class="plot-bg-row">
@@ -6964,9 +7443,10 @@ function renderWorkspace(root) {
           </div>`}
         </div>
         <div class="plot-grp-bar">
-          <button class="btn sm plot-group-btn ${plotGroupMode ? 'on' : ''}" id="plotGroupModeBtn" type="button" title="${esc(T('여러 노드를 탭해 하나의 그룹으로 묶습니다', 'Tap several nodes to group them'))}">${esc(T('여러 개 탭해서 그룹 묶기', 'Select & Group Items'))}${plotMultiSel.length ? ' · ' + plotMultiSel.length : ''}</button>
-          ${plotMultiSel.length >= 2 ? `<button class="btn sm primary" id="makeGroupBtn" type="button">${esc(T('그룹으로 묶기', 'Group'))} (${plotMultiSel.length})</button>` : ''}
-          ${plotMultiSel.length >= 2 ? stageAlignBarHtml() : ''}
+          <button class="plot-ms-btn${plotGroupMode ? ' on' : ''}" id="plotGroupModeBtn" type="button" title="${esc(T('다중 선택 — 켜면 탭해서 여러 개를 고르고 그룹으로 묶습니다', 'Multi-Select — turn on and tap several items to group them'))}" aria-label="${esc(T('다중 선택', 'Multi-Select'))}" aria-pressed="${plotGroupMode ? 'true' : 'false'}">${plotMultiIconSvg()}${plotMultiSel.length ? `<span class="ms-n">${plotMultiSel.length}</span>` : ''}</button>
+          ${plotMultiSel.length >= 2 ? `<button class="btn sm primary plot-make-group" id="makeGroupBtn" type="button">${esc(T('그룹 묶기', 'Group'))} (${plotMultiSel.length})</button>` : ''}
+          ${plotMultiSel.length >= 1 && plotGroupMode ? `<button class="btn sm plot-make-group" id="plotSelClearBtn" type="button">${esc(T('선택 취소', 'Clear'))}</button>` : ''}
+          ${stageAlignBarHtml(plotMultiSel.length)}
         </div>
         <div class="stage-wrap" id="stageCanvas" style="width:${zoomPct}%">
           ${curPdfPlot ? `<img class="plot-bg-img" src="${esc(curPdfPlot.url)}" alt="${esc(curPdfPlot.title)}" style="width:100%;height:auto;display:block;border-radius:10px;pointer-events:none;user-select:none;opacity:${bgOpacity}" />` : renderStageCanvasBg(proj)}
@@ -6979,6 +7459,7 @@ function renderWorkspace(root) {
             </div>
           `).join('')}
           <div class="plot-marquee" id="plotMarquee" aria-hidden="true"></div>
+          <div class="plot-lp-ring" id="plotLpRing" aria-hidden="true"></div>
         </div>
         </div>
       </div>
@@ -6991,7 +7472,7 @@ function renderWorkspace(root) {
           <button class="btn sm" id="editProjInfoBtn" type="button">수정</button>
         </div>
         <div style="font-size:13px"><b>공연명:</b> ${esc(proj.title)}</div>
-        <div style="font-size:13px"><b>일시:</b> ${esc(proj.date || '-')}</div>
+        <div style="font-size:13px"><b>일시:</b> ${esc(showWhenText(proj))}</div>
         <div style="font-size:13px"><b>장소:</b> ${esc(proj.venue || '-')}</div>
         ${designerOf(proj) ? `<div style="font-size:13px"><b>${esc(T('디자이너', 'Designer'))}:</b> <span class="no-i18n">${esc(designerOf(proj))}</span></div>` : ''}
         ${staffListOf(proj).length ? `<div style="font-size:13px"><b>${esc(T('스탭', 'Staff'))}:</b> <span class="no-i18n">${esc(staffListOf(proj).join(', '))}</span></div>` : ''}
@@ -7002,13 +7483,16 @@ function renderWorkspace(root) {
           <button class="btn sm" id="addCheckBtn" type="button">+ 항목</button>
         </div>
         ${(proj.checks || []).map(c => `
-          <div class="inv-item" style="cursor:pointer" data-chk="${esc(c.id)}">
-            <div style="display:flex;align-items:center;gap:8px">
-              <span>${c.done ? '✓' : '○'}</span>
-              <span style="${c.done ? 'text-decoration:line-through;color:var(--text-muted)' : ''}">${esc(c.text)}</span>
-            </div>
+          <div class="chk-row${c.done ? ' done' : ''}" data-chk="${esc(c.id)}">
+            <button class="chk-mark" type="button" data-chk-done="${esc(c.id)}" aria-label="${esc(T('완료 표시', 'Mark done'))}">${c.done ? '✓' : '○'}</button>
+            <span class="chk-text" data-chk-done="${esc(c.id)}">${esc(c.text)}</span>
+            <span class="chk-acts">
+              <button class="btn sm" type="button" data-chk-edit="${esc(c.id)}" title="${esc(T('항목 수정', 'Edit item'))}" style="padding:3px 8px;font-size:11px;border-radius:7px">${esc(T('수정', 'Edit'))}</button>
+              <button class="btn sm danger" type="button" data-chk-del="${esc(c.id)}" title="${esc(T('항목 삭제', 'Delete item'))}" style="padding:3px 8px;font-size:11px;border-radius:7px">${esc(T('삭제', 'Delete'))}</button>
+            </span>
           </div>
         `).join('')}
+        <button class="btn sm chk-add-bottom" id="addCheckBtnBottom" type="button">+ ${esc(T('항목 추가', 'Add item'))}</button>
       </div>
       ${projNotesCardHtml(proj)}
     `;
@@ -7050,6 +7534,19 @@ function renderWorkspace(root) {
   document.getElementById('wsStepDesignBtn')?.addEventListener('click', () => openStepDesignWizard(proj.id));
   document.getElementById('wsTextDesignBtn')?.addEventListener('click', () => openTextDesignModal(proj.id));
   document.getElementById('wsUploadRiderBtn')?.addEventListener('click', () => { if (!walGateFeature('rider')) return; document.getElementById('riderFileInput').click(); });
+  document.getElementById('wsRiderFoldBtn')?.addEventListener('click', () => {
+    const id = (proj && proj.id) || '_';
+    riderFoldByProj[id] = !riderFoldOpen(proj);
+    const body = document.getElementById('wsRiderFoldBody');
+    const btn = document.getElementById('wsRiderFoldBtn');
+    const open = riderFoldByProj[id];
+    if (body) body.hidden = !open;
+    if (btn) {
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      const ic = btn.querySelector('.ob-fold-ic');
+      if (ic) ic.textContent = open ? T('접기', 'Close') + ' ▴' : T('펼치기', 'Open') + ' ▾';
+    }
+  });
   bindGLink('rider', 'wsRider');
 
   root.querySelectorAll('[data-acc-dec]').forEach(b => b.onclick = () => {
@@ -7071,6 +7568,9 @@ function renderWorkspace(root) {
   document.getElementById('addInBtnSheet')?.addEventListener('click', () => openChannelModal(proj, 'input', null));
   document.getElementById('addOutBtnSheet')?.addEventListener('click', () => openChannelModal(proj, 'output', null));
   root.querySelectorAll('[data-ch-view]').forEach(b => b.onclick = () => setChViewMode(b.dataset.chView));
+  root.querySelectorAll('[data-io-col]').forEach(b => b.onclick = () => setIoCol(b.dataset.ioCol));
+  root.querySelectorAll('[data-gear-view]').forEach(b => b.onclick = () => setGearView(b.dataset.gearView));
+  root.querySelectorAll('[data-rf-mini]').forEach(b => b.onclick = (e) => openRfMini(e));
 
   /* 스탠드 지정 (INPUT 탭 · 인아웃 시트) */
   const applyStand = (kind, chNo, value, el) => {
@@ -7249,15 +7749,49 @@ function renderWorkspace(root) {
   root.querySelectorAll('[data-del-in]').forEach(b => b.onclick = () => { proj.inputs = proj.inputs.filter(x => String(x.ch) !== b.dataset.delIn); saveState(); render(); });
   root.querySelectorAll('[data-edit-out]').forEach(b => b.onclick = () => openChannelModal(proj, 'output', proj.outputs.find(x => String(x.ch) === b.dataset.editOut)));
   root.querySelectorAll('[data-del-out]').forEach(b => b.onclick = () => { proj.outputs = proj.outputs.filter(x => String(x.ch) !== b.dataset.delOut); saveState(); render(); });
-  root.querySelectorAll('[data-chk]').forEach(b => b.onclick = () => {
-    const c = proj.checks.find(x => x.id === b.dataset.chk);
-    if (c) c.done = !c.done;
+  const toggleCheck = (id, force) => {
+    const c = (proj.checks || []).find(x => x.id === id);
+    if (!c) return;
+    c.done = (force == null) ? !c.done : !!force;
     saveState(); render();
+  };
+  root.querySelectorAll('[data-chk-done]').forEach(b => b.onclick = (e) => {
+    e.stopPropagation();
+    toggleCheck(b.dataset.chkDone);
   });
-  document.getElementById('addCheckBtn')?.addEventListener('click', () => openSimplePrompt('체크 항목 추가', '확인할 사항을 입력하세요', v => {
+  root.querySelectorAll('[data-chk-edit]').forEach(b => b.onclick = (e) => {
+    e.stopPropagation();
+    const c = (proj.checks || []).find(x => x.id === b.dataset.chkEdit);
+    if (!c) return;
+    openSimplePrompt(T('체크 항목 수정', 'Edit checklist item'), T('확인할 사항을 입력하세요', 'Type the item'), v => {
+      c.text = v;
+      saveState(); render();
+      toast(T('체크 항목을 수정했어요.', 'Checklist item updated.'));
+    }, c.text);
+  });
+  root.querySelectorAll('[data-chk-del]').forEach(b => b.onclick = (e) => {
+    e.stopPropagation();
+    const c = (proj.checks || []).find(x => x.id === b.dataset.chkDel);
+    if (!c) return;
+    openModal('<div class="modal-title">' + esc(T('항목 삭제', 'Delete item')) + '</div>'
+      + '<div style="font-size:13px;line-height:1.6">' + esc(T('이 체크 항목을 지울까요?', 'Delete this checklist item?')) + '</div>'
+      + '<div class="plot-mini-row" style="margin-top:10px"><span class="nm" style="white-space:normal">' + esc(c.text) + '</span></div>'
+      + '<div class="modal-actions"><button class="btn" type="button" onclick="closeModal()">' + esc(T('취소', 'Cancel')) + '</button>'
+      + '<button class="btn danger" id="chkDelOk" type="button">' + esc(T('삭제', 'Delete')) + '</button></div>', { center: true });
+    document.getElementById('chkDelOk').onclick = () => {
+      proj.checks = (proj.checks || []).filter(x => x.id !== c.id);
+      saveState(); closeModal(); render();
+      toast(T('체크 항목을 삭제했어요.', 'Checklist item deleted.'));
+    };
+  });
+  const addCheck = () => openSimplePrompt(T('체크 항목 추가', 'Add checklist item'), T('확인할 사항을 입력하세요', 'Type the item'), v => {
+    if (!Array.isArray(proj.checks)) proj.checks = [];
     proj.checks.push({ id: uid(), text: v, done: false });
     saveState(); render();
-  }));
+    toast(T('체크 항목을 추가했어요.', 'Checklist item added.'));
+  });
+  document.getElementById('addCheckBtn')?.addEventListener('click', addCheck);
+  document.getElementById('addCheckBtnBottom')?.addEventListener('click', addCheck);
   document.getElementById('editProjInfoBtn')?.addEventListener('click', () => openProjInfoModal(proj));
 
   if (currentTab === 'plot') bindPlotHandlers(proj);
@@ -7538,7 +8072,7 @@ function openNodeIconModal(node, proj) {
     + '<button class="btn" id="nodeIconCancel" type="button">' + esc(T('취소', 'Cancel')) + '</button>'
     + '<button class="btn primary" id="nodeIconSave" type="button">' + esc(T('적용', 'Apply')) + '</button>'
     + '</div>'
-  );
+  , { center: true });
   bindPlotEmojiPicker(document.getElementById('modalBody'), function (em) { picked = em; });
   document.getElementById('nodeIconCancel').onclick = function () { closeModal(); };
   document.getElementById('nodeIconSave').onclick = function () {
@@ -8818,9 +9352,57 @@ function bindPlotHandlers(proj) {
   };
   document.getElementById('plotFsBtn')?.addEventListener('click', () => {
     document.body.classList.add('plot-fs');
+    const b = document.getElementById('plotFsBtn');
+    if (b) b.setAttribute('aria-pressed', 'true');
     try { window.scrollTo(0, 0); } catch (e) {}
   });
-  document.getElementById('fsExitBtn')?.addEventListener('click', () => { document.body.classList.remove('plot-fs'); });
+  document.getElementById('fsExitBtn')?.addEventListener('click', () => {
+    document.body.classList.remove('plot-fs');
+    const b = document.getElementById('plotFsBtn');
+    if (b) b.setAttribute('aria-pressed', 'false');
+  });
+  document.getElementById('fsExitX')?.addEventListener('click', () => {
+    document.body.classList.remove('plot-fs');
+    const b = document.getElementById('plotFsBtn');
+    if (b) b.setAttribute('aria-pressed', 'false');
+  });
+  /* 배치도 잠금/해제 — 툴바·전체 화면 어느 쪽에서 눌러도 같은 상태 */
+  const applyPlotLock = () => {
+    const vp = document.getElementById('stageViewport');
+    if (vp) vp.classList.toggle('is-locked', plotLocked);
+    ['plotLockBtn', 'fsLockBtn'].forEach(id => {
+      const b = document.getElementById(id);
+      if (!b) return;
+      b.classList.toggle('on', plotLocked);
+      b.setAttribute('aria-pressed', plotLocked ? 'true' : 'false');
+    });
+  };
+  const togglePlotLock = () => {
+    setPlotLocked(!plotLocked);
+    applyPlotLock();
+    saveState(); render();
+    toast(plotLocked
+      ? T('배치도를 잠갔어요. 보기·줌만 되고 아이콘은 움직이지 않습니다.', 'Plot locked — you can view and zoom, icons stay put.')
+      : T('배치도 잠금을 풀었어요. 이제 아이콘을 옮길 수 있습니다.', 'Plot unlocked — you can move icons again.'));
+  };
+  document.getElementById('plotLockBtn')?.addEventListener('click', togglePlotLock);
+  document.getElementById('fsLockBtn')?.addEventListener('click', togglePlotLock);
+  if (plotLocked) {
+    ['addPlotBtn', 'autoLayoutPlotBtn', 'clearPlotBtn', 'plotPasteBtn'].forEach(id => {
+      const b = document.getElementById(id);
+      if (b) { b.disabled = true; b.style.opacity = '0.4'; }
+    });
+  }
+  /* 장면 이름 · 배경 도면 전환/이름 */
+  const openSceneName = () => openSceneNameModal(proj, Number(proj.activeSnapshot) || 1);
+  document.getElementById('plotSceneBtn')?.addEventListener('click', openSceneName);
+  document.getElementById('fsSceneBtn')?.addEventListener('click', openSceneName);
+  document.getElementById('plotPageSel')?.addEventListener('change', (e) => {
+    proj.activePlotIdx = Number(e.target.value) || 0;
+    saveState(); render();
+  });
+  document.getElementById('plotPageRenameBtn')?.addEventListener('click', () => openPlotPageNameModal(proj));
+  document.getElementById('plotSelClearBtn')?.addEventListener('click', () => { plotMultiSel = []; selectedPlotId = null; render(); });
   document.getElementById('fsZoomInBtn')?.addEventListener('click', () => setZoom(plotZoom + 0.25));
   document.getElementById('fsZoomOutBtn')?.addEventListener('click', () => setZoom(plotZoom - 0.25));
   document.getElementById('fsZoomResetBtn')?.addEventListener('click', () => setZoom(1));
@@ -8926,7 +9508,10 @@ function bindPlotHandlers(proj) {
   let tapHandled = false;   /* 한 제스처에서 팝업이 두 번 열리지 않게 */
   canvas.querySelectorAll('.plot-node').forEach(el => {
     el.addEventListener('pointerdown', e => {
+      if (plotLocked) return;   /* 잠금 상태 — 보기·줌만 */
       e.stopPropagation();
+      /* 터치에서 페이지 스크롤·드래그 선택으로 뺏기지 않게 — 포인터 이벤트로만 처리 */
+      if (e.cancelable) { try { e.preventDefault(); } catch (_) {} }
       dragId = el.dataset.nid || null;
       dragGid = el.dataset.gid || null;
       selectedPlotId = dragId || dragGid;
@@ -8964,6 +9549,7 @@ function bindPlotHandlers(proj) {
       if (!dragId && !dragGid) return;
       if (downPt && Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y) > TAP_MOVE_MAX) dragMoved = true;
       if (!dragMoved) return;   /* 임계값 전에는 노드를 움직이지 않는다(탭이 살짝 밀리지 않게) */
+      if (e.cancelable) { try { e.preventDefault(); } catch (_) {} }
       const r = canvas.getBoundingClientRect();
       const x = Math.max(4, Math.min(96, Math.round(((e.clientX - r.left) / r.width) * 100)));
       const y = Math.max(6, Math.min(94, Math.round(((e.clientY - r.top) / r.height) * 100)));
@@ -9032,7 +9618,7 @@ function bindPlotHandlers(proj) {
       }
     };
     el.addEventListener('pointerup', finishPointer);
-    el.addEventListener('pointercancel', () => { dragId = null; dragGid = null; downPt = null; dragStarts = null; });
+    el.addEventListener('pointercancel', () => { if (dragMoved) { try { saveState(); } catch (_) {} } dragId = null; dragGid = null; downPt = null; dragStarts = null; });
   });
 
   /* 빈 곳을 드래그해 감싼 노드를 한 번에 선택 (마퀴 선택)
@@ -9040,10 +9626,23 @@ function bindPlotHandlers(proj) {
      - 그룹 선택 모드가 아니어도 PC 마우스는 빈 곳 드래그로 선택할 수 있다 */
   (function initPlotMarquee() {
     const mq = document.getElementById('plotMarquee');
+    const ring = document.getElementById('plotLpRing');
     if (!mq || !canvas) return;
     let active = false;
     let box = null;
-    const hide = () => { active = false; box = null; if (mq) mq.style.display = 'none'; };
+    /* 빈 바탕을 짧게 끌면 스크롤, 300ms 동안 가만히 있으면 영역 선택으로 바뀐다 */
+    let pending = null;
+    let pressTimer = null;
+    const LONG_PRESS_MS = 300;
+    const MOVE_TOL = 8;
+    const hide = () => {
+      active = false; box = null;
+      if (mq) mq.style.display = 'none';
+      if (ring) ring.style.display = 'none';
+      if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+      pending = null;
+      if (!plotGroupMode) { try { canvas.style.touchAction = ''; } catch (_) {} }
+    };
     PLOT_MARQUEE_HIDE = hide;
     const localPt = (e) => {
       const r = canvas.getBoundingClientRect();
@@ -9055,29 +9654,77 @@ function bindPlotHandlers(proj) {
       mq.style.width = Math.abs(a.x - b.x) + 'px';
       mq.style.height = Math.abs(a.y - b.y) + 'px';
     };
+    const startBox = (p) => {
+      active = true;
+      box = { x0: p.x, y0: p.y, x1: p.x, y1: p.y, cx0: p.x, cy0: p.y, moved: false };
+      paint({ x: box.x0, y: box.y0 }, { x: box.x1, y: box.y1 });
+      mq.style.display = 'block';
+    };
     canvas.addEventListener('pointerdown', (e) => {
+      if (plotLocked) return;
       if (e.button !== undefined && e.button !== 0) return;
       if (e.target && e.target.closest && e.target.closest('.plot-node')) return;
       if (e.target && e.target.closest && e.target.closest('.node-rz')) return;
       const isMouse = e.pointerType === 'mouse' || e.pointerType === 'pen';
-      if (!plotGroupMode && !isMouse) return;
+      if (plotGroupMode || isMouse) {
+        const p = localPt(e);
+        startBox(p);
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        return;
+      }
+      /* 터치·펜: 일단 기다렸다가, 가만히 있으면 영역 선택 */
       const p = localPt(e);
-      active = true;
-      box = { x0: p.x, y0: p.y, x1: p.x, y1: p.y, cx0: e.clientX, cy0: e.clientY, moved: false };
-      paint({ x: box.x0, y: box.y0 }, { x: box.x1, y: box.y1 });
-      mq.style.display = 'block';
-      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      pending = { pointerId: e.pointerId, p0: p, cx: e.clientX, cy: e.clientY, x0: p.x, y0: p.y };
+      if (pressTimer) clearTimeout(pressTimer);
+      pressTimer = setTimeout(() => {
+        pressTimer = null;
+        if (!pending) return;
+        pending.longPressed = true;
+        try { navigator.vibrate && navigator.vibrate(12); } catch (_) {}
+        if (ring) {
+          ring.style.left = pending.x0 + 'px';
+          ring.style.top = pending.y0 + 'px';
+          ring.style.display = 'block';
+        }
+        try { canvas.style.touchAction = 'none'; } catch (_) {}
+        startBox({ x: pending.x0, y: pending.y0 });
+        box.cx0 = pending.cx; box.cy0 = pending.cy;
+        try { canvas.setPointerCapture(pending.pointerId); } catch (_) {}
+      }, LONG_PRESS_MS);
     });
     canvas.addEventListener('pointermove', (e) => {
+      if (pending && !pending.longPressed) {
+        if (Math.hypot(e.clientX - pending.cx, e.clientY - pending.cy) > MOVE_TOL) {
+          if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+          pending = null;   /* 바로 움직였으면 스크롤 — 영역 선택을 시작하지 않는다 */
+        }
+        return;
+      }
       if (!active || !box) return;
-      if (Math.hypot(e.clientX - box.cx0, e.clientY - box.cy0) > 4) box.moved = true;
       const p = localPt(e);
+      if (Math.hypot(p.x - box.x0, p.y - box.y0) > 4) box.moved = true;
       box.x1 = p.x; box.y1 = p.y;
       paint({ x: box.x0, y: box.y0 }, { x: box.x1, y: box.y1 });
       if (e.cancelable) e.preventDefault();
-    });
+    }, { passive: false });
+    /* 터치 스크롤 차단 — 영역 선택이 시작된 뒤에만 */
+    canvas.addEventListener('touchmove', (e) => {
+      if (active && e.cancelable) e.preventDefault();
+    }, { passive: false });
     const finishMarquee = (e) => {
-      if (!active || !box) return;
+      if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+      const wasPending = !!pending && !pending.longPressed;
+      pending = null;
+      if (!active || !box) {
+        if (ring) ring.style.display = 'none';
+        /* 움직임이 거의 없는 빈 바탕 클릭 — 선택·테두리를 모두 해제 */
+        if (wasPending && (plotMultiSel.length || selectedPlotId)) {
+          plotMultiSel = [];
+          selectedPlotId = null;
+          render();
+        }
+        return;
+      }
       const b = box;
       hide();
       const cr = canvas.getBoundingClientRect();
@@ -9096,11 +9743,11 @@ function bindPlotHandlers(proj) {
         selectedPlotId = hits.length ? hits[0] : null;
         render();
         toast(hits.length
-          ? T(hits.length + '개를 선택했어요. [그룹으로 묶기]를 누르면 하나로 묶입니다.', 'Selected ' + hits.length + '. Press [Group] to group them.')
+          ? T(hits.length + '개를 선택했어요. [그룹 묶기]를 누르면 하나로 묶입니다.', 'Selected ' + hits.length + '. Press [Group] to group them.')
           : T('선택된 요소가 없어요. 노드를 감싸 드래그해 보세요.', 'Nothing selected — drag a box around the nodes.'));
         return;
       }
-      /* 움직임이 거의 없는 빈 바탕 클릭 — 선택·테두리를 모두 해제 */
+      /* 영역 선택을 켰지만 움직이지 않았으면 선택만 해제 */
       if (plotMultiSel.length || selectedPlotId) {
         plotMultiSel = [];
         selectedPlotId = null;
@@ -9110,7 +9757,7 @@ function bindPlotHandlers(proj) {
     canvas.addEventListener('pointerup', finishMarquee);
     canvas.addEventListener('pointercancel', hide);
     /* 그룹 선택 모드에서는 빈 곳 드래그가 화면 스크롤로 새지 않게 한다 */
-    try { canvas.style.touchAction = plotGroupMode ? 'none' : ''; } catch (_) {}
+    try { canvas.style.touchAction = (plotGroupMode && !plotLocked) ? 'none' : ''; } catch (_) {}
   })();
 
   /* 키보드 — Cmd/Ctrl/Shift+클릭은 노드 핸들러에서, Esc·Delete는 문서에서 받는다 */
@@ -10334,21 +10981,27 @@ function openResetConfirmModal() {
   document.getElementById('rstConfirm').onclick = walResetAllWork;
 }
 
-function openSimplePrompt(title, placeholder, onSave) {
+function openSimplePrompt(title, placeholder, onSave, value) {
   openModal(`
     <div class="modal-title">${esc(title)}</div>
-    <div class="field"><input id="spInput" placeholder="${esc(placeholder)}" /></div>
+    <div class="field"><input id="spInput" placeholder="${esc(placeholder)}" value="${esc(value == null ? '' : value)}" /></div>
     <div class="modal-actions">
       <button class="btn" id="spCancel">취소</button>
       <button class="btn primary" id="spSave">확인</button>
     </div>
   `);
+  const inp = document.getElementById('spInput');
+  if (value != null) setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) {} }, 50);
   document.getElementById('spCancel').onclick = closeModal;
   document.getElementById('spSave').onclick = () => {
-    const v = document.getElementById('spInput').value.trim();
+    const v = inp.value.trim();
     if (!v) return;
     closeModal(); onSave(v);
   };
+  inp.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'Enter') { e.preventDefault(); document.getElementById('spSave').click(); }
+  });
 }
 
 function copyTextValue(txt) {
@@ -10382,6 +11035,13 @@ function copyTextValue(txt) {
   }
 }
 
+function showWhenText(proj) {
+  /* 공연 일시 — 날짜와 시간이 어느 쪽에 저장돼 있어도 한 줄로 보여 준다 */
+  const dt = splitDateTime(String((proj && proj.date) || '') + ' ' + String((proj && proj.time) || ''));
+  const d = dt.dateVal ? dt.dateVal.replace(/-/g, '.') : String((proj && proj.date) || '').trim();
+  const t = dt.timeVal || String((proj && proj.time) || '').trim();
+  return (d + (t ? ' ' + t : '')) || '-';
+}
 function splitDateTime(str) {
   const s = String(str || '').trim();
   const dm = s.match(/(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/);
@@ -10503,8 +11163,11 @@ function openProjInfoModal(proj, opts) {
   });
   document.getElementById('piSave').onclick = () => {
     commitStaffInput();
+    const dVal = document.getElementById('piDatePart').value;
+    const tVal = document.getElementById('piTimePart').value;
     proj.title = document.getElementById('piTitle').value.trim() || proj.title;
-    proj.date = joinDateTime(document.getElementById('piDatePart').value, document.getElementById('piTimePart').value);
+    proj.date = joinDateTime(dVal, tVal);
+    proj.time = String(tVal || '');   /* 일시 표시·공유에서 시간이 빠지지 않게 함께 저장 */
     proj.venue = document.getElementById('piVenue').value.trim();
     proj.designer = document.getElementById('piDesigner').value.trim();
     proj.staff = staff.slice();
@@ -11391,11 +12054,11 @@ function openChannelModal(proj, kind, existing) {
   const fallbackInv = relatedInv.length ? relatedInv : (inventory || []);
   openModal(`
     <div class="modal-title">${isEdit ? '채널 수정' : '채널 추가'} (${kind.toUpperCase()})</div>
-    <div class="row2">
-      <div class="field"><label>CH</label><input id="cmCh" value="${esc(nextCh)}" /></div>
-      <div class="field"><label>명칭</label>
-        <div style="display:flex;gap:6px;align-items:center">
-          <input id="cmName" value="${esc(existing?.name || '')}" style="flex:1" />
+    <div class="cm-ch-row">
+      <div class="field" style="flex:0 0 72px;min-width:0;margin:0"><label>CH</label><input id="cmCh" value="${esc(nextCh)}" style="width:100%;text-align:center;font-family:var(--mono);font-weight:800" /></div>
+      <div class="field" style="flex:1 1 auto;min-width:0;margin:0"><label>명칭</label>
+        <div style="display:flex;gap:6px;align-items:center;min-width:0">
+          <input id="cmName" value="${esc(existing?.name || '')}" style="flex:1;min-width:0" />
           <button type="button" class="icon-btn" id="cmNameMic" title="음성으로 입력" style="width:36px;height:36px;flex-shrink:0;font-size:10px;padding:0;font-weight:700">음성</button>
         </div>
       </div>
