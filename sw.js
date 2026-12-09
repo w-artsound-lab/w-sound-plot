@@ -11,20 +11,21 @@
    - v130: 헤더 로고를 새 아이콘으로 (배지에 꽉 차게)
    - v131: 앱 아이콘·헤더 배지를 마스터 W 본체로 통일 · 자산 캐시 v3.5
    - v132: 전체 초기화가 정말로 다 지워지도록 수정(최근 작업 0) · 최근 작업에서 공연 하나만 삭제 (v3.3)
+   - v133: 앱 아이콘·헤더 배지 포인트를 우측 상단 큰 마크로 (스피커 캐비닛+콘+음파) · 자산 캐시 3.6
 */
-const CACHE_VERSION = 'wal-pro-v132';
+const CACHE_VERSION = 'wal-pro-v133';
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 
 const PRECACHE = [
   './',
   './index.html',
   './guide.html',
-  './manifest.webmanifest?v=3.4',
-  './icon.svg?v=3.4',
-  './icon-192.png?v=3.4',
-  './icon-512.png?v=3.4',
-  './icon-maskable-512.png?v=3.4',
-  './apple-touch-icon.png?v=3.4'
+  './manifest.webmanifest?v=3.6',
+  './icon.svg?v=3.6',
+  './icon-192.png?v=3.6',
+  './icon-512.png?v=3.6',
+  './icon-maskable-512.png?v=3.6',
+  './apple-touch-icon.png?v=3.6'
 ];
 
 self.addEventListener('install', (event) => {
