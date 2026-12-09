@@ -5,20 +5,22 @@
    - 화면(HTML)은 '네트워크 우선': 인터넷이 있으면 항상 최신 화면을 보여 주고,
      오프라인일 때만 캐시를 씁니다. (예전 화면이 남는 문제 방지)
    - 아이콘·매니페스트 같은 고정 파일은 '캐시 우선': 빠르고 오프라인에서도 동작.
+   - v126: 앱 설치 안내 팝업을 화면 정가운데 카드로
+   - v127: 무대 요소 크기 조절 · 그룹 정렬 · 새 업데이트 알림 배너 (v3.2)
 */
-const CACHE_VERSION = 'wal-pro-v125';
+const CACHE_VERSION = 'wal-pro-v127';
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 
 const PRECACHE = [
   './',
   './index.html',
   './guide.html',
-  './manifest.webmanifest',
-  './icon.svg',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-maskable-512.png',
-  './apple-touch-icon.png'
+  './manifest.webmanifest?v=3.2',
+  './icon.svg?v=3.2',
+  './icon-192.png?v=3.2',
+  './icon-512.png?v=3.2',
+  './icon-maskable-512.png?v=3.2',
+  './apple-touch-icon.png?v=3.2'
 ];
 
 self.addEventListener('install', (event) => {
@@ -79,4 +81,11 @@ self.addEventListener('fetch', (event) => {
       }).catch(() => caches.match('./index.html'));
     })
   );
+});
+
+/* 새 버전 알림 배너의 [지금 적용] → 대기 중인 워커를 바로 활성화 */
+self.addEventListener('message', (event) => {
+  try {
+    if (event && event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  } catch (e) {}
 });

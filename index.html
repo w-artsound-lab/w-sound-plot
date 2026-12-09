@@ -10,10 +10,10 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="W Sound Plot" />
-<link rel="manifest" href="manifest.webmanifest" />
-<link rel="icon" type="image/svg+xml" href="icon.svg" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest?v=3.2" />
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=3.2" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3.2" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3.2" />
 <style>
   :root {
     --bg: #0b0f17;
@@ -444,7 +444,7 @@
     position: absolute; transform: translate(-50%, -50%) scale(var(--plot-node-scale, 1));
     display: flex; align-items: center; justify-content: center;
     cursor: grab; touch-action: none; z-index: 2;
-    padding: 6px 9px; min-width: 44px; max-width: 150px;
+    padding: 6px 9px; min-width: 44px; max-width: 128px;
     border-radius: 9px;
     border: 1.5px solid rgba(255,255,255,0.30);
     background: #1e293b; color: #f8fafc;
@@ -459,6 +459,16 @@
   .plot-node.plot-group .plot-lbl { font-weight: 800; }
   .plot-group-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 0 0 8px; }
   .plot-group-bar .plot-sel-count { font-size: 11.5px; font-weight: 800; color: var(--accent); }
+  /* 그룹 정렬 버튼 모음 */
+  .stage-align-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    margin: 10px 0 2px; padding-top: 10px; border-top: 1px dashed rgba(148,163,184,0.4); }
+  .plot-grp-bar .stage-align-bar { margin: 0; padding-top: 0; border-top: 0; }
+  .stage-align-title { font-size: 11px; font-weight: 800; color: var(--text-muted); letter-spacing: -0.01em; }
+  .stage-align-btn { font-size: 11.5px; padding: 5px 9px; border-radius: 8px; white-space: nowrap; }
+  @media (max-width: 430px) {
+    .stage-align-btn { font-size: 10.5px; padding: 5px 7px; }
+    .stage-align-title { flex-basis: 100%; }
+  }
   .plot-node.mic { background: #075985; border-color: #38bdf8; }
   .plot-node.inst { background: #78350f; border-color: #fbbf24; }
   .plot-node.keys { background: #4c1d95; border-color: #a78bfa; }
@@ -469,7 +479,7 @@
   .plot-node.other { background: #334155; border-color: #94a3b8; }
   .plot-node.man { background: #334155; border-color: #cbd5e1; }
   .plot-node .plot-lbl {
-    overflow: hidden; text-overflow: ellipsis; max-width: 132px;
+    overflow: hidden; text-overflow: ellipsis; max-width: 112px;
   }
 
   /* ---------- 무대 배치도 · SVG 아이콘 (요소·사람은 아이콘 카드, 채널은 작은 타입 아이콘) ---------- */
@@ -497,6 +507,18 @@
   .plot-node.has-icon.man { color:#e2e8f0; }
   .plot-node.selected, .plot-node.multi-sel { z-index:3; }
 
+  /* ---------- 무대 요소 크기 조절 (LED·영상 스크린·합창단·무대 등) ---------- */
+  .plot-node.is-resizable { max-width:none !important; width:auto; padding:4px 6px; overflow:visible; }
+  .plot-node.is-resizable .pi-badge { width:26px; height:26px; border-radius:8px; }
+  .plot-node.is-resizable .pi-badge svg { width:17px; height:17px; }
+  .plot-node.is-resizable .plot-cap { max-width:none; }
+  .plot-node.is-resizable .plot-lbl { max-width:100%; }
+  .node-rz { position:absolute; z-index:4; display:none; background:var(--accent);
+    border:1.5px solid #04202e; border-radius:5px; box-shadow:0 1px 4px rgba(0,0,0,0.5); }
+  .plot-node.selected .node-rz { display:block; }
+  .node-rz-w { right:-7px; top:50%; transform:translateY(-50%); width:14px; height:28px; cursor:ew-resize; }
+  .node-rz-h { bottom:-7px; left:50%; transform:translateX(-50%); height:14px; width:28px; cursor:ns-resize; }
+
   /* 채널·출력 칩 — 왼쪽 작은 타입 아이콘 + 아래 모델명 부제 */
   .plot-node.has-sub { flex-direction:column; gap:0; padding:5px 8px; }
   .plot-head { display:flex; align-items:center; justify-content:center; gap:4px; min-width:0; max-width:100%; }
@@ -505,8 +527,8 @@
     background:rgba(0,0,0,0.30); border:1px solid rgba(255,255,255,0.40); }
   .pi-mini svg { width:12px; height:12px; display:block; }
   .plot-sub { font-size:9.5px; font-weight:400; line-height:1.15; letter-spacing:.01em; margin-top:1px;
-    color:rgba(226,232,240,0.72); max-width:132px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .plot-sub.is-group { font-size:8.5px; max-width:110px; color:rgba(226,232,240,0.62); }
+    color:rgba(226,232,240,0.72); max-width:112px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .plot-sub.is-group { font-size:8.5px; max-width:96px; color:rgba(226,232,240,0.62); }
   /* 좁은 화면: 아이콘 카드·채널 칩을 한 단계 작게 (겹침 방지) */
   @media (max-width:560px) {
     .plot-node.has-icon { width:56px; max-width:84px; gap:2px; }
@@ -514,17 +536,15 @@
     .plot-node.has-icon .pi-badge svg { width:23px; height:23px; }
     .plot-node.has-icon .plot-cap { max-width:78px; padding:1.5px 4px 2px; border-radius:6px; }
     .plot-node.has-icon .plot-lbl { font-size:8px; line-height:1.2; }
-    .plot-node { max-width:118px; font-size:9.5px; }
-    .plot-node .plot-lbl { max-width:104px; }
-    .plot-sub { max-width:104px; font-size:9px; }
-    .plot-sub.is-group { max-width:96px; font-size:8px; }
+    .plot-node { max-width:112px; font-size:9.5px; }
+    .plot-node .plot-lbl { max-width:96px; }
+    .plot-sub { max-width:96px; font-size:9px; }
+    .plot-sub.is-group { max-width:88px; font-size:8px; }
     .pi-mini { width:15px; height:15px; border-radius:4px; }
     .pi-mini svg { width:11px; height:11px; }
     .plot-node.has-sub { padding:3px 5px; }
     .plot-node.has-sub .plot-lbl { font-size:9.5px; }
-    /* 폰 폭에서는 노드를 65%로 줄여 30채널 이상도 서로 덜 덮이게 한다.
-       배치도를 확대(+)하면 JS 가 --plot-node-scale 을 같이 키워 노드도 100% 이상으로 보여 준다. */
-    :root { --plot-node-scale: 0.65; }
+    /* 노드 크기는 창(무대) 폭에 비례해 JS가 --plot-node-scale 로 연속 계산한다. */
   }
   .plot-hint { font-size: 11.5px; color: var(--text-muted); margin-bottom: 8px; }
 
@@ -605,6 +625,12 @@
     cursor:pointer; padding:0; line-height:1; }
   .snap-btn.filled { color:var(--text); border-color:rgba(56,189,248,0.55); background:var(--accent-dim); }
   .snap-btn.active { background:var(--accent); color:#04202e; border-color:#7dd3fc; box-shadow:0 0 0 3px rgba(56,189,248,0.28); }
+  /* 이름 붙인 스냅샷 — 활성 칩만 '2 · 오프닝'처럼 이름까지 (폭은 제한) */
+  .snap-btn.has-name { width:auto; max-width:104px; padding:0 7px; text-align:left;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .snap-edit { width:34px; height:26px; border-radius:8px; border:1.5px solid var(--border);
+    background:var(--surface-3); color:var(--text); font-size:12px; font-weight:800; cursor:pointer; padding:0; line-height:1; }
+  .snap-edit:active { transform:scale(0.96); }
   .snap-btn .snap-dot { position:absolute; right:4px; top:4px; width:5px; height:5px; border-radius:50%; background:var(--green); }
   .snap-btn.active .snap-dot { background:#04202e; }
   .snap-add { width:34px; height:26px; border-radius:8px; border:1.5px dashed rgba(56,189,248,0.65);
@@ -616,6 +642,8 @@
     .plot-snaps { flex-direction:row; flex-wrap:wrap; justify-content:center; padding:5px; max-height:110px; }
     .plot-snaps-title { flex-basis:100%; text-align:center; }
     .snap-btn { width:30px; height:26px; font-size:11px; }
+    .snap-btn.has-name { width:auto; max-width:92px; font-size:10.5px; }
+    .snap-edit { width:30px; height:24px; }
     .snap-add { width:30px; height:24px; font-size:15px; }
   }
 
@@ -777,6 +805,15 @@
     z-index: 60; padding: 12px;
   }
   .modal-backdrop.open { display: flex; }
+  /* 설치 안내처럼 짧은 안내 팝업만 화면 정가운데에 카드로 띄운다.
+     (모바일 기본은 하단 시트 — 일반 편집 팝업은 그대로 둔다) */
+  .modal-backdrop.modal-centered { align-items: center; }
+  .modal-backdrop.modal-centered .modal {
+    padding-bottom: 18px; border-radius: 20px;
+    box-shadow: 0 24px 60px -20px rgba(0,0,0,0.72);
+    animation: walCenterIn .2s cubic-bezier(.22,.9,.3,1);
+  }
+  @keyframes walCenterIn { from { transform: translateY(10px) scale(.985); opacity: .7; } to { transform: none; opacity: 1; } }
   .modal {
     width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
     background: var(--surface); border: 1px solid var(--border);
@@ -804,6 +841,28 @@
     border: 1px solid rgba(255,255,255,0.16);
   }
   .toast.show { opacity: 1; }
+  /* ── 새 버전 알림 배너 ── */
+  .upd-banner {
+    position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom));
+    transform: translateX(-50%); z-index: 96;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    width: min(560px, calc(100vw - 20px)); padding: 11px 13px;
+    border-radius: 14px; border: 1px solid rgba(56,189,248,0.55);
+    background: linear-gradient(180deg, #0b1a33, #071228); color: #eaf2ff;
+    box-shadow: 0 18px 44px -16px rgba(0,0,0,0.85);
+    animation: updIn .22s cubic-bezier(.22,.9,.3,1);
+  }
+  .upd-banner[hidden] { display: none; }
+  @keyframes updIn { from { transform: translate(-50%, 10px); opacity: .6 } to { transform: translate(-50%, 0); opacity: 1 } }
+  .upd-banner .upd-msg { flex: 1 1 180px; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.4; }
+  .upd-banner .upd-msg b { font-size: 12.5px; }
+  .upd-banner .upd-msg span { color: #b9cbe6; font-size: 11.5px; }
+  .upd-banner .upd-acts { display: flex; gap: 6px; flex: 0 0 auto; }
+  .upd-banner .btn { white-space: nowrap; }
+  @media (max-width: 430px) {
+    .upd-banner { padding: 10px 11px; gap: 8px; }
+    .upd-banner .upd-acts { width: 100%; justify-content: flex-end; }
+  }
   .toast.has-act { display: flex; align-items: center; gap: 10px; width: max-content; max-width: min(520px, calc(100vw - 32px));
     border-radius: 14px; padding: 10px 12px; text-align: left; }
   .toast .toast-msg { flex: 1 1 auto; min-width: 6em; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.45; }
@@ -1539,7 +1598,7 @@ body.share-staff .home-bar, body.share-staff #homeStatsPanel { display: none; }
   <div class="share-bar" id="shareBar"></div>
   <div id="mainView"></div>
   <footer style="margin-top:22px;padding-top:12px;border-top:1px solid var(--border);text-align:center;font-size:12px;color:var(--text-muted)">
-    <div><b style="color:var(--text)">© W ArtSound Lab</b> · W Sound Plot <a href="guide.html#changelog" id="appVerTxt" class="no-i18n" style="color:var(--text-muted);text-decoration:none;font-family:var(--mono);font-size:11px;opacity:0.8" title="업데이트 기록 보기">v3.1</a></div>
+    <div><b style="color:var(--text)">© W ArtSound Lab</b> · W Sound Plot <a href="guide.html#changelog" id="appVerTxt" class="no-i18n" style="color:var(--text-muted);text-decoration:none;font-family:var(--mono);font-size:11px;opacity:0.8" title="업데이트 기록 보기">v3.2</a></div>
     <div class="no-i18n" data-free-hint style="margin-top:4px;font-size:11px;opacity:0.72"></div>
     <div style="margin-top:8px">
       <button class="btn sm" id="openWhatsNewBtn" type="button" title="이번 버전에 새로 들어간 기능을 다시 봅니다">🆕 <span class="no-i18n" id="whatsNewBtnTxt">새 기능 안내</span></button>
@@ -1568,6 +1627,14 @@ body.share-staff .home-bar, body.share-staff #homeStatsPanel { display: none; }
   <div class="modal" id="modalBody"></div>
 </div>
 <div class="toast" id="toast"></div>
+<!-- 새 버전 알림 배너 (화면을 열어 둔 채 새 버전이 배포됐을 때) -->
+<div class="upd-banner" id="updBanner" hidden>
+  <div class="upd-msg">🔄 <b>새 업데이트가 도착했어요</b><span>지금 적용하면 작업 내용을 저장하고 최신 화면으로 바뀝니다.</span></div>
+  <div class="upd-acts">
+    <button class="btn sm primary" id="updApplyBtn" type="button">지금 적용</button>
+    <button class="btn sm" id="updLaterBtn" type="button">나중에</button>
+  </div>
+</div>
 
 <input type="file" id="invFileInput" style="display:none" />
 <input type="file" id="riderFileInput" style="display:none" />
@@ -2228,7 +2295,7 @@ let homeTab = 'recent';      // 감독 모드 첫 화면: 'recent'(최근 작업
    [확인]·[닫기]를 누르면 wal_seen_update_ver_v1 에 저장해 다시 뜨지 않는다.
    푸터·☰ 메뉴의 [새 기능 안내]로 언제든 다시 볼 수 있다.
    ========================================================= */
-var APP_UPDATE_VER = '3.1';   /* 주버전.소수점 — 큰 기능은 v4.0, 다듬기는 v3.2 (설명서 [업데이트 기록]과 같은 규칙) */
+var APP_UPDATE_VER = '3.2';   /* 주버전.소수점 — 큰 기능은 v4.0, 다듬기는 v3.2 (설명서 [업데이트 기록]과 같은 규칙) */
 /* 화면 아래 © 옆에 지금 버전을 적는다 — 누르면 설명서의 [업데이트 기록]으로 간다 */
 (function walShowAppVer() {
   var el = document.getElementById('appVerTxt');
@@ -2243,14 +2310,19 @@ function walSetSeenUpdateVer() {
 }
 function walWhatsNewItems() {
   return [
-    ['📲', T('홈 화면에 앱으로 설치', 'Add to home screen'),
-      T('모바일 ☰ 메뉴나 PC 툴바의 [앱 설치]를 누르면 주소창 없이 전체 화면으로 열리는 앱처럼 설치됩니다. 아이폰 사파리에서는 공유 → 홈 화면에 추가 안내가 뜹니다.', 'Tap [Install app] in the mobile ☰ menu or the PC toolbar to install it and open it full screen without the address bar. On iPhone Safari a Share → Add to Home Screen guide appears.')],
-    ['👥', T('접속자 표시가 정확해졌어요', 'Accurate crew list'),
-      T('같은 사람이 크롬·카톡 인앱처럼 두 브라우저로 들어와도 1명으로 보이고, N명 접속 숫자도 사람 수와 같습니다. 잠깐 다른 앱을 보고 오더라도 3분 동안 접속자 칩에 남고, [연결 끊기]나 창을 닫으면 바로 빠집니다.', 'One person on two browsers (Chrome + a KakaoTalk in-app browser) now shows once, and N online counts people. A short trip to another app keeps you on the list for 3 minutes; [Disconnect] or closing the window removes you at once.')],
-    ['📅', T('+ 새 공연 메뉴 순서 정리', 'Tidier + New Show menu'),
-      T('맨 위에 [캘린더 · 공연장에서 공연 불러오기](일시·장소 자동)를 두고, 라이더 없이 디자인하기 → 라이더 파일로 만들기 → 빈 공연으로 시작 순서로 정리했습니다.', 'Import a show from calendar or the venue site now sits on top (date and venue filled in), followed by design without a rider, rider upload, and start blank.')],
-    ['🕘', T('설명서에 업데이트 기록', 'Changelog in the guide'),
-      T('설명서 위 [🕘 업데이트 기록]에서 버전별로 무엇이 달라졌는지 한 번에 볼 수 있습니다. 앞으로도 큰 기능은 주 버전(v4.0), 다듬기는 소수점(v3.2)으로 올립니다.', 'The [🕘 Changelog] chip at the top of the guide lists what changed in every version. Major features bump the main version (v4.0); polish moves the decimal (v3.2).')]
+    ['🔊', T('라이더 OUTPUT 표를 끝까지 읽어요', 'OUTPUT table fully parsed'),
+      T('구글 슬라이드·파워포인트 라이더의 OUTPUT 1~6처럼 채널 표가 두 번째로 나와도 SOURCE/SPEAKER/TYPE/PATCH를 열 이름대로 읽어 스피커·모니터·패치를 그대로 가져옵니다. INPUT 채널을 덮어쓰던 문제도 고쳤습니다.', 'When a rider has a second table (OUTPUT 1~6), SOURCE / SPEAKER / TYPE / PATCH are now read by column name — speakers, monitors and patch stay intact, and INPUT channels are never overwritten.')],
+    ['🏷️', T('전체 사용장비 목록 합산', 'Gear list totals'),
+      T('SKM6000 1·2·3…처럼 순번이 붙은 장비는 “SKM6000 8대”로 묶어 보여 줍니다. DPA 4099 · SM58 · Ultra X20 같은 모델 번호는 그대로 두고, 스피커의 *4 · * 2는 수량으로 셉니다.', 'Gear numbered like SKM6000 1·2·3 is grouped as “SKM6000 ×8”. Model numbers such as DPA 4099, SM58 or Ultra X20 stay intact, and *4 / *2 on speakers counts as quantity.')],
+    ['📐', T('무대 요소 크기 조절 · 그룹 정렬', 'Resize stage elements · align groups'),
+      T('LED · 영상 스크린, 합창 라이저 같은 무대 요소를 고르면 양옆·아래 핸들이 생겨 가로로 길게 늘일 수 있습니다. 그룹을 고르면 상단·세로중앙·하단·좌·가로중앙·우·좌우 배분·상하 배분 정렬 버튼이 나옵니다.', 'Select an LED / projection screen or choir riser to get handles and stretch it wide. With a group selected you get top / v-center / bottom / left / h-center / right and spread (↔ ↕) alignment.')],
+    ['🎻', T('국악기 아이콘·영상 스크린 추가', 'Korean instruments · projection screen'),
+      T('+ 아이콘에 가야금·거문고·아쟁·해금·대금·소금·피리·태평소·장구·북과 영상 스크린, 무대, 오케스트라 피트를 넣었습니다.', '+ Icons now include gayageum, geomungo, ajaeng, haegeum, daegeum, sogeum, piri, taepyeongso, janggu and buk, plus a projection screen, stage and orchestra pit.')],
+    ['🔔', T('새 업데이트 알림 · 스냅샷 이름', 'Update notice · snapshot names'),
+      T('화면을 열어 둔 채 새 버전이 나오면 아래에 “새 업데이트가 도착했어요 [지금 적용]” 배너가 뜹니다. 스냅샷에는 이름을 붙이고 다른 번호에 덮어쓸 수 있습니다.', 'If a new version ships while the app is open, a banner offers “Update ready · Apply now”. Snapshots can be named and copied onto another slot.')],
+    ['📲', T('앱 설치 안내가 화면 가운데로', 'Install guide in the centre'),
+      T('앱 설치 안내 팝업이 모바일에서도 하단이 아니라 화면 정가운데 카드로 뜹니다.', 'The install guide now opens as a centred card on mobile too.')]
+
   ];
 }
 function walOpenWhatsNew() {
@@ -3364,7 +3436,11 @@ var WAL_TBL_ROLE_WORDS = [
   ['note', /^(NOTE|NOTES|REMARK|REMARKS|MEMO|메모|비고)$/],
   ['qty', /^(QTY|EA|COUNT|수량|개수)$/],
   ['send', /^(SEND|BUS|AUX|AUXSEND|MIX|MTX|GROUP|VCA)$/],
-  ['out', /^(OUT|OUTPUT|OUTPUTS|출력|DOUT)$/]
+  ['out', /^(OUT|OUTPUT|OUTPUTS|출력|DOUT)$/],
+  /* 출력 표(OUTPUT) 전용 열 — SPEAKER/TYPE/DEST 가 있으면 출력 표로 본다 */
+  ['speaker', /^(SPEAKER|SPEAKERS|SPK|MONITOR|MONITORS|WEDGE|스피커|모니터)$/],
+  ['type', /^(TYPE|KIND|FORM|STYLE|종류|형식)$/],
+  ['dest', /^(DEST|DESTINATION|TARGET|목적지|도착)$/]
 ];
 function walTblCellRole(cell) {
   var u = String(cell == null ? '' : cell).toUpperCase().replace(/\s+/g, '').replace(/\.$/, '');
@@ -3458,9 +3534,14 @@ function walSlidesTextRows(text) {
     .map(function (s) { return String(s).replace(/\s+/g, ' ').trim(); });
   var out = [];
   var i = 0;
+  var tableMode = 'in';   /* INPUT / OUTPUT 선언에 따라 표 종류를 기억한다 */
   var blank = function (k) { return k >= lines.length || !lines[k]; };
   while (i < lines.length) {
     if (blank(i)) { i++; continue; }
+    /* 0) 표 종류 선언줄(INPUT · OUTPUT)은 머리글이 아니라 표시로만 남긴다 */
+    var upLine = lines[i].toUpperCase().replace(/\s+/g, '');
+    if (/^OUTPUTS?$/.test(upLine) || upLine === 'OUT') { out.push('OUTPUT'); tableMode = 'out'; i++; continue; }
+    if (/^INPUTS?$/.test(upLine) || upLine === 'IN') { out.push('INPUT'); tableMode = 'in'; i++; continue; }
     /* 1) 열 이름 머리글 묶음 */
     var hdr = [];
     var j = i;
@@ -3476,12 +3557,13 @@ function walSlidesTextRows(text) {
       var roles = walTableHeaderRoles(hdr);
       out.push(hdr.join(WAL_TBL_SEP));
       i = j;
-      var mode = 'in';
+      var mode = tableMode;
       var ncol = hdr.length;
       while (i < lines.length && !blank(i)) {
         var ln = lines[i];
         var up = ln.toUpperCase().replace(/\s+/g, '');
-        if (/^OUTPUTS?$/.test(up)) { out.push('OUTPUT'); mode = 'out'; i++; continue; }
+        if (/^OUTPUTS?$/.test(up)) { out.push('OUTPUT'); mode = 'out'; tableMode = 'out'; i++; continue; }
+        if (/^INPUTS?$/.test(up)) { out.push('INPUT'); mode = 'in'; tableMode = 'in'; i++; continue; }
         if (/^\d{1,3}$/.test(ln)) {
           var chNo = ln;
           var vals = [];
@@ -3522,32 +3604,80 @@ function walAccStandKey(acc) {
 /* 표 행 → INPUT / OUTPUT 채널 */
 function walParseTableRider(rows) {
   var inMap = {}, outMap = {};
-  var roles = null, mode = 'in';
+  var roles = null, outRoles = null, mode = 'in';
   var weight = function (x) {
     return (x.source ? 2 : 0) + (x.mic ? 2 : 0) + (x.patch ? 2 : 0) + (x.acc ? 1 : 0);
+  };
+  /* 출력 표에만 있는 열인지 */
+  var OUT_ONLY_ROLE = { speaker: 1, type: 1, dest: 1, send: 1, out: 1 };
+  var IN_ONLY_ROLE = { mic: 1, acc: 1 };
+  var headerMode = function (hdr) {
+    var hasOut = false, hasIn = false;
+    for (var i = 0; i < hdr.length; i++) {
+      if (OUT_ONLY_ROLE[hdr[i]]) hasOut = true;
+      if (IN_ONLY_ROLE[hdr[i]]) hasIn = true;
+    }
+    if (hasOut && !hasIn) return 'out';
+    if (hasIn && !hasOut) return 'in';
+    return mode;   /* 어느 쪽인지 애매하면 지금 모드를 유지 (OUTPUT 선언 직후 헤더) */
+  };
+  /* 출력 한 행 — 열 이름(역할)이 있으면 그에 맞춰, 없으면 위치 순서대로 */
+  var walOutRecord = function (cells, hdrs) {
+    var o = { ch: String(cells[0] || '').trim() };
+    if (!hdrs) {
+      if (cells.length >= 6) {
+        o.send = String(cells[1] || '').trim();
+        o.dest = String(cells[2] || cells[1] || '').trim();
+        o.speaker = String(cells[3] || '').trim();
+        o.qty = String(cells[4] || '').trim();
+        o.patch = String(cells[5] || '').trim();
+      } else {
+        o.dest = String(cells[1] || '').trim();
+        o.speaker = String(cells[2] || '').trim();
+        o.type = String(cells[3] || '').trim();
+        o.patch = String(cells[4] || '').trim();
+      }
+      return o;
+    }
+    var extra = [];
+    for (var i = 0; i < cells.length; i++) {
+      var v = String(cells[i] || '').trim();
+      if (!v) continue;
+      var role = hdrs[i] || '';
+      if (role === 'ch') continue;
+      /* 출력 표에서 SOURCE 는 곧 보내는 곳(FRONT · SIDE DOWN …) */
+      if (role === 'source' || role === 'dest') o.dest = o.dest ? (o.dest + ' ' + v) : v;
+      else if (role === 'source2') { if (!o.dest) o.dest = v; else extra.push(v); }
+      else if (role === 'speaker') o.speaker = v;
+      else if (role === 'type') o.type = v;
+      else if (role === 'qty') o.qty = v;
+      else if (role === 'patch') o.patch = v;
+      else if (role === 'send') o.send = v;
+      else if (role === 'note') o.note = v;
+      else extra.push(v);
+    }
+    /* 열 이름이 비어 있던 칸은 남은 값으로 채운다 */
+    if (!o.dest && extra.length) o.dest = extra.shift();
+    if (!o.speaker && extra.length) o.speaker = extra.shift();
+    if (!o.patch && extra.length) o.patch = extra.pop();
+    return o;
   };
   for (var r = 0; r < rows.length; r++) {
     var cells = rows[r] || [];
     var hdr = walTableHeaderRoles(cells);
-    if (hdr) { roles = hdr; mode = 'in'; continue; }
+    if (hdr) {
+      mode = headerMode(hdr);
+      if (mode === 'out') { outRoles = hdr; roles = null; }
+      else { roles = hdr; outRoles = null; }
+      continue;
+    }
     var firstUp = String(cells[0] || '').toUpperCase().replace(/\s+/g, '');
-    if (/^OUTPUTS?$/.test(firstUp) || firstUp === 'OUT') { mode = 'out'; roles = null; continue; }
+    if (/^OUTPUTS?$/.test(firstUp) || firstUp === 'OUT') { mode = 'out'; roles = null; outRoles = null; continue; }
+    if (/^INPUTS?$/.test(firstUp) || firstUp === 'IN') { mode = 'in'; roles = null; outRoles = null; continue; }
     var chRaw = String(cells[0] || '').trim();
     if (!/^\d{1,3}$/.test(chRaw)) continue;
     if (mode === 'out') {
-      var oRec = { ch: chRaw };
-      if (cells.length >= 6) {
-        oRec.send = String(cells[1] || '').trim();
-        oRec.dest = String(cells[2] || '').trim();
-        oRec.speaker = String(cells[3] || '').trim();
-        oRec.qty = String(cells[4] || '').trim();
-        oRec.patch = String(cells[5] || '').trim();
-      } else {
-        oRec.send = String(cells[1] || '').trim();
-        oRec.dest = String(cells[2] || cells[1] || '').trim();
-        oRec.speaker = String(cells[3] || '').trim();
-        oRec.patch = String(cells[4] || '').trim();
-      }
+      var oRec = walOutRecord(cells, outRoles);
       if (!oRec.dest && !oRec.speaker) continue;
       var ok = String(parseInt(chRaw, 10));
       if (!outMap[ok]) outMap[ok] = oRec;
@@ -3820,15 +3950,19 @@ function buildDesignFromRider(parsed) {
       };
     });
     if (Array.isArray(parsed.outputs) && parsed.outputs.length) {
-      proj.outputs = parsed.outputs.map((ot, idx) => ({
-        ch: ot.ch || (idx + 1),
-        name: ot.dest || `OUT ${idx + 1}`,
-        gear: ot.speaker || '-',
-        loc: ot.patch || '-',
-        send: ot.send || '',
-        iem: /iem|인이어|ew\s?g4/i.test((ot.dest || '') + ' ' + (ot.speaker || '')),
-        note: ot.qty ? String(ot.qty).slice(0, 12) : ''
-      }));
+      proj.outputs = parsed.outputs.map((ot, idx) => {
+        const typeNote = [ot.type || '', ot.qty ? (String(ot.qty) + (/(ea|개)$/i.test(String(ot.qty)) ? '' : 'ea')) : ''].filter(Boolean).join(' · ');
+        return {
+          ch: ot.ch || (idx + 1),
+          name: ot.dest || `OUT ${idx + 1}`,
+          gear: ot.speaker || '-',
+          loc: ot.patch || '-',
+          patch: ot.patch || '-',
+          send: ot.send || '',
+          iem: /iem|인이어|ew\s?g4/i.test((ot.dest || '') + ' ' + (ot.speaker || '')),
+          note: typeNote.slice(0, 24)
+        };
+      });
     }
     proj.accessories = [{ id: uid(), name: '마이크 스탠드', qty: Math.max(2, Math.round(proj.inputs.length * 0.4)) }];
     proj.checks = [
@@ -4410,6 +4544,67 @@ function makeStageGroup(proj) {
   saveState(); render();
   toast(T(name + ' 그룹으로 묶었어요.', 'Grouped as ' + name + '.'));
 }
+/* ---------------------------------------------------------
+   그룹 정렬 — 상단 · 세로중앙 · 하단 · 좌 · 가로중앙 · 우 · 좌우 배분 · 상하 배분
+   (그룹에 묶인 노드 좌표를 한 번에 맞춘다. 되돌리기·스냅샷·Live 공유에 그대로 반영)
+--------------------------------------------------------- */
+var STAGE_ALIGN_DEFS = [
+  ['top', '상단', 'Top'], ['vcenter', '세로중앙', 'V-center'], ['bottom', '하단', 'Bottom'],
+  ['left', '좌', 'Left'], ['hcenter', '가로중앙', 'H-center'], ['right', '우', 'Right'],
+  ['hdist', '좌우 배분', 'Spread ↔'], ['vdist', '상하 배분', 'Spread ↕']
+];
+function stageAlignBarHtml() {
+  return '<div class="stage-align-bar">'
+    + '<div class="stage-align-title">' + esc(T('그룹 정렬', 'Align group')) + '</div>'
+    + STAGE_ALIGN_DEFS.map(function (d) {
+      return '<button type="button" class="btn sm stage-align-btn" data-align="' + d[0] + '">' + esc(T(d[1], d[2])) + '</button>';
+    }).join('')
+    + '</div>';
+}
+function bindStageAlignBar(root, proj, ids) {
+  if (!root) return;
+  root.querySelectorAll('[data-align]').forEach(function (b) {
+    b.onclick = function () { applyStageAlign(proj, ids, b.getAttribute('data-align')); };
+  });
+}
+function applyStageAlign(proj, ids, mode) {
+  if (!proj || !Array.isArray(ids)) return;
+  var nodes = ids.map(function (id) { return (proj.plot || []).find(function (n) { return n.id === id; }); }).filter(Boolean);
+  if (nodes.length < 2) { toast(T('노드가 2개 이상이어야 정렬할 수 있어요.', 'Select at least two nodes to align.')); return; }
+  var xs = nodes.map(function (n) { return Number(n.x) || 50; });
+  var ys = nodes.map(function (n) { return Number(n.y) || 50; });
+  var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
+  var minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
+  var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  var wrapX = function (v) { return Math.max(4, Math.min(96, Math.round(v))); };
+  var wrapY = function (v) { return Math.max(6, Math.min(94, Math.round(v))); };
+  if (mode === 'top') nodes.forEach(function (n) { n.y = wrapY(minY); });
+  else if (mode === 'vcenter') nodes.forEach(function (n) { n.y = wrapY(cy); });
+  else if (mode === 'bottom') nodes.forEach(function (n) { n.y = wrapY(maxY); });
+  else if (mode === 'left') nodes.forEach(function (n) { n.x = wrapX(minX); });
+  else if (mode === 'hcenter') nodes.forEach(function (n) { n.x = wrapX(cx); });
+  else if (mode === 'right') nodes.forEach(function (n) { n.x = wrapX(maxX); });
+  else if (mode === 'hdist') {
+    var byX = nodes.slice().sort(function (a, b) { return (Number(a.x) || 0) - (Number(b.x) || 0); });
+    byX.forEach(function (n, i) { n.x = wrapX(minX + ((maxX - minX) * i) / (byX.length - 1)); });
+  } else if (mode === 'vdist') {
+    var byY = nodes.slice().sort(function (a, b) { return (Number(a.y) || 0) - (Number(b.y) || 0); });
+    byY.forEach(function (n, i) { n.y = wrapY(minY + ((maxY - minY) * i) / (byY.length - 1)); });
+  } else return;
+  /* 그룹 중심점도 따라 움직인다 (그룹 노드 위치 = 묶인 노드들의 평균) */
+  plotGroupsOf(proj).forEach(function (g) {
+    var ins = (g.nodeIds || []).filter(function (id) { return ids.indexOf(id) >= 0; });
+    if (!ins.length) return;
+    var gn = ins.map(function (id) { return (proj.plot || []).find(function (n) { return n.id === id; }); }).filter(Boolean);
+    if (!gn.length) return;
+    g.x = Math.round(gn.reduce(function (a, n) { return a + (Number(n.x) || 50); }, 0) / gn.length);
+    g.y = Math.round(gn.reduce(function (a, n) { return a + (Number(n.y) || 50); }, 0) / gn.length);
+  });
+  saveState(); render();
+  var label = (STAGE_ALIGN_DEFS.filter(function (d) { return d[0] === mode; })[0] || [])[1] || '';
+  toast(T(label + ' 정렬했어요. 실행 취소로 되돌릴 수 있어요.', 'Aligned: ' + mode + '. Undo restores it.'));
+}
+
 function openStageGroupDetail(proj, gid) {
   const g = plotGroupsOf(proj).find(x => x.id === gid);
   if (!g) return;
@@ -4425,13 +4620,15 @@ function openStageGroupDetail(proj, gid) {
   openModal(
     `<div class="modal-title">${esc(g.name)} <span style="font-size:12px;color:var(--text-muted);font-weight:600">(${rows.length}ch)</span></div>`
     + `<div class="plot-detail-wrap"><table class="plot-detail-tbl"><thead><tr><th>CH</th><th>${esc(T('소스 / 대상', 'Source / Target'))}</th><th>${esc(T('장비 · 마이크', 'Gear / Mic'))}</th><th>${esc(T('패치 위치', 'Patch Loc'))}</th></tr></thead><tbody>${body}</tbody></table></div>`
-    + `<div class="lic-buy" style="border-top:1px dashed rgba(148,163,184,0.4);margin-top:12px;padding-top:10px;font-size:11.5px;color:var(--text-muted)">${esc(T('이 그룹에 묶인 노드들입니다. 그룹을 풀면 각 채널이 개별 노드로 돌아갑니다.', 'Nodes grouped here. Ungroup to bring each channel back as its own node.'))}</div>`
+    + '<div class="lic-buy" style="border-top:1px dashed rgba(148,163,184,0.4);margin-top:12px;padding-top:10px;font-size:11.5px;color:var(--text-muted)">' + esc(T('이 그룹에 묶인 노드들입니다. 그룹을 풀면 각 채널이 개별 노드로 돌아갑니다.', 'Nodes grouped here. Ungroup to bring each channel back as its own node.')) + '</div>'
+    + stageAlignBarHtml()
     + `<div class="modal-actions">`
     + `<button class="btn primary" id="stageGroupCopyBtn" type="button">${esc(T('복사', 'Copy'))}</button>`
     + `<button class="btn danger" id="stageUngroupBtn" type="button" style="font-weight:800">${esc(T('그룹 해제', 'Ungroup'))}</button>`
     + `<button class="btn" type="button" onclick="closeModal()">${esc(T('닫기', 'Close'))}</button>`
     + `</div>`
   );
+  bindStageAlignBar(document.getElementById('modalBody'), proj, (g.nodeIds || []).slice());
   const gcopy = document.getElementById('stageGroupCopyBtn');
   if (gcopy) gcopy.onclick = () => { if (plotCopyFromIds(proj, (g.nodeIds || []).slice(), [g.id])) closeModal(); };
   const ung = document.getElementById('stageUngroupBtn');
@@ -4462,7 +4659,34 @@ function openPlotDetail(node, proj) {
         <button class="btn" type="button" onclick="closeModal()">닫기</button>
         <button class="btn danger" id="plotDelNodeBtn" type="button">이 아이콘 삭제</button>
       </div>
+      ${(() => {
+        if (!stageIsResizable(node)) return '';
+        const sc = stageNodeScale(node);
+        return '<div class="stage-rz-panel" style="margin-top:12px;padding-top:10px;border-top:1px dashed rgba(148,163,184,0.4)">'
+          + '<div style="font-size:12px;font-weight:800;margin-bottom:6px">' + esc(T('크기 — 무대에서 핸들을 끌어도 됩니다', 'Size — you can also drag the handles on stage')) + '</div>'
+          + '<div class="field"><label>' + esc(T('가로 길이', 'Width')) + ' <span id="rzWVal" style="color:var(--accent);font-weight:800">' + Math.round(STAGE_NODE_RZ_BASE * sc.w) + 'px</span></label>'
+          + '<input type="range" id="rzWRange" min="0.6" max="6" step="0.1" value="' + sc.w + '" /></div>'
+          + '<div class="field"><label>' + esc(T('세로 길이', 'Height')) + ' <span id="rzHVal" style="color:var(--accent);font-weight:800">' + Math.round(STAGE_NODE_RZ_BASE * sc.h) + 'px</span></label>'
+          + '<input type="range" id="rzHRange" min="0.5" max="3" step="0.1" value="' + sc.h + '" /></div>'
+          + '</div>';
+      })()}
     `);
+    const rzW = document.getElementById('rzWRange');
+    const rzH = document.getElementById('rzHRange');
+    if (rzW) rzW.addEventListener('input', () => {
+      node.wScale = Number(rzW.value);
+      const val = document.getElementById('rzWVal'); if (val) val.textContent = Math.round(STAGE_NODE_RZ_BASE * node.wScale) + 'px';
+      const el = document.querySelector('.plot-node[data-nid="' + node.id + '"]');
+      if (el) el.style.width = Math.round(STAGE_NODE_RZ_BASE * node.wScale) + 'px';
+    });
+    if (rzH) rzH.addEventListener('input', () => {
+      node.hScale = Number(rzH.value);
+      const val = document.getElementById('rzHVal'); if (val) val.textContent = Math.round(STAGE_NODE_RZ_BASE * node.hScale) + 'px';
+      const el = document.querySelector('.plot-node[data-nid="' + node.id + '"]');
+      if (el) el.style.height = Math.round(STAGE_NODE_RZ_BASE * node.hScale) + 'px';
+    });
+    if (rzW) rzW.addEventListener('change', () => { saveState(); });
+    if (rzH) rzH.addEventListener('change', () => { saveState(); });
     const copyBtn = document.getElementById('plotCopyBtn');
     if (copyBtn) copyBtn.onclick = () => { if (plotCopyFromIds(proj, [node.id], [])) closeModal(); };
     const dupBtn = document.getElementById('plotDupBtn');
@@ -4927,12 +5151,40 @@ function renderWorkspace(root) {
   let bodyHtml = '';
   if (currentTab === 'summary') {
     const map = {};
-    const addG = (name, cat, chLabel) => {
-      const k = String(name || '').trim();
-      if (!k || k === '-') return;
-      if (!map[k]) map[k] = { name: k, cat, count: 0, chs: [] };
-      map[k].count++;
-      map[k].chs.push(chLabel);
+    /* 장비명 끝의 순번(SKM6000 1 · SKM6000-2 · SKM 6000 #3 …)을 모델명으로 묶는다.
+       모델 번호(DPA 4099 · SM 58 · Ultra X20 · M12)는 그대로 둔다:
+       - 끝이 1~2자리 숫자이고, 앞 모델명이 3글자 이상
+       - 같은 접두어에 서로 다른 순번이 2개 이상 있거나, -1/#1 처럼 구분자로 붙은 순번
+       - 스피커의 '*4' '* 2'는 수량으로 환산 */
+    const GEAR_SEQ_RE = /^(.*[^\s])(?:\s*[-_#]\s*|\s+)(\d{1,2})$/;
+    const gearKeyOf = function (s) { return String(s || '').toUpperCase().replace(/[\s\-_]+/g, ''); };
+    const gearBaseOk = function (base) {
+      return /[A-Za-z가-힣]/.test(base) && base.replace(/[^A-Za-z가-힣0-9]/g, '').length >= 3;
+    };
+    const stripQty = function (s) {
+      const m = String(s || '').match(/\s*\*\s*(\d{1,2})\s*$/);
+      return m ? { name: String(s).replace(/\s*\*\s*\d{1,2}\s*$/, '').trim(), qty: Math.max(1, parseInt(m[1], 10)) } : { name: String(s || '').trim(), qty: 1 };
+    };
+    const seqNums = {};
+    proj.inputs.forEach(i => { const nm = stripQty(i.mic).name; const m = nm.match(GEAR_SEQ_RE); if (!m) return; const base = m[1].trim(); if (!gearBaseOk(base)) return; (seqNums[gearKeyOf(base)] = seqNums[gearKeyOf(base)] || {})[parseInt(m[2], 10)] = 1; });
+    proj.outputs.forEach(o => { const nm = stripQty(o.gear).name; const m = nm.match(GEAR_SEQ_RE); if (!m) return; const base = m[1].trim(); if (!gearBaseOk(base)) return; (seqNums[gearKeyOf(base)] = seqNums[gearKeyOf(base)] || {})[parseInt(m[2], 10)] = 1; });
+    const addG = (rawName, cat, chLabel) => {
+      const k0 = String(rawName || '').trim();
+      if (!k0 || k0 === '-') return;
+      const q = stripQty(k0);
+      let name = q.name || k0;
+      const m = name.match(GEAR_SEQ_RE);
+      if (m) {
+        const base = m[1].trim();
+        const num = parseInt(m[2], 10);
+        const bk = gearKeyOf(base);
+        const dashed = /[-_#]\s*\d{1,2}$/.test(name);
+        const series = Object.keys(seqNums[bk] || {}).length >= 2;
+        if (gearBaseOk(base) && num >= 1 && num <= 32 && (series || dashed)) name = base;
+      }
+      if (!map[name]) map[name] = { name: name, cat, count: 0, chs: [] };
+      map[name].count += q.qty;
+      map[name].chs.push(chLabel);
     };
     proj.inputs.forEach(i => addG(i.mic, '입력', 'IN ' + i.ch));
     proj.outputs.forEach(o => addG(o.gear, '출력', 'OUT ' + o.ch));
@@ -5236,13 +5488,16 @@ function renderWorkspace(root) {
               const bgIdx = (s && s.bg && Number.isInteger(s.bg.pageIdx)) ? s.bg.pageIdx : null;
               const bgPg = (bgIdx != null && Array.isArray(proj.plotPages)) ? proj.plotPages[bgIdx] : null;
               const bgNm = (bgPg && bgPg.title) ? ' · ' + bgPg.title : '';
-              return `<button type="button" class="snap-btn filled${act === n ? ' active' : ''}" data-snap="${n}" title="${esc(T('스냅샷 ' + n + '번', 'Snapshot ' + n) + nm + bgNm)}">${n}</button>`;
+              const showName = (act === n && s && s.name) ? String(s.name).slice(0, 12) : '';
+              return `<button type="button" class="snap-btn filled${act === n ? ' active' : ''}${showName ? ' has-name' : ''}" data-snap="${n}" title="${esc(T('스냅샷 ' + n + '번', 'Snapshot ' + n) + nm + bgNm)}">${n}${showName ? ' · ' + esc(showName) : ''}</button>`;
             }).join('');
             const nextN = Math.min(STAGE_SNAP_SLOTS, Math.max.apply(null, keys) + 1);
             if (keys.length < STAGE_SNAP_SLOTS) {
               out += `<button type="button" class="snap-add" id="snapAddBtn" title="${esc(T('스냅샷 추가 (현재 배치를 복사) — PRO', 'Add snapshot (copy current layout) — PRO'))}">+</button>`;
               if (!walIsPro()) out += `<div class="snap-pro">PRO</div>`;
             }
+            /* 이름 변경 · 다른 스냅샷에 덮어쓰기 (활성 스냅샷 기준) */
+            out += `<button type="button" class="snap-edit" id="snapManageBtn" title="${esc(T('스냅샷 이름 · 관리 (이름 변경 · 다른 번호에 덮어쓰기)', 'Snapshot name · manage (rename · overwrite another)'))}">✎</button>`;
             return out;
           })()}
         </div>
@@ -5272,6 +5527,7 @@ function renderWorkspace(root) {
         <div class="plot-grp-bar">
           <button class="btn sm plot-group-btn ${plotGroupMode ? 'on' : ''}" id="plotGroupModeBtn" type="button" title="${esc(T('여러 노드를 탭해 하나의 그룹으로 묶습니다', 'Tap several nodes to group them'))}">${esc(T('여러 개 탭해서 그룹 묶기', 'Select & Group Items'))}${plotMultiSel.length ? ' · ' + plotMultiSel.length : ''}</button>
           ${plotMultiSel.length >= 2 ? `<button class="btn sm primary" id="makeGroupBtn" type="button">${esc(T('그룹으로 묶기', 'Group'))} (${plotMultiSel.length})</button>` : ''}
+          ${plotMultiSel.length >= 2 ? stageAlignBarHtml() : ''}
         </div>
         <div class="stage-wrap" id="stageCanvas" style="width:${zoomPct}%">
           ${curPdfPlot ? `<img class="plot-bg-img" src="${esc(curPdfPlot.url)}" alt="${esc(curPdfPlot.title)}" style="width:100%;height:auto;display:block;border-radius:10px;pointer-events:none;user-select:none;opacity:${bgOpacity}" />` : renderStageCanvasBg(proj)}
@@ -5590,7 +5846,23 @@ var STAGE_ICON_SVG = {
   stairs_r: "<path d=\"M27 26.5h-5.2v-5.2h-5.2v-5.2h-5.2v-5.2H5v15.6z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M27 26.5h-5.2v-5.2h-5.2v-5.2h-5.2v-5.2H5\"/>",
   camera: "<path d=\"M7.4 12.4h12l1.6 0 1.6 1.6v5l-1.6 1.6H7.4l-1.6-1.6v-5z\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"21.4\" cy=\"16.5\" r=\"3.3\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M9.4 12.4v-2.2h4.2v2.2\"/><path d=\"M16 20.6v3.1\"/><path d=\"M16 23.7l-4.6 4.9M16 23.7l4.6 4.9\"/>",
   led_screen: "<rect x=\"3.6\" y=\"5.4\" width=\"24.8\" height=\"15.4\" rx=\"1.6\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M3.6 13.1h24.8M11.9 5.4v15.4M20.1 5.4v15.4\"/><path d=\"M12.4 20.8v5.4M19.6 20.8v5.4M8.4 26.2h15.2\"/>",
-  korean_perc: "<path d=\"M5.8 10.8h20.4L16 16l10.2 5.2H5.8L16 16z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M16 18.4v4M12.2 22.8h7.6\"/><path d=\"M22.4 6l4.2 3.6\"/><circle cx=\"22.1\" cy=\"5.7\" r=\".8\" fill=\"currentColor\"/>",
+  korean_perc: "<path d=\"M5.8 10.8h20.4L16 16l10.2 5.2H5.8L16 16z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M16 18.4v4M12.2 22.8h7.6\"/><path d=\"M22.4 6l4.2 3.6\"/><circle cx=\"22.1\" cy=\"5.7\" r=\".8\" fill=\"currentColor\"/>" ,
+  video_screen: "<rect x=\"3.6\" y=\"6\" width=\"24.8\" height=\"14.4\" rx=\"1.6\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M3.6 6h24.8v14.4H3.6z\"/><path d=\"M13.4 10.2l5.4 3-5.4 3z\" fill=\"currentColor\"/><path d=\"M16 20.6v3.6M10.4 24.4h11.2\"/>",
+  orchestra: "<path d=\"M4.6 22.4h22.8v4.2H4.6z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M4.6 22.4h22.8\"/><circle cx=\"9.6\" cy=\"17.4\" r=\"2.2\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"16\" cy=\"15.8\" r=\"2.2\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"22.4\" cy=\"17.4\" r=\"2.2\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M6.4 22.4v-13h19.2v13\" stroke-dasharray=\"2 2\"/>",
+  stage: "<rect x=\"3.6\" y=\"9\" width=\"24.8\" height=\"12\" rx=\"1.4\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M3.6 9h24.8v12H3.6z\"/><path d=\"M9 21v5M23 21v5M6 26h20\"/>",
+  /* 국악기 — 현악기 */
+  gayageum: "<rect x=\"3.4\" y=\"13\" width=\"25.2\" height=\"7.4\" rx=\"2\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M5.4 15.2h21.2M5.4 18.2h21.2\"/><path d=\"M7.2 20.4v3.4M24.8 20.4v3.4\"/>",
+  geomungo: "<rect x=\"4.6\" y=\"13.4\" width=\"22.8\" height=\"6.8\" rx=\"2\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M6.6 15.4h18.8M6.6 18.2h18.8\"/><path d=\"M10.4 13.4v6.8M14.4 13.4v6.8M18.4 13.4v6.8M22.4 13.4v6.8\"/>",
+  ajaeng: "<rect x=\"4\" y=\"12.8\" width=\"22\" height=\"6.2\" rx=\"2\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M5.4 15.9h19.2\"/><path d=\"M9.6 24.4l15-11.6\"/>",
+  haegeum: "<path d=\"M11.6 8.2h8.8l-1.8 3.8h-5.2z\" fill=\"currentColor\" fill-opacity=\".16\"/><rect x=\"14.2\" y=\"12\" width=\"3.6\" height=\"10.4\" rx=\"1\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M12.4 22.4h7.2\"/><path d=\"M9.4 25.8l11-15.2\"/>",
+  /* 국악기 — 관악기 */
+  daegeum: "<path d=\"M6.6 25.2L25.4 7.2\" stroke-width=\"3.2\"/><circle cx=\"12.4\" cy=\"19.4\" r=\"1\"/><circle cx=\"16.2\" cy=\"15.7\" r=\"1\"/><circle cx=\"20\" cy=\"12\" r=\"1\"/>",
+  sogeum: "<path d=\"M11 22.4L23 10.6\" stroke-width=\"3\"/><circle cx=\"14.6\" cy=\"18.8\" r=\".9\"/><circle cx=\"18.4\" cy=\"15.1\" r=\".9\"/>",
+  piri: "<rect x=\"13.6\" y=\"6.4\" width=\"4.8\" height=\"19.2\" rx=\"2.2\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M15.6 6.4V3.6\"/><path d=\"M7.4 12.4h6.2M7.4 16h6.2M7.4 19.6h6.2\"/>",
+  taepyeongso: "<path d=\"M16 4.4v9.2\"/><path d=\"M12.4 13.6h7.2l3.4 10.4H9z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M16 4.4l-2 2.6h4z\" fill=\"currentColor\"/>",
+  /* 국악기 — 타악기 */
+  janggu: "<path d=\"M8.6 7.6h14.8l-3.4 8.4 3.4 8.4H8.6l3.4-8.4z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M8.6 7.6h14.8M8.6 24.4h14.8\"/><path d=\"M23.4 5.6l3.4 4.2\"/>",
+  buk: "<circle cx=\"15\" cy=\"13.6\" r=\"8.2\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"15\" cy=\"13.6\" r=\"3\" /><path d=\"M11 23.4h8M15 21.8v6.4M9 28.2h12\"/><path d=\"M25.6 6l3 3.6\"/>",
   rack: "<rect x=\"7.5\" y=\"6.5\" width=\"17\" height=\"19\" rx=\"2.2\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M7.5 12.6h17M7.5 18.7h17\"/><path d=\"M16.6 15.2h4.6M16.6 21.3h4.6\"/><circle cx=\"10.6\" cy=\"9.5\" r=\".9\" fill=\"currentColor\"/><circle cx=\"10.6\" cy=\"15.6\" r=\".9\" fill=\"currentColor\"/><circle cx=\"10.6\" cy=\"21.7\" r=\".9\" fill=\"currentColor\"/>",
   foh: "<path d=\"M7.6 12.6h16.8l3.2 9.2H4.4z\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"9.6\" cy=\"15.4\" r=\"1\"/><circle cx=\"13.6\" cy=\"15.4\" r=\"1\"/><circle cx=\"17.6\" cy=\"15.4\" r=\"1\"/><circle cx=\"21.6\" cy=\"15.4\" r=\"1\"/><path d=\"M9.6 18.2v2.6M13.6 18.2v2.6M17.6 18.2v2.6M21.6 18.2v2.6\"/>",
   speaker: "<rect x=\"9.4\" y=\"5.4\" width=\"13.2\" height=\"9.8\" rx=\"1.6\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"16\" cy=\"8.6\" r=\"2\"/><circle cx=\"16\" cy=\"12.6\" r=\"1.2\"/><path d=\"M16 15.2v5.2\"/><path d=\"M16 20.4l-4.8 7.1M16 20.4l4.8 7.1M16 20.4v7.1\"/>",
@@ -5868,6 +6140,28 @@ function stageNodeModelText(n) {
 }
 
 /* 배치도 노드 HTML — 요소·사람은 아이콘 카드, 채널·출력은 아이콘+모델명 칩 */
+/* 무대 요소(아이콘·이모지로 놓은 것)는 선택하면 가로·세로로 늘릴 수 있다.
+   채널 소스 노드(칩)는 기존 규격 그대로. */
+function stageIsResizable(n) {
+  if (!n || n.srcKey) return false;
+  if (Array.isArray(n.members) && n.members.length) return false;
+  /* 무대 구조물처럼 넓게 펼쳐 쓰는 요소만 (사람·악기 단품은 기존 크기 유지) */
+  var RZ_ICONS = { led_screen: 1, video_screen: 1, choir_riser: 1, drum_riser: 1, orchestra: 1, stage: 1, band: 1, riser: 1 };
+  return !!(n.icon && RZ_ICONS[String(n.icon)]);
+}
+function stageNodeScale(n) {
+  var defW = 1, defH = 1;
+  var ic = String((n && n.icon) || '');
+  if (ic === 'led_screen' || ic === 'video_screen') { defW = 2.4; defH = 0.8; }
+  else if (ic === 'choir_riser' || ic === 'riser' || ic === 'orchestra' || ic === 'band') { defW = 1.9; defH = 1.1; }
+  else if (ic === 'drum_riser' || ic === 'stage') { defW = 1.5; defH = 1.1; }
+  var w = Number(n && n.wScale), h = Number(n && n.hScale);
+  if (!isFinite(w) || w <= 0) w = defW;
+  if (!isFinite(h) || h <= 0) h = defH;
+  return { w: Math.max(0.6, Math.min(6, w)), h: Math.max(0.5, Math.min(3, h)) };
+}
+var STAGE_NODE_RZ_BASE = 96;   /* 크기 조절 기준(1.0) 픽셀 */
+
 function plotNodeHtml(n) {
   var type = (n && n.type) ? n.type : 'other';
   var isCard = !(n.members && n.members.length);
@@ -5897,8 +6191,18 @@ function plotNodeHtml(n) {
   }
   var title = (n.title || n.label || '') + (model ? ' · ' + model : '')
     + ((n.members && n.members.length) ? ' · ' + n.members.length + 'ch · 탭하면 세부 채널' : ' · 탭하면 정보');
-  return '<div class="' + cls.join(' ') + '" data-nid="' + esc(n.id) + '" style="left:' + n.x + '%;top:' + n.y + '%" title="' + esc(title) + '">'
-    + inner + '</div>';
+  var rz = stageIsResizable(n);
+  if (rz) cls.push('is-resizable');
+  var sc = rz ? stageNodeScale(n) : null;
+  var sizeStyle = rz
+    ? ';width:' + Math.round(STAGE_NODE_RZ_BASE * sc.w) + 'px;height:' + Math.round(STAGE_NODE_RZ_BASE * sc.h) + 'px'
+    : '';
+  var rzHtml = rz
+    ? '<span class="node-rz node-rz-w" data-rid="' + esc(n.id) + '" data-rz="w" title="' + esc(T('가로로 늘이지기', 'Drag to widen')) + '"></span>'
+      + '<span class="node-rz node-rz-h" data-rid="' + esc(n.id) + '" data-rz="h" title="' + esc(T('세로로 늘이지기', 'Drag to resize height')) + '"></span>'
+    : '';
+  return '<div class="' + cls.join(' ') + '" data-nid="' + esc(n.id) + '" style="left:' + n.x + '%;top:' + n.y + '%' + sizeStyle + '" title="' + esc(title) + '">'
+    + inner + rzHtml + '</div>';
 }
 
 /* 캔버스(PNG 내보내기)에서 아이콘을 그리기 위해 SVG 문자열을 이미지로 만든다 */
@@ -5928,7 +6232,19 @@ var STAGE_PRESET_GROUPS = [
     { ko: '무대 계단 (좌)', en: 'Stage Stairs L', type: 'other', icon: 'stairs_l' },
     { ko: '무대 계단 (우)', en: 'Stage Stairs R', type: 'other', icon: 'stairs_r' },
     { ko: 'LED 스크린', en: 'LED Screen', type: 'other', icon: 'led_screen' },
-    { ko: '국악기', en: 'Korean Trad.', type: 'inst', icon: 'korean_perc' },
+    { ko: '영상 스크린', en: 'Projection Screen', type: 'other', icon: 'video_screen' },
+    { ko: '무대', en: 'Stage', type: 'other', icon: 'stage' },
+    { ko: '오케스트라 피트', en: 'Orchestra Pit', type: 'inst', icon: 'orchestra' },
+    { ko: '가야금', en: 'Gayageum', type: 'strings', icon: 'gayageum' },
+    { ko: '거문고', en: 'Geomungo', type: 'strings', icon: 'geomungo' },
+    { ko: '아쟁', en: 'Ajaeng', type: 'strings', icon: 'ajaeng' },
+    { ko: '해금', en: 'Haegeum', type: 'strings', icon: 'haegeum' },
+    { ko: '대금', en: 'Daegeum', type: 'inst', icon: 'daegeum' },
+    { ko: '소금', en: 'Sogeum', type: 'inst', icon: 'sogeum' },
+    { ko: '피리', en: 'Piri', type: 'inst', icon: 'piri' },
+    { ko: '태평소', en: 'Taepyeongso', type: 'inst', icon: 'taepyeongso' },
+    { ko: '장구', en: 'Janggu', type: 'inst', icon: 'janggu' },
+    { ko: '북', en: 'Buk', type: 'inst', icon: 'buk' },
     { ko: '카메라', en: 'Camera', type: 'other', icon: 'camera' },
     { ko: '스피커 스탠드', en: 'Speaker Stand', type: 'speaker', icon: 'speaker' },
     { ko: '악기 앰프', en: 'Instrument Amp', type: 'inst', icon: 'cabinet' },
@@ -6236,17 +6552,20 @@ function plotDuplicateNode(proj, node) {
   toast(T('복제했어요.', 'Duplicated.'));
 }
 
-/* PC 단축키 — Ctrl/⌘ + C · V (배치도 탭 · 입력란 밖에서만) */
+/* PC 단축키 — Ctrl/⌘ + C · V · Z(실행 취소) · Shift+Z/Y(다시 실행) (배치도 탭 · 입력란 밖에서만) */
 document.addEventListener('keydown', function (e) {
   if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
   var k = String(e.key || '').toLowerCase();
-  if (k !== 'c' && k !== 'v') return;
-  if (viewMode !== 'workspace' || currentTab !== 'plot') return;
+  if (k !== 'c' && k !== 'v' && k !== 'z' && k !== 'y') return;
   var ae = document.activeElement;
   if (ae) {
     var tag = String(ae.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select' || ae.isContentEditable) return;
   }
+  /* 실행 취소 · 다시 실행은 어느 탭에서든 */
+  if (k === 'z') { e.preventDefault(); if (e.shiftKey) redoAction(); else undoAction(); return; }
+  if (k === 'y') { e.preventDefault(); redoAction(); return; }
+  if (viewMode !== 'workspace' || currentTab !== 'plot') return;
   var proj = activeProj();
   if (!proj) return;
   if (k === 'c') {
@@ -6372,6 +6691,25 @@ function openStageSnapshotMenu(proj, n) {
       : T('아직 비어 있는 슬롯입니다. 지금 배치를 복사해 새 씬으로 시작할 수 있습니다.', 'This slot is empty. Copy the current layout to start a new scene.')) + '</div>'
     + (snap ? '<div class="plot-preset-hint" style="font-weight:700">' + esc(snapBgText) + '</div>' : '')
     + (snap ? '<div class="field"><input id="snapNameInput" maxlength="24" value="' + esc(snap.name || '') + '" placeholder="' + esc(T('씬 이름 (예: 본공연)', 'Scene name (e.g. Main set)')) + '" /></div>' : '')
+    + (function () {
+        if (!snap) return '';
+        var others = Object.keys(proj.stageSnapshots || {}).map(Number)
+          .filter(function (k) { return k >= 1 && k <= STAGE_SNAP_SLOTS && k !== n; })
+          .sort(function (a, b) { return a - b; });
+        if (!others.length) return '';
+        var opts = others.map(function (k) {
+          var s2 = proj.stageSnapshots[String(k)];
+          var nm2 = (s2 && s2.name) ? ' · ' + s2.name : '';
+          return '<option value="' + k + '">' + esc(k + '번' + nm2) + '</option>';
+        }).join('');
+        return '<div class="snap-ow" style="margin-top:14px;padding-top:12px;border-top:1px dashed rgba(148,163,184,0.4)">'
+          + '<div style="font-size:12.5px;font-weight:800;margin-bottom:4px">' + esc(T('다른 스냅샷에 덮어쓰기', 'Overwrite another snapshot')) + '</div>'
+          + '<div class="plot-preset-hint" style="margin-bottom:6px">' + esc(T('이 씬의 배치·그룹·배경 도면을 고른 스냅샷에 그대로 복사합니다. 대상의 이름은 그대로 둡니다.', 'Copies this scene’s layout, groups and background into the chosen snapshot. The target keeps its name.')) + '</div>'
+          + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
+          + '<select id="snapOwTarget" style="flex:1 1 140px;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:13px">' + opts + '</select>'
+          + '<button class="btn danger" id="snapOwBtn" type="button">' + esc(T('덮어쓰기', 'Overwrite')) + '</button>'
+          + '</div></div>';
+      })()
     + '<div class="modal-actions" style="flex-wrap:wrap">'
     + '<button class="btn" id="snapClose" type="button">' + esc(T('닫기', 'Close')) + '</button>'
     + (snap && !isActive ? '<button class="btn primary" id="snapGo" type="button">' + esc(T('이 씬으로 전환', 'Switch to this scene')) + '</button>' : '')
@@ -6400,10 +6738,56 @@ function openStageSnapshotMenu(proj, n) {
     saveState(); render(); closeModal();
     toast(T(n + '번 슬롯을 비웠어요.', 'Cleared slot ' + n + '.'));
   };
+  /* 다른 스냅샷에 덮어쓰기 — 실수 방지를 위해 한 번 더 누르게 한다 */
+  var owBtn = document.getElementById('snapOwBtn');
+  if (owBtn) {
+    var armed = false, armTimer = null;
+    var disarm = function () { armed = false; if (armTimer) clearTimeout(armTimer); owBtn.textContent = T('덮어쓰기', 'Overwrite'); };
+    owBtn.onclick = function () {
+      var sel = document.getElementById('snapOwTarget');
+      var t = sel ? Number(sel.value) : 0;
+      if (!t || t === n) return;
+      if (!armed) {
+        armed = true;
+        owBtn.textContent = T(t + '번에 덮어쓰기 · 한 번 더 누르세요', 'Overwrite ' + t + ' — tap again');
+        armTimer = setTimeout(disarm, 4000);
+        return;
+      }
+      disarm();
+      stageSnapshotOverwrite(proj, n, t);
+    };
+  }
+}
+/* n번 스냅샷의 배치를 t번 슬롯에 통째로 복사한다 (대상 이름은 유지 · 실행 취소 가능) */
+function stageSnapshotOverwrite(proj, from, to) {
+  from = Number(from); to = Number(to);
+  if (!proj || !from || !to || from === to) return;
+  if (!proj.stageSnapshots || typeof proj.stageSnapshots !== 'object') proj.stageSnapshots = {};
+  /* 화면에 보이는 최신 배치를 원본 슬롯에 먼저 반영한다 */
+  if (Number(proj.activeSnapshot) === from) stageSnapshotSaveCurrent(proj);
+  var src = proj.stageSnapshots[String(from)];
+  if (!src) { toast(T(from + '번 스냅샷이 비어 있어 덮어쓸 수 없어요.', 'Snapshot ' + from + ' is empty.')); return; }
+  var copy = JSON.parse(JSON.stringify(src));
+  var tgt = proj.stageSnapshots[String(to)] || {};
+  copy.name = tgt.name || '';   /* 대상의 이름은 그대로 둔다 */
+  proj.stageSnapshots[String(to)] = copy;
+  if (Number(proj.activeSnapshot) === to) {
+    proj.plot = JSON.parse(JSON.stringify(copy.plot || []));
+    proj.stageGroups = JSON.parse(JSON.stringify(copy.groups || []));
+    stageBgApply(proj, copy.bg || stageBgCapture(proj));
+    selectedPlotId = null; plotMultiSel = [];
+  }
+  saveState(); render(); closeModal();
+  toast(T(from + '번 배치를 ' + to + '번 스냅샷에 덮어썼어요. 실행 취소(Ctrl+Z)로 되돌릴 수 있어요.', 'Copied layout ' + from + ' onto snapshot ' + to + '. Undo (Ctrl+Z) restores it.'));
 }
 function bindStageSnapshotBar(proj) {
   var addBtn = document.getElementById('snapAddBtn');
   if (addBtn) addBtn.onclick = function () { stageSnapshotAdd(proj); };
+  /* ✎ 이름 · 관리 (활성 스냅샷) */
+  var manageBtn = document.getElementById('snapManageBtn');
+  if (manageBtn) manageBtn.onclick = function () {
+    openStageSnapshotMenu(proj, Number(proj.activeSnapshot) || 1);
+  };
   document.querySelectorAll('[data-snap]').forEach(function (btn) {
     var n = Number(btn.dataset.snap);
     var lpTimer = null, lpDone = false;
@@ -6806,23 +7190,41 @@ function copyPlotImage(blob, fname) {
 }
 
 /* =========================================================
-   배치도 노드 크기 — 줌 배율을 따라 함께 커진다
+   배치도 노드 크기 — 창(무대) 폭에 정확히 비례해 부드럽게
    ---------------------------------------------------------
-   폰 폭에서는 기본(100%)일 때 노드를 65%로 줄여 30채널이 겹치지 않게 하고,
-   사용자가 확대(+)하면 노드도 같이 커져 100% 이상 원래 크기로 읽힌다.
-   (예: 130% → 0.85 · 200% → 1.3 · 300% → 1.8)
+   예전에는 640px 미디어쿼리에서 0.65로 뚝 끊었는데, 이제는 무대 컨테이너의
+   실제 폭을 재어 scale = 폭 / 900 (0.5~1.5) 로 연속 계산한다.
+   창을 서서히 줄이거나 늘려도 노드가 같은 비율로 함께 줄고 는다.
    ========================================================= */
-function walPlotNodeBaseScale() {
-  try {
-    if (window.matchMedia && window.matchMedia('(max-width: 640px)').matches) return 0.65;
-  } catch (e) {}
-  return 1;
+var WAL_PLOT_SCALE_REF = 900;   /* 이 폭(px)에서 노드 100% */
+function walPlotNodeScaleForWidth(w) {
+  if (!w || w <= 0) return 1;
+  return Math.max(0.62, Math.min(1.2, w / WAL_PLOT_SCALE_REF));
 }
+var __walStageResizeObs = null;
 function walApplyPlotNodeScale() {
-  var base = walPlotNodeBaseScale();
-  var s = base;
-  if (base < 1) s = Math.max(base, Math.min(1.8, base * Math.max(1, Number(plotZoom) || 1)));
-  try { document.documentElement.style.setProperty('--plot-node-scale', String(Math.round(s * 100) / 100)); } catch (e) {}
+  var el = document.getElementById('stageCanvas');
+  var w = 0;
+  try { if (el) w = el.getBoundingClientRect().width; } catch (e) {}
+  if (!w) {
+    try {
+      var vp = document.getElementById('stageViewport');
+      w = vp ? vp.clientWidth : (document.documentElement.clientWidth || 0);
+    } catch (e) { w = 0; }
+  }
+  if (!w) return;
+  var s = walPlotNodeScaleForWidth(w);
+  try { document.documentElement.style.setProperty('--plot-node-scale', String(Math.round(s * 1000) / 1000)); } catch (e) {}
+}
+/* 무대 폭이 바뀔 때마다(창 크기·패널 변화·확대) 다시 계산한다 */
+function walObserveStageCanvas(canvas) {
+  walApplyPlotNodeScale();
+  if (!canvas || typeof ResizeObserver === 'undefined') return;
+  try {
+    if (__walStageResizeObs) __walStageResizeObs.disconnect();
+    __walStageResizeObs = new ResizeObserver(function () { walApplyPlotNodeScale(); });
+    __walStageResizeObs.observe(canvas);
+  } catch (e) {}
 }
 if (!window.__walPlotNodeScaleBound) {
   window.__walPlotNodeScaleBound = true;
@@ -6832,6 +7234,7 @@ if (!window.__walPlotNodeScaleBound) {
 
 function bindPlotHandlers(proj) {
   const canvas = document.getElementById('stageCanvas');
+  try { walObserveStageCanvas(canvas); } catch (e) {}
   const setZoom = z => {
     plotZoom = Math.max(0.6, Math.min(3.0, Math.round(z * 100) / 100));
     canvas.style.width = Math.round(plotZoom * 100) + '%';
@@ -6920,6 +7323,9 @@ function bindPlotHandlers(proj) {
     render();
   });
   document.getElementById('fsMakeGroupBtn')?.addEventListener('click', () => makeStageGroup(proj));
+  if (document.querySelector('.plot-grp-bar .stage-align-bar')) {
+    bindStageAlignBar(document.querySelector('.plot-grp-bar .stage-align-bar'), proj, plotMultiSel.slice());
+  }
   document.getElementById('clearPlotBtn').onclick = () => { proj.plot = []; proj.stageGroups = []; selectedPlotId = null; plotMultiSel = []; saveState(); render(); };
   document.querySelectorAll('[data-plot-page]').forEach(btn => {
     btn.onclick = () => { proj.activePlotIdx = Number(btn.dataset.plotPage); saveState(); render(); };
@@ -6949,6 +7355,10 @@ function bindPlotHandlers(proj) {
   let dragGid = null;
   let downPt = null;
   let dragMoved = false;
+  let dragStarts = null;   /* 함께 움직일 노드들의 시작 좌표(그룹·다중 선택) */
+  const plotNodeEl = id => {
+    try { return canvas.querySelector('[data-nid="' + String(id) + '"]'); } catch (e) { return null; }
+  };
   /* 모바일 손가락은 누른 채 5~15px 흔들린다. 이 거리 안쪽이면 '드래그'가 아니라 '탭'으로 본다. */
   const TAP_MOVE_MAX = 10;
   let tapHandled = false;   /* 한 제스처에서 팝업이 두 번 열리지 않게 */
@@ -6958,9 +7368,34 @@ function bindPlotHandlers(proj) {
       dragId = el.dataset.nid || null;
       dragGid = el.dataset.gid || null;
       selectedPlotId = dragId || dragGid;
+      try { el.classList.add('selected'); } catch (_) {}   /* 선택 즉시 크기 핸들 표시 */
       downPt = { x: e.clientX, y: e.clientY };
       dragMoved = false;
       tapHandled = false;
+      /* 그룹 노드를 끌면 묶인 소스들이 통째로 함께 움직인다.
+         (그룹을 풀어도 옮긴 자리에 그대로 남도록 각 노드 좌표도 같이 옮긴다) */
+      dragStarts = null;
+      if (dragGid) {
+        const g = plotGroupsOf(proj).find(x2 => x2.id === dragGid);
+        if (g) {
+          dragStarts = {
+            group: { id: g.id, x: Number(g.x) || 50, y: Number(g.y) || 50 },
+            nodes: (g.nodeIds || []).map(id => {
+              const nd = (proj.plot || []).find(n => n.id === id);
+              return nd ? { id: nd.id, x: Number(nd.x) || 50, y: Number(nd.y) || 50 } : null;
+            }).filter(Boolean)
+          };
+        }
+      } else if (dragId) {
+        /* 여러 개 탭해 선택한 상태에서 끌면 선택한 노드도 함께 움직인다 */
+        const ids = (plotMultiSel.indexOf(dragId) >= 0 && plotMultiSel.length > 1) ? plotMultiSel.slice() : [dragId];
+        dragStarts = {
+          nodes: ids.map(id => {
+            const nd = (proj.plot || []).find(n => n.id === id);
+            return nd ? { id: nd.id, x: Number(nd.x) || 50, y: Number(nd.y) || 50 } : null;
+          }).filter(Boolean)
+        };
+      }
       try { el.setPointerCapture(e.pointerId); } catch (_) {}
     });
     el.addEventListener('pointermove', e => {
@@ -6970,13 +7405,33 @@ function bindPlotHandlers(proj) {
       const r = canvas.getBoundingClientRect();
       const x = Math.max(4, Math.min(96, Math.round(((e.clientX - r.left) / r.width) * 100)));
       const y = Math.max(6, Math.min(94, Math.round(((e.clientY - r.top) / r.height) * 100)));
-      el.style.left = x + '%'; el.style.top = y + '%';
       if (dragGid) {
         const g = plotGroupsOf(proj).find(x2 => x2.id === dragGid);
         if (g) { g.x = x; g.y = y; }
-      } else {
-        const node = proj.plot.find(n => n.id === dragId);
-        if (node) { node.x = x; node.y = y; }
+        el.style.left = x + '%'; el.style.top = y + '%';
+        /* 묶인 노드들도 같은 이동량(dx·dy)만큼 같이 옮긴다 */
+        const gs = dragStarts && dragStarts.group;
+        if (gs && dragStarts.nodes.length) {
+          const dx = x - gs.x, dy = y - gs.y;
+          dragStarts.nodes.forEach(st => {
+            const nd = (proj.plot || []).find(n => n.id === st.id);
+            if (!nd) return;
+            nd.x = Math.max(4, Math.min(96, Math.round(st.x + dx)));
+            nd.y = Math.max(6, Math.min(94, Math.round(st.y + dy)));
+          });
+        }
+      } else if (dragId) {
+        const list = (dragStarts && dragStarts.nodes.length) ? dragStarts.nodes : [{ id: dragId, x: x, y: y }];
+        const me = list.find(n => n.id === dragId) || list[0];
+        const dx = x - me.x, dy = y - me.y;
+        list.forEach(st => {
+          const nd = (proj.plot || []).find(n => n.id === st.id);
+          if (!nd) return;
+          nd.x = Math.max(4, Math.min(96, Math.round(st.x + dx)));
+          nd.y = Math.max(6, Math.min(94, Math.round(st.y + dy)));
+          const nel = (st.id === dragId) ? el : plotNodeEl(st.id);
+          if (nel) { nel.style.left = nd.x + '%'; nel.style.top = nd.y + '%'; }
+        });
       }
     });
     /* 탭 판정 — pointerup 하나에서만 처리한다(중복 호출 방지 플래그) */
@@ -6986,7 +7441,7 @@ function bindPlotHandlers(proj) {
       if (downPt && e && typeof e.clientX === 'number' &&
           Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y) > TAP_MOVE_MAX) dragMoved = true;
       const wasDrag = dragMoved;
-      dragId = null; dragGid = null; downPt = null;
+      dragId = null; dragGid = null; downPt = null; dragStarts = null;
       if (wasDrag) { saveState(); return; }
       if (tapHandled) return;
       tapHandled = true;
@@ -7002,7 +7457,47 @@ function bindPlotHandlers(proj) {
       }
     };
     el.addEventListener('pointerup', finishPointer);
-    el.addEventListener('pointercancel', () => { dragId = null; dragGid = null; downPt = null; });
+    el.addEventListener('pointercancel', () => { dragId = null; dragGid = null; downPt = null; dragStarts = null; });
+  });
+
+  /* 무대 요소 크기 조절 — LED·영상 스크린·합창단 라이저 등은 선택하면 핸들이 뜨고,
+     오른쪽·아래 핸들을 끌면 가로·세로로 늘어난다. (스냅샷 · Undo · Live 공유에 그대로 저장) */
+  canvas.querySelectorAll('.node-rz').forEach(h => {
+    let rz = null;
+    h.addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      e.preventDefault();
+      const node = (proj.plot || []).find(n => n.id === h.dataset.rid);
+      const el = h.closest('.plot-node');
+      if (!node || !el) return;
+      const sc = stageNodeScale(node);
+      selectedPlotId = node.id;
+      let ns = 1;
+      try { ns = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--plot-node-scale')) || 1; } catch (_) { ns = 1; }
+      rz = { nid: node.id, kind: h.dataset.rz, node, el, x0: e.clientX, y0: e.clientY, w0: sc.w, h0: sc.h, s: ns };
+      try { h.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    h.addEventListener('pointermove', e => {
+      if (!rz) return;
+      e.stopPropagation();
+      const s = rz.s || 1;
+      if (rz.kind === 'w') {
+        const w = Math.max(0.6, Math.min(6, rz.w0 + (e.clientX - rz.x0) / (STAGE_NODE_RZ_BASE * s)));
+        rz.node.wScale = Math.round(w * 100) / 100;
+        rz.el.style.width = Math.round(STAGE_NODE_RZ_BASE * rz.node.wScale) + 'px';
+      } else {
+        const hh = Math.max(0.5, Math.min(3, rz.h0 + (e.clientY - rz.y0) / (STAGE_NODE_RZ_BASE * s)));
+        rz.node.hScale = Math.round(hh * 100) / 100;
+        rz.el.style.height = Math.round(STAGE_NODE_RZ_BASE * rz.node.hScale) + 'px';
+      }
+    });
+    h.addEventListener('pointerup', () => {
+      if (!rz) return;
+      rz = null;
+      saveState();
+      toast(T('크기를 저장했어요. 실행 취소로 되돌릴 수 있어요.', 'Size saved. Undo restores it.'));
+    });
+    h.addEventListener('pointercancel', () => { rz = null; });
   });
 }
 
@@ -7015,11 +7510,15 @@ function openModal(html, opts) {
   mb.innerHTML = html;
   /* 공연 통계처럼 넓은 화면이 필요한 팝업만 wide 클래스를 붙인다 */
   mb.classList.toggle('modal-wide', !!(opts && opts.wide));
+  /* opts.center: 화면 정가운데 카드로 (앱 설치 안내 등) */
+  document.getElementById('modalBackdrop').classList.toggle('modal-centered', !!(opts && opts.center));
   document.getElementById('modalBackdrop').classList.add('open');
   modalOpenedAt = Date.now();
 }
 function closeModal() {
-  document.getElementById('modalBackdrop').classList.remove('open');
+  const bd = document.getElementById('modalBackdrop');
+  bd.classList.remove('open');
+  bd.classList.remove('modal-centered');
   document.getElementById('modalBody').classList.remove('modal-wide');
 }
 /* 모바일: 탭(pointerup)으로 팝업을 열면 곧이어 같은 자리에서 합성 click이 발생해
@@ -8124,10 +8623,13 @@ function openProjInfoModal(proj, opts) {
       b.onclick = () => { staff.splice(Number(b.dataset.si), 1); paintStaff(); };
     });
   };
-  /* 입력칸에 남은 이름을 명단에 넣는다 (Enter · 쉼표 · 칸을 떠날 때) */
+  /* 입력칸에 남은 이름을 명단에 넣는다 (Enter · 쉼표 · 칸을 떠날 때)
+     한글 IME 조합 중에는 마지막 글자가 따로 들어가지 않도록 조합이 끝난 뒤 값을 읽는다. */
   const commitStaffInput = () => {
-    const parts = splitStaffText(staffInput ? staffInput.value : '');
-    if (!parts.length) return;
+    if (!staffInput) return;
+    const parts = splitStaffText(staffInput.value)
+      .filter(n => !/^[0-9]$/.test(n) && !/^[ㄱ-ㅎㅏ-ㅣ]$/.test(n));   /* 숫자·자모 한 글자 잔여물 제외 */
+    if (!parts.length) { staffInput.value = ''; return; }
     parts.forEach(n => { if (staff.indexOf(n) < 0) staff.push(n); });
     staffInput.value = '';
     paintStaff();
@@ -8135,9 +8637,12 @@ function openProjInfoModal(proj, opts) {
   paintStaff();
   if (staffInput) {
     staffInput.addEventListener('keydown', e => {
+      /* 한글·일본어 IME 조합 중 엔터는 '조합 확정'이다 — 여기서 명단에 넣으면
+         '황10' 이 '황1' 과 '0' 으로 갈라져 두 번 들어간다. */
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key === 'Enter' || e.key === ',' || e.key === '，') {
         e.preventDefault();
-        commitStaffInput();
+        setTimeout(commitStaffInput, 0);   /* 조합 확정·커서 이동 뒤에 값 읽기 */
       }
     });
     staffInput.addEventListener('blur', commitStaffInput);
@@ -9637,7 +10142,7 @@ function walOpenInstallGuide() {
     <div class="modal-actions">
       <button class="btn primary" id="walInstOk" type="button">${esc(T('확인', 'Got it'))}</button>
     </div>
-  `);
+  `, { center: true });
   var ok = document.getElementById('walInstOk');
   if (ok) ok.onclick = closeModal;
 }
@@ -11748,29 +12253,58 @@ function walBindGuide() {
   if (sb && IS_STANDALONE_DIST) sb.style.display = 'none';
 }
 
-/* PWA 서비스 워커 — 새 버전이 배포되면 옛 캐시가 남지 않도록 자동 갱신 */
+/* PWA 서비스 워커 — 새 버전이 배포되면 작업을 막지 않고 알려 주고,
+   [지금 적용]을 누를 때 저장한 뒤 최신 화면으로 바꾼다. */
 if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
   window.addEventListener('load', function () {
     var hadController = !!navigator.serviceWorker.controller;
     var reloading = false;
+    var waitingWorker = null;
+    var showUpdateBanner = function (worker) {
+      waitingWorker = worker || null;
+      var bn = document.getElementById('updBanner');
+      if (!bn) return;
+      try { if (!bn.hidden) return; } catch (e) {}
+      bn.hidden = false;
+    };
+    var applyUpdate = function () {
+      try { saveState(); } catch (e) {}
+      try { persistOnly(); } catch (e) {}
+      var bn = document.getElementById('updBanner');
+      if (bn) bn.hidden = true;
+      try { toast('저장했어요. 새 버전으로 바꿉니다…'); } catch (e) {}
+      if (waitingWorker) {
+        try { waitingWorker.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+        setTimeout(function () { if (!reloading) { reloading = true; location.reload(); } }, 1200);
+      } else {
+        setTimeout(function () { reloading = true; location.reload(); }, 300);
+      }
+    };
+    var bn = document.getElementById('updBanner');
+    if (bn) {
+      var okBtn = document.getElementById('updApplyBtn');
+      var laterBtn = document.getElementById('updLaterBtn');
+      if (okBtn) okBtn.onclick = applyUpdate;
+      if (laterBtn) laterBtn.onclick = function () { bn.hidden = true; };
+    }
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       if (!hadController || reloading) return;   /* 첫 설치 때는 새로고침하지 않음 */
-      var modalOpen = false;
-      try {
-        var mb = document.getElementById('modalBackdrop');
-        modalOpen = !!(mb && mb.classList.contains('open'));
-      } catch (e) {}
-      if (modalOpen) {
-        try { toast('새 버전이 준비되었습니다. 이 창을 닫으면 최신 화면으로 바뀝니다.'); } catch (e) {}
-        return;
-      }
       reloading = true;
       location.reload();
     });
     try {
       navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+        try { if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg.waiting); } catch (e) {}
+        reg.addEventListener('updatefound', function () {
+          var nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', function () {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdateBanner(reg.waiting || nw);
+          });
+        });
         try { reg.update(); } catch (e) {}
-        setInterval(function () { try { reg.update(); } catch (e) {} }, 30 * 60 * 1000);
+        setInterval(function () { try { reg.update(); } catch (e) {} }, 10 * 60 * 1000);
+        window.addEventListener('focus', function () { try { reg.update(); } catch (e) {} });
       }).catch(function () {});
     } catch (e) {}
   });
