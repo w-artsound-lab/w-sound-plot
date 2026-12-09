@@ -2776,12 +2776,15 @@ function walOpenAbout() {
   if (ok) ok.onclick = closeModal;
 }
 (function bindAboutFooter() {
-  var b = document.getElementById('aboutFooterBtn');
-  if (b) b.onclick = walOpenAbout;
-  window.addEventListener('wal-lang-change', function () {
+  var sync = function () {
     var x = document.getElementById('aboutFooterBtn');
     if (x) x.textContent = (document.documentElement.lang === 'en') ? 'About this app' : '이 앱에 대해서';
-  });
+  };
+  var b = document.getElementById('aboutFooterBtn');
+  if (b) b.onclick = walOpenAbout;
+  sync();
+  setTimeout(sync, 300);          /* 첫 화면에서 저장된 언어(EN)로 열렸을 때도 영문으로 */
+  window.addEventListener('wal-lang-change', sync);
 })();
 
 function walMaybeWhatsNew() {
