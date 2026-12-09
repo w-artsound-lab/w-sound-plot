@@ -41,7 +41,7 @@
    - v177: 홈·전체 탭 1줄 요약 다이어트 · 사용장비 카드 2열(와이드 확장) · 배치도 통합 1줄 아이콘 툴바 · SNAPSHOT 도면 아래로 · 바텀시트 위로 끌어 확장 · 해외 공연장 배지 (v3.7)
    - v168: 인아웃 시트 가로스크롤·CH 고정·열 선택 · 배치도 잠금/전체화면/장면 이름/다중 선택 · 라이더 접힘 · RF 미니 · 체크리스트 편집
 */
-const CACHE_VERSION = 'wal-pro-v180';
+const CACHE_VERSION = 'wal-pro-v181';
 /* v139: 공통 토글 스위치 · 딥 네이비/시안 브랜드 컬러 · W Stage Meet 회의 결과 받기 */
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 

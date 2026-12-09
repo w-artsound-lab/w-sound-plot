@@ -2709,7 +2709,7 @@ html[data-theme="dark"] .tabs .tab.active:hover, html[data-theme="navy"] .tabs .
             <div class="brand-title">W Sound Plot</div>
           </div>
           <div class="brand-row2">
-            <div class="brand-sub" id="subStatus"><span id="brandSubText">사운드 디자인 · by W ArtSound Lab</span></div>
+            <div class="brand-sub" id="subStatus"><span id="brandSubText">사운드 디자인 · by <a class="wal-brand-link" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab">W ArtSound Lab</a></span></div>
           </div>
         </div>
       </div>
@@ -2768,7 +2768,7 @@ html[data-theme="dark"] .tabs .tab.active:hover, html[data-theme="navy"] .tabs .
   <div class="share-bar" id="shareBar"></div>
   <div id="mainView"></div>
   <footer style="margin-top:22px;padding-top:12px;border-top:1px solid var(--border);text-align:center;font-size:12px;color:var(--text-muted)">
-    <div><b style="color:var(--text)">© W ArtSound Lab</b> · W Sound Plot <a href="guide.html#changelog" id="appVerTxt" class="no-i18n" style="color:var(--text-muted);text-decoration:none;font-family:var(--mono);font-size:11px;opacity:0.8" title="업데이트 기록 보기">v3.2</a></div>
+    <div><b style="color:var(--text)">© <a class="wal-brand-link" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab">W ArtSound Lab</a></b> · W Sound Plot <a href="guide.html#changelog" id="appVerTxt" class="no-i18n" style="color:var(--text-muted);text-decoration:none;font-family:var(--mono);font-size:11px;opacity:0.8" title="업데이트 기록 보기">v3.2</a></div>
     <div class="no-i18n" data-free-hint style="margin-top:4px;font-size:11px;opacity:0.72"></div>
     <div style="margin-top:8px">
       <button class="btn sm" id="openWhatsNewBtn" type="button" title="이번 버전에 새로 들어간 기능을 다시 봅니다"> <span class="no-i18n" id="whatsNewBtnTxt">새 기능 안내</span></button>
@@ -2900,6 +2900,10 @@ html[data-theme="paper"] .ch-card{
 }
 html[data-theme="light"] .inv-item:hover,
 html[data-theme="light"] .gear-summary-card:hover{ border-color:rgba(60,60,67,.26) !important; }
+/* 푸터·부제의 랩 이름 → 브랜드 대문 포털 (밑줄 없는 링크) */
+a.wal-brand-link{ color:inherit; text-decoration:none; border:0; font:inherit; }
+a.wal-brand-link:hover, a.wal-brand-link:active{ opacity:.7; text-decoration:none; }
+
 /* 배치도 Undo / Redo — 모바일 툴바(PC는 상단 ↩ ↪ 가 이미 있으므로 숨김)
    390px 한 줄에 다 들어가도록 모바일에서만 버튼·간격을 조금 줄인다 */
 .plot-undo-btn{ display:none; }
@@ -3695,7 +3699,7 @@ function walOpenWhatsNew() {
    앱 아이콘 · 이름 · 한 줄 소개 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사
    개인 실명은 쓰지 않는다 (© W ArtSound Lab)
    ========================================================= */
-var WAL_ABOUT = { ver: '3.8', build: 'sw v180', date: '2026-12-10', icon: 'icon-192.png' };
+var WAL_ABOUT = { ver: '3.8', build: 'sw v181', date: '2026-12-10', icon: 'icon-192.png' };
 function walAboutHtml() {
   var ko = (document.documentElement.lang !== 'en');
   var T2 = function (a, b) { return (typeof T === 'function') ? T(a, b) : (ko ? a : b); };
@@ -3734,7 +3738,7 @@ function walAboutHtml() {
         <span>${esc(T2('공식 허브', 'Official hub'))} · w-artsound-lab.github.io</span><span aria-hidden="true">${esc(T2('열기 →', 'Open →'))}</span>
       </a>
     </div>
-    <div class="ab-cp">© W ArtSound Lab · <a href="guide.html#changelog" style="color:inherit">${esc(T2('업데이트 기록', 'Changelog'))} →</a></div>
+    <div class="ab-cp">© <a class="wal-brand-link" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab">W ArtSound Lab</a> · <a href="guide.html#changelog" style="color:inherit">${esc(T2('업데이트 기록', 'Changelog'))} →</a></div>
     <div class="modal-actions">
       <button class="btn primary" id="aboutOk" type="button">${esc(T2('확인', 'Got it'))}</button>
     </div>`;
