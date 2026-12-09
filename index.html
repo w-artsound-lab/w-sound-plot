@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="W Sound Plot" />
 <link rel="manifest" href="manifest.webmanifest?v=3.7" />
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=3.6" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3.6" />
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3.6" />
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=3.7" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3.7" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3.7" />
 <style>
   :root {
     --bg: #0b0f17;
@@ -14988,6 +14988,22 @@ function walCalendarPickModal(onPick) {
     var mb = document.getElementById('venueMoreBtn');
     if (mb) mb.onclick = vMore;
   };
+  /* 지난 공연 접기 — 공연장 일정은 오늘(Asia/Seoul) 남은 공연부터 보여 주고,
+     지난 공연은 작은 한 줄 버튼을 눌렀을 때만 펼친다 */
+  var vPastShown = false;
+  var vKstToday = function () {
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+  };
+  /* 종료일(없으면 시작일) — 기간 공연은 마지막 날이 지나야 지난 공연 */
+  var vEndDate = function (e) {
+    var s = String(e.date || ''), en = String(e.end || '');
+    return (en && en > s) ? en : s;
+  };
+  var vPastBtn = function (label, act) {
+    return '<button type="button" data-venue-past="' + act + '" style="display:block;width:100%;background:none;border:0;padding:7px 8px;margin:1px 0 4px;color:var(--text-muted);font-family:inherit;font-size:11.5px;font-weight:600;line-height:1.4;text-align:center;cursor:pointer">'
+      + esc(label) + '</button>';
+  };
   var vRender = function () {
     if (!vListEl) return;
     vDrawMonth(); vDrawVenue(); vDrawCands();
@@ -14996,10 +15012,48 @@ function walCalendarPickModal(onPick) {
         + esc(T('이 달에 잡힌 공연이 없어요. 다른 달을 눌러 보세요.', 'No shows this month — try another month.')) + '</div>';
       return;
     }
-    vListEl.innerHTML = vEvents.map(function (e, i) { return rowHtml(e, 'data-venue-idx', i); }).join('');
+    var today = vKstToday();
+    var up = [], past = [];
+    vEvents.forEach(function (e, i) {
+      var end = vEndDate(e);
+      (end && end < today ? past : up).push({ e: e, i: i });
+    });
+    var byDate = function (a, b) { return String(a.e.date || '').localeCompare(String(b.e.date || '')); };
+    up.sort(byDate); past.sort(byDate);
+    var rows = function (arr) { return arr.map(function (r) { return rowHtml(r.e, 'data-venue-idx', r.i); }).join(''); };
+    var n = past.length;
+    var html = '';
+    if (!up.length && n) {
+      html += '<div style="font-size:12px;color:var(--text-muted);padding:4px 8px 2px;line-height:1.6">'
+        + esc(T('남은 예정 공연이 없습니다 (지난 공연 ' + n + '건)', 'No upcoming shows (' + n + ' past)')) + '</div>';
+    }
+    if (!vPastShown) {
+      html += rows(up);
+      if (n) html += vPastBtn(T('지난 공연 ' + n + '건 숨김 · 보기', n + ' past hidden · Show'), 'show');
+    } else {
+      html += rows(up);
+      if (n) {
+        html += '<div style="padding:8px 2px 3px;font-size:10.5px;font-weight:800;letter-spacing:.03em;color:var(--text-muted)">'
+          + esc(T('지난 공연 ' + n + '건', n + ' past')) + '</div>' + rows(past)
+          + vPastBtn(T('지난 공연 접기', 'Hide past'), 'hide');
+      }
+    }
+    vListEl.innerHTML = html;
     vListEl.querySelectorAll('[data-venue-idx]').forEach(function (b) {
       b.onclick = function () { var ev = vEvents[Number(b.dataset.venueIdx)]; if (ev) pickEvent(ev, b); };
     });
+    var pb = vListEl.querySelector('[data-venue-past]');
+    if (pb) pb.onclick = function () { vPastShown = pb.getAttribute('data-venue-past') === 'show'; vRender(); };
+  };
+  /* 불러온 결과 알림 — 지난 공연을 숨겼을 때는 숨긴 건수를 함께 말한다 */
+  var vToastLoaded = function () {
+    if (!vEvents.length) return;
+    var t0 = vKstToday();
+    var pastN = vEvents.filter(function (e) { var d = vEndDate(e); return d && d < t0; }).length;
+    var showing = pastN ? (vEvents.length - pastN) : vEvents.length;
+    toast(pastN
+      ? T('공연 ' + showing + '개를 불러왔어요 (지난 ' + pastN + '건은 숨김).', showing + ' shows loaded (' + pastN + ' past hidden).')
+      : T('공연 ' + vEvents.length + '개를 불러왔어요.', vEvents.length + ' shows loaded.'));
   };
   var vLoad = async function (y, m, url, explicit, onlyUrl) {
     var nameEl = document.getElementById('venueNameInput');
@@ -15017,7 +15071,7 @@ function walCalendarPickModal(onPick) {
     if (m) vMonth = m;
     vDrawMonth();
     if (vLoading) return;
-    vLoading = true; vCands = []; vRemaining = 0;
+    vLoading = true; vCands = []; vRemaining = 0; vPastShown = false;
     if (vListEl) vListEl.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:8px">' + esc(T('공연 목록을 불러오는 중…', 'Loading the shows…')) + '</div>';
     var body = u ? { url: u, year: vYear, month: vMonth, venue: onlyUrl ? '' : name } : { venue: name, year: vYear, month: vMonth };
     try {
@@ -15038,7 +15092,7 @@ function walCalendarPickModal(onPick) {
       walPushRecentVenue(vVenue.name || name);
       vCands = []; vRemaining = j.remaining || 0;
       vRender();
-      if (vEvents.length) toast(T('공연 ' + vEvents.length + '개를 불러왔어요.', vEvents.length + ' shows loaded.'));
+      vToastLoaded();
     } catch (err) {
       if (vListEl) vListEl.innerHTML = '<div style="font-size:12px;color:var(--red);padding:8px;line-height:1.6">' + esc((err && err.message) || 'error') + '</div>';
       vDrawCands();
@@ -15050,6 +15104,7 @@ function walCalendarPickModal(onPick) {
     vSkip = vSkip.concat(vCands.slice(0, 1));
     if (vVenue && vVenue.url) vSkip.push(vVenue.url);
     vLoading = true; vCands = []; vDrawCands();
+    vPastShown = false;
     if (vListEl) vListEl.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:8px">' + esc(T('다른 후보를 찾는 중…', 'Trying other candidates…')) + '</div>';
     try {
       var r = await fetch(WAL_VENUE_API, {
@@ -15061,7 +15116,7 @@ function walCalendarPickModal(onPick) {
         vEvents = j.events; vVenue = j.venue || { name: name, url: '', source: 'search' };
         vCands = j.candidates || []; vRemaining = j.remaining || 0;
         vRender();
-        toast(T('공연 ' + j.events.length + '개를 불러왔어요.', j.events.length + ' shows loaded.'));
+        vToastLoaded();
       } else {
         vCands = (j && j.candidates) || []; vRemaining = (j && j.remaining) || 0;
         if (vListEl) vListEl.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:8px">' + esc(T('다른 후보에서도 찾지 못했어요.', 'No luck with the other candidates.')) + '</div>';
