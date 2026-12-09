@@ -6818,8 +6818,24 @@ var PLOT_TYPE_CHOICES = [
 ];
 
 /* 노드가 겹치지 않는 빈 자리를 찾는다 */
-function nextPlotSpot(proj) {
+function nextPlotSpot(proj, icon) {
   var nodes = (proj && proj.plot) || [];
+  /* 넓고 얇은 스크린류는 아이콘 카드와 달리 가로로 길어서, 겹치지 않도록
+     무대 위쪽 띠에서 자리를 잡는다 */
+  var wide = (icon === 'led_screen' || icon === 'video_screen' || icon === 'stage');
+  if (wide) {
+    var ys = [12, 22, 32];
+    var xs = [50, 24, 76, 37, 63];
+    for (var yi = 0; yi < ys.length; yi++) {
+      for (var xi = 0; xi < xs.length; xi++) {
+        var free = true;
+        for (var k = 0; k < nodes.length; k++) {
+          if (Math.abs((Number(nodes[k].x) || 0) - xs[xi]) < 26 && Math.abs((Number(nodes[k].y) || 0) - ys[yi]) < 10) { free = false; break; }
+        }
+        if (free) return { x: xs[xi], y: ys[yi] };
+      }
+    }
+  }
   for (var y = 20; y <= 84; y += 11) {
     for (var x = 14; x <= 86; x += 11) {
       var ok = true;
@@ -6835,7 +6851,7 @@ function nextPlotSpot(proj) {
 function addStageNode(proj, label, type, labelKo, labelEn, icon, emoji) {
   if (!proj || !label) return;
   if (!Array.isArray(proj.plot)) proj.plot = [];
-  var spot = nextPlotSpot(proj);
+  var spot = nextPlotSpot(proj, icon);
   var node = { id: uid(), type: type || 'other', label: String(label).slice(0, 40), x: spot.x, y: spot.y };
   var em = plotCleanEmoji(emoji);
   if (em) node.emoji = em;
