@@ -40,7 +40,7 @@
    - v175: 설명서 '고급 기능(Pro)' 괄호 표기를 Pro 필 배지로 통일
    - v168: 인아웃 시트 가로스크롤·CH 고정·열 선택 · 배치도 잠금/전체화면/장면 이름/다중 선택 · 라이더 접힘 · RF 미니 · 체크리스트 편집
 */
-const CACHE_VERSION = 'wal-pro-v175';
+const CACHE_VERSION = 'wal-pro-v176';
 /* v139: 공통 토글 스위치 · 딥 네이비/시안 브랜드 컬러 · W Stage Meet 회의 결과 받기 */
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 
@@ -48,6 +48,7 @@ const PRECACHE = [
   './',
   './index.html',
   './guide.html',
+  './i18n-ja-zh.js',
   './manifest.webmanifest?v=3.7',
   './icon.svg?v=3.7',
   './icon-192.png?v=3.7',

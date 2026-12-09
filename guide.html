@@ -371,6 +371,28 @@ html[data-theme="dark"] .logo{ border-color:rgba(255,255,255,.14); }
 .wal-switch-ico.on{ color:var(--text); font-weight:800; }
 html[data-theme="dark"] .wal-switch-track{ background:rgba(120,120,128,.32); border:0; }
 html[data-theme="dark"] .wal-switch-ico{ color:rgba(235,235,245,.45); }
+ /* 언어 선택 드롭다운 (KOR ▾) — 한국어 · English · 中文 · 日本語 */
+ .lang-pick{position:relative;display:inline-flex;align-items:center;flex:none}
+ .lang-btn{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 7px 0 6px;border:0;border-radius:8px;
+  background:rgba(120,120,128,.16);color:var(--text);font:inherit;font-size:10.5px;font-weight:800;
+  letter-spacing:.03em;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+ .lang-btn:hover{background:rgba(120,120,128,.26)}
+ .lang-btn .lg-globe{width:12px;height:12px;flex:0 0 auto;opacity:.75}
+ .lang-btn .lg-chev{width:8px;height:5px;flex:0 0 auto;opacity:.7}
+ html[data-theme="dark"] .lang-btn{background:rgba(255,255,255,.10);color:#EEF3FF}
+ html[data-theme="dark"] .lang-btn:hover{background:rgba(255,255,255,.18)}
+ .lang-pop{position:absolute;top:calc(100% + 6px);right:0;z-index:3200;min-width:158px;padding:5px;
+  background:var(--surface,#fff);border:.5px solid var(--border);border-radius:12px;
+  box-shadow:0 12px 34px rgba(2,12,27,.28);display:none}
+ .lang-pop.open{display:block}
+ .lang-opt{display:flex;align-items:center;gap:8px;width:100%;padding:8px 9px;border:0;border-radius:8px;
+  background:transparent;color:var(--text);font:inherit;font-size:12.5px;font-weight:700;text-align:left;
+  line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent}
+ .lang-opt:hover{background:rgba(120,120,128,.12)}
+ .lang-opt .lo-code{margin-left:auto;font-size:9.5px;font-weight:900;letter-spacing:.05em;color:var(--muted)}
+ .lang-opt.on{background:var(--accent-dim);color:var(--accent)}
+ .lang-opt.on .lo-code{color:var(--accent)}
+ @media (max-width:430px){ .lang-btn{height:22px;padding:0 6px 0 5px;font-size:10px} .lang-btn .lg-globe{width:11px;height:11px} }
 html[data-theme="light"] .wal-switch-track{ background:rgba(120,120,128,.20); border:0; }
 html[data-theme="light"] .wal-switch-thumb{ background:#FFFFFF; }
 html[data-theme="light"] .wal-switch-ico{ color:var(--muted); }
@@ -404,6 +426,13 @@ html[data-theme="dark"] .tab.active{ color:var(--text); }
 .install-cta-btn .ib-tag{ background:rgba(255,255,255,.22); color:#FFFFFF; }
 html[data-theme="light"] .install-cta-btn, html[data-theme="light"] .install-cta-btn .ib-tag{ color:#FFFFFF; }
 html[data-theme="dark"] .install-cta-btn{ color:#FFFFFF; }
+/* 일본어·중국어 설치 버튼 문구가 390px에서 한 줄에 들어가도록 살짝 조인다 */
+.lang-ja .install-cta-btn, .lang-zh .install-cta-btn{ font-size:14px; }
+.lang-ja .install-cta-btn .ib-tag, .lang-zh .install-cta-btn .ib-tag{ font-size:10.5px; padding:2px 7px; }
+@media (max-width:430px){
+ .lang-ja .install-cta-btn, .lang-zh .install-cta-btn{ gap:6px; font-size:13px; padding:0 10px; }
+ .lang-ja .install-cta-btn .ib-tag, .lang-zh .install-cta-btn .ib-tag{ font-size:10px; padding:2px 6px; }
+}
 .install-cta-foot{ color:var(--muted); }
 .install-cta.is-installed .install-cta-btn{ background:var(--surface-3); color:var(--text); }
 
@@ -505,27 +534,35 @@ table{max-width:100%}
    <a class="logo" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab 공식 홈페이지" aria-label="W ArtSound Lab 공식 홈페이지로 이동" style="text-decoration:none"> <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="46" height="46" role="img" aria-label="W Sound Plot" style="display:block;border-radius:12px"><defs><linearGradient id="brandWg" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient><linearGradient id="brandBg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="44" y2="44"><stop offset="0" stop-color="#061537"/><stop offset="1" stop-color="#030C29"/></linearGradient></defs><rect width="512" height="512" rx="112.6" fill="url(#brandBg)"/><g transform="scale(11.63636)"><g transform="translate(6.56820 14.84484) scale(0.0476128)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#brandWg)" stroke-width="45.0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(31.6 10.2) scale(1.02)"><path d="M -9.6 -6.4 H -3.2 A 1.9 1.9 0 0 1 -1.3 -4.5 V 5.5 A 1.9 1.9 0 0 1 -3.2 7.4 H -9.6 A 1.9 1.9 0 0 1 -11.5 5.5 V -4.5 A 1.9 1.9 0 0 1 -9.6 -6.4 Z" fill="none" stroke="#071126" stroke-width="4.10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-6.45" cy="0.5" r="2.85" fill="none" stroke="#071126" stroke-width="3.90"/><circle cx="-6.45" cy="0.5" r="1.25" fill="#071126" stroke="#071126" stroke-width="2.20"/><path d="M 0.6 -4.8 A 6.6 6.6 0 0 1 0.6 4.8" fill="none" stroke="#071126" stroke-width="4.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M 4.2 -7.4 A 10.0 10.0 0 0 1 4.2 7.4" fill="none" stroke="#071126" stroke-width="4.20" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(31.6 10.2) scale(1.02)"><path d="M -9.6 -6.4 H -3.2 A 1.9 1.9 0 0 1 -1.3 -4.5 V 5.5 A 1.9 1.9 0 0 1 -3.2 7.4 H -9.6 A 1.9 1.9 0 0 1 -11.5 5.5 V -4.5 A 1.9 1.9 0 0 1 -9.6 -6.4 Z" fill="none" stroke="#13C6D6" stroke-width="1.90" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-6.45" cy="0.5" r="2.85" fill="none" stroke="#13C6D6" stroke-width="1.70"/><circle cx="-6.45" cy="0.5" r="1.25" fill="#F1B846" stroke="#F1B846" stroke-width="0.01"/><path d="M 0.6 -4.8 A 6.6 6.6 0 0 1 0.6 4.8" fill="none" stroke="#13C6D6" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"/><path d="M 4.2 -7.4 A 10.0 10.0 0 0 1 4.2 7.4" fill="none" stroke="#13C6D6" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg> </a>
    <div>
     <div class="brand-title">W Sound Plot</div>
-    <div class="brand-sub"><span class="lang-ko">사운드 시스템 디자인 AI 플래너 · by W ArtSound Lab</span><span class="lang-en" hidden>Sound System Design AI Planner · by W ArtSound Lab</span></div>
+    <div class="brand-sub"><span class="lang-ko">사운드 시스템 디자인 AI 플래너 · by W ArtSound Lab</span><span class="lang-en" hidden>Sound System Design AI Planner · by W ArtSound Lab</span><span class="lang-zh" hidden>音响系统设计 AI 规划器 · by W ArtSound Lab</span><span class="lang-ja" hidden>サウンドシステムデザインAIプランナー · by W ArtSound Lab</span></div>
    </div>
   </div>
   <div class="head-tools">
-   <button class="wal-switch" id="langBtn" type="button" role="switch" aria-checked="false" aria-label="한영 전환" title="한국어 / English 전환">
-    <span class="wal-switch-ico on">KOR</span>
-    <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
-    <span class="wal-switch-ico">EN</span>
-   </button>
+   <div class="lang-pick" id="langPick">
+    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="언어 선택" title="언어 선택 · Language">
+     <svg class="lg-globe" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.6 8h12.8M8 1.6c1.9 1.7 2.9 3.9 2.9 6.4S9.9 12.7 8 14.4C6.1 12.7 5.1 10.5 5.1 8S6.1 3.3 8 1.6z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+     <span class="lang-code" id="langBtnCode">KOR</span>
+     <svg class="lg-chev" viewBox="0 0 12 7" aria-hidden="true" focusable="false"><path d="M1 1.2 6 5.8 11 1.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="lang-pop" id="langPop" role="listbox" aria-label="Language">
+     <button class="lang-opt on" type="button" role="option" data-lang="ko" aria-selected="true"><span class="lo-native">한국어</span><span class="lo-code">KOR</span></button>
+     <button class="lang-opt" type="button" role="option" data-lang="en" aria-selected="false"><span class="lo-native">English</span><span class="lo-code">EN</span></button>
+     <button class="lang-opt" type="button" role="option" data-lang="zh" aria-selected="false"><span class="lo-native">中文</span><span class="lo-code">CHN</span></button>
+     <button class="lang-opt" type="button" role="option" data-lang="ja" aria-selected="false"><span class="lo-native">日本語</span><span class="lo-code">JPN</span></button>
+    </div>
+   </div>
    <button class="wal-switch" id="themeBtn" type="button" role="switch" aria-checked="true" aria-label="다크/라이트 모드 전환" title="라이트 / 다크 전환">
     <span class="wal-switch-ico">LIGHT</span>
     <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
     <span class="wal-switch-ico on">DARK</span>
    </button>
-   <a class="open-install" href="#" data-install title="앱 설치"><span aria-hidden="true"></span><span class="lang-ko">앱 설치</span><span class="lang-en" hidden>Install</span></a>
-   <a class="open-app" href="index.html"><span class="lang-ko">앱 열기 →</span><span class="lang-en" hidden>Open App →</span></a>
+   <a class="open-install" href="#" data-install title="앱 설치"><span aria-hidden="true"></span><span class="lang-ko">앱 설치</span><span class="lang-en" hidden>Install</span><span class="lang-zh" hidden>安装应用</span><span class="lang-ja" hidden>アプリをインストール</span></a>
+   <a class="open-app" href="index.html"><span class="lang-ko">앱 열기 →</span><span class="lang-en" hidden>Open App →</span><span class="lang-zh" hidden>打开应用 →</span><span class="lang-ja" hidden>アプリを開く →</span></a>
   </div>
  </div>
  <div class="tabs" role="tablist">
-  <button class="tab active" id="tabIntro" role="tab" type="button"><span class="lang-ko">앱 소개</span><span class="lang-en" hidden>App Intro</span></button>
-  <button class="tab" id="tabManual" role="tab" type="button"><span class="lang-ko">사용 설명서</span><span class="lang-en" hidden>User Guide</span></button>
+  <button class="tab active" id="tabIntro" role="tab" type="button"><span class="lang-ko">앱 소개</span><span class="lang-en" hidden>App Intro</span><span class="lang-zh" hidden>应用介绍</span><span class="lang-ja" hidden>アプリ紹介</span></button>
+  <button class="tab" id="tabManual" role="tab" type="button"><span class="lang-ko">사용 설명서</span><span class="lang-en" hidden>User Guide</span><span class="lang-zh" hidden>使用说明书</span><span class="lang-ja" hidden>ユーザーガイド</span></button>
  </div>
  <section class="pane" id="paneIntro"><div class="lang-ko"><section class="install-cta">
   <div class="install-cta-head">
@@ -554,7 +591,7 @@ table{max-width:100%}
       글자에서 악기·모니터 이름을 읽어 <b>INPUT/OUTPUT 패치를 자동으로 만들고</b>, 읽어 낸 <b>좌표 그대로 무대에 배치</b>합니다.
       이미지로 올리면 <b>원본 도면이 배경에 그대로 깔려</b> 위치를 눈으로 대조할 수 있습니다.
       캔버스 바로 위의 <b class="k">배경 도면</b> 스위치로 숨기고, 옆의 <b class="k">투명도</b> 슬라이더(0~100%)로 진하기를 맞춥니다.</p> </div> </div> <h2 class="section">새로 추가된 기능 (2026.12)</h2>
- <p class="small" style="margin:-4px 0 12px"><a class="clog-more" href="#ko-changelog" data-goto="ko-changelog"> 버전별 업데이트 기록 전체 보기 →</a></p> <div class="card"> <div class="step"><div class="step-num">1</div> <div><div class="step-title">실시간 Live 스태프 쪽지 · 사진 · 파일</div> <ul class="tight"> <li>공유 중 화면 위 <b>Live 바</b>에 접속자 이름 칩이 뜨고, <b>이름 칩을 누르면</b> 해당 사용자에게 짧은 글·사진·파일을 바로 전송합니다.</li> <li>쪽지가 오면 <b>화면 정가운데 큰 카드</b>로 표시됩니다. 보낸 사람과 본문(<b>22~26px</b>)이 멀리서도 읽히고, <b>[확인]을 누를 때까지 빨간 테두리가 깜박</b>입니다.</li> <li>사진은 눌러 크게 보고, 파일은 <b>파일 내려받기</b>로 저장합니다. 접속자 이름은 40자까지 그대로 보입니다.</li> </ul> </div></div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">공연 통계 · 디자이너·스탭 관리</div> <ul class="tight"> <li>첫 화면의 <b>최근 작업 / 공연 통계</b> 탭. 통계는 <b>달력 기간</b>·디자이너·스탭으로 걸러 보고, <b>이름 검색</b>과 <b>내 공연만 보기</b>로 좁힙니다.</li> <li><b>내 프로필</b>에서 역할을 <b>여러 개</b>(사운드 디자이너 + 오퍼레이터 등) 고를 수 있고, 이름 칩과 새 공연의 디자이너·스탭 칸에 그대로 반영됩니다.</li> <li>공연을 누르면 세부 내용이 열리고 <b>그 자리에서 수정</b>할 수 있으며, 목록은 <b>CSV로 내보내기</b> 됩니다.</li> </ul> </div></div> <div class="step"><div class="step-num">3</div> <div><div class="step-title">Google Docs · Sheets · Slides 링크로 불러오기</div> <ul class="tight"> <li>주소를 붙여 넣으면 표의 <b>행·열을 그대로</b> 읽어 채널을 만듭니다(Slides는 PPTX로 변환하여 표 구조를 유지합니다). 문서의 실제 제목이 공연명이 됩니다.</li> <li>공연명·날짜·시간·장소·음향 명단도 함께 읽어 채웁니다.</li> <li>결과가 이상하면 <b>[인식 오류 제보하기]</b> 한 번으로 파일명·추출 원문이 함께 전송됩니다.</li> </ul> </div></div> <div class="step"><div class="step-num">4</div> <div><div class="step-title">모바일 배치도 전체 화면 · 노드 축소 · 새 아이콘</div> <ul class="tight"> <li>배치도에서 <b>전체 화면</b>을 누르면 툴바만 남기고 화면을 크게 표시합니다. 휴대폰에서는 노드를 65%로 축소하여 겹침을 방지합니다.</li> <li><b>+ 아이콘</b>에 <b>LED 스크린</b> · <b>국악기</b>를 추가했습니다.</li> <li>상단은 모바일에서 <b>☰ 메뉴</b> 하나로 정리되어 화면을 밀지 않고 오버레이로 열립니다. PC에서는 한 줄 툴바로 표시됩니다.</li> </ul> </div></div> <div class="step"><div class="step-num">5</div> <div><div class="step-title">일정 불러오기 — 공연장 홈페이지 · 구글 캘린더(.ics) · 공연 시작 카운트다운</div> <ul class="tight"> <li><b>공연 정보 수정</b>·<b>+ 새 공연</b> 창의 <b> 캘린더에서 불러오기</b>를 누르면 <b>① 공연장 홈페이지</b> · <b>② 구글 캘린더(.ics)</b> 두 탭이 표시됩니다. 먼저 <b>공연장 홈페이지</b> 탭에 공연장의 <b>공연 일정 주소</b>(예: <span style="font-family:var(--mono);font-size:11px">gumi.go.kr/reservation/www/arts/concert/calendar.do?key=87</span>)를 한 번 등록하면 해당 월의 <b>공연명 · 공연일 · 공연장</b>이 목록으로 표시됩니다.</li> <li><b>‹ ›</b>로 월을 이동하여 다음 달·지난 달 공연을 확인할 수 있으며, 공연을 누르면 <b>공연명 · 날짜 · 장소</b>가 채워지며, 공연장 상세 페이지에 시작 시간이 있으면 <b>시간까지 자동</b>으로 입력됩니다.</li> <li><b>② 구글 캘린더(.ics)</b> 탭에 <b>iCal 비공개 주소</b>를 입력하면 이후 6개월 일정이 표시되며, 선택한 일정의 <b>공연명·날짜·시작 시간·장소</b>가 채워집니다. 두 주소 모두 이 기기에만 저장되고 언제든 바꿀 수 있습니다.</li> <li>공유 중에는 <b>Live 바 위에 공연명과 시작 카운트다운</b>(<b>공연 시작 24분 전</b> · <b>12분 경과</b> · <b>D-3 · 19:30</b>)이 20초마다 갱신되어 감독·스태프 화면에 함께 표시됩니다.</li> </ul> </div></div> <div class="step"><div class="step-num">6</div> <div><div class="step-title">Live 쪽지 기록 · 배치도 확대하면 노드도 커짐</div> <ul class="tight"> <li>공유 중 <b>Live 바</b>의 <b class="k">쪽지 기록</b>(Message Log)을 누르면 이 방에서 오간 <b>최근 쪽지 50건</b>이 시간순으로 모두 표시됩니다. <b>보낸 사람 · 받는 사람 · 시각 · 내용 · 사진 썸네일/파일 · ✓ 확인됨</b>이 모두 표시됩니다.</li> <li>창 아래에서 <b>받는 사람</b>(<b>전체 공지</b> 또는 한 사람)을 고르고 바로 <b>새 쪽지</b>를 전송할 수 있습니다. 사진·파일도 첨부됩니다. (쪽지는 7일, 사진·파일 원본은 1일 후 삭제됩니다)</li> <li>휴대폰에서 배치도를 <b>+</b>로 확대하면 <b>노드(아이콘·라벨)도 함께 커집니다</b> — 100%에서는 65%로 축소하여 겹침을 줄이고, 200%에서는 원래 크기보다 크게 표시됩니다.</li> </ul> </div></div> <div class="step"><div class="step-num">7</div> <div><div class="step-title"><span class="wal-live-dot" aria-hidden="true"></span>W ArtSound Lab 앱 간 상호 연동 — W RF Plot · W Stage Meet <span class="tag pro">Pro</span></div> <ul class="tight"> <li>진행 중인 공연의 <b>무선 마이크 · IEM 채널</b>이 <b>W RF Plot</b>과 자동으로 연동됩니다. 같은 채널 이름·주파수·그룹을 두 앱이 함께 쓰므로, 무대에서 주파수를 잡으면 사운드 플롯 패치에도 그대로 이어집니다.</li> <li><b>3단계 INPUT·OUTPUT 패치 행</b>에서 CH 배지 옆의 아주 작은 <b>RF 신호 막대 · 배터리 아이콘</b>으로 <b>W RF Plot의 RF 세기와 배터리 잔량</b>을 바로 확인할 수 있습니다. (모니터링 전에는 대기 상태로 표시)</li> <li>그 아이콘을 누르면 <b>W RF Plot</b>이 열려 해당 채널의 주파수·RF·배터리를 크게 보고 조정할 수 있습니다.</li> <li><b>W Stage Meet</b>에서 정리한 회의 결과(.json)도 그대로 불러와 공연 메모로 받습니다.</li> <li>W ArtSound Lab 앱 간 상호 연동은 <span class="tag pro">Pro</span> <b>고급 기능</b>입니다. Basic 버전에서도 패치·배치도 작업은 그대로 무료입니다.</li> </ul> </div></div> </div> <h2 class="section">이용 조건 — Basic 버전과 Pro 버전</h2> <div class="card"> <p><b>Basic 버전 · 기본 기능 · 무료</b> — <b>2026년 12월 31일까지</b> 모든 기능을 무료로 사용합니다. 유료 전환 후에도 기본 기능은 <b>기간 제한 없이 계속 무료</b>이며, 현장에서 공연을 준비하고 진행하는 기본 작업에 그대로 쓸 수 있습니다.</p> <p><b>Pro 버전 · 고급 기능 · 유료</b> — 고급 기능만 유료 라이선스로 제공하며, 요금제는 두 가지입니다.</p> <p class="small" style="margin:-2px 0 6px;line-height:1.9">· <b>1주일 렌트</b> — 필요한 주에만 1주일 단위로 이용합니다.<br>· <b>평생 소장</b> — 한 번 구매로 계속 사용합니다.</p> <p>금액은 유료 전환 전에 앱과 협회 공지를 통해 알려 드립니다.</p> </div> <div class="card" style="padding:0; overflow:hidden"><div class="table-wrap" style="border:none"><table> <thead><tr><th>기능</th><th style="text-align:center">제공 범위</th></tr></thead> <tbody><tr><td><b>공연 프로젝트 생성·편집</b><br><span class="small muted">공연 수 제한 없음</span></td><td class="c">Basic (무료)</td></tr> <tr><td><b>보유 장비 등록·수정</b><br><span class="small muted">Excel · PDF · Word · Pages · 직접 추가</span></td><td class="c">Basic (무료)</td></tr> <tr><td><b>5단계 위자드 · 텍스트 · 음성 입력</b><br><span class="small muted">장르 → 악기 → 채널 → 아웃풋</span></td><td class="c">Basic (무료)</td></tr> <tr><td><b>INPUT/OUTPUT 패치 편집</b><br><span class="small muted">복제 · 다중 선택 그룹 이동 · 태그 클라우드</span></td><td class="c">Basic (무료)</td></tr> <tr><td><b>인아웃 시트 · 스탠드 지정과 합계</b><br><span class="small muted">시트 보기·복사, 스탠드 종류별 수량</span></td><td class="c">Basic (무료)</td></tr> <tr><td><b>무대 배치도</b><br><span class="small muted">줌 · 자유 배치 · 아이콘 추가</span></td><td class="c">Basic (무료)</td></tr> <tr><td><b>저장 · 인쇄 · 내보내기</b><br><span class="small muted">프로젝트 .json, 인쇄/PDF 리포트, 장비 PDF, 백업</span></td><td class="c">Basic (무료)</td></tr> <tr><td><b>이 기기 저장</b><br><span class="small muted">데이터는 내 브라우저에만 저장, 공연 수 제한 없음</span></td><td class="c">Basic (무료)</td></tr> <tr><td><b>실시간 공유</b><br><span class="small muted">공유 링크·QR · 스태프 직접 편집 · 10초 자동 동기화 · LIVE 쪽지·사진·파일</span></td><td class="c col-pro">Pro (유료)</td></tr> <tr><td><b>디지털 믹서 채널 내보내기</b><br><span class="small muted">17종 콘솔 · 한글 채널명 음차 변환</span></td><td class="c col-pro">Pro (유료)</td></tr> <tr><td><b>AI 자동 분석 · 변환</b><br><span class="small muted">테크니컬 라이더 PDF · Excel · Word · HWP · 스캔 이미지</span></td><td class="c col-pro">Pro (유료)</td></tr> <tr><td><b>외부 스테이지 플롯 자동 변환</b><br><span class="small muted">다른 앱 배치도 PDF·이미지 → 소스·모니터 채널과 무대 좌표</span></td><td class="c col-pro">Pro (유료)</td></tr> <tr><td><b>공연장 DB · 클라우드 연동</b><br><span class="small muted">공연장 일정 불러오기 · KOPIS · 클라우드 동기화</span></td><td class="c col-pro">Pro (유료)</td></tr> <tr><td><b>.dwg CAD 도면 직접 임포트</b><br><span class="small muted">브라우저에서 CAD 도면 읽기</span></td><td class="c col-pro">Pro (유료)</td></tr> <tr><td><b><span class="wal-live-dot" aria-hidden="true"></span>W ArtSound Lab 앱 간 상호 연동</b><br><span class="small muted">W RF Plot · W Stage Meet 등 — 무선 마이크·IEM 채널 자동 연동, 패치 행에서 RF·배터리 확인·이동</span></td><td class="c col-pro">Pro (유료)</td></tr> <tr><td><b>다중 보유장비 프리셋</b><br><span class="small muted">여러 공연장의 보유 장비를 저장해 두고 전환</span></td><td class="c col-pro">Pro (유료)</td></tr> <tr><td><b>무대 배치도 SNAPSHOT 다중 씬</b><br><span class="small muted">최대 99개 · 스냅샷별 배치 전환</span></td><td class="c col-pro">Pro (유료)</td></tr> </tbody> </table></div></div> <div class="tip"> <b>베타 테스트 기간</b> — <b>2026.12.31까지는 모든 기능을 무료로</b> 사용할 수 있습니다. 공연 수 제한 없이 프로젝트를 만들고, 라이더 파일을 자동 분석하고, 프로젝트 저장 · 내보내기 · 무대 배치도 스냅샷까지 키 입력 없이 사용할 수 있습니다. 이후에는 Pro 버전(1주일 렌트 · 평생 소장)만 라이선스가 필요하며, Basic 버전은 그대로 무료입니다. 앱 화면 맨 아래에 <b>베타 테스트 기간(12월 31일까지)</b> 안내가 표시됩니다. 소중한 피드백이 앱에 실제 반영될 경우, <b>향후 유료화 전환 시 선착순 10분께 정식 라이선스를 무료로</b> 제공합니다. </div> </div> <div class="card" style="border-color:rgba(56,189,248,0.35);background:var(--accent-dim)"><div style="font-size:14.5px;font-weight:800;margin-bottom:6px">1개의 라이선스 키당 최대 2대 기기에서 사용할 수 있습니다</div> <ul class="tight" style="margin:0 0 8px;padding-left:18px;font-size:13.5px;line-height:1.75"> <li>예: <b>PC 1대 + 스마트폰(또는 태블릿) 1대</b> — 두 기기까지 정품 인증됩니다.</li> <li>이미 2대가 등록된 키를 <b>세 번째 기기</b>에서 입력하면, 서버가 인증을 거부합니다. ("이 시리얼 키는 이미 2대의 기기에서 사용 중입니다.")</li> <li>폰·PC를 교체한 경우 앱 하단 <b>피드백 · 제안하기</b>로 <b>기기 초기화</b>를 요청합니다. 같은 키로 새 기기를 다시 인증합니다. (키 재발급이 아니므로 추가 비용 없음)</li> <li>공연장에 인터넷이 없어도, <b>처음 인증한 뒤에는 오프라인 상태로도</b> 그대로 사용할 수 있습니다.</li> </ul> <div style="border-top:1px dashed rgba(148,163,184,0.45);padding-top:8px;font-size:12.5px;line-height:1.7;color:var(--text-muted)"><b style="color:var(--text)">EN</b> — One license key can be activated on <b>up to 2 devices</b> (e.g. a PC + a phone/tablet).
+ <p class="small" style="margin:-4px 0 12px"><a class="clog-more" href="#ko-changelog" data-goto="ko-changelog"> 버전별 업데이트 기록 전체 보기 →</a></p> <div class="card"> <div class="step"><div class="step-num">1</div> <div><div class="step-title">실시간 Live 스태프 쪽지 · 사진 · 파일</div> <ul class="tight"> <li>공유 중 화면 위 <b>Live 바</b>에 접속자 이름 칩이 뜨고, <b>이름 칩을 누르면</b> 해당 사용자에게 짧은 글·사진·파일을 바로 전송합니다.</li> <li>쪽지가 오면 <b>화면 정가운데 큰 카드</b>로 표시됩니다. 보낸 사람과 본문(<b>22~26px</b>)이 멀리서도 읽히고, <b>[확인]을 누를 때까지 빨간 테두리가 깜박</b>입니다.</li> <li>사진은 눌러 크게 보고, 파일은 <b>파일 내려받기</b>로 저장합니다. 접속자 이름은 40자까지 그대로 보입니다.</li> </ul> </div></div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">공연 통계 · 디자이너·스탭 관리</div> <ul class="tight"> <li>첫 화면의 <b>최근 작업 / 공연 통계</b> 탭. 통계는 <b>달력 기간</b>·디자이너·스탭으로 걸러 보고, <b>이름 검색</b>과 <b>내 공연만 보기</b>로 좁힙니다.</li> <li><b>내 프로필</b>에서 역할을 <b>여러 개</b>(사운드 디자이너 + 오퍼레이터 등) 고를 수 있고, 이름 칩과 새 공연의 디자이너·스탭 칸에 그대로 반영됩니다.</li> <li>공연을 누르면 세부 내용이 열리고 <b>그 자리에서 수정</b>할 수 있으며, 목록은 <b>CSV로 내보내기</b> 됩니다.</li> </ul> </div></div> <div class="step"><div class="step-num">3</div> <div><div class="step-title">Google Docs · Sheets · Slides 링크로 불러오기</div> <ul class="tight"> <li>주소를 붙여 넣으면 표의 <b>행·열을 그대로</b> 읽어 채널을 만듭니다(Slides는 PPTX로 변환하여 표 구조를 유지합니다). 문서의 실제 제목이 공연명이 됩니다.</li> <li>공연명·날짜·시간·장소·음향 명단도 함께 읽어 채웁니다.</li> <li>결과가 이상하면 <b>[인식 오류 제보하기]</b> 한 번으로 파일명·추출 원문이 함께 전송됩니다.</li> </ul> </div></div> <div class="step"><div class="step-num">4</div> <div><div class="step-title">모바일 배치도 전체 화면 · 노드 축소 · 새 아이콘</div> <ul class="tight"> <li>배치도에서 <b>전체 화면</b>을 누르면 툴바만 남기고 화면을 크게 표시합니다. 휴대폰에서는 노드를 65%로 축소하여 겹침을 방지합니다.</li> <li><b>+ 아이콘</b>에 <b>LED 스크린</b> · <b>국악기</b>를 추가했습니다.</li> <li>상단은 모바일에서 <b>☰ 메뉴</b> 하나로 정리되어 화면을 밀지 않고 오버레이로 열립니다. PC에서는 한 줄 툴바로 표시됩니다.</li> </ul> </div></div> <div class="step"><div class="step-num">5</div> <div><div class="step-title">일정 불러오기 — 공연장 홈페이지 · 구글 캘린더(.ics) · 공연 시작 카운트다운</div> <ul class="tight"> <li><b>공연 정보 수정</b>·<b>+ 새 공연</b> 창의 <b> 캘린더에서 불러오기</b>를 누르면 <b>① 공연장 홈페이지</b> · <b>② 구글 캘린더(.ics)</b> 두 탭이 표시됩니다. 먼저 <b>공연장 홈페이지</b> 탭에 공연장의 <b>공연 일정 주소</b>(예: <span style="font-family:var(--mono);font-size:11px">gumi.go.kr/reservation/www/arts/concert/calendar.do?key=87</span>)를 한 번 등록하면 해당 월의 <b>공연명 · 공연일 · 공연장</b>이 목록으로 표시됩니다.</li> <li><b>‹ ›</b>로 월을 이동하여 다음 달·지난 달 공연을 확인할 수 있으며, 공연을 누르면 <b>공연명 · 날짜 · 장소</b>가 채워지며, 공연장 상세 페이지에 시작 시간이 있으면 <b>시간까지 자동</b>으로 입력됩니다.</li> <li><b>② 구글 캘린더(.ics)</b> 탭에 <b>iCal 비공개 주소</b>를 입력하면 이후 6개월 일정이 표시되며, 선택한 일정의 <b>공연명·날짜·시작 시간·장소</b>가 채워집니다. 두 주소 모두 이 기기에만 저장되고 언제든 바꿀 수 있습니다.</li> <li>공유 중에는 <b>Live 바 위에 공연명과 시작 카운트다운</b>(<b>공연 시작 24분 전</b> · <b>12분 경과</b> · <b>D-3 · 19:30</b>)이 20초마다 갱신되어 감독·스태프 화면에 함께 표시됩니다.</li> </ul> </div></div> <div class="step"><div class="step-num">6</div> <div><div class="step-title">Live 쪽지 기록 · 배치도 확대하면 노드도 커짐</div> <ul class="tight"> <li>공유 중 <b>Live 바</b>의 <b class="k">쪽지 기록</b>(Message Log)을 누르면 이 방에서 오간 <b>최근 쪽지 50건</b>이 시간순으로 모두 표시됩니다. <b>보낸 사람 · 받는 사람 · 시각 · 내용 · 사진 썸네일/파일 · ✓ 확인됨</b>이 모두 표시됩니다.</li> <li>창 아래에서 <b>받는 사람</b>(<b>전체 공지</b> 또는 한 사람)을 고르고 바로 <b>새 쪽지</b>를 전송할 수 있습니다. 사진·파일도 첨부됩니다. (쪽지는 7일, 사진·파일 원본은 1일 후 삭제됩니다)</li> <li>휴대폰에서 배치도를 <b>+</b>로 확대하면 <b>노드(아이콘·라벨)도 함께 커집니다</b> — 100%에서는 65%로 축소하여 겹침을 줄이고, 200%에서는 원래 크기보다 크게 표시됩니다.</li> </ul> </div></div> <div class="step"><div class="step-num">7</div> <div><div class="step-title"><span class="wal-live-dot" aria-hidden="true"></span>W ArtSound Lab 앱 간 상호 연동 — W RF Plot · W Stage Meet <span class="tag pro">Pro</span></div> <ul class="tight"> <li>진행 중인 공연의 <b>무선 마이크 · IEM 채널</b>이 <b>W RF Plot</b>과 자동으로 연동됩니다. 같은 채널 이름·주파수·그룹을 두 앱이 함께 쓰므로, 무대에서 주파수를 잡으면 사운드 플롯 패치에도 그대로 이어집니다.</li> <li><b>3단계 INPUT·OUTPUT 패치 행</b>에서 CH 배지 옆의 아주 작은 <b>RF 신호 막대 · 배터리 아이콘</b>으로 <b>W RF Plot의 RF 세기와 배터리 잔량</b>을 바로 확인할 수 있습니다. (모니터링 전에는 대기 상태로 표시)</li> <li>그 아이콘을 누르면 <b>W RF Plot</b>이 열려 해당 채널의 주파수·RF·배터리를 크게 보고 조정할 수 있습니다.</li> <li><b>W Stage Meet</b>에서 정리한 회의 결과(.json)도 그대로 불러와 공연 메모로 받습니다.</li> <li>W ArtSound Lab 앱 간 상호 연동은 <span class="tag pro">Pro</span> <b>고급 기능</b>입니다. Basic 버전에서도 패치·배치도 작업은 그대로 무료입니다.</li> </ul> </div></div> </div> <h2 class="section">이용 조건 — Basic 버전과 Pro 버전</h2> <div class="card"> <p><b>Basic 버전 · 기본 기능 · 무료</b> — <b>2026년 12월 31일까지</b> 모든 기능을 무료로 사용합니다. 유료 전환 후에도 기본 기능은 <b>기간 제한 없이 계속 무료</b>이며, 현장에서 공연을 준비하고 진행하는 기본 작업에 그대로 쓸 수 있습니다.</p> <p><b>Pro 버전 · 고급 기능 · 유료</b> — 고급 기능만 유료 라이선스로 제공하며, 요금제는 두 가지입니다.</p> <p class="small" style="margin:-2px 0 6px;line-height:1.9">· <b>1주일 렌트</b> — 필요한 주에만 1주일 단위로 이용합니다.<br>· <b>평생 소장</b> — 한 번 구매로 계속 사용합니다.</p> <p>금액은 유료 전환 전에 앱과 협회 공지를 통해 알려 드립니다.</p> </div> <div class="card" style="padding:0; overflow:hidden"><div class="table-wrap" style="border:none"><table> <thead><tr><th>기능</th><th style="text-align:center">제공 범위</th></tr></thead> <tbody><tr><td><b>공연 프로젝트 생성·편집</b><br><span class="small muted">공연 수 제한 없음</span></td><td class="c">Basic (무료)</td></tr> <tr><td><b>보유 장비 등록·수정</b><br><span class="small muted">Excel · PDF · Word · Pages · 직접 추가</span></td><td class="c">Basic (무료)</td></tr> <tr><td><b>5단계 위자드 · 텍스트 · 음성 입력</b><br><span class="small muted">장르 → 악기 → 채널 → 아웃풋</span></td><td class="c">Basic (무료)</td></tr> <tr><td><b>INPUT/OUTPUT 패치 편집</b><br><span class="small muted">복제 · 다중 선택 그룹 이동 · 태그 클라우드</span></td><td class="c">Basic (무료)</td></tr> <tr><td><b>인아웃 시트 · 스탠드 지정과 합계</b><br><span class="small muted">시트 보기·복사, 스탠드 종류별 수량</span></td><td class="c">Basic (무료)</td></tr> <tr><td><b>무대 배치도</b><br><span class="small muted">줌 · 자유 배치 · 아이콘 추가</span></td><td class="c">Basic (무료)</td></tr> <tr><td><b>저장 · 인쇄 · 내보내기</b><br><span class="small muted">프로젝트 .json, 인쇄/PDF 리포트, 장비 PDF, 백업</span></td><td class="c">Basic (무료)</td></tr> <tr><td><b>이 기기 저장</b><br><span class="small muted">데이터는 내 브라우저에만 저장, 공연 수 제한 없음</span></td><td class="c">Basic (무료)</td></tr> <tr><td><b>실시간 공유</b><br><span class="small muted">공유 링크·QR · 스태프 직접 편집 · 10초 자동 동기화 · LIVE 쪽지·사진·파일</span></td><td class="c col-pro">Pro (유료)</td></tr> <tr><td><b>디지털 믹서 채널 내보내기</b><br><span class="small muted">17종 콘솔 · 한글 채널명 음차 변환</span></td><td class="c col-pro">Pro (유료)</td></tr> <tr><td><b>AI 자동 분석 · 변환</b><br><span class="small muted">테크니컬 라이더 PDF · Excel · Word · HWP · 스캔 이미지</span></td><td class="c col-pro">Pro (유료)</td></tr> <tr><td><b>외부 스테이지 플롯 자동 변환</b><br><span class="small muted">다른 앱 배치도 PDF·이미지 → 소스·모니터 채널과 무대 좌표</span></td><td class="c col-pro">Pro (유료)</td></tr> <tr><td><b>공연장 DB · 클라우드 연동</b><br><span class="small muted">공연장 일정 불러오기 · KOPIS · 클라우드 동기화</span></td><td class="c col-pro">Pro (유료)</td></tr> <tr><td><b>.dwg CAD 도면 직접 임포트</b><br><span class="small muted">브라우저에서 CAD 도면 읽기</span></td><td class="c col-pro">Pro (유료)</td></tr> <tr><td><b><span class="wal-live-dot" aria-hidden="true"></span>W ArtSound Lab 앱 간 상호 연동</b><br><span class="small muted">W RF Plot · W Stage Meet 등 — 무선 마이크·IEM 채널 자동 연동, 패치 행에서 RF·배터리 확인·이동</span></td><td class="c col-pro">Pro (유료)</td></tr> <tr><td><b>다중 보유장비 프리셋</b><br><span class="small muted">여러 공연장의 보유 장비를 저장해 두고 전환</span></td><td class="c col-pro">Pro (유료)</td></tr> <tr><td><b>무대 배치도 SNAPSHOT 다중 씬</b><br><span class="small muted">최대 99개 · 스냅샷별 배치 전환</span></td><td class="c col-pro">Pro (유료)</td></tr> </tbody> </table></div></div> <div class="tip"> <b>베타 테스트 기간</b> — <b>2026.12.31까지는 모든 기능을 무료로</b> 사용할 수 있습니다. 공연 수 제한 없이 프로젝트를 만들고, 라이더 파일을 자동 분석하고, 프로젝트 저장 · 내보내기 · 무대 배치도 스냅샷까지 키 입력 없이 사용할 수 있습니다. 이후에는 Pro 버전(1주일 렌트 · 평생 소장)만 라이선스가 필요하며, Basic 버전은 그대로 무료입니다. 앱 화면 맨 아래에 <b>베타 테스트 기간(12월 31일까지)</b> 안내가 표시됩니다. 소중한 피드백이 앱에 실제 반영될 경우, <b>향후 유료화 전환 시 선착순 10분께 정식 라이선스를 무료로</b> 제공합니다. </div>  <div class="card" style="border-color:rgba(56,189,248,0.35);background:var(--accent-dim)"><div style="font-size:14.5px;font-weight:800;margin-bottom:6px">1개의 라이선스 키당 최대 2대 기기에서 사용할 수 있습니다</div> <ul class="tight" style="margin:0 0 8px;padding-left:18px;font-size:13.5px;line-height:1.75"> <li>예: <b>PC 1대 + 스마트폰(또는 태블릿) 1대</b> — 두 기기까지 정품 인증됩니다.</li> <li>이미 2대가 등록된 키를 <b>세 번째 기기</b>에서 입력하면, 서버가 인증을 거부합니다. ("이 시리얼 키는 이미 2대의 기기에서 사용 중입니다.")</li> <li>폰·PC를 교체한 경우 앱 하단 <b>피드백 · 제안하기</b>로 <b>기기 초기화</b>를 요청합니다. 같은 키로 새 기기를 다시 인증합니다. (키 재발급이 아니므로 추가 비용 없음)</li> <li>공연장에 인터넷이 없어도, <b>처음 인증한 뒤에는 오프라인 상태로도</b> 그대로 사용할 수 있습니다.</li> </ul> <div style="border-top:1px dashed rgba(148,163,184,0.45);padding-top:8px;font-size:12.5px;line-height:1.7;color:var(--text-muted)"><b style="color:var(--text)">EN</b> — One license key can be activated on <b>up to 2 devices</b> (e.g. a PC + a phone/tablet).
         A third device is blocked by the license server. If you replace a device, ask for a reset with the <b>Feedback</b> button at the bottom — no extra charge, same key.
         After the first activation the app keeps working offline.
       </div> </div> <div class="cta"><a href="index.html">앱 열기 · 2026.12.31까지 무료</a> <div class="small muted" style="margin-top:10px">설치 없이 바로 실행 · 회원가입 없음 · 데이터는 내 브라우저에만 저장</div> </div> <h2 class="section">자주 묻는 질문</h2> <details> <summary>인터넷이 없는 공연장에서도 사용할 수 있습니까?</summary> <p>홈 화면에 앱으로 추가(설치)하면 한 번 열었던 화면이 브라우저에 저장되어 전파가 약한 공연장에서도 열립니다.
@@ -599,7 +636,7 @@ table{max-width:100%}
       instrument and monitor names to <b>build the INPUT/OUTPUT patch automatically</b>, then <b>places them on stage at the coordinates it read</b>.
       With an image, the <b>original drawing stays as the background</b> so you can check every position by eye.
       The <b class="k">Bg Plot</b> switch just above the canvas hides it, and the <b class="k">Opacity</b> slider (0–100%) beside it sets how strong it is.</p> </div> </div> <h2 class="section">What's new (Dec 2026)</h2>
- <p class="small" style="margin:-4px 0 12px"><a class="clog-more" href="#en-changelog" data-goto="en-changelog"> See the full changelog →</a></p> <div class="card"> <div class="step"><div class="step-num">1</div> <div><div class="step-title">Live crew notes · photos · files</div> <ul class="tight"> <li>While a show is shared, the <b>Live bar</b> lists everyone connected. <b>Tap a name chip</b> to send that person a short note, a photo or a file.</li> <li>An incoming note appears as a <b>large card in the centre of the screen</b> — sender and message (<b>22–26px</b>) stay readable from across the stage, and the <b>red border keeps pulsing until you tap OK</b>.</li> <li>Tap a photo to enlarge it; files save with <b>Download file</b>. Names show up to 40 characters.</li> </ul> </div></div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">Show stats · designer &amp; staff</div> <ul class="tight"> <li>The first screen has <b>Recent Shows / Show Stats</b> tabs. Filter stats by <b>calendar period</b>, designer or staff, narrow with <b>name search</b> and <b>my shows only</b>.</li> <li>In <b>My profile</b> you can pick <b>several roles</b> (sound designer + operator, etc.); they show up on your name chip and in the designer/staff fields of new shows.</li> <li>Tap a show to see its details and <b>edit them right there</b>; export the list as <b>CSV</b>.</li> </ul> </div></div> <div class="step"><div class="step-num">3</div> <div><div class="step-title">Import from Google Docs · Sheets · Slides links</div> <ul class="tight"> <li>Paste the link and the table's <b>rows and columns are read as they are</b> (Slides is fetched as pptx to keep the table structure). The document's real title becomes the show name.</li> <li>Show name, date, time, venue and the audio crew list are read in too.</li> <li>If the result looks wrong, one tap on <b>[Report a recognition error]</b> sends the file name and the extracted text with it.</li> </ul> </div></div> <div class="step"><div class="step-num">4</div> <div><div class="step-title">Mobile full-screen plot · smaller nodes · new icons</div> <ul class="tight"> <li><b>Full screen</b> in the stage plot keeps only the toolbar and shows the stage large; on phones nodes shrink to 65% so they never overlap.</li> <li><b>+ Icon</b> now includes <b>LED Screen</b> and <b>Korean Trad.</b> instruments.</li> <li>On phones the top bar is a single <b>☰ Menu</b> that floats open without pushing the screen; on a PC it stays a one-line toolbar.</li> </ul> </div></div> <div class="step"><div class="step-num">5</div> <div><div class="step-title">Import a show — venue site · Google Calendar (.ics) · countdown</div> <ul class="tight"> <li>In <b>Edit Show Info</b> or <b>+ New Show</b>, tap <b> From calendar</b> to open two tabs: <b>① Venue site</b> and <b>② Google Calendar (.ics)</b>. Put your venue’s <b>performance calendar address</b> (e.g. <span style="font-family:var(--mono);font-size:11px">gumi.go.kr/reservation/www/arts/concert/calendar.do?key=87</span>) into the first tab once and that month’s <b>show title, date and hall</b> are listed.</li> <li>Use <b>‹ ›</b> to move between months. Tapping a show fills <b>title, date and venue</b>, and the <b>start time</b> too when the venue’s detail page has one.</li> <li>In the <b>② Google Calendar (.ics)</b> tab, paste your <b>iCal secret address</b> to list the next six months and fill <b>title, date, start time and venue</b>. Both addresses are saved on this device only.</li> <li>While a show is shared, the <b>show name and start countdown</b> sit above the <b>Live bar</b> (<b>Starts in 24m</b> · <b>12m elapsed</b> · <b>D-3 · 19:30</b>) and refresh every 20 seconds for both director and crew.</li> </ul> </div></div> <div class="step"><div class="step-num">6</div> <div><div class="step-title">Live message log · plot zoom grows the nodes</div> <ul class="tight"> <li>While sharing, tap <b class="k">Message Log</b> on the <b>Live bar</b> to read the <b>last 50 notes</b> of this room in time order — <b>sender, recipient, time, text, photo thumbnail/file and ✓ Read</b>.</li> <li>Below the list, choose <b>Everyone</b> (public notice) or one person and send a <b>new note</b> immediately, with a photo or file. (Notes are kept 7 days; photo/file originals are deleted after a day.)</li> <li>On a phone, zooming the stage plot in with <b>+</b> now <b>grows the nodes (icon and label) with it</b> — 65% at 100% zoom to keep 30 channels apart, larger than full size at 200%.</li> </ul> </div></div> <div class="step"><div class="step-num">7</div> <div><div class="step-title"><span class="wal-live-dot" aria-hidden="true"></span>Interop between W ArtSound Lab apps — W RF Plot · W Stage Meet <span class="tag pro">Pro</span></div> <ul class="tight"> <li>The wireless microphone and IEM channels of the show you are working on are <b>linked automatically with W RF Plot</b>. Both apps share the same channel names, frequencies and groups, so a frequency you set on stage carries straight into the sound plot patch.</li> <li>In the <b>step 3 INPUT/OUTPUT patch rows</b>, the tiny <b>RF signal bars and battery icon</b> next to the CH badge show the <b>RF level and battery remaining</b> from W RF Plot. (They show a standby state until monitoring starts.)</li> <li>Tap that icon to open <b>W RF Plot</b> and see or adjust that channel’s frequency, RF and battery in full.</li> <li>Minutes recorded in <b>W Stage Meet</b> (.json) import straight into the show notes.</li> <li>Interop between W ArtSound Lab apps is <b>always an advanced</b> <span class="tag pro">Pro</span> feature. Patch and stage-plot work stay free on Basic.</li> </ul> </div></div> </div> <h2 class="section">Terms — Basic and Pro versions</h2> <div class="card"> <p><b>Basic · core features · free</b> — every feature is free to use <b>until 31 December 2026</b>. After the paid transition the basic features <b>stay free with no time limit</b> and keep covering the everyday work of preparing and running a show.</p> <p><b>Pro · advanced features · paid</b> — only the advanced features need a paid licence, and there are two plans.</p> <p class="small" style="margin:-2px 0 6px;line-height:1.9">· <b>1-week rental</b> — use it for the single week you need it.<br>· <b>Lifetime</b> — buy once and keep using it.</p> <p>Prices will be announced in the app and by the association before the paid transition.</p> </div> <div class="card" style="padding:0; overflow:hidden"><div class="table-wrap" style="border:none"><table> <thead><tr><th>Feature</th><th style="text-align:center">Scope</th></tr></thead> <tbody><tr><td><b>Show projects</b><br><span class="small muted">No limit on the number of shows</span></td><td class="c">Basic (free)</td></tr> <tr><td><b>Stock registration and editing</b><br><span class="small muted">Excel · PDF · Word · Pages · add by hand</span></td><td class="c">Basic (free)</td></tr> <tr><td><b>Five-step wizard · text · voice input</b><br><span class="small muted">Genre → instrument → channel → output</span></td><td class="c">Basic (free)</td></tr> <tr><td><b>INPUT/OUTPUT patch editing</b><br><span class="small muted">Duplicate · multi-select group move · tag cloud</span></td><td class="c">Basic (free)</td></tr> <tr><td><b>I/O sheet · stand assignment and totals</b><br><span class="small muted">Sheet view and copy, counts per stand type</span></td><td class="c">Basic (free)</td></tr> <tr><td><b>Stage plot</b><br><span class="small muted">Zoom · free placement · extra icons</span></td><td class="c">Basic (free)</td></tr> <tr><td><b>Save · print · export</b><br><span class="small muted">Project .json, print/PDF report, gear PDF, backup</span></td><td class="c">Basic (free)</td></tr> <tr><td><b>Stored on this device</b><br><span class="small muted">Data stays in this browser, no limit on shows</span></td><td class="c">Basic (free)</td></tr> <tr><td><b>Live sharing</b><br><span class="small muted">Share link · QR · crew editing · 10-second sync · LIVE notes, photos and files</span></td><td class="c col-pro">Pro (paid)</td></tr> <tr><td><b>Digital mixer channel export</b><br><span class="small muted">17 consoles · Korean channel names transliterated</span></td><td class="c col-pro">Pro (paid)</td></tr> <tr><td><b>AI analysis and conversion</b><br><span class="small muted">Technical rider PDF · Excel · Word · HWP · scanned images</span></td><td class="c col-pro">Pro (paid)</td></tr> <tr><td><b>External stage plot import</b><br><span class="small muted">Another app’s plot PDF or image → source and monitor channels with stage coordinates</span></td><td class="c col-pro">Pro (paid)</td></tr> <tr><td><b>Venue DB and cloud</b><br><span class="small muted">Venue calendar import · KOPIS · cloud sync</span></td><td class="c col-pro">Pro (paid)</td></tr> <tr><td><b>Direct .dwg CAD drawing import</b><br><span class="small muted">CAD drawings read in the browser</span></td><td class="c col-pro">Pro (paid)</td></tr> <tr><td><b><span class="wal-live-dot" aria-hidden="true"></span>Interop between W ArtSound Lab apps</b><br><span class="small muted">W RF Plot · W Stage Meet and more — wireless mic and IEM channels linked automatically, RF and battery in the patch rows</span></td><td class="c col-pro">Pro (paid)</td></tr> <tr><td><b>Multiple stock presets</b><br><span class="small muted">Keep the stock of several venues and switch between them</span></td><td class="c col-pro">Pro (paid)</td></tr> <tr><td><b>Stage plot SNAPSHOT scenes</b><br><span class="small muted">Up to 99 · switch layouts per snapshot</span></td><td class="c col-pro">Pro (paid)</td></tr> </tbody> </table></div></div> <div class="tip"> <b>Beta test period</b> — everything is free <b>until 31 December 2026</b>: unlimited shows, automatic rider analysis, project save and export, and stage plot snapshots all work without a key. After that only the Pro features (1-week rental · lifetime) need a licence, while Basic stays free. The <b>beta test period (until 31 December)</b> is shown at the bottom of the app. If your feedback is applied to the app, the <b>first ten users get a free licence when the paid version starts</b>. </div> </div> <div class="card" style="border-color:rgba(56,189,248,0.35);background:var(--accent-dim)"><div style="font-size:14.5px;font-weight:800;margin-bottom:6px">One license key works on up to 2 devices</div> <ul class="tight" style="margin:0 0 8px;padding-left:18px;font-size:13.5px;line-height:1.75"> <li>For example: <b>1 PC + 1 smartphone (or tablet)</b> — both can be activated.</li> <li>Enter a key that already has 2 devices on a <b>third device</b> and the server refuses the activation. (“This serial key is already in use on 2 devices.”)</li> <li>If you replaced a phone or PC, request a <b>device reset</b> with the <b>Feedback</b> button at the bottom of the app. We will reactivate the new device with the same key. (No reissue, no extra cost.)</li> <li>Even a venue without internet is fine: <b>once activated, the app keeps working offline</b>.</li> </ul> </div> <div class="cta"><a href="index.html">Open the app — free until Dec 31, 2026</a> <div class="small muted" style="margin-top:10px">Runs instantly · No sign-up · Data stays in your browser only</div> </div> <h2 class="section">Frequently asked questions</h2> <details> <summary>Can I use it at a venue without internet?</summary> <p>Add the app to your home screen once and the screens you have opened are stored in the browser, so it opens even where the signal is weak.
+ <p class="small" style="margin:-4px 0 12px"><a class="clog-more" href="#en-changelog" data-goto="en-changelog"> See the full changelog →</a></p> <div class="card"> <div class="step"><div class="step-num">1</div> <div><div class="step-title">Live crew notes · photos · files</div> <ul class="tight"> <li>While a show is shared, the <b>Live bar</b> lists everyone connected. <b>Tap a name chip</b> to send that person a short note, a photo or a file.</li> <li>An incoming note appears as a <b>large card in the centre of the screen</b> — sender and message (<b>22–26px</b>) stay readable from across the stage, and the <b>red border keeps pulsing until you tap OK</b>.</li> <li>Tap a photo to enlarge it; files save with <b>Download file</b>. Names show up to 40 characters.</li> </ul> </div></div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">Show stats · designer &amp; staff</div> <ul class="tight"> <li>The first screen has <b>Recent Shows / Show Stats</b> tabs. Filter stats by <b>calendar period</b>, designer or staff, narrow with <b>name search</b> and <b>my shows only</b>.</li> <li>In <b>My profile</b> you can pick <b>several roles</b> (sound designer + operator, etc.); they show up on your name chip and in the designer/staff fields of new shows.</li> <li>Tap a show to see its details and <b>edit them right there</b>; export the list as <b>CSV</b>.</li> </ul> </div></div> <div class="step"><div class="step-num">3</div> <div><div class="step-title">Import from Google Docs · Sheets · Slides links</div> <ul class="tight"> <li>Paste the link and the table's <b>rows and columns are read as they are</b> (Slides is fetched as pptx to keep the table structure). The document's real title becomes the show name.</li> <li>Show name, date, time, venue and the audio crew list are read in too.</li> <li>If the result looks wrong, one tap on <b>[Report a recognition error]</b> sends the file name and the extracted text with it.</li> </ul> </div></div> <div class="step"><div class="step-num">4</div> <div><div class="step-title">Mobile full-screen plot · smaller nodes · new icons</div> <ul class="tight"> <li><b>Full screen</b> in the stage plot keeps only the toolbar and shows the stage large; on phones nodes shrink to 65% so they never overlap.</li> <li><b>+ Icon</b> now includes <b>LED Screen</b> and <b>Korean Trad.</b> instruments.</li> <li>On phones the top bar is a single <b>☰ Menu</b> that floats open without pushing the screen; on a PC it stays a one-line toolbar.</li> </ul> </div></div> <div class="step"><div class="step-num">5</div> <div><div class="step-title">Import a show — venue site · Google Calendar (.ics) · countdown</div> <ul class="tight"> <li>In <b>Edit Show Info</b> or <b>+ New Show</b>, tap <b> From calendar</b> to open two tabs: <b>① Venue site</b> and <b>② Google Calendar (.ics)</b>. Put your venue’s <b>performance calendar address</b> (e.g. <span style="font-family:var(--mono);font-size:11px">gumi.go.kr/reservation/www/arts/concert/calendar.do?key=87</span>) into the first tab once and that month’s <b>show title, date and hall</b> are listed.</li> <li>Use <b>‹ ›</b> to move between months. Tapping a show fills <b>title, date and venue</b>, and the <b>start time</b> too when the venue’s detail page has one.</li> <li>In the <b>② Google Calendar (.ics)</b> tab, paste your <b>iCal secret address</b> to list the next six months and fill <b>title, date, start time and venue</b>. Both addresses are saved on this device only.</li> <li>While a show is shared, the <b>show name and start countdown</b> sit above the <b>Live bar</b> (<b>Starts in 24m</b> · <b>12m elapsed</b> · <b>D-3 · 19:30</b>) and refresh every 20 seconds for both director and crew.</li> </ul> </div></div> <div class="step"><div class="step-num">6</div> <div><div class="step-title">Live message log · plot zoom grows the nodes</div> <ul class="tight"> <li>While sharing, tap <b class="k">Message Log</b> on the <b>Live bar</b> to read the <b>last 50 notes</b> of this room in time order — <b>sender, recipient, time, text, photo thumbnail/file and ✓ Read</b>.</li> <li>Below the list, choose <b>Everyone</b> (public notice) or one person and send a <b>new note</b> immediately, with a photo or file. (Notes are kept 7 days; photo/file originals are deleted after a day.)</li> <li>On a phone, zooming the stage plot in with <b>+</b> now <b>grows the nodes (icon and label) with it</b> — 65% at 100% zoom to keep 30 channels apart, larger than full size at 200%.</li> </ul> </div></div> <div class="step"><div class="step-num">7</div> <div><div class="step-title"><span class="wal-live-dot" aria-hidden="true"></span>Interop between W ArtSound Lab apps — W RF Plot · W Stage Meet <span class="tag pro">Pro</span></div> <ul class="tight"> <li>The wireless microphone and IEM channels of the show you are working on are <b>linked automatically with W RF Plot</b>. Both apps share the same channel names, frequencies and groups, so a frequency you set on stage carries straight into the sound plot patch.</li> <li>In the <b>step 3 INPUT/OUTPUT patch rows</b>, the tiny <b>RF signal bars and battery icon</b> next to the CH badge show the <b>RF level and battery remaining</b> from W RF Plot. (They show a standby state until monitoring starts.)</li> <li>Tap that icon to open <b>W RF Plot</b> and see or adjust that channel’s frequency, RF and battery in full.</li> <li>Minutes recorded in <b>W Stage Meet</b> (.json) import straight into the show notes.</li> <li>Interop between W ArtSound Lab apps is <b>always an advanced</b> <span class="tag pro">Pro</span> feature. Patch and stage-plot work stay free on Basic.</li> </ul> </div></div> </div> <h2 class="section">Terms — Basic and Pro versions</h2> <div class="card"> <p><b>Basic · core features · free</b> — every feature is free to use <b>until 31 December 2026</b>. After the paid transition the basic features <b>stay free with no time limit</b> and keep covering the everyday work of preparing and running a show.</p> <p><b>Pro · advanced features · paid</b> — only the advanced features need a paid licence, and there are two plans.</p> <p class="small" style="margin:-2px 0 6px;line-height:1.9">· <b>1-week rental</b> — use it for the single week you need it.<br>· <b>Lifetime</b> — buy once and keep using it.</p> <p>Prices will be announced in the app and by the association before the paid transition.</p> </div> <div class="card" style="padding:0; overflow:hidden"><div class="table-wrap" style="border:none"><table> <thead><tr><th>Feature</th><th style="text-align:center">Scope</th></tr></thead> <tbody><tr><td><b>Show projects</b><br><span class="small muted">No limit on the number of shows</span></td><td class="c">Basic (free)</td></tr> <tr><td><b>Stock registration and editing</b><br><span class="small muted">Excel · PDF · Word · Pages · add by hand</span></td><td class="c">Basic (free)</td></tr> <tr><td><b>Five-step wizard · text · voice input</b><br><span class="small muted">Genre → instrument → channel → output</span></td><td class="c">Basic (free)</td></tr> <tr><td><b>INPUT/OUTPUT patch editing</b><br><span class="small muted">Duplicate · multi-select group move · tag cloud</span></td><td class="c">Basic (free)</td></tr> <tr><td><b>I/O sheet · stand assignment and totals</b><br><span class="small muted">Sheet view and copy, counts per stand type</span></td><td class="c">Basic (free)</td></tr> <tr><td><b>Stage plot</b><br><span class="small muted">Zoom · free placement · extra icons</span></td><td class="c">Basic (free)</td></tr> <tr><td><b>Save · print · export</b><br><span class="small muted">Project .json, print/PDF report, gear PDF, backup</span></td><td class="c">Basic (free)</td></tr> <tr><td><b>Stored on this device</b><br><span class="small muted">Data stays in this browser, no limit on shows</span></td><td class="c">Basic (free)</td></tr> <tr><td><b>Live sharing</b><br><span class="small muted">Share link · QR · crew editing · 10-second sync · LIVE notes, photos and files</span></td><td class="c col-pro">Pro (paid)</td></tr> <tr><td><b>Digital mixer channel export</b><br><span class="small muted">17 consoles · Korean channel names transliterated</span></td><td class="c col-pro">Pro (paid)</td></tr> <tr><td><b>AI analysis and conversion</b><br><span class="small muted">Technical rider PDF · Excel · Word · HWP · scanned images</span></td><td class="c col-pro">Pro (paid)</td></tr> <tr><td><b>External stage plot import</b><br><span class="small muted">Another app’s plot PDF or image → source and monitor channels with stage coordinates</span></td><td class="c col-pro">Pro (paid)</td></tr> <tr><td><b>Venue DB and cloud</b><br><span class="small muted">Venue calendar import · KOPIS · cloud sync</span></td><td class="c col-pro">Pro (paid)</td></tr> <tr><td><b>Direct .dwg CAD drawing import</b><br><span class="small muted">CAD drawings read in the browser</span></td><td class="c col-pro">Pro (paid)</td></tr> <tr><td><b><span class="wal-live-dot" aria-hidden="true"></span>Interop between W ArtSound Lab apps</b><br><span class="small muted">W RF Plot · W Stage Meet and more — wireless mic and IEM channels linked automatically, RF and battery in the patch rows</span></td><td class="c col-pro">Pro (paid)</td></tr> <tr><td><b>Multiple stock presets</b><br><span class="small muted">Keep the stock of several venues and switch between them</span></td><td class="c col-pro">Pro (paid)</td></tr> <tr><td><b>Stage plot SNAPSHOT scenes</b><br><span class="small muted">Up to 99 · switch layouts per snapshot</span></td><td class="c col-pro">Pro (paid)</td></tr> </tbody> </table></div></div> <div class="tip"> <b>Beta test period</b> — everything is free <b>until 31 December 2026</b>: unlimited shows, automatic rider analysis, project save and export, and stage plot snapshots all work without a key. After that only the Pro features (1-week rental · lifetime) need a licence, while Basic stays free. The <b>beta test period (until 31 December)</b> is shown at the bottom of the app. If your feedback is applied to the app, the <b>first ten users get a free licence when the paid version starts</b>. </div>  <div class="card" style="border-color:rgba(56,189,248,0.35);background:var(--accent-dim)"><div style="font-size:14.5px;font-weight:800;margin-bottom:6px">One license key works on up to 2 devices</div> <ul class="tight" style="margin:0 0 8px;padding-left:18px;font-size:13.5px;line-height:1.75"> <li>For example: <b>1 PC + 1 smartphone (or tablet)</b> — both can be activated.</li> <li>Enter a key that already has 2 devices on a <b>third device</b> and the server refuses the activation. (“This serial key is already in use on 2 devices.”)</li> <li>If you replaced a phone or PC, request a <b>device reset</b> with the <b>Feedback</b> button at the bottom of the app. We will reactivate the new device with the same key. (No reissue, no extra cost.)</li> <li>Even a venue without internet is fine: <b>once activated, the app keeps working offline</b>.</li> </ul> </div> <div class="cta"><a href="index.html">Open the app — free until Dec 31, 2026</a> <div class="small muted" style="margin-top:10px">Runs instantly · No sign-up · Data stays in your browser only</div> </div> <h2 class="section">Frequently asked questions</h2> <details> <summary>Can I use it at a venue without internet?</summary> <p>Add the app to your home screen once and the screens you have opened are stored in the browser, so it opens even where the signal is weak.
      The first visit needs the internet, and clearing browser data removes those stored screens too.</p> </details> <details> <summary>How do I report a problem or request a feature?</summary> <p>Press the <b>Feedback</b> button at the bottom of the app to send a note,
      and a screenshot can be attached <b>one screenshot</b> with it (automatically resized to 1000px wide before sending).
      The first 10 contributors whose feedback makes it into the app will receive a <b>free full license when paid plans launch.</b></p> </details> <details> <summary>Does my venue's equipment list go to a server?</summary> <p>No. Equipment lists and show data are stored only in <b>your browser (localStorage)</b>.
@@ -612,6 +649,36 @@ table{max-width:100%}
  <footer> <b style="color:var(--text)">© W ArtSound Lab</b> · W Sound Plot<br>
    Contact · send us a note with the <b>Feedback</b> button at the bottom of the app
    <div class="free-hint" style="margin-top:4px;font-size:11px;opacity:.72"></div>
+  </footer></div><div class="lang-zh" hidden><section class="install-cta">
+  <div class="install-cta-head">
+   <span class="install-cta-ico" aria-hidden="true"></span>
+   <div class="install-cta-t"><b>作为应用安装使用</b><span>安装一次后即可全屏打开，没有地址栏</span></div>
+  </div>
+  <p class="install-cta-note">安装应用后，新功能与改进会自动应用。</p>
+  <button class="install-cta-btn" type="button" data-install><span class="ib-ico" aria-hidden="true"></span>安装应用 <span class="ib-tag">主屏幕 · 桌面</span></button>
+  <p class="install-cta-foot">安卓 Chrome · 三星浏览器 · iPhone Safari · PC Chrome·Edge</p>
+ </section><div class="hero"><h1>舞台音响系统设计<br>三分钟完成。</h1> <p class="lead"> 名字中的「<span class="wmark">W</span>」来自“我”与“你”（U+U）相遇、并肩前行的样子。W ArtSound Lab 制作工具，让现场的总监与工作人员共享同一份信息，在更好的环境中工作。W Sound Plot 就是其中的第一件。 </p> <div class="maker">— W ArtSound Lab</div> </div> <h2 class="section">七大主要功能</h2> <div class="feat-grid"><div class="feat"><h3>1. 自有设备自动匹配</h3> <p>将场馆的设备清单（Excel · PDF · Word · Pages）登记一次，之后每次制作 rider 时，该场馆实际拥有的调音台、麦克风、音箱型号都会自动填入。支持添加项目和修改数量。点击型号即可立即添加，用类别列表末尾的 <b class="k">+</b> 按钮还能创建<b>我的类别</b>。手动添加画面的型号标签按<b>品牌 A→Z</b> 排列，输入的列表外型号会存入<b>共享数据库</b>，其他用户也可以选择。</p> </div> <div class="feat"><h3>2. rider 文件自动分析 <span class="tag pro">PRO</span></h3> <p>上传技术 rider 的 PDF·Excel，即可从调音台布局与输入输出通道表读取 INPUT/OUTPUT 通道，自动生成接口，并抽取舞台布局图页面。</p> </div> <div class="feat"><h3>3. 5 步向导 · 语音输入</h3> <p>即使没有 rider 也能使用。按类型 → 乐器 → 通道数 → 输出 的顺序选完 5 步，rider 就完成了。也可以用语音输入，例如“人声 3、鼓 8、返送音箱 4”。</p> </div> <div class="feat"><h3>4. 实时 INPUT/OUTPUT · 输入输出通道表</h3> <p>通道列表默认是<b>单列表格型</b>，适合用表格一行一行确认，也可以随时切换为 <b class="k">单列列表</b> · <b class="k">双列卡片</b>。通道号固定不动，只移动音源；可以选中多行整组移动，<b class="k">+复制</b> 会把同一音源加到下一行。用 <b class="k">1 · 2 · 4 · 6 · 8</b> 按钮<b>一次填入数量</b>时，名称后会自动编号（返送音箱 ×4 → 返送音箱 1·2·3·4）；在<b class="k">输入输出通道表</b>中点击表格单元格即可就地修改，或用表下方的 <b class="k">+ 添加 INPUT</b> · <b class="k">+ 添加 OUTPUT</b> 继续添加通道。为每个通道指定<b>支架</b>（无 · Long T · Short T · Table T · I Stand · 夹子）后，上下<b>合计栏</b>会实时计算各类型的数量与总数。</p> </div> <div class="feat"><h3>5. 实时舞台布局图 · 缩放</h3> <p>接口一变化，布局图会自动更新。相同声部（鼓组·键盘 L/R·人声×4·IEM×4·舞台返送×4 等）会<b>并在一个标签里</b>显示，舞台更简洁；<b>轻点标签即展开该组的通道列表</b>（CH·设备·接口位置·48V）。拖动标签放到想要的位置，用 <b class="k">自动排列</b> 可随时复位。最大可放大到 300%。开启<b>选择成组</b>后点击多个节点，会出现<b>成组</b>按钮，可随意归组；点开分组后的窗口，用<b>取消成组</b>随时恢复为单独通道。</p> </div> <div class="feat"><h3>6. JSON 保存 · 打印 <span class="tag free">基础</span></h3> <p>每场演出的项目可保存／读取为 <span style="font-family:var(--mono)">YYMMDD_演出名称_音响设计.json</span>；按<b class="k">与工作人员共享</b>会生成打开该演出的<b>网页共享链接</b>（<span style="font-family:var(--mono)">…?share=XXXXXX</span>）和<b>QR 码</b>。工作人员在链接上直接修改后按<b>更新</b>，总监画面也会在<b>10 秒内</b>自动同步。还可以把演出名称·时间地点·全场接口整理成<b>文本摘要</b>，通过聊天工具发送。</p> </div> <div class="feat"><h3>7. 外部舞台布局图自动转换 <span class="tag pro">PRO</span></h3> <p>把其他应用（Sound Designer · Excel · 乐队 rider · 手绘扫描）导出的<b>布局图 PDF · 图片（PNG/JPG）</b>直接上传，即可从文字中读取乐器·监听名称，<b>自动生成 INPUT/OUTPUT 接口</b>，并按读取到的<b>坐标原样摆到舞台上</b>。上传图片时，<b>原图会作为底图铺在下面</b>，可以对照位置。用画布正上方的<b class="k">底图</b>开关隐藏，旁边的<b class="k">透明度</b>滑块（0–100%）调整浓度。</p> </div> </div> <h2 class="section">新增功能（2026.12）</h2>
+ <p class="small" style="margin:-4px 0 12px"><a class="clog-more" href="#zh-changelog" data-goto="zh-changelog"> 查看各版本更新记录 →</a></p> <div class="card"> <div class="step"><div class="step-num">1</div> <div><div class="step-title">实时 Live 工作人员留言 · 照片 · 文件</div> <ul class="tight"> <li>共享时，画面上方的 <b>Live 栏</b>会显示在线者名字标签，<b>点击名字标签</b>即可向该用户直接发送短消息·照片·文件。</li> <li>收到留言时，会以<b>画面中央的大卡片</b>显示。发送者和正文（<b>22–26px</b>）在远处也能看清，<b>在按［确定］之前红色边框会一直闪烁</b>。</li> <li>照片可点击放大查看，文件用<b>下载文件</b>保存。在线者名字最多原样显示 40 个字符。</li> </ul> </div></div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">演出统计 · 设计师·工作人员管理</div> <ul class="tight"> <li>首屏的 <b>最近作业 / 演出统计</b> 标签。统计可按<b>日历期间</b>·设计师·工作人员筛选，再用<b>名字搜索</b>和<b>只看我的演出</b>进一步缩小。</li> <li>在<b>我的资料</b>中可选择<b>多个</b>角色（音响设计师 + 调音师等），会直接反映到名字标签和新演出的设计师·工作人员栏。</li> <li>点击演出即可展开详情并<b>就地修改</b>，列表可<b>导出为 CSV</b>。</li> </ul> </div></div> <div class="step"><div class="step-num">3</div> <div><div class="step-title">通过 Google Docs · Sheets · Slides 链接导入</div> <ul class="tight"> <li>粘贴地址后，会按表格的<b>行·列原样</b>读取并生成通道（Slides 会转换为 PPTX 以保留表格结构）。文档的实际标题会成为演出名称。</li> <li>演出名称·日期·时间·场馆·音响人员名单也会一起读取填入。</li> <li>结果异常时，按一次<b>［反馈识别错误］</b> 就会连同文件名·提取原文一起发送。</li> </ul> </div></div> <div class="step"><div class="step-num">4</div> <div><div class="step-title">手机布局图全屏 · 节点缩小 · 新图标</div> <ul class="tight"> <li>在布局图中按<b>全屏</b>，会只保留工具栏并把画面放大。手机上节点缩到 65%，避免重叠。</li> <li><b>+ 图标</b>新增了<b>LED 屏</b>·<b>国乐器</b>。</li> <li>顶部在手机上合并为一个<b>☰ 菜单</b>，以浮层打开而不挤压画面。PC 上则显示为一行工具栏。</li> </ul> </div></div> <div class="step"><div class="step-num">5</div> <div><div class="step-title">导入日程 — 场馆官网 · Google 日历（.ics）· 开演倒计时</div> <ul class="tight"> <li>在<b>编辑演出信息</b>·<b>+ 新建演出</b> 窗口中按 <b>从日历导入</b>，会出现<b>① 场馆官网</b> · <b>② Google 日历（.ics）</b> 两个标签。先在<b>场馆官网</b>标签登记一次场馆的<b>演出日程地址</b>（例：<span style="font-family:var(--mono);font-size:11px">gumi.go.kr/reservation/www/arts/concert/calendar.do?key=87</span>），该月的<b>演出名称 · 演出日期 · 场馆</b>就会以列表显示。</li> <li>用 <b>‹ ›</b> 切换月份查看下月·上月演出；点击演出会填入<b>演出名称 · 日期 · 地点</b>，若场馆详情页有开演时间，会<b>自动连时间一起</b>填入。</li> <li>在<b>② Google 日历（.ics）</b> 标签输入<b>iCal 秘密地址</b>，即会显示之后 6 个月的日程，所选日程的<b>演出名称·日期·开演时间·地点</b>会被填入。两个地址都只保存在本机，随时可以修改。</li> <li>共享时，<b>Live 栏上方会显示演出名称和开演倒计时</b>（<b>开演前 24 分钟</b> · <b>已过 12 分钟</b> · <b>D-3 · 19:30</b>），每 20 秒刷新一次，总监与工作人员的屏幕会同步显示。</li> </ul> </div></div> <div class="step"><div class="step-num">6</div> <div><div class="step-title">Live 留言记录 · 放大布局图时节点也变大</div> <ul class="tight"> <li>共享时按 <b>Live 栏</b>的<b class="k">留言记录</b>（Message Log），会按时间顺序显示本房间最近的<b>50 条留言</b>，包括<b>发送者 · 接收者 · 时间 · 内容 · 照片缩略图/文件 · ✓ 已确认</b>。</li> <li>在窗口下方选择<b>接收者</b>（<b>全体公告</b>或某一个人），即可立即发送<b>新留言</b>，也可以附照片·文件。（留言保留 7 天，照片·文件原件 1 天后删除）</li> <li>在手机上用 <b>+</b> 放大布局图时，<b>节点（图标·标签）也会一起变大</b> — 100% 时缩到 65% 以减少重叠，200% 时比原来更大。</li> </ul> </div></div> <div class="step"><div class="step-num">7</div> <div><div class="step-title"><span class="wal-live-dot" aria-hidden="true"></span>W ArtSound Lab 应用间互联 — W RF Plot · W Stage Meet <span class="tag pro">Pro</span></div> <ul class="tight"> <li>正在进行的演出的<b>无线麦克风 · IEM 通道</b>会与 <b>W RF Plot</b> 自动联动。两个应用共享相同的通道名·频率·分组，因此在舞台上调好的频率会直接延续到音响布局图的接口中。</li> <li>在<b>第 3 步 INPUT·OUTPUT 接口行</b>中，CH 徽标旁很小的<b>RF 信号条 · 电池图标</b>可即时查看 <b>W RF Plot 的 RF 强度与电池余量</b>。（开始监测前显示为待机状态）</li> <li>点击该图标会打开 <b>W RF Plot</b>，可放大查看并调整该通道的频率·RF·电池。</li> <li><b>W Stage Meet</b> 中整理的会议结果（.json）也可以原样导入，作为演出备注接收。</li> <li>W ArtSound Lab 应用间互联是 <span class="tag pro">Pro</span> <b>高级功能</b>。Basic 版中接口·布局图作业同样免费。</li> </ul> </div></div> </div> <h2 class="section">使用条件 — Basic 版与 Pro 版</h2> <div class="card"> <p><b>Basic 版 · 基本功能 · 免费</b> — <b>2026年12月31日前</b>所有功能免费使用。转为付费后基本功能仍<b>不限期限免费</b>，可继续用于现场准备和推进演出的基本工作。</p> <p><b>Pro 版 · 高级功能 · 付费</b> — 只有高级功能需要付费授权，方案有两种。</p> <p class="small" style="margin:-2px 0 6px;line-height:1.9">· <b>一周租用</b> — 只在需要的那一周按周使用。<br>· <b>一次性买断</b> — 购买一次即可长期使用。</p> <p>价格将在转为付费前通过应用与协会公告告知。</p> </div> <div class="card" style="padding:0; overflow:hidden"><div class="table-wrap" style="border:none"><table> <thead><tr><th>功能</th><th style="text-align:center">提供范围</th></tr></thead> <tbody><tr><td><b>演出项目创建·编辑</b><br><span class="small muted">不限演出数量</span></td><td class="c">Basic（免费）</td></tr> <tr><td><b>自有设备登记·修改</b><br><span class="small muted">Excel · PDF · Word · Pages · 手动添加</span></td><td class="c">Basic（免费）</td></tr> <tr><td><b>5 步向导 · 文本 · 语音输入</b><br><span class="small muted">类型 → 乐器 → 通道 → 输出</span></td><td class="c">Basic（免费）</td></tr> <tr><td><b>INPUT/OUTPUT 接口编辑</b><br><span class="small muted">复制 · 多选整组移动 · 标签云</span></td><td class="c">Basic（免费）</td></tr> <tr><td><b>输入输出通道表 · 支架指定与合计</b><br><span class="small muted">表格查看·复制，按支架类型的数量</span></td><td class="c">Basic（免费）</td></tr> <tr><td><b>舞台布局图</b><br><span class="small muted">缩放 · 自由摆放 · 添加图标</span></td><td class="c">Basic（免费）</td></tr> <tr><td><b>保存 · 打印 · 导出</b><br><span class="small muted">项目 .json、打印/PDF 报告、设备 PDF、备份</span></td><td class="c">Basic（免费）</td></tr> <tr><td><b>保存在本机</b><br><span class="small muted">数据只保存在我的浏览器，不限演出数量</span></td><td class="c">Basic（免费）</td></tr> <tr><td><b>实时共享</b><br><span class="small muted">共享链接·QR · 工作人员直接编辑 · 10 秒自动同步 · LIVE 留言·照片·文件</span></td><td class="c col-pro">Pro（付费）</td></tr> <tr><td><b>数字调音台通道导出</b><br><span class="small muted">17 种调音台 · 韩文通道名音译转换</span></td><td class="c col-pro">Pro（付费）</td></tr> <tr><td><b>AI 自动分析 · 转换</b><br><span class="small muted">技术 rider PDF · Excel · Word · HWP · 扫描图片</span></td><td class="c col-pro">Pro（付费）</td></tr> <tr><td><b>外部舞台布局图自动转换</b><br><span class="small muted">其他应用的布局图 PDF·图片 → 音源·监听通道与舞台坐标</span></td><td class="c col-pro">Pro（付费）</td></tr> <tr><td><b>场馆数据库 · 云端联动</b><br><span class="small muted">导入场馆日程 · KOPIS · 云端同步</span></td><td class="c col-pro">Pro（付费）</td></tr> <tr><td><b>.dwg CAD 图纸直接导入</b><br><span class="small muted">在浏览器中读取 CAD 图纸</span></td><td class="c col-pro">Pro（付费）</td></tr> <tr><td><b><span class="wal-live-dot" aria-hidden="true"></span>W ArtSound Lab 应用间互联</b><br><span class="small muted">W RF Plot · W Stage Meet 等 — 无线麦克风·IEM 通道自动联动，在接口行查看 RF·电池并跳转</span></td><td class="c col-pro">Pro（付费）</td></tr> <tr><td><b>多套自有设备预设</b><br><span class="small muted">保存多个场馆的自有设备并切换</span></td><td class="c col-pro">Pro（付费）</td></tr> <tr><td><b>舞台布局图 SNAPSHOT 多场景</b><br><span class="small muted">最多 99 个 · 按快照切换布局</span></td><td class="c col-pro">Pro（付费）</td></tr> </tbody> </table></div></div> <div class="tip"> <b>测试期</b> — <b>2026.12.31 前全部功能免费</b>。可以不限数量创建项目、自动分析 rider 文件，项目保存 · 导出 · 舞台布局图快照都无需输入授权码即可使用。之后只有 Pro 版（一周租用 · 一次性买断）需要授权，Basic 版继续免费。应用画面最下方会显示<b>测试期（至 12 月 31 日）</b>提示。若宝贵反馈被实际采纳到应用中，<b>转为付费时将为前 10 位免费提供正式授权</b>。 </div>  <div class="card" style="border-color:rgba(56,189,248,0.35);background:var(--accent-dim)"><div style="font-size:14.5px;font-weight:800;margin-bottom:6px">每个授权码最多可在 2 台设备上使用</div> <ul class="tight" style="margin:0 0 8px;padding-left:18px;font-size:13.5px;line-height:1.75"> <li>例：<b>电脑 1 台 + 手机（或平板）1 台</b> — 最多 2 台可激活。</li> <li>已在 2 台设备登记的授权码在<b>第 3 台设备</b>输入时，服务器会拒绝认证。（“此序列号已在 2 台设备上使用。”）</li> <li>更换手机·电脑时，请通过应用下方的<b>反馈 · 建议</b>申请<b>重置设备</b>。用同一个授权码重新激活新设备。（不是重新发码，不产生额外费用）</li> <li>即使场馆没有网络，<b>首次激活后离线也能</b>照常使用。</li> </ul> <div style="border-top:1px dashed rgba(148,163,184,0.45);padding-top:8px;font-size:12.5px;line-height:1.7;color:var(--text-muted)"><b style="color:var(--text)">EN</b> — One license key can be activated on <b>up to 2 devices</b> (e.g. a PC + a phone/tablet).
+        A third device is blocked by the license server. If you replace a device, ask for a reset with the <b>Feedback</b> button at the bottom — no extra charge, same key.
+        After the first activation the app keeps working offline.
+      </div> </div> <div class="cta"><a href="index.html">打开应用 · 至 2026.12.31 免费</a> <div class="small muted" style="margin-top:10px">无需安装即可运行 · 无需注册 · 数据只保存在我的浏览器</div> </div> <h2 class="section">常见问题</h2> <details> <summary>没有网络的场馆也能使用吗？</summary> <p>把应用添加到主屏幕（安装）后，打开过的画面会保存在浏览器中，信号弱的场馆也能打开。首次使用需要联网，清除浏览器数据时保存的画面也会一起被删除。</p> </details> <details> <summary>不便之处或功能建议怎么提交？</summary> <p>按按钮即可立即发送意见，用<b>反馈 · 建议</b>按钮可以直接发送。<b>一张截图</b>也会一起附上（发送前自动缩到宽 1000px）。若宝贵反馈被实际采纳到应用中，<b>转为付费时将为前 10 位免费提供正式授权</b>。</p> </details> <details> <summary>场馆设备清单会发送到服务器吗？</summary> <p>不会。设备清单·演出数据只保存在<b>用户的浏览器（localStorage）</b>中。建议用文件保存（.json）自行备份。</p> </details> <details> <summary>一个授权码可以用几台设备？</summary> <p><b>每个授权码最多登记 2 台设备</b>（例：电脑 1 台 + 手机 1 台）。每次激活服务器都会核对台数，已在 2 台登记的授权码在第 3 台输入时会被阻止。更换设备时，请通过应用下方的<b>反馈 · 建议</b>申请重置设备。（授权码不变，不产生额外费用）</p> <p class="small muted" style="margin-top:6px"><b>EN</b> Each key works on up to <b>2 devices</b>. The license server blocks a 3rd device.
+     To move to a new device, ask with the <b>Feedback</b> button for a free device reset (same key).</p> </details> <details> <summary>HWP rider 文件也能上传吗？</summary> <p>HWP/HWPX 因转换错误较多暂不支持。请在 Hangul 中<b>另存为 PDF 或 Word/Excel 后</b>再上传。</p> </details> <details> <summary>可以与工作人员通过链接一起编辑吗？</summary> <p>可以。把<b>与工作人员共享</b>生成的链接发给工作人员，他们在打开链接的状态下修改通道·通道表·布局图，然后按<b>更新</b>保存。总监画面在<b>10 秒内</b>同步，总监的修改也通过同一链接互通。若同时修改不会覆盖，可用<b>载入新更新</b>确认后再接收。知道链接的人都能编辑，请<b>只发给工作人员</b>。</p> </details> <details> <summary>测试期和 Beta 测试者授权码是什么？</summary> <p><b>2026年12月31日 23:59</b> 前全部功能无需授权码免费使用。之后<b>基本功能仍然免费</b>，只有 <span class="tag pro">Pro</span> <b>高级功能</b>需要正式授权码（已激活授权码的用户可继续使用）。Beta 测试者授权码是切换前发给协会会员等的测试用授权码，功能与 PRO 相同，只是顶部徽标显示为 <span class="tag beta">BETA 测试者</span>。使用中的不便之处反馈给我们会被采纳到产品中。</p> </details>
+ <footer> <b style="color:var(--text)">© W ArtSound Lab</b> · W Sound Plot<br> 咨询 · 应用下方 <b>反馈 · 建议</b> 发送意见 <div class="free-hint" style="margin-top:4px;font-size:11px;opacity:.72"></div>
+  </footer></div><div class="lang-ja" hidden><section class="install-cta">
+  <div class="install-cta-head">
+   <span class="install-cta-ico" aria-hidden="true"></span>
+   <div class="install-cta-t"><b>アプリとしてインストールして使います</b><span>一度インストールすれば、アドレスバーなしの全画面で開きます</span></div>
+  </div>
+  <p class="install-cta-note">アプリをインストールすると、新機能と改善が自動的に適用されます。</p>
+  <button class="install-cta-btn" type="button" data-install><span class="ib-ico" aria-hidden="true"></span>アプリをインストール <span class="ib-tag">ホーム画面 · デスクトップ</span></button>
+  <p class="install-cta-foot">Android Chrome · Samsung Internet · iPhone Safari · PC Chrome·Edge</p>
+ </section><div class="hero"><h1>ステージサウンドシステムデザインを<br>3分で完成します。</h1> <p class="lead"> 名前の「<span class="wmark">W</span>」は、私とあなた（U+U）が出会い、ともに歩む姿から生まれました。W ArtSound Lab は、現場の監督とスタッフが同じ情報を共有し、より良い環境で作業できるよう支えるツールを作っています。W Sound Plot はその最初のツールです。 </p> <div class="maker">— W ArtSound Lab</div> </div> <h2 class="section">主な機能7つ</h2> <div class="feat-grid"><div class="feat"><h3>1. 保有機材の自動マッチング</h3> <p>会場の機材リスト（Excel · PDF · Word · Pages）を一度登録すれば、ライダーを作るたびに、その会場が実際に保有するコンソール・マイク・スピーカーの型番が自動で入ります。項目の追加や数量の変更にも対応しています。モデルを押せばその場で追加でき、カテゴリーリストの最後にある <b class="k">+</b> ボタンで <b>自分のカテゴリー</b>も作れます。手動追加画面のモデルタグは<b>ブランド別にA→Z</b>で並び、リストにないモデルを入力すると<b>共有DB</b>に保存され、他のユーザーも選べるようになります。</p> </div> <div class="feat"><h3>2. ライダーファイルの自動分析 <span class="tag pro">PRO</span></h3> <p>テクニカルライダーのPDF・Excelをアップロードすると、コンソールレイアウトと入出力シートからINPUT/OUTPUTチャンネルを読み取り、パッチを自動生成し、ステージプロットのページも抽出します。</p> </div> <div class="feat"><h3>3. 5ステップウィザード · 音声入力</h3> <p>ライダーがなくても使えます。ジャンル → 楽器 → チャンネル数 → 出力の順に5ステップを選ぶとライダーが完成します。ボーカル3、ドラム8、ウェッジ4のように音声で入力することもできます。</p> </div> <div class="feat"><h3>4. リアルタイムINPUT/OUTPUT · 入出力シート</h3> <p>チャンネルリストの既定表示は<b>1列シート型</b>で、表形式で1行ずつ確認するのに向いており、<b class="k">1列リスト</b> · <b class="k">2列カード</b>にいつでも切り替えられます。チャンネル番号は固定したままソースだけを移し、複数行を選んでグループで移動でき、<b class="k">+複製</b>は同じソースをすぐ下に追加します。<b class="k">1 · 2 · 4 · 6 · 8</b> ボタンで<b>数量をまとめて</b>入力すると名前の後ろに番号が自動で付き（ウェッジ×4 → ウェッジ1·2·3·4）、<b class="k">入出力シート</b>では表のセルを押してその場で直すか、シート下の <b class="k">+ INPUT追加</b> · <b class="k">+ OUTPUT追加</b> でチャンネルを続けて追加します。チャンネルごとに<b>スタンド</b>（なし · Long T · Short T · Table T · I Stand · クリップ）を指定すると、上下の<b>合計バー</b>に種類別の数量と合計がリアルタイムで計算されます。</p> </div> <div class="feat"><h3>5. リアルタイムステージプロット · ズーム</h3> <p>パッチが変わるとプロットは自動で更新されます。同じパート（ドラムセット·キーボード L/R·ボーカル×4·IEM×4·ステージウェッジ×4 など）は<b>1つのチップにまとまり</b>、ステージが簡潔に表示され、チップを<b>短くタップするとそのグループのチャンネルリスト</b>（CH·機材·パッチ位置·48V）が開きます。チップをドラッグして好きな位置に置き、<b class="k">自動整列</b>でいつでも戻せます。最大300%まで拡大できます。<b>選択してグループ化</b>をオンにして複数のノードをタップすると<b>グループ化</b>が現れ、好きなようにまとめられます。グループをタップして開いたウィンドウの<b>グループ解除</b>で、いつでも個別チャンネルに戻せます。</p> </div> <div class="feat"><h3>6. JSON保存 · 印刷 <span class="tag free">基本</span></h3> <p>公演ごとのプロジェクトを <span style="font-family:var(--mono)">YYMMDD_公演名_サウンドデザイン.json</span> として保存・読み込みでき、<b class="k">スタッフと共有</b>を押すとこの公演を開く<b>ウェブ共有リンク</b>（<span style="font-family:var(--mono)">…?share=XXXXXX</span>）と<b>QRコード</b>が作られます。スタッフがリンク上で直接直して<b>更新</b>を押すと、監督の画面にも<b>10秒以内に</b>自動で反映されます。公演名·日時·会場と全パッチを<b>テキストにまとめて</b>メッセンジャーで送ることもできます。</p> </div> <div class="feat"><h3>7. 外部ステージプロットの自動変換 <span class="tag pro">PRO</span></h3> <p>他のアプリ（Sound Designer · Excel · バンドのライダー · 手描きスキャン）から出力した<b>プロットPDF · 画像（PNG/JPG）</b>をそのままアップロードすると、文字から楽器·モニター名を読み取って<b>INPUT/OUTPUTパッチを自動で作り</b>、読み取った<b>座標のままステージに配置</b>します。画像でアップロードすると<b>元の図面が背景にそのまま敷かれ</b>、位置を目で照合できます。キャンバスすぐ上の<b class="k">下図</b>スイッチで隠し、隣の<b class="k">透明度</b>スライダー（0〜100%）で濃さを合わせます。</p> </div> </div> <h2 class="section">新しく追加された機能（2026.12）</h2>
+ <p class="small" style="margin:-4px 0 12px"><a class="clog-more" href="#ja-changelog" data-goto="ja-changelog"> バージョン別の更新履歴をすべて見る →</a></p> <div class="card"> <div class="step"><div class="step-num">1</div> <div><div class="step-title">リアルタイム Live スタッフメモ · 写真 · ファイル</div> <ul class="tight"> <li>公開中、画面の上の<b>Liveバー</b>に接続者の名前チップが表示され、<b>名前チップを押すと</b>そのユーザーへ短い文·写真·ファイルをすぐ送れます。</li> <li>メモが届くと<b>画面中央の大きなカード</b>で表示されます。送信者と本文（<b>22〜26px</b>）は離れていても読め、<b>[OK]を押すまで赤い枠が点滅</b>します。</li> <li>写真は押して大きく見られ、ファイルは<b>ファイルをダウンロード</b>で保存します。接続者の名前は40文字までそのまま表示されます。</li> </ul> </div></div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">公演統計 · デザイナー·スタッフ管理</div> <ul class="tight"> <li>最初の画面の <b>最近の作業 / 公演統計</b> タブ。統計は<b>カレンダー期間</b>·デザイナー·スタッフで絞り込み、<b>名前検索</b>と<b>自分の公演のみ表示</b>でさらに絞ります。</li> <li><b>マイプロフィール</b>で役割を<b>複数</b>（サウンドデザイナー + オペレーターなど）選べ、名前チップや新しい公演のデザイナー·スタッフ欄にそのまま反映されます。</li> <li>公演を押すと詳細が開き<b>その場で修正</b>でき、リストは<b>CSVに書き出し</b>できます。</li> </ul> </div></div> <div class="step"><div class="step-num">3</div> <div><div class="step-title">Google Docs · Sheets · Slides のリンクから読み込む</div> <ul class="tight"> <li>アドレスを貼り付けると表の<b>行·列をそのまま</b>読み取ってチャンネルを作ります（SlidesはPPTXに変換して表構造を保ちます）。ドキュメントの実際のタイトルが公演名になります。</li> <li>公演名·日付·時間·会場·音響スタッフ名簿もあわせて読み取って埋めます。</li> <li>結果がおかしいときは<b>[認識エラーを報告]</b> 1回でファイル名·抽出原文が一緒に送信されます。</li> </ul> </div></div> <div class="step"><div class="step-num">4</div> <div><div class="step-title">モバイルのプロット全画面 · ノード縮小 · 新しいアイコン</div> <ul class="tight"> <li>プロットで<b>全画面</b>を押すとツールバーだけを残して画面を大きく表示します。携帯ではノードを65%に縮小して重なりを防ぎます。</li> <li><b>+ アイコン</b>に<b>LEDスクリーン</b>·<b>韓国伝統楽器</b>を追加しました。</li> <li>上部はモバイルでは<b>☰ メニュー</b>一つにまとまり、画面を押し出さずオーバーレイで開きます。PCでは1行ツールバーで表示されます。</li> </ul> </div></div> <div class="step"><div class="step-num">5</div> <div><div class="step-title">日程の読み込み — 会場ホームページ · Googleカレンダー(.ics) · 開演カウントダウン</div> <ul class="tight"> <li><b>公演情報の修正</b>·<b>+ 新規公演</b> ウィンドウの <b>カレンダーから読み込む</b>を押すと、<b>① 会場ホームページ</b> · <b>② Googleカレンダー(.ics)</b> の2つのタブが表示されます。まず<b>会場ホームページ</b>タブに会場の<b>公演日程アドレス</b>（例: <span style="font-family:var(--mono);font-size:11px">gumi.go.kr/reservation/www/arts/concert/calendar.do?key=87</span>）を一度登録すると、その月の<b>公演名 · 公演日 · 会場</b>がリスト表示されます。</li> <li><b>‹ ›</b>で月を移動して来月·先月の公演を確認でき、公演を押すと<b>公演名 · 日付 · 場所</b>が入り、会場の詳細ページに開演時間があれば<b>時間まで自動</b>で入力されます。</li> <li><b>② Googleカレンダー(.ics)</b> タブに<b>iCal非公開アドレス</b>を入力すると以後6か月の予定が表示され、選んだ予定の<b>公演名·日付·開演時間·場所</b>が入ります。どちらのアドレスもこの端末にのみ保存され、いつでも変更できます。</li> <li>共有中は<b>Liveバーの上に公演名と開演カウントダウン</b>（<b>開演24分前</b> · <b>12分経過</b> · <b>D-3 · 19:30</b>）が20秒ごとに更新され、監督·スタッフの画面に一緒に表示されます。</li> </ul> </div></div> <div class="step"><div class="step-num">6</div> <div><div class="step-title">Liveメモ履歴 · プロットを拡大するとノードも大きくなる</div> <ul class="tight"> <li>共有中に<b>Liveバー</b>の<b class="k">メモ履歴</b>（Message Log）を押すと、このルームでやり取りされた<b>直近のメモ50件</b>が時系列で表示されます。<b>送信者 · 受信者 · 時刻 · 内容 · 写真サムネイル/ファイル · ✓ 確認済み</b>がすべて表示されます。</li> <li>ウィンドウ下で<b>受信者</b>（<b>全体通知</b>または一人）を選び、すぐに<b>新しいメモ</b>を送信できます。写真·ファイルも添付できます。（メモは7日、写真·ファイルの原本は1日後に削除されます）</li> <li>携帯でプロットを<b>+</b>で拡大すると<b>ノード（アイコン·ラベル）も一緒に大きくなります</b> — 100%では65%に縮小して重なりを減らし、200%では元のサイズより大きく表示されます。</li> </ul> </div></div> <div class="step"><div class="step-num">7</div> <div><div class="step-title"><span class="wal-live-dot" aria-hidden="true"></span>W ArtSound Lab アプリ間の連携 — W RF Plot · W Stage Meet <span class="tag pro">Pro</span></div> <ul class="tight"> <li>進行中の公演の<b>ワイヤレスマイク · IEMチャンネル</b>が<b>W RF Plot</b>と自動で連携します。同じチャンネル名·周波数·グループを両アプリが共有するので、ステージで周波数を合わせるとサウンドプロットのパッチにもそのまま引き継がれます。</li> <li><b>ステップ3 INPUT·OUTPUT パッチ行</b>で、CHバッジの隣のとても小さな<b>RF信号バー · バッテリーアイコン</b>から<b>W RF PlotのRF強度とバッテリー残量</b>をすぐ確認できます。（モニタリング前は待機表示）</li> <li>そのアイコンを押すと<b>W RF Plot</b>が開き、そのチャンネルの周波数·RF·バッテリーを大きく見て調整できます。</li> <li><b>W Stage Meet</b>で整理した会議結果（.json）もそのまま読み込み、公演メモとして受け取ります。</li> <li>W ArtSound Lab アプリ間の連携は <span class="tag pro">Pro</span> <b>高級機能</b>です。Basic版でもパッチ·プロット作業はそのまま無料です。</li> </ul> </div></div> </div> <h2 class="section">利用条件 — Basic版とPro版</h2> <div class="card"> <p><b>Basic版 · 基本機能 · 無料</b> — <b>2026年12月31日まで</b>すべての機能を無料で使えます。有料化後も基本機能は<b>期間制限なく無料</b>で、現場で公演を準備し進行する基本作業にそのまま使えます。</p> <p><b>Pro版 · 高級機能 · 有料</b> — 高級機能のみ有料ライセンスで提供し、料金プランは2つです。</p> <p class="small" style="margin:-2px 0 6px;line-height:1.9">· <b>1週間レンタル</b> — 必要な週だけ1週間単位で利用します。<br>· <b>買い切り</b> — 一度の購入で使い続けられます。</p> <p>金額は有料化前にアプリと協会の告知でお知らせします。</p> </div> <div class="card" style="padding:0; overflow:hidden"><div class="table-wrap" style="border:none"><table> <thead><tr><th>機能</th><th style="text-align:center">提供範囲</th></tr></thead> <tbody><tr><td><b>公演プロジェクトの作成·編集</b><br><span class="small muted">公演数の制限なし</span></td><td class="c">Basic（無料）</td></tr> <tr><td><b>保有機材の登録·修正</b><br><span class="small muted">Excel · PDF · Word · Pages · 直接追加</span></td><td class="c">Basic（無料）</td></tr> <tr><td><b>5ステップウィザード · テキスト · 音声入力</b><br><span class="small muted">ジャンル → 楽器 → チャンネル → 出力</span></td><td class="c">Basic（無料）</td></tr> <tr><td><b>INPUT/OUTPUTパッチ編集</b><br><span class="small muted">複製 · 複数選択のグループ移動 · タグクラウド</span></td><td class="c">Basic（無料）</td></tr> <tr><td><b>入出力シート · スタンド指定と合計</b><br><span class="small muted">シート表示·コピー、スタンド種類別の数量</span></td><td class="c">Basic（無料）</td></tr> <tr><td><b>ステージプロット</b><br><span class="small muted">ズーム · 自由配置 · アイコン追加</span></td><td class="c">Basic（無料）</td></tr> <tr><td><b>保存 · 印刷 · 書き出し</b><br><span class="small muted">プロジェクト .json、印刷/PDFレポート、機材PDF、バックアップ</span></td><td class="c">Basic（無料）</td></tr> <tr><td><b>この端末に保存</b><br><span class="small muted">データは自分のブラウザにのみ保存、公演数の制限なし</span></td><td class="c">Basic（無料）</td></tr> <tr><td><b>リアルタイム共有</b><br><span class="small muted">共有リンク·QR · スタッフ直接編集 · 10秒自動同期 · LIVEメモ·写真·ファイル</span></td><td class="c col-pro">Pro（有料）</td></tr> <tr><td><b>デジタルミキサーのチャンネル書き出し</b><br><span class="small muted">17種コンソール · ハングルチャンネル名の音訳変換</span></td><td class="c col-pro">Pro（有料）</td></tr> <tr><td><b>AI自動分析 · 変換</b><br><span class="small muted">テクニカルライダー PDF · Excel · Word · HWP · スキャン画像</span></td><td class="c col-pro">Pro（有料）</td></tr> <tr><td><b>外部ステージプロットの自動変換</b><br><span class="small muted">他のアプリのプロットPDF·画像 → ソース·モニターチャンネルとステージ座標</span></td><td class="c col-pro">Pro（有料）</td></tr> <tr><td><b>会場DB · クラウド連携</b><br><span class="small muted">会場日程の読み込み · KOPIS · クラウド同期</span></td><td class="c col-pro">Pro（有料）</td></tr> <tr><td><b>.dwg CAD図面の直接インポート</b><br><span class="small muted">ブラウザでCAD図面を読み込み</span></td><td class="c col-pro">Pro（有料）</td></tr> <tr><td><b><span class="wal-live-dot" aria-hidden="true"></span>W ArtSound Lab アプリ間の連携</b><br><span class="small muted">W RF Plot · W Stage Meet など — ワイヤレスマイク·IEMチャンネル自動連携、パッチ行でRF·バッテリー確認·移動</span></td><td class="c col-pro">Pro（有料）</td></tr> <tr><td><b>複数保有機材プリセット</b><br><span class="small muted">複数の会場の保有機材を保存して切り替え</span></td><td class="c col-pro">Pro（有料）</td></tr> <tr><td><b>ステージプロット SNAPSHOT 複数シーン</b><br><span class="small muted">最大99個 · スナップショット別の配置切替</span></td><td class="c col-pro">Pro（有料）</td></tr> </tbody> </table></div></div> <div class="tip"> <b>ベータテスト期間</b> — <b>2026.12.31までは全機能を無料で</b>使えます。公演数の制限なくプロジェクトを作り、ライダーファイルを自動分析し、プロジェクト保存 · 書き出し · ステージプロットのスナップショットまでキー入力なしで使えます。以後はPro版（1週間レンタル · 買い切り）のみライセンスが必要で、Basic版はそのまま無料です。アプリ画面の一番下に<b>ベータテスト期間（12月31日まで）</b>の案内が表示されます。貴重なフィードバックがアプリに実際に反映された場合、<b>今後有料化する際に先着10名様へ正規ライセンスを無料</b>で提供します。 </div>  <div class="card" style="border-color:rgba(56,189,248,0.35);background:var(--accent-dim)"><div style="font-size:14.5px;font-weight:800;margin-bottom:6px">1つのライセンスキーにつき最大2台の端末で使えます</div> <ul class="tight" style="margin:0 0 8px;padding-left:18px;font-size:13.5px;line-height:1.75"> <li>例：<b>PC 1台 + スマートフォン（またはタブレット）1台</b> — 2台まで正規認証されます。</li> <li>すでに2台が登録されたキーを<b>3台目の端末</b>で入力すると、サーバーが認証を拒否します。（「このシリアルキーはすでに2台の端末で使用中です。」）</li> <li>携帯·PCを入れ替えた場合は、アプリ下部の<b>フィードバック · 提案</b>から<b>端末の初期化</b>を依頼します。同じキーで新しい端末を再認証します。（キーの再発行ではないため追加費用はありません）</li> <li>会場にインターネットがなくても、<b>最初に認証した後はオフラインでも</b>そのまま使えます。</li> </ul> <div style="border-top:1px dashed rgba(148,163,184,0.45);padding-top:8px;font-size:12.5px;line-height:1.7;color:var(--text-muted)"><b style="color:var(--text)">EN</b> — One license key can be activated on <b>up to 2 devices</b> (e.g. a PC + a phone/tablet).
+        A third device is blocked by the license server. If you replace a device, ask for a reset with the <b>Feedback</b> button at the bottom — no extra charge, same key.
+        After the first activation the app keeps working offline.
+      </div> </div> <div class="cta"><a href="index.html">アプリを開く · 2026.12.31まで無料</a> <div class="small muted" style="margin-top:10px">インストール不要ですぐ起動 · 会員登録なし · データは自分のブラウザにのみ保存</div> </div> <h2 class="section">よくある質問</h2> <details> <summary>インターネットのない会場でも使えますか？</summary> <p>ホーム画面にアプリとして追加（インストール）すると、一度開いた画面がブラウザに保存され、電波の弱い会場でも開きます。最初の1回はインターネット接続が必要で、ブラウザのデータを削除すると保存された画面も一緒に削除されます。</p> </details> <details> <summary>不便な点や機能の提案はどう伝えますか？</summary> <p>ボタンを押すと意見をすぐ送信でき、<b>フィードバック · 提案</b>ボタンから意見をそのまま送れます。<b>画面キャプチャ画像1枚</b>も一緒に添付されます（送信前に横1000pxへ自動縮小）。貴重なフィードバックがアプリに実際に反映された場合、<b>今後有料化する際に先着10名様へ正規ライセンスを無料</b>で提供します。</p> </details> <details> <summary>会場の機材リストはサーバーに送信されますか？</summary> <p>いいえ。機材リスト·公演データは<b>ユーザーのブラウザ（localStorage）</b>にのみ保存されます。ファイル保存（.json）でのバックアップをおすすめします。</p> </details> <details> <summary>ライセンスキーは何台まで使えますか？</summary> <p><b>1つのキーにつき端末2台まで</b>登録できます（例：PC 1台 + 携帯1台）。認証のたびにサーバーで台数を確認し、すでに2台が登録されたキーを3台目の端末で入力すると遮断されます。端末を入れ替えた場合はアプリ下部の<b>フィードバック · 提案</b>から端末の初期化を依頼します。（同じキーのまま、追加費用なし）</p> <p class="small muted" style="margin-top:6px"><b>EN</b> Each key works on up to <b>2 devices</b>. The license server blocks a 3rd device.
+     To move to a new device, ask with the <b>Feedback</b> button for a free device reset (same key).</p> </details> <details> <summary>HWPのライダーファイルもアップロードできますか？</summary> <p>HWP/HWPXはエラーが多いため対応していません。ハングルで<b>PDFまたはWord/Excelに保存してから</b>アップロードしてください。</p> </details> <details> <summary>スタッフとリンクで一緒に編集できますか？</summary> <p>可能です。<b>スタッフと共有</b>で作ったリンクをスタッフに送ると、スタッフはリンクを開いたままチャンネル·シート·プロットを直し、<b>更新</b>を押して保存します。監督の画面には<b>10秒以内に</b>反映され、監督が直した内容も同じリンクで行き来します。同時に直した場合は上書きせず、<b>新しい更新を読み込む</b>で確認してから受け取ります。リンクを知っている人は誰でも編集できるため、<b>スタッフにのみ</b>送ってください。</p> </details> <details> <summary>ベータテスト期間とベータテスターキーとは何ですか？</summary> <p><b>2026年12月31日 23:59</b>まで全機能をキーなしで無料で使えます。以後も<b>基本機能は無料のまま</b>で、<span class="tag pro">Pro</span> <b>高級機能</b>のみ正規ライセンスキーが必要です（すでにキーを認証したユーザーは使い続けられます）。ベータテスターキーは切り替え前に協会会員などへ提供するテスト用のキーで、機能はPROと同じで、上部のバッジだけが<span class="tag beta">BETAテスター</span>と表示されます。使用中の不便な点をお伝えいただければ製品に反映します。</p> </details>
+ <footer> <b style="color:var(--text)">© W ArtSound Lab</b> · W Sound Plot<br> 咨询 · 应用下方 <b>フィードバック · 提案</b>から意見を送ります <div class="free-hint" style="margin-top:4px;font-size:11px;opacity:.72"></div>
   </footer></div></section>
  <section class="pane" id="paneManual" hidden><div class="lang-ko"><div class="hero" style="padding:20px"><h1 style="font-size:20px">사용 설명서</h1> <p class="lead">처음 사용하는 경우 STEP 1 → STEP 4 순서로 한 번 진행합니다. 이후에는 3분이면 완료됩니다.</p> </div>  <nav class="toc" aria-label="사용 설명서 목차">
   <a href="#ko-step1">STEP 1 · 장비 등록</a>
@@ -1003,6 +1070,382 @@ table{max-width:100%}
   </ul>
   <a class="clog-more" href="index.html">Open the app →</a>
  </div>
+</div><div class="lang-zh" hidden><div class="hero" style="padding:20px"><h1 style="font-size:20px">使用说明书</h1> <p class="lead">首次使用时按 STEP 1 → STEP 4 的顺序走一遍，之后三分钟就能完成。</p> </div>  <nav class="toc" aria-label="使用说明书目录">
+  <a href="#zh-step1">STEP 1 · 设备登记</a>
+  <a href="#zh-step2">STEP 2 · 新建演出</a>
+  <a href="#zh-step3">STEP 3 · 接口编辑</a>
+  <a href="#zh-step4">STEP 4 · 布局图·保存</a>
+  <a href="#zh-step41">STEP 4-1 · 导入图纸</a>
+  <a href="#zh-step5">STEP 5 · 一起修改</a>
+  <a href="#zh-step6">STEP 6 · 授权·安装</a>
+  <a href="#zh-step7">STEP 7 · 调音台导出</a>
+  <a href="#zh-install"> 安装应用</a>
+  <a href="#zh-help">遇到问题时</a>
+  <a href="#zh-changelog" class="clog-on"> 更新记录</a>
+ </nav> <h2 class="section" id="zh-step1">STEP 1 · 登记场馆自有设备</h2> <div class="card"><div class="step"><div class="step-num">1</div> <div><div class="step-title">准备自有设备清单</div> <ul class="tight"> <li>场馆的设备台账若是 <b>Excel(.xlsx/.xls/.csv)</b>、<b>PDF</b>、<b>Word(.doc/.docx)</b>、<b>Pages(.pages)</b> 之一，可以直接上传。Google 云端硬盘的 <b>Google Docs · Sheets · Slides</b> 不会出现在文件选择窗口中，请<b>粘贴共享地址（链接）</b>导入 — 参见下方<b>第 3 步</b>。</li> <li>HWP/HWPX 请<b>另存为 PDF 后</b>再上传。</li> <li>没有模板时，也可以用 <b class="k">下载示例 CSV 模板</b> 获取模板后填写。</li> </ul> </div> </div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">在应用中登记</div> <ul class="tight"> <li>在顶部 <b class="k">自有设备</b> → <b>从文件登记</b> 中选择文件。</li> <li>在电脑上，把文件<b>拖放到上传框</b>即可立即分析·登记。</li> <li>若已有登记过的清单，会询问<b>是否与新的清单比较后替换</b>。确认新增·变更·保持的项目后再应用。</li> <li>设备不多时，用 <b class="k">+ 手动添加</b> 输入品牌·型号·数量更快。型号标签按<b>品牌 A→Z</b> 归类；输入的列表外型号会存入<b>共享数据库</b>，也会出现在其他用户的标签列表中。</li> </ul> <div class="tip">会自动整理为调音台·音箱·无线·有线麦克风·DI/支架 5 类；只输入型号也能自动识别 19 种品牌。</div> </div> </div> </div> <h2 class="section" id="zh-step2">STEP 2 · 创建新的演出设计</h2> <div class="card"><div class="step"><div class="step-num">0</div> <div><div class="step-title">从 W Stage Meet 会议结果开始</div> <ul class="tight"> <li>按 <b class="k">+ 新建演出</b> 最上方，或 <b>☰ 菜单</b> 中的 <b> W Stage Meet 会议结果(.json)</b>，即可打开从会议导出的文件。</li> <li><b>演出名称 · 时间 · 场馆</b>之外，<b>音响要求 · 搬运设备 · 注意事项 · 决定事项 · 会议出席</b>会进入<b>会议笔记</b>，<b>当天交叉核对</b>进入<b>检查清单</b>。</li> <li>导入后，在该演出的<b>总览</b>标签查看会议笔记，只填入需要的通道和布局图。</li> </ul> </div> </div> <div class="step"><div class="step-num">A</div> <div><div class="step-title">用 5 步向导创建（推荐）</div> <ul class="tight"> <li>顶部 <b class="k">+ 新建演出</b> → <b>按步骤问答生成 rider</b>。</li> <li><b>演出信息</b>（名称·日期·场馆） → <b>类型</b>（乐队·融合·古典·国乐·活动等） → <b>乐器编制</b>（人声·鼓·钢琴） → <b>通道数</b> → <b>输出</b>（主扩·返送·IEM·侧补·录音）。</li> <li>选定类型后，乐器默认值会自动设置，各乐器的默认通道数（鼓 8ch、三角钢琴·打击乐 2ch 等）也会自动指定。</li> </ul> </div> </div> <div class="step"><div class="step-num">B</div> <div><div class="step-title">用文本 · 语音创建</div> <ul class="tight"> <li>在 <b class="k">文本 · 语音输入</b> 中用句子写下演出编制。</li> <li>例：<span class="muted">人声 3 名无线、吉他 1、贝斯 1、鼓 8 通道、键盘 2、返送音箱 4、IEM 2 通道</span></li> <li>在手机上按麦克风按钮即可用语音输入（浏览器支持语音识别时）。</li> </ul> </div> </div> <div class="step"><div class="step-num">C</div> <div><div class="step-title">从技术 rider 文件创建 <span class="tag pro">PRO</span></div> <ul class="tight"> <li>在 <b class="k">上传技术 rider</b> 中选择 rider 文件，会自动生成 INPUT/OUTPUT 接口。</li> <li>rider 中若有舞台布局图（Stage Plot / Mic Plot）页面，会抽取图片并添加到布局图标签。</li> <li>也可以用<b>以空白演出开始</b>从零直接添加通道。</li> </ul> <div class="tip warn">测试期（至 2026.12.31）内 rider 自动分析也可使用。请使用 5 步向导或文本输入中需要的方式。</div> </div> </div> </div> <h2 class="section" id="zh-step3">STEP 3 · INPUT / OUTPUT 接口编辑</h2> <div class="card"><div class="step"><div class="step-num">1</div> <div><div class="step-title">显示方式 — 单列列表 / 双列卡片</div> <ul class="tight"> <li>INPUT 接口画面默认是<b>单列表格型</b>，适合用表格一行行确认。</li> <li>用同一行的 <b class="k">单列列表</b> · <b class="k">双列卡片</b> 按钮切换显示方式。选择会保存在该浏览器中；在手机上双列卡片也以单列显示。</li> </ul> </div> </div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">调整音源顺序 · 复制</div> <ul class="tight"> <li><b>通道号（CH）固定不变</b>，只把音源上下移动来改变顺序。</li> <li>点击行左侧<b>选中多行</b>，用 <b class="k">上移</b> · <b class="k">下移</b> 按钮一次移动。</li> <li><b class="k">+复制</b> 会把同一音源加到下一行（重复号码自动整理）。</li> <li>点击设备输入框会显示<b>标签云</b>，可从自有设备和用户最常输入的型号中选择，也可直接输入。</li> <li>用 <b class="k">用语音·文本修改</b>，可以说出来或用句子一次修改通道名·设备。</li> </ul> </div> </div> <div class="step"><div class="step-num">3</div> <div><div class="step-title">添加通道 · 输出与批量数量</div> <ul class="tight"> <li>INPUT 用 <b class="k">+ 添加通道</b>，OUTPUT 用 <b class="k">+ 添加输出</b> 新建通道。</li> <li>在数量栏填入数字或按 <b class="k">1 · 2 · 4 · 6 · 8</b> 按钮，就会生成相应数量，并在名称后自动编号。（例：返送音箱 ×4 → 返送音箱 1 · 返送音箱 2 · 返送音箱 3 · 返送音箱 4）</li> <li>通道号从输入的号码起依次加 1，已有号码会向后移动以免重叠。</li> </ul> </div> </div> <div class="step"><div class="step-num">4</div> <div><div class="step-title">在输入输出通道表中直接修改</div> <ul class="tight"> <li><b class="k">输入输出通道表</b>标签会把 INPUT·OUTPUT 全部显示为一张表。</li> <li><b>点击表格单元格即可就地修改</b>。修改内容会立即反映到布局图·设备清单，也支持 <b>↶ 撤销</b>。</li> <li>列顺序为 CH · 音源（名称）· 麦克风/设备 · <b>支架</b> · <b>接口位置</b> · 备注。指的是插在调音台·舞台接线盒上的位置，因此称为<b>接口位置</b>。</li> <li>用表<b>下方</b>的 <b class="k">+ 添加 INPUT</b> / <b class="k">+ 添加 OUTPUT</b> 直接在表中续加通道。</li> <li>按 <b class="k">复制表格文本</b> 会复制整张表，可直接粘贴到 Excel·Hangul·聊天工具（含支架合计行）。</li> </ul> </div> </div> <div class="step"><div class="step-num">5</div> <div><div class="step-title">支架指定 · 实时合计</div> <ul class="tight"> <li>为每个输入通道选择<b>支架</b> — <b>无 · Long T · Short T · Table T · I Stand · 夹子</b>。默认值为<b>无</b>。</li> <li>尚未指定的通道会用虚线显示按型号推测的值，自行选择后以该值保存。</li> <li>接口画面与通道表<b>上下的合计栏</b>会实时计算各类型的数量与<b>支架合计</b>。</li> </ul> <div class="tip">通道多时适合<b>单列列表</b>，边浏览设备边修改时适合<b>双列卡片</b>。</div> </div> </div> </div> <h2 class="section" id="zh-step4">STEP 4 · 舞台布局图 · 打印 · 项目保存</h2> <div class="card"><div class="step"><div class="step-num">1</div> <div><div class="step-title">舞台布局图</div> <ul class="tight"> <li>接口一变化，布局图会<b>自动更新</b>。</li> <li>同一声部的通道会并为一个 — <b>鼓组（8ch）</b>、<b>键盘 L/R</b>、<b>人声 ×4</b>、<b>MR/MTR ×4</b>、<b>IEM ×4</b>、<b>舞台返送 ×4</b>、<b>Main PA</b>，只保留简短名称。（备用·Spare·空通道不显示）</li> <li><b>轻点</b>并组的标签，会以弹窗打开该组的<b>通道明细</b>（CH 号·名称·设备/麦克风·接口位置·48V·无线）。</li> <li>可<b>用手指/鼠标拖动</b>各标签放到想要的位置，移动后的位置会被保存。</li> <li>按 <b class="k">自动排列</b> 会回到按接口排列的默认位置。</li> <li>用 <b class="k">+ / </b> 最大放大到 300%，微调具体位置。</li>
+ <li>在 <b class="k">+ 图标</b> → <b>手动输入</b> 中填写名称，并在<b>选择图标</b>中选表情符号，布局图上就会放大显示该表情符号。列表里没有的表情符号可在<b>手动输入</b>栏填一个字。已放置的图标可长按，用 <b class="k">更换图标 · 表情符号</b> 随时更换。</li> <li>用点击弹窗中的 <b class="k">复制</b> · <b class="k">复制一份</b> 复制元素，再用工具栏的 <b class="k">粘贴</b> 把相同元素放在稍微错开的位置。在电脑上也可选中元素后用 <b>Ctrl/⌘ + C</b> · <b>Ctrl/⌘ + V</b>（多选时复制所选的全部元素）。</li> </ul> </div> </div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">保存 · 打印 <span class="tag free">基础</span></div> <ul class="tight"> <li><b class="k">保存项目</b> <span style="font-family:var(--mono)">YYMMDD_演出名称_音响设计.json</span></li> <li><b class="k">另存为</b> 自行指定文件名（用于保存修改版）</li> <li><b class="k">读取项目</b> 重新打开已保存的 .json</li> <li><b class="k">下载·导出</b> 打印/PDF 报告、设备 PDF、整体备份(.json)、独立网页文件(.html)</li> </ul> <div class="tip">每场演出分别保存 .json，下个演出季再做同一场演出时，读取后只改一部分即可。</div> </div> </div> </div> <h2 class="section" id="zh-step41">STEP 4-1 · 导入其他应用的布局图（PDF·图片）</h2> <div class="card"><div class="step"><div class="step-num">1</div> <div><div class="step-title">在布局图标签按 <span class="tag pro">PRO</span> 按钮</div> <ul class="tight"> <li>按布局图上 <b class="k">底图</b> 栏的 <b>+ 添加外部图纸（PDF·图片）</b>（已有图纸时按 <b>更换图纸</b>）。每个快照可以单独导入；切换到 SNAPSHOT 2 后在该栏添加其他图纸。</li> <li>把图片（PNG·JPG·WEBP）拖放到工作画面的 <b>上传技术 rider</b> 框，也会进入同一画面。</li> </ul> </div> </div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">选择文件 — PDF 或图片</div> <ul class="tight"> <li><b>PDF</b> — 含文字的布局图能精确读取到位置。多页时会<b>自动选择有布局图的页</b>。</li> <li><b>图片（PNG·JPG·WEBP）</b> — 扫描·截图·手绘通过文字识别（OCR）读取。仅在识别时需要联网。</li> <li>HWP 布局图请在 Hangul 中<b>另存为 PDF 后</b>上传。</li> </ul> </div> </div> <div class="step"><div class="step-num">3</div> <div><div class="step-title">在预览中确认</div> <ul class="tight"> <li>先用迷你布局图显示<b>识别到的音源 N 个 · 输出 M 个</b>与舞台上的位置。</li> <li>可识别鼓 · 贝斯 · 吉他 · 键盘 · 人声 · 管乐 · 弦乐 · 国乐，以及返送（M1–M12）· IEM · 侧补 · 前补 · 主扩的<b>韩文与英文名称</b>。</li> <li>若只写了一个 <b>DRUMS</b>，会展开为默认鼓组（Kick·Snare·HH·Tom·OH L/R）。</li> <li>多页 PDF 可用<b>页码按钮</b>选择查看其他布局图页面。</li> <li>图纸标题·图例·比例·联系方式等文字不会生成通道，会被跳过。</li> </ul> </div> </div> <div class="step"><div class="step-num">4</div> <div><div class="step-title">创建为新演出 / 应用到当前演出</div> <ul class="tight"> <li><b>创建为新演出</b> — 用识别结果新建演出。</li> <li><b>应用到当前演出</b> — 替换正在编辑的演出的接口·布局图。出错时可用 <b>↶ 撤销</b> 恢复。</li> <li>应用后在布局图标签拖动标签调整位置，删除不需要的通道。</li> </ul> <div class="tip">用图片上传时，<b>原图会原样显示在布局图背景上</b>。识别出的标签落在原文之上，只把错位的位置拖动对齐即可。</div> </div> </div> <div class="step"><div class="step-num">5</div> <div><div class="step-title">底图显示 · 透明度</div> <ul class="tight"> <li>导入的布局图会作为舞台布局图的<b>底图</b>铺在下面。导入外部布局图的演出中，<b>舞台布局图画布正上方</b>会出现 <b class="k">底图</b> 开关。</li> <li>用开关<b>显示／隐藏</b>原图，并用旁边的 <b class="k">透明度</b> 滑块（<b>0–100%</b>）调整浓度。拖动滑块时图纸会立即变化，可以<b>边看画布</b>边调。标签被遮挡时调低，对照原文时调高。（默认 35%）</li> <li>显示状态与透明度会一并保存在演出项目中，重新打开也保持原样。</li> <li>可以<b>为每个 SNAPSHOT 分别使用图纸</b> — 快照 1 用 A 队的图纸、快照 2 用 B 队的图纸，或新建快照时沿用复制过来的图纸。更换图纸只会改变<b>当前所选快照</b>；切换快照时，上方徽标·画布背景·透明度滑块会立即变为该场景的状态。</li> </ul> </div> </div> </div> <h2 class="section" id="zh-step5">STEP 5 · 与工作人员实时协作编辑</h2> <div class="card"><div class="step"><div class="step-num">1</div> <div><div class="step-title">生成共享链接 · QR</div> <ul class="tight"> <li>按顶部的 <b class="k">与工作人员共享</b>，会生成打开该演出的<b>网页共享链接</b>（<span style="font-family:var(--mono)">…/?share=XXXXXX</span>）和<b>QR 码</b>。</li> <li>用 <b class="k">复制链接</b> 粘贴到 KakaoTalk·短信，或请工作人员在场馆用手机相机扫描<b>QR</b>。在手机上可用 <b class="k">通过 KakaoTalk·短信发送</b> 直接打开共享窗口。</li> <li>已生成的链接会以同一共享 ID 持续使用。共享时，画面上的<b>共享栏</b>会显示<b>最后更新</b>时间与同步状态。</li> </ul> </div> </div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">工作人员画面 — 在链接上修改并更新</div> <ul class="tight"> <li>打开链接会显示与总监<b>相同的编辑画面</b>。可以直接查看并修改 INPUT · OUTPUT · 输入输出通道表 · 舞台布局图 · 检查清单。</li> <li>工作人员修改的内容不会立即上传，按下 <b class="k">更新（有变更）</b> 按钮时才会保存。</li> <li>工作人员想取到自己的演出列表中时，按 <b class="k">复制到我的作业</b>。共享画面保持原样，在自己的副本中继续。</li> </ul> </div> </div> <div class="step"><div class="step-num">3</div> <div><div class="step-title">总监画面 — 10 秒内自动同步</div> <ul class="tight"> <li>总监画面<b>每 10 秒</b>检查共享链接，<b>自动接收</b>工作人员更新的内容。</li> <li>总监修改的内容会在<b>1.2 秒后自动</b>上传到链接，也会传到工作人员画面。</li> <li>想立即对齐时，按 <b class="k">手动刷新</b>。</li> </ul> </div> </div> <div class="step"><div class="step-num">4</div> <div><div class="step-title">同时修改时 — 不会覆盖</div> <ul class="tight"> <li>自己修改的内容上传前若对方有新内容，不会覆盖画面，而是显示 <b class="k">载入新更新</b> 按钮。</li> <li>按按钮接收对方内容后再继续修改。接收也可用 <b>↶ 撤销</b> 恢复。</li> </ul> <div class="tip">知道链接的人都能编辑这场演出，请<b>只发给工作人员</b>。连接断开时共享栏会显示状态，恢复连接后会自动续上。</div> </div> </div> </div> <h2 class="section" id="zh-step6">STEP 6 · 授权登记 · 添加到主屏幕</h2> <div class="card"><div class="step"><div class="step-num">1</div> <div><div class="step-title">PRO / BETA 授权登记</div> <ul class="tight"> <li>测试期（<b>至 2026.12.31</b>）内无需输入授权码即可使用全部功能。正式授权码输入框会在首次打开受限功能（第 3 个新演出 · rider 自动分析 · 导出）时显示。</li> <li>粘贴收到的授权码（<span style="font-family:var(--mono)">WAL-XXXX-XXXX-CCCC</span> 或 <span style="font-family:var(--mono)">BETA-XXXX-XXXX-CCCC</span>），按 <b class="k">激活正式授权</b>。</li> <li>激活后徽标会变为 <b class="tag pro">PRO 已授权</b> 或 <b class="tag beta">BETA 测试者</b>，所有限制立即解除。</li> </ul> <div class="tip">授权码保存在该浏览器中。<b>每个授权码最多登记 2 台设备</b>（电脑 1 台 + 手机/平板 1 台等），<b>第 3 台设备</b>会被服务器拒绝。清除浏览器历史·数据后需重新输入，请另行保管收到的授权码。<br><span class="small muted"><b>EN</b> Up to <b>2 devices per key</b> (e.g. PC + phone/tablet). A 3rd device is blocked by the license server; email us to reset a device slot.</span></div> </div> </div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">添加到电脑 · 手机主屏幕（像应用一样安装）</div> <ul class="tight"> <li><b>Android（Chrome）</b> 地址栏右侧 <b class="k">⋮</b> 菜单 → <b>安装应用</b> 或 <b>添加到主屏幕</b></li> <li><b>iPhone（Safari）</b> 底部的 <b class="k">分享</b> 图标 → <b>添加到主屏幕</b></li> <li><b>PC（Chrome·Edge）</b> 地址栏右侧的 <b class="k">安装</b> 图标，或菜单 → <b>安装应用</b></li> </ul> <div class="tip">从主屏幕图标打开会以无地址栏的全屏显示；打开过一次后，在信号弱的场馆也能打开。</div> </div> </div> </div> <h2 class="section" id="zh-help">遇到问题时</h2> <details> <summary>rider 文件无法读取时</summary> <p>只有扫描图像的 PDF 无法识别文字。请确认 PDF 是否含文字层，若有 Excel·Word 原件请上传该原件。较旧的 HWP 请转换为 PDF。</p> </details> <details> <summary>设备清单识别不正确时</summary> <p>设备台账若不是表格形式，识别率会下降。请按<b>示例 CSV 模板</b>整理，或用<b>自有设备 → 手动添加</b>只录入需要的设备，这样更准确。</p> </details> <details> <summary>输入授权码后未激活、仍显示测试期时</summary> <p>请确认是否准确复制了授权码（不带连字符也可以）。无痕模式（隐私窗口）中不会保存，关闭窗口即解除。请在普通窗口中重新输入。</p> </details> <details> <summary>上传的布局图中无法读取乐器名称时</summary> <p>只有扫描图像的 PDF 没有文字层，无法读取。此时请上传<b>布局图画面的截图（PNG·JPG）</b>，会通过文字识别（OCR）读取名称与位置。印刷过小的图纸文字会模糊，请按原大小保存后上传。未识别的通道可用布局图标签的 <b class="k">+ 图标</b> 手动添加。</p> </details> <details> <summary>编辑的内容消失时</summary> <p>清除浏览器数据或使用无痕模式会导致保存内容消失。重要演出请用<b>保存项目(.json)</b>保存文件。</p> </details> <div class="cta"><a href="index.html">打开应用 →</a> </div>
+ <footer> <b style="color:var(--text)">© W ArtSound Lab</b> · W Sound Plot<br> 咨询 · 应用下方 <b>反馈 · 建议</b> 发送意见 <div class="free-hint" style="margin-top:4px;font-size:11px;opacity:.72"></div>
+  </footer> <h2 class="section" id="zh-step7">STEP 7 · 数字调音台通道导出</h2> <div class="card"><div class="step"><div class="step-num">1</div> <div><div class="step-title">执行位置</div> <ul class="tight"> <li>顶部 <b class="k">调音台导出</b> 按钮、<b>☰ 菜单</b>，或输入输出通道表上的 <b class="k">导出到调音台</b> 按钮。</li> <li>选择调音台后会生成含通道名·颜色的文件。<b>增益 · EQ · 压缩 · 幻象 · 路由/接口</b>不会写入文件，因此直接应用到正在使用的演出也安全。</li>
+ <li>点击表格的<b>颜色</b>单元格，只显示该调音台使用的颜色。可选择<b>仅此通道</b>或<b>同类型全部</b>修改，所选颜色会直接写入下载的文件。</li> </ul> </div> </div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">选择调音台 — 可直接读取文件的型号</div> <div class="how-sub">Behringer X32 · Midas M32 <span class="mono">.snp</span> 片段</div>
+<ol class="howol">
+ <li>把下载的 <span class="mono">.snp</span> 文件复制到已格式化为 FAT32 的 U 盘根目录（或文件夹）。</li>
+ <li>把 U 盘插到调音台，在 <b>SCENES</b> → <b>SNIPPETS</b> 标签 → <b>UTILITY</b> → <b>Import</b> 读取文件。</li>
+ <li>选中读取的片段按 <b>LOAD</b>（或 <b>GO</b>），会在保持增益·EQ 的情况下只应用通道名·颜色。X32-Edit · M32-Edit 中也能打开同一文件。</li>
+</ol>
+<div class="how-sub">Behringer X Air · M Air <span class="mono">.scn</span> 部分场景</div>
+<ol class="howol">
+ <li>把 <span class="mono">.scn</span> 文件保存到电脑或平板，启动 <b>X AIR Edit</b>（或 <b>M AIR Edit</b>）并连接到调音台。</li>
+ <li>按上方的 <b>Load</b> 选择 <span class="mono">.scn</span> 文件，通道名·颜色会立即写入调音台。（增益·EQ 不在文件中，保持原样）</li>
+</ol>
+<div class="how-sub">Behringer WING · Compact · Rack <span class="mono">.snap</span> 快照</div>
+<ol class="howol">
+ <li>建议在 <b>WING Edit</b>（PC）中先打开 <span class="mono">.snap</span> 文件确认，再用 <b>Save</b> 保存一次。</li>
+ <li>把该文件放入 U 盘插到调音台，在 <b>LIBRARY</b> 画面选择该快照。</li>
+ <li>按 <b>LOAD</b>，确认作用范围（Scopes）中 <b>Name · Color</b> 已开启，就只会应用通道名·颜色。</li>
+</ol>
+<div class="how-sub">Yamaha CL5 · CL3 · QL5 · QL1 <span class="mono">.zip</span> → InName.csv · MixName.csv</div>
+<ol class="howol">
+ <li>在电脑上解压下载的 <span class="mono">.zip</span>（确认 <span class="mono">InName.csv</span> · <span class="mono">MixName.csv</span>）。</li>
+ <li>启动 <b>CL/QL Editor</b>，在 <b>File</b> → <b>CSV File Import</b> 中选择解压后的文件夹。</li>
+ <li>与调音台同步（<b>Sync</b>）后通道名·颜色就会写入。调音台并不会直接读取 CSV。</li>
+</ol>
+<div class="how-sub">Yamaha RIVAGE PM <span class="mono">.zip</span> → 11 种 CSV</div>
+<ol class="howol">
+ <li>解压 <span class="mono">.zip</span>，把整个文件夹复制到 U 盘。</li>
+ <li>在调音台中用 <b>SETUP</b> → <b>SAVE/LOAD</b> → <b>CSV EXPORT/IMPORT</b> → <b>IMPORT</b> 读取。（PM Editor 中也相同）</li>
+</ol>
+<div class="how-sub">Allen &amp; Heath dLive <span class="mono">.csv</span> — Director</div>
+<ol class="howol">
+ <li>在电脑上启动 <b>dLive Director</b>（2.00 以上）并连接调音台。</li>
+ <li>在 <b>CSV Import/Export</b> 菜单选择下载的 <span class="mono">.csv</span>，按 <b>Apply</b>。</li>
+</ol>
+<div class="how-sub">Allen &amp; Heath Avantis <span class="mono">.csv</span> — Director</div>
+<ol class="howol">
+ <li>在电脑上启动 <b>Avantis Director</b>（1.20 以上）并连接调音台。</li>
+ <li>在 <b>CSV Import/Export</b> 菜单选择下载的 <span class="mono">.csv</span>，按 <b>Apply</b>。</li>
+</ol> </div> </div> <div class="step"><div class="step-num">3</div> <div><div class="step-title">韩文通道名按发音转为英文</div> <ul class="tight"> <li>Yamaha RIVAGE PM · DM7/DM3 · TF 等支持韩文显示的调音台会<b>按韩文原样</b>导出，取消勾选则转为英文。</li> <li>其余调音台（X32 · X Air · WING · CL/QL · dLive · Avantis 等）无法显示韩文，会<b>按发音自动转为英文</b>。例：<b>伽倻琴 → Gayageum</b>、<b>锣 → Kkwaenggwari</b>、<b>洪吉童 → HongGilDong</b>。</li> <li>词典中没有的名字也会拆分初声·中声·终声转为罗马字，结果始终是英文·数字。</li> </ul> </div> </div> <div class="step"><div class="step-num">4</div> <div><div class="step-title">在预览中确认</div> <ul class="tight"> <li>表格会同时显示<b>原名称</b>与<b>写入调音台的名称</b>、<b>颜色</b>、<b>类型</b>、<b>字符数</b>，并按各调音台的字符限制（X32 12 字 · CL/QL 8 字 · WING 16 字等）自动缩短。</li> <li>点击名称单元格可直接修改，超出限制时字符数会变为橙色。</li> <li>颜色会按音源类型（人声 · 鼓 · 贝斯/吉他 · 键盘 · 管弦/国乐 · 播放 · 主持 · 输出）自动从调音台色板中选择。</li> </ul> </div> </div> <div class="step"><div class="step-num">5</div> <div><div class="step-title">不通过文件导入的调音台</div> <ul class="tight"> <li>DiGiCo · Soundcraft(Ui/Si/Vi) · PreSonus StudioLive · Avid VENUE · Midas PRO/HD96 · Allen &amp; Heath SQ/Qu · Yamaha DM7/DM3/TF 没有以文件写入通道名的功能，因此导出<b>通用 CSV（接口表）</b>。用 Excel 打开后抄录到调音台。</li> </ul>
+<ol class="howol">
+ <li>用 Excel 或 Google 表格打开下载的 <span class="mono">.csv</span>。</li>
+ <li>一边看调音台字符限制 · 英文转换名 · 颜色表，一边输入或复制到调音台、编辑器。</li>
+</ol> <div class="tip">演出名称与调音台名会包含在文件名中（<span style="font-family:var(--mono)">261220_演出名称_x32.snp</span>），准备多场演出也能区分文件。</div> </div> </div> </div> <h2 class="section" id="zh-changelog"> 更新记录 <span class="clog-date" style="font-weight:600">Changelog</span></h2>
+ <div class="card">
+  <p class="clog-rule"><b style="color:var(--text)">版本规则</b> — 新增主要功能时升主版本（<b style="color:var(--text)">v2.0 → v3.0</b>），打磨·修正以小数位升级（<b style="color:var(--text)">v3.1 · v3.2</b>）。最新版本在最上方。</p>
+  <ul class="clog">
+   <li class="item new">
+    <div class="clog-card">
+     <div class="clog-head"><span class="clog-ver">v3.5</span><span class="clog-date">2026.12.09</span><span class="clog-badge">最新</span></div>
+     <div class="clog-title">场馆 · 演出名自动推荐 — 只输入几个字就会显示候选</div>
+     <ul class="clog-list">
+      <li><b>场馆自动推荐</b> — 在 <b>导入日程 → ① 场馆</b> 栏输入几个字，下方会立即显示候选，<b>点一下</b>即可查找该场馆的日程。</li>
+      <li><b>候选顺序</b> — 已确认的场馆（预设·别名） → 常查找的场馆 → 全国主要文化艺术会馆·场馆。名称写法不同（例：“○○市文化艺术会馆”与“○○文艺会馆”）也能找到同一场馆。</li>
+      <li><b>演出名自动推荐</b> — 在 <b>② 演出名称</b> 栏输入 2 个字以上（0.28 秒后），会从 <b>KOPIS 演出数据库</b>检索并显示<b>演出名称 + 日期·场馆</b>。点一下即填入该演出信息。</li>
+      <li><b>从根源防止错配</b> — 按场馆<b>名称</b>查找时不会连同设备中保存的旧地址一起发送，并会用服务器确认的正确地址自动修正保存的地址。</li>
+     </ul>
+    </div>
+   </li>
+   <li class="item">
+    <div class="clog-card">
+     <div class="clog-head"><span class="clog-ver">v3.4</span><span class="clog-date">2026.12.09</span></div>
+     <div class="clog-title">数字调音台通道导出 — 18 种调音台 · 韩文名自动转英文</div>
+     <ul class="clog-list">
+      <li><b>调音台导出</b> — 已加入顶部工具栏·☰ 菜单·输入输出通道表。只包含通道名与颜色，不触碰<b>增益·EQ·压缩·幻象·路由/接口</b>。</li>
+      <li><b>可直接读取文件的 7 种调音台</b> — X32/M32(.snp) · X Air/M Air(.scn) · WING(.snap) · Yamaha CL/QL(InName.csv·MixName.csv) · Yamaha RIVAGE PM(11 个 CSV 组) · dLive·Avantis(Director CSV)。</li>
+      <li><b>其余调音台</b> — DiGiCo · Soundcraft · PreSonus · Avid · Midas PRO/HD96 · A&amp;H SQ/Qu · Yamaha DM7/DM3/TF 导出通用 CSV（完整·12 字·8 字）供参考。</li>
+      <li><b>韩文 → 英文音译</b> — 伽倻琴 → Gayageum、锣 → Kkwaenggwari、洪吉童 → HongGilDong 这样，通过词典与初声·中声·终声拆分，始终生成英文·数字名称。支持韩文显示的调音台（RIVAGE PM · DM7/DM3 · TF）可以保留原文。</li>
+      <li><b>预览</b> — 用表格显示原名称 · 写入调音台的名称 · 颜色 · 类型 · 字符数，名称单元格可直接修改。</li>
+      <li><b>各调音台的导入步骤</b> — 在导出窗口与 STEP 7 中加入了 X32 · X Air · WING · CL/QL · RIVAGE PM · dLive · Avantis 在调音台上按 1→2→3 操作的说明。</li>
+      <li><b>关于此应用</b> — 从 ☰ 菜单与画面下方的按钮，在一个窗口中查看应用图标 · 版本 · 最后更新日期 · 更新摘要 · 制作方（W ArtSound Lab）。</li>
+      <li><b>第 1 步自有设备列表折叠</b> — 已登记设备时默认折叠清单卡片，首页更简洁。点击标题行展开，按<b>编辑 · 添加</b>或导入新设备时会自动展开。</li>
+     </ul>
+    </div>
+   </li>
+   <li class="item">
+    <div class="clog-card">
+     <div class="clog-head"><span class="clog-ver">v3.3</span><span class="clog-date">2026.12.09</span></div>
+     <div class="clog-title">修正全部重置行为 · 从最近作业中只删除一个演出</div>
+     <ul class="clog-list">
+      <li><b> 全部重置</b> — 在 <b>☰ 菜单</b>（PC 为顶部工具栏）按 <b> 全部重置 → 重置</b>，<b>自有设备 · 最近作业列表 · 撤销记录 · 浏览器存储</b>都会初始化为<b>0 条</b>。（已修正 v106 中因按钮连接错误而无法运行的问题；☰ 菜单的 <b> 重置 rider</b> 也已修正）</li>
+      <li><b> 从最近作业中只删除一条</b> — 按列表右侧的 <b></b> 会确认后只删除该演出。误删时可用提示中的 <b>[撤销]</b> 立即恢复。</li>
+      <li><b> 工作人员共享画面保护</b> — 在 <b>?share=</b> 的工作人员画面不会执行重置，只显示提示，因此无法在他人设备上删除演出记录。</li>
+     </ul>
+    </div>
+   </li>
+   <li class="item">
+    <div class="clog-card">
+     <div class="clog-head"><span class="clog-ver">v3.2</span><span class="clog-date">2026.12.09</span></div>
+     <div class="clog-title">提升 rider OUTPUT 准确度 · 设备合计 · 舞台元素尺寸调整 · 快照名称</div>
+     <ul class="clog-list">
+      <li><b> 读到 OUTPUT 表末尾</b> — rider 中 INPUT 表后面接着 OUTPUT 1–6 表时，也会按<b>SOURCE · SPEAKER · TYPE · PATCH</b> 的列名读取，原样导入音箱·监听·接口。（也修正了覆盖 INPUT 1–6 的问题）</li>
+      <li><b> 全部使用设备清单合计</b> — <b>SKM6000 1·2·3…</b> 这样带序号的设备会合并显示为<b>SKM6000 8 台</b>。DPA 4099 · SM58 · Ultra X20 等型号保持不变，音箱的 <b>*4 · * 2</b> 计为数量。</li>
+      <li><b> 舞台元素尺寸调整</b> — 选中 <b>LED · 影像屏、合唱台</b> 等舞台元素时，右侧·下方会出现<b>手柄</b>，可以横向拉长。（也可用编辑窗口的横/纵滑块调整）</li>
+      <li><b> 分组排列</b> — 选中分组后会显示 <b>上缘 · 垂直居中 · 下缘 · 左 · 水平居中 · 右 · 左右均分 · 上下均分</b> 按钮。拖动分组时，成组的节点会<b>整体一起</b>移动。</li>
+      <li><b> 快照名称 · 覆盖</b> — 按 SNAPSHOT 旁的 <b></b> 命名（标签上显示为 <b>1 · 开场</b> 那样），并可把这个场景的布局<b>覆盖到其他编号</b>。（可撤销）</li>
+      <li><b> 国乐器 · 影像屏图标</b> — + 图标中新增了 <b>伽倻琴 · 玄琴 · 牙筝 · 奚琴 · 大笒 · 小笒 · 筚篥 · 太平箫 · 杖鼓 · 鼓</b>、<b>影像屏</b>、舞台、乐池。</li>
+      <li><b> 新更新提示</b> — 保持画面打开时若发布新版本，会出现“<b>新更新</b>”横幅，点击后会先保存作业再切换到新画面。</li>
+      <li><b> 应用安装提示</b>在手机上也会以画面<b>中央卡片</b>显示。图标也按应用区分（<b>Sound Plot · Stage Talk</b>）。</li>
+     </ul>
+    </div>
+   </li>
+   <li class="item">
+    <div class="clog-card">
+     <div class="clog-head"><span class="clog-ver">v3.1</span><span class="clog-date">2026.12.09</span></div>
+     <div class="clog-title">像主屏幕应用一样安装 · 准确显示在线者</div>
+     <ul class="clog-list">
+      <li><b> 作为应用安装到主屏幕（PWA）</b> — 在 Android Chrome·Samsung Internet、iPhone Safari、PC Chrome·Edge 中以无地址栏的全屏打开。按手机的 <b>☰ 菜单</b>与 PC 工具栏的 <b>[安装应用]</b> 按钮会显示安装画面。（不支持安装提示的应用内浏览器会提示“在其他浏览器中打开”）</li>
+      <li><b> 在线者列表更准确</b> — 同一个人即使像 Chrome·KakaoTalk 内置那样<b>用两个浏览器连接也只算 1 人</b>，<b>N 人在线</b>的数字也与人头一致。</li>
+      <li><b>保持 3 分钟</b> — 工作人员短暂查看 KakaoTalk 或其他应用再回来，也不会从在线标签中消失。反之按 <b>[断开连接]</b> 或关闭窗口会<b>立即</b>从列表移除。</li>
+      <li><b>+ 新建演出菜单顺序整理</b> — 最上方为 <b>[从日历·场馆导入演出]</b>（自动填入时间·地点），接着是 <b>不使用 rider 设计</b>（5 步·文本/语音） → <b>用 rider 文件创建</b> → 最下方 <b>以空白演出开始</b>。</li>
+      <li>清理了 <b>Live 栏</b>中 <b>· 最后更新</b> 前残留的空分隔点。</li>
+     </ul>
+    </div>
+   </li>
+   <li class="item">
+    <div class="clog-card">
+     <div class="clog-head"><span class="clog-ver">v3.0</span><span class="clog-date">2026.12.09</span></div>
+     <div class="clog-title">演出统计 · 日程联动 · 留言记录</div>
+     <ul class="clog-list">
+      <li><b>演出统计 &amp; 角色多选</b> — 在首屏的 <b>演出统计</b> 标签可按期间·设计师·工作人员筛选，并使用名字搜索·只看我的演出·导出 CSV。我的资料中可选择<b>多个</b>角色（音响设计师 + 调音师等）。</li>
+      <li><b>导入日程</b> — 从<b>场馆官网</b>日程与<b>Google 日历(.ics)</b>自动填入演出名称·日期·地点·开演时间；共享时<b>开演倒计时</b>会在 Live 栏上方每 20 秒刷新。</li>
+      <li><b>Live 留言记录 · ✓ 确认</b> — 按时间顺序查看最近 50 条留言，含发送者·时间·照片/文件·是否确认，并可就地发送全体公告或新留言。</li>
+      <li><b>手机 ☰ 下拉菜单</b> — 把顶部菜单合并为一个，以浮层打开而不挤压画面（PC 为一行工具栏）。</li>
+     </ul>
+    </div>
+   </li>
+   <li class="item">
+    <div class="clog-card">
+     <div class="clog-head"><span class="clog-ver">v2.1</span><span class="clog-date">2026.12.09</span></div>
+     <div class="clog-title">手机留白·名称调整</div>
+     <ul class="clog-list">
+      <li>修正了手机上<b>复制·修改按钮换行的问题</b>以及标题重叠·留白，并压缩了输入输出通道表的列宽。</li>
+      <li>统一为<b>“接口位置（Patch Loc）”</b>名称，整理标签顺序·可读性，并把 INPUT/OUTPUT 数量合并为一个徽标。</li>
+      <li>修正了共享栏韩英切换未反映，以及<b>共享轮询无法启动的问题</b>。</li>
+     </ul>
+    </div>
+   </li>
+   <li class="item">
+    <div class="clog-card">
+     <div class="clog-head"><span class="clog-ver">v2.0</span><span class="clog-date">2026.12.09</span></div>
+     <div class="clog-title">实时双向工作人员共享 &amp; 一对一留言</div>
+     <ul class="clog-list">
+      <li><b>实时工作人员网页共享</b> — 通过共享链接·QR，总监与工作人员一起编辑同一画面。总监画面每 10 秒、工作人员按 <b>[更新]</b> 时同步；同时编辑也不会覆盖，可用 <b>[载入新更新]</b> 确认。</li>
+      <li><b>一对一留言</b> — 点击在线者名字标签发送短消息·照片·文件，接收方以画面中央的大卡片查看并按下 <b>[确认]</b>。</li>
+      <li><b>总监/工作人员画面分离</b>、6 个标签合并、<b>按快照分别设置底图·透明度</b>、单列表格·批量添加数量·支架合计。</li>
+     </ul>
+    </div>
+   </li>
+   <li class="item">
+    <div class="clog-card">
+     <div class="clog-head"><span class="clog-ver">v1.1</span><span class="clog-date">2026.12.08</span></div>
+     <div class="clog-title">术语·排序·英文文案调整</div>
+     <ul class="clog-list">
+      <li>把支架术语整理为 <b>无 · Long T · Short T · Table T · I Stand · 夹子</b>，并移除按钮·标题中的表情符号。</li>
+      <li>移除自有设备标签的<b>星号()</b>，统一品牌·型号·类别的<b>A→Z / 韩文字母顺序</b>。</li>
+      <li>整理英文画面文案（数量单位·品牌/设备标签·向导），并在说明书中加入主题切换。</li>
+     </ul>
+    </div>
+   </li>
+   <li class="item">
+    <div class="clog-card">
+     <div class="clog-head"><span class="clog-ver">v1.0</span><span class="clog-date">2026.12.08</span><span class="clog-badge">测试开放</span></div>
+     <div class="clog-title">W Sound Plot 正式测试开放</div>
+     <ul class="clog-list">
+      <li>以<b>2026.12.31 前全功能免费</b>的测试形式公开。</li>
+      <li><b>自有设备登记</b>（Excel · PDF · Word · Pages）与<b>按品牌分类的设备列表</b>、5 步向导·文本/语音输入。</li>
+      <li><b>外部舞台布局图（PDF·图片）自动转换</b>、舞台布局图 SVG 图标、<b>韩英切换</b>、手机上布局图全屏。</li>
+     </ul>
+    </div>
+   </li>
+  </ul>
+  <a class="clog-more" href="index.html">打开应用试用新功能 →</a>
+ </div>
+</div><div class="lang-ja" hidden><div class="hero" style="padding:20px"><h1 style="font-size:20px">ユーザーガイド</h1> <p class="lead">初めて使う場合は STEP 1 → STEP 4 の順に一度進めます。以後は3分で完了します。</p> </div>  <nav class="toc" aria-label="ユーザーガイド目次">
+  <a href="#ja-step1">STEP 1 · 機材の登録</a>
+  <a href="#ja-step2">STEP 2 · 新しい公演</a>
+  <a href="#ja-step3">STEP 3 · パッチ編集</a>
+  <a href="#ja-step4">STEP 4 · プロット·保存</a>
+  <a href="#ja-step41">STEP 4-1 · 図面の読み込み</a>
+  <a href="#ja-step5">STEP 5 · 一緒に直す</a>
+  <a href="#ja-step6">STEP 6 · ライセンス·インストール</a>
+  <a href="#ja-step7">STEP 7 · ミキサー書き出し</a>
+  <a href="#ja-install"> アプリをインストール</a>
+  <a href="#ja-help">困ったとき</a>
+  <a href="#ja-changelog" class="clog-on"> 更新履歴</a>
+ </nav> <h2 class="section" id="ja-step1">STEP 1 · 会場の保有機材を登録</h2> <div class="card"><div class="step"><div class="step-num">1</div> <div><div class="step-title">保有機材リストの準備</div> <ul class="tight"> <li>会場の機材台帳が <b>Excel(.xlsx/.xls/.csv)</b>、<b>PDF</b>、<b>Word(.doc/.docx)</b>、<b>Pages(.pages)</b> のいずれかなら、そのままアップロードできます。Google ドライブの <b>Google Docs · Sheets · Slides</b> はファイル選択画面に出てこないため、<b>共有アドレス（リンク）を貼り付けて</b>読み込みます — 下の<b>手順3</b>を参照してください。</li> <li>HWP/HWPXは<b>PDFに保存してから</b>アップロードします。</li> <li>様式がない場合は <b class="k">サンプルCSV様式をダウンロード</b>で様式を取得して作成することもできます。</li> </ul> </div> </div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">アプリで登録</div> <ul class="tight"> <li>上部の <b class="k">保有機材</b> → <b>ファイルから登録</b>でファイルを選択します。</li> <li>PCではファイルをアップロードボックスへ<b>ドラッグ＆ドロップするだけ</b>でも、すぐに分析·登録されます。</li> <li>すでに登録済みのリストがある場合は、<b>新しいリストと比較して置き換えるか</b>を確認します。追加·変更·維持の項目を確認してから適用します。</li> <li>機材が少ない場合は <b class="k">+ 直接追加</b> でブランド·モデル·数量を入力するほうが速いです。モデルタグは<b>ブランド別にA→Z</b>でまとまっており、リストにないモデルを入力すると<b>共有DB</b>に蓄積され、次のユーザーのタグリストにも表示されます。</li> </ul> <div class="tip">コンソール·スピーカー·ワイヤレス·有線マイク·DI/スタンドの5分類に自動で整理され、型番だけ入力してもブランド19種を自動認識します。</div> </div> </div> </div> <h2 class="section" id="ja-step2">STEP 2 · 新しい公演デザインの作成</h2> <div class="card"><div class="step"><div class="step-num">0</div> <div><div class="step-title">W Stage Meet の会議結果から始める</div> <ul class="tight"> <li><b class="k">+ 新規公演</b> の一番上、または <b>☰ メニュー</b> の <b> W Stage Meet 会議結果(.json)</b> を押すと、会議から書き出したファイルを開きます。</li> <li><b>公演名 · 日時 · 会場</b>とともに、<b>音響要望 · 搬入機材 · 注意点 · 決定事項 · 会議出席</b>が<b>会議ノート</b>に、<b>当日のクロスチェック</b>が<b>チェックリスト</b>に入ります。</li> <li>読み込んだ後は、その公演の<b>全体</b>タブで会議ノートを確認し、必要なチャンネルとプロットだけ入力します。</li> </ul> </div> </div> <div class="step"><div class="step-num">A</div> <div><div class="step-title">5ステップウィザードで作る（おすすめ）</div> <ul class="tight"> <li>上部の <b class="k">+ 新規公演</b> → <b>ステップ式の質問·選択でライダーを作成</b>。</li> <li><b>公演情報</b>（公演名·日付·会場） → <b>ジャンル</b>（バンド·フュージョン·クラシック·国楽·イベントなど） → <b>楽器構成</b>（ボーカル·ドラム·ピアノ） → <b>チャンネル数</b> → <b>出力</b>（メインPA·ウェッジ·IEM·サイドフィル·録音）。</li> <li>ジャンルを選ぶと楽器の初期値が自動で設定され、楽器ごとの既定チャンネル数（ドラム8ch、グランドピアノ·パーカッション2chなど）も自動で指定されます。</li> </ul> </div> </div> <div class="step"><div class="step-num">B</div> <div><div class="step-title">テキスト · 音声で作る</div> <ul class="tight"> <li><b class="k">テキスト · 音声入力</b>で公演構成を文章で書きます。</li> <li>例: <span class="muted">ボーカル3名ワイヤレス、ギター1、ベース1、ドラム8ch、キーボード2、ウェッジ4、IEM 2ch</span></li> <li>携帯ではマイクボタンを押して音声で入力できます（ブラウザの音声認識に対応している場合）。</li> </ul> </div> </div> <div class="step"><div class="step-num">C</div> <div><div class="step-title">テクニカルライダーファイルから作る <span class="tag pro">PRO</span></div> <ul class="tight"> <li><b class="k">テクニカルライダーをアップロード</b>でライダーファイルを選ぶと、INPUT/OUTPUTパッチが自動で生成されます。</li> <li>ライダーにステージプロット（Stage Plot / Mic Plot）のページがあれば、図を抽出してプロットタブに追加します。</li> <li>または<b>空の公演で始める</b>で白紙から直接チャンネルを追加することもできます。</li> </ul> <div class="tip warn">ベータテスト期間（2026.12.31まで）はライダーの自動分析も使えます。5ステップウィザード·テキスト入力のうち必要な方法を使ってください。</div> </div> </div> </div> <h2 class="section" id="ja-step3">STEP 3 · INPUT / OUTPUT パッチ編集</h2> <div class="card"><div class="step"><div class="step-num">1</div> <div><div class="step-title">表示方法 — 1列リスト / 2列カード</div> <ul class="tight"> <li>INPUTパッチ画面の既定表示は<b>1列シート型</b>です。表形式で1行ずつ確認するのに向いています。</li> <li>同じ行の <b class="k">1列リスト</b> · <b class="k">2列カード</b> ボタンで表示方法を変えます。選んだ方式はそのブラウザに保存され、携帯では2列カードも1列で表示されます。</li> </ul> </div> </div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">ソースの並び替え · 複製</div> <ul class="tight"> <li><b>チャンネル番号(CH)は固定</b>です。ソースだけを上下に移して順序を変えます。</li> <li>行の左側を押して<b>複数行を選択</b>し、<b class="k">上へ</b> · <b class="k">下へ</b> ボタンでまとめて移動します。</li> <li><b class="k">+複製</b>は同じソースをすぐ下に追加します（重複番号は自動整理）。</li> <li>機材の入力欄を押すと<b>タグクラウド</b>が表示され、保有機材やユーザーが最も多く入力したモデルから選ぶか、直接入力できます。</li> <li><b class="k">音声·テキストで修正</b>で、チャンネル名·機材を話しかけるか文章でまとめて直せます。</li> </ul> </div> </div> <div class="step"><div class="step-num">3</div> <div><div class="step-title">チャンネル · 出力の追加と数量の一括追加</div> <ul class="tight"> <li>INPUTは <b class="k">+ チャンネル追加</b>、OUTPUTは <b class="k">+ 出力追加</b> で新しいチャンネルを作ります。</li> <li>数量欄に数字を入れるか <b class="k">1 · 2 · 4 · 6 · 8</b> ボタンを押すとその数だけ作られ、名前の後ろに番号が自動で付きます。（例: ウェッジ×4 → ウェッジ1 · ウェッジ2 · ウェッジ3 · ウェッジ4）</li> <li>CH番号は入力した番号から1ずつ続けて付与され、既存の番号と重ならないよう後ろの番号を移動します。</li> </ul> </div> </div> <div class="step"><div class="step-num">4</div> <div><div class="step-title">入出力シートで直接直す</div> <ul class="tight"> <li><b class="k">入出力シート</b>タブはINPUT·OUTPUT全体を1つの表で表示します。</li> <li>表のセルを<b>押すとその場で直接直せます</b>。修正内容はプロット·機材リストにすぐ反映され、<b>↶ 元に戻す</b>にも対応しています。</li> <li>列は CH · ソース(名称) · マイク/機材 · <b>スタンド</b> · <b>パッチ位置</b> · メモの順です。コンソール·ステージボックスに挿す位置なので<b>パッチ位置</b>と呼びます。</li> <li>シート<b>下側</b>の <b class="k">+ INPUT追加</b> / <b class="k">+ OUTPUT追加</b> で表から直接チャンネルを続けて追加します。</li> <li><b class="k">シート内容をテキストでコピー</b>を押すと表全体がコピーされ、Excel·Hangul·メッセンジャーにそのまま貼り付きます（スタンド合計行を含む）。</li> </ul> </div> </div> <div class="step"><div class="step-num">5</div> <div><div class="step-title">スタンド指定 · リアルタイム合計</div> <ul class="tight"> <li>入力チャンネルごとに<b>スタンド</b>を選びます — <b>なし · Long T · Short T · Table T · I Stand · クリップ</b>。既定値は<b>なし</b>です。</li> <li>まだ指定していないチャンネルは型番から推定した値を点線で表示し、自分で選ぶとその値で保存されます。</li> <li>パッチ画面とシートの<b>上下の合計バー</b>に種類別の数量と<b>スタンド合計</b>がリアルタイムで計算されます。</li> </ul> <div class="tip">チャンネルが多いときは<b>1列リスト</b>が、機材を見ながら直すときは<b>2列カード</b>が向いています。</div> </div> </div> </div> <h2 class="section" id="ja-step4">STEP 4 · ステージプロット · 印刷 · プロジェクト保存</h2> <div class="card"><div class="step"><div class="step-num">1</div> <div><div class="step-title">ステージプロット</div> <ul class="tight"> <li>パッチが変わるとプロットは<b>自動で更新</b>されます。</li> <li>同じパートのチャンネルは1つにまとまります — <b>ドラムセット (8ch)</b>、<b>キーボード L/R</b>、<b>ボーカル ×4</b>、<b>MR/MTR ×4</b>、<b>IEM ×4</b>、<b>ステージウェッジ ×4</b>、<b>Main PA</b> のように短い名前だけが残ります。（予備·Spare·空きチャンネルは表示しません）</li> <li>まとまったチップを<b>短くタップ</b>すると、そのグループに属する<b>詳細チャンネルリスト</b>（CH番号·名前·機材/マイク·パッチ位置·48V·ワイヤレス）がポップアップで開きます。</li> <li>各チップを<b>指/マウスでドラッグ</b>して好きな位置に置け、移動した位置は保存されます。</li> <li><b class="k">自動整列</b>を押すとパッチ基準の既定位置に戻ります。</li> <li><b class="k">+ / </b>で最大300%まで拡大して細かい位置を合わせます。</li>
+ <li><b class="k">+ アイコン</b> → <b>直接入力</b>で名前を書き、<b>アイコン選択</b>で絵文字を選ぶと、プロット上にその絵文字が大きく表示されます。リストにない絵文字は<b>直接入力</b>欄に1文字入れます。配置済みのアイコンは長押しして <b class="k">アイコン · 絵文字を変更</b>でいつでも変えられます。</li> <li>タップしたポップアップの <b class="k">コピー</b> · <b class="k">複製</b> で要素を複製し、ツールバーの <b class="k">貼り付け</b> で少しずらした位置に同じ要素を置きます。PCでは要素を選んで <b>Ctrl/⌘ + C</b> · <b>Ctrl/⌘ + V</b> でもできます（複数選択中なら選択した要素すべて）。</li> </ul> </div> </div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">保存 · 印刷 <span class="tag free">基本</span></div> <ul class="tight"> <li><b class="k">プロジェクト保存</b> <span style="font-family:var(--mono)">YYMMDD_公演名_サウンドデザイン.json</span></li> <li><b class="k">別名で保存</b> ファイル名を自分で指定（修正版の保管用）</li> <li><b class="k">プロジェクト読み込み</b> 保存した .json を再度開きます</li> <li><b class="k">ダウンロード·書き出し</b> 印刷/PDFレポート、機材PDF、全体バックアップ(.json)、独立ウェブファイル(.html)</li> </ul> <div class="tip">公演ごとに .json を保存しておけば、次のシーズンに同じ公演を再び行うときに読み込んで一部だけ直せば済みます。</div> </div> </div> </div> <h2 class="section" id="ja-step41">STEP 4-1 · 他のアプリのプロット（PDF·画像）を取り込む</h2> <div class="card"><div class="step"><div class="step-num">1</div> <div><div class="step-title">プロットタブで <span class="tag pro">PRO</span> ボタンを押す</div> <ul class="tight"> <li>プロット上の <b class="k">下図</b> バーの <b>+ 外部図面を追加（PDF·画像）</b>（図面がすでにある場合は <b>図面を変更</b>）を押します。スナップショットごとに別々に取り込め、SNAPSHOT 2に切り替えてからそのバーで別の図面を追加します。</li> <li>作業画面の <b>テクニカルライダーをアップロード</b> ボックスに画像（PNG·JPG·WEBP）をドラッグ＆ドロップしても同じ画面につながります。</li> </ul> </div> </div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">ファイルを選ぶ — PDF または画像</div> <ul class="tight"> <li><b>PDF</b> — テキストを含むプロットは位置まで正確に読み取ります。複数ページの場合は<b>プロットのあるページを自動で</b>選びます。</li> <li><b>画像（PNG·JPG·WEBP）</b> — スキャン·画面キャプチャ·手描きは文字認識（OCR）で読み取ります。認識時のみインターネットが必要です。</li> <li>HWPのプロットはHangulで<b>PDFに保存してから</b>アップロードします。</li> </ul> </div> </div> <div class="step"><div class="step-num">3</div> <div><div class="step-title">プレビューで確認</div> <ul class="tight"> <li><b>認識されたソース N個 · 出力 M個</b>、ステージ上の位置をミニプロットで先に表示します。</li> <li>ドラム · ベース · ギター · キーボード · ボーカル · 管楽器 · 弦楽器 · 国楽、ウェッジ(M1〜M12) · IEM · サイドフィル · フロントフィル · メインPA を<b>ハングル·英語の名前の両方</b>で認識します。</li> <li><b>DRUMS</b> のように1つだけ書かれている場合は、既定のドラムセット（Kick·Snare·HH·Tom·OH L/R）に展開します。</li> <li>複数ページのPDFは<b>ページ番号ボタン</b>で他のプロットページを選んで見られます。</li> <li>図面タイトル·凡例·スケール·連絡先などの文字はチャンネルにせず飛ばします。</li> </ul> </div> </div> <div class="step"><div class="step-num">4</div> <div><div class="step-title">新しい公演として作成 / 現在の公演に反映</div> <ul class="tight"> <li><b>新しい公演として作成</b> — 認識結果で公演を新しく作ります。</li> <li><b>現在の公演に反映</b> — 作業中の公演のパッチ·プロットを置き換えます。失敗したら <b>↶ 元に戻す</b> で戻せます。</li> <li>反映後はプロットタブでチップをドラッグして位置を調整し、不要なチャンネルは削除します。</li> </ul> <div class="tip">画像でアップロードした場合は<b>元の図面がプロットの背景にそのまま</b>表示されます。認識されたチップが元の文字の上に置かれるので、ずれた位置だけドラッグして合わせます。</div> </div> </div> <div class="step"><div class="step-num">5</div> <div><div class="step-title">下図の表示 · 透明度</div> <ul class="tight"> <li>取り込んだプロットはステージプロットの<b>下図</b>として敷かれます。外部プロットを読み込んだ公演では、<b>ステージプロットのキャンバスすぐ上</b>に <b class="k">下図</b> スイッチが現れます。</li> <li>スイッチで元の図面を<b>表示／非表示</b>にし、隣の <b class="k">透明度</b> スライダー（<b>0〜100%</b>）で濃さを合わせます。スライダーを動かす間も図面がすぐ変わるので、<b>キャンバスを見ながら</b>合わせられます。チップが隠れるときは下げ、原文と照合するときは上げます。（既定 35%）</li> <li>表示状態と透明度は公演プロジェクトに一緒に保存され、開き直してもそのままです。</li> <li><b>SNAPSHOTごとに図面を別々に</b>使えます — スナップショット1はAチームの図面、スナップショット2はBチームの図面のように使い分けたり、新しいスナップショットを作るときに複製された図面をそのまま使ったりできます。図面を変えると<b>いま選んでいるスナップショットだけ</b>が変わり、スナップショットを切り替えると上部のバッジ·キャンバス背景·透明度スライダーがそのシーンの状態にすぐ変わります。</li> </ul> </div> </div> </div> <h2 class="section" id="ja-step5">STEP 5 · スタッフとリアルタイム共同編集</h2> <div class="card"><div class="step"><div class="step-num">1</div> <div><div class="step-title">共有リンク · QRを作る</div> <ul class="tight"> <li>上部の <b class="k">スタッフと共有</b>を押すと、この公演を開く<b>ウェブ共有リンク</b>（<span style="font-family:var(--mono)">…/?share=XXXXXX</span>）と<b>QRコード</b>が作られます。</li> <li><b class="k">リンクをコピー</b>でカカオトーク·SMSに貼り付けるか、会場でスタッフの携帯カメラで<b>QR</b>を読み取ってもらうよう案内します。携帯では <b class="k">カカオトーク·SMSで送る</b> で共有ウィンドウをすぐ開けます。</li> <li>一度作ったリンクは同じ共有IDでそのまま続きます。共有中は画面上の<b>共有バー</b>に<b>最終更新</b>時刻と同期状態が表示されます。</li> </ul> </div> </div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">スタッフ画面 — リンク上で直して更新</div> <ul class="tight"> <li>リンクを開くと監督と<b>同じ編集画面</b>が表示されます。INPUT · OUTPUT · 入出力シート · ステージプロット · チェックリストをそのまま確認し、修正できます。</li> <li>スタッフが直した内容はすぐには上がらず、<b class="k">更新（変更あり）</b>ボタンを押したときに保存されます。</li> <li>スタッフが自分の公演リストに取り込みたい場合は <b class="k">自分の作業に複製</b> を押します。共有画面はそのままに、自分のコピーで続けられます。</li> </ul> </div> </div> <div class="step"><div class="step-num">3</div> <div><div class="step-title">監督画面 — 10秒以内に自動反映</div> <ul class="tight"> <li>監督画面は<b>10秒ごと</b>に共有リンクを確認し、スタッフが更新した内容を<b>自動で受け取ります</b>。</li> <li>監督が直した内容は<b>1.2秒後に自動で</b>リンクに上がり、スタッフ画面にも伝わります。</li> <li>すぐに合わせたいときは <b class="k">手動更新</b> を押します。</li> </ul> </div> </div> <div class="step"><div class="step-num">4</div> <div><div class="step-title">同時に直したとき — 上書きしません</div> <ul class="tight"> <li>自分が直したものが上がる前に相手の新しい内容があると、画面を上書きせず <b class="k">新しい更新を読み込む</b> ボタンを表示します。</li> <li>ボタンを押して相手の内容を受け取ってから続けて直します。受け取りも <b>↶ 元に戻す</b> で戻せます。</li> </ul> <div class="tip">リンクを知っている人は誰でもこの公演を編集できるため、<b>スタッフにのみ</b>送ってください。接続が切れると共有バーに状態が表示され、再接続すると自動でつながります。</div> </div> </div> </div> <h2 class="section" id="ja-step6">STEP 6 · ライセンス登録 · ホーム画面に追加</h2> <div class="card"><div class="step"><div class="step-num">1</div> <div><div class="step-title">PRO / BETA ライセンス登録</div> <ul class="tight"> <li>ベータテスト期間（<b>2026.12.31まで</b>）はキー入力なしですべての機能を使えます。正式なキー入力欄は、ロックされた機能（3つ目の新規公演 · ライダー自動分析 · 書き出し）を最初に開くときに表示されます。</li> <li>発行されたキー（<span style="font-family:var(--mono)">WAL-XXXX-XXXX-CCCC</span> または <span style="font-family:var(--mono)">BETA-XXXX-XXXX-CCCC</span>）を貼り付けて <b class="k">正規認証する</b>。</li> <li>認証されるとバッジが <b class="tag pro">PRO 認証済み</b> または <b class="tag beta">BETAテスター</b> に変わり、すべてのロックがすぐ解除されます。</li> </ul> <div class="tip">キーはそのブラウザに保存されます。<b>1つのキーにつき端末2台まで</b>登録でき（PC 1台 + スマホ/タブレット1台など）、<b>3台目の端末</b>ではサーバーが認証を遮断します。ブラウザの履歴·データを削除すると再入力が必要になるため、受け取ったキーは別に保管してください。<br><span class="small muted"><b>EN</b> Up to <b>2 devices per key</b> (e.g. PC + phone/tablet). A 3rd device is blocked by the license server; email us to reset a device slot.</span></div> </div> </div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">PC · 携帯のホーム画面に追加（アプリのようにインストール）</div> <ul class="tight"> <li><b>Android (Chrome)</b> アドレスバー右の <b class="k">⋮</b> メニュー → <b>アプリをインストール</b> または <b>ホーム画面に追加</b></li> <li><b>iPhone (Safari)</b> 下部の <b class="k">共有</b> アイコン → <b>ホーム画面に追加</b></li> <li><b>PC (Chrome·Edge)</b> アドレスバー右の <b class="k">インストール</b> アイコン、またはメニュー → <b>アプリをインストール</b></li> </ul> <div class="tip">ホーム画面のアイコンから開くとアドレスバーなしの全画面で表示され、一度開いた後は電波の弱い会場でも開きます。</div> </div> </div> </div> <h2 class="section" id="ja-help">困ったとき</h2> <details> <summary>ライダーファイルが読めない場合</summary> <p>スキャン画像だけのPDFは文字を認識できません。テキストが生きているPDFか確認し、Excel·Wordの原本があればそちらをアップロードします。古いHWPはPDFに変換します。</p> </details> <details> <summary>機材リストが正しく認識されない場合</summary> <p>機材台帳の様式が表形式でないと認識率が下がります。<b>サンプルCSV様式</b>に合わせて整えるか、<b>保有機材 → 直接追加</b>で必要な機材だけ入れるほうが正確です。</p> </details> <details> <summary>キーを入力したのに認証されずベータテスト期間と表示される場合</summary> <p>キーを正確にコピーしたか確認します（ハイフンなしで入力してもかまいません）。シークレットモード（非公開ウィンドウ）では保存されず、ウィンドウを閉じると解除されます。通常のウィンドウで再度入力します。</p> </details> <details> <summary>アップロードしたプロットで楽器名を読み取れない場合</summary> <p>スキャン画像だけのPDFは文字がないため読み取れません。その場合は<b>プロット画面をキャプチャした画像（PNG·JPG）</b>でアップロードすると、文字認識（OCR）で名前と位置を読み取ります。小さく印刷された図面は文字が潰れるため、元の大きさのまま保存してアップロードします。認識されなかったチャンネルはプロットタブの <b class="k">+ アイコン</b> で直接追加できます。</p> </details> <details> <summary>作業した内容が消えた場合</summary> <p>ブラウザのデータを削除したりシークレットモードを使うと保存内容が消えます。大切な公演は<b>プロジェクト保存(.json)</b>でファイルを保管してください。</p> </details> <div class="cta"><a href="index.html">アプリを開く →</a> </div>
+ <footer> <b style="color:var(--text)">© W ArtSound Lab</b> · W Sound Plot<br> お問い合わせ · アプリ下部 <b>フィードバック · 提案</b>から意見を送ります <div class="free-hint" style="margin-top:4px;font-size:11px;opacity:.72"></div>
+  </footer> <h2 class="section" id="ja-step7">STEP 7 · デジタルミキサーのチャンネル書き出し</h2> <div class="card"><div class="step"><div class="step-num">1</div> <div><div class="step-title">実行場所</div> <ul class="tight"> <li>上部の <b class="k">ミキサー書き出し</b> ボタン、<b>☰ メニュー</b>、または入出力シート上の <b class="k">ミキサーへ書き出し</b> ボタン。</li> <li>コンソールを選ぶと、チャンネル名·カラーを含むファイルが作られます。<b>ゲイン · EQ · コンプ · ファンタム · ルーティング/パッチ</b>はファイルに含まないため、いま使っているショーにそのまま適用しても安全です。</li>
+ <li>表の <b>色</b> セルを押すと、そのコンソールが使う色だけが表示されます。<b>このチャンネルのみ</b>または<b>同じ種類すべて</b>を選んで変えられ、選んだ色はダウンロードするファイルにそのまま入ります。</li> </ul> </div> </div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">コンソールを選ぶ — ファイルで直接読み込める機種</div> <div class="how-sub">Behringer X32 · Midas M32 <span class="mono">.snp</span> スニペット</div>
+<ol class="howol">
+ <li>ダウンロードした <span class="mono">.snp</span> ファイルを、FAT32でフォーマットしたUSBメモリのルート（またはフォルダ）にコピーします。</li>
+ <li>コンソールにUSBを挿し、<b>SCENES</b> → <b>SNIPPETS</b> タブ → <b>UTILITY</b> → <b>Import</b> でファイルを読み込みます。</li>
+ <li>読み込んだスニペットを選んで <b>LOAD</b>（または <b>GO</b>）を押すと、ゲイン·EQはそのままにチャンネル名·カラーだけが適用されます。X32-Edit · M32-Edit でも同じファイルを開けます。</li>
+</ol>
+<div class="how-sub">Behringer X Air · M Air <span class="mono">.scn</span> 部分シーン</div>
+<ol class="howol">
+ <li>PCやタブレットに <span class="mono">.scn</span> ファイルを保存し、<b>X AIR Edit</b>（または <b>M AIR Edit</b>）を起動してコンソールに接続します。</li>
+ <li>上部の <b>Load</b> を押して <span class="mono">.scn</span> ファイルを選ぶと、チャンネル名·カラーだけがコンソールにすぐ反映されます。（ゲイン·EQはファイルにないためそのままです）</li>
+</ol>
+<div class="how-sub">Behringer WING · Compact · Rack <span class="mono">.snap</span> スナップショット</div>
+<ol class="howol">
+ <li><b>WING Edit</b>(PC)で <span class="mono">.snap</span> ファイルを一度開いて確認してから <b>Save</b> で保存しておくことをおすすめします。</li>
+ <li>そのファイルをUSBメモリに入れてコンソールに挿し、<b>LIBRARY</b> 画面でそのスナップショットを選びます。</li>
+ <li><b>LOAD</b> を押し、スコープ（Scopes）で <b>Name · Color</b> がオンになっているか確認すると、チャンネル名·カラーだけが適用されます。</li>
+</ol>
+<div class="how-sub">Yamaha CL5 · CL3 · QL5 · QL1 <span class="mono">.zip</span> → InName.csv · MixName.csv</div>
+<ol class="howol">
+ <li>ダウンロードした <span class="mono">.zip</span> をPCで解凍します（<span class="mono">InName.csv</span> · <span class="mono">MixName.csv</span> を確認）。</li>
+ <li><b>CL/QL Editor</b> を起動し、<b>File</b> → <b>CSV File Import</b> で解凍したフォルダを選びます。</li>
+ <li>コンソールと同期（<b>Sync</b>）するとチャンネル名·カラーが入ります。コンソールがCSVを直接読むわけではありません。</li>
+</ol>
+<div class="how-sub">Yamaha RIVAGE PM <span class="mono">.zip</span> → CSV 11種</div>
+<ol class="howol">
+ <li><span class="mono">.zip</span> を解凍し、USBメモリにフォルダごとコピーします。</li>
+ <li>コンソールで <b>SETUP</b> → <b>SAVE/LOAD</b> → <b>CSV EXPORT/IMPORT</b> → <b>IMPORT</b> で読み込みます。（PM Editorでも同じ方法です）</li>
+</ol>
+<div class="how-sub">Allen &amp; Heath dLive <span class="mono">.csv</span> — Director</div>
+<ol class="howol">
+ <li>PCで <b>dLive Director</b>（2.00以上）を起動し、コンソールに接続します。</li>
+ <li><b>CSV Import/Export</b> メニューでダウンロードした <span class="mono">.csv</span> を選び、<b>Apply</b> を押します。</li>
+</ol>
+<div class="how-sub">Allen &amp; Heath Avantis <span class="mono">.csv</span> — Director</div>
+<ol class="howol">
+ <li>PCで <b>Avantis Director</b>（1.20以上）を起動し、コンソールに接続します。</li>
+ <li><b>CSV Import/Export</b> メニューでダウンロードした <span class="mono">.csv</span> を選び、<b>Apply</b> を押します。</li>
+</ol> </div> </div> <div class="step"><div class="step-num">3</div> <div><div class="step-title">ハングルのチャンネル名は発音どおり英字に</div> <ul class="tight"> <li>Yamaha RIVAGE PM · DM7/DM3 · TF のようにハングルを表示するコンソールは<b>ハングルのまま</b>書き出し、チェックを外すと英字に変えます。</li> <li>残りのコンソール（X32 · X Air · WING · CL/QL · dLive · Avantis など）はハングルを表示できないため、<b>発音どおり英字に自動変換</b>します。例: <b>カヤグム → Gayageum</b>、<b>クェングァリ → Kkwaenggwari</b>、<b>ホン·ギルドン → HongGilDong</b>。</li> <li>辞書にない名前も初声·中声·終声を分解してローマ字に変えるため、結果はいつも英字·数字です。</li> </ul> </div> </div> <div class="step"><div class="step-num">4</div> <div><div class="step-title">プレビューで確認</div> <ul class="tight"> <li>表に<b>元の名前</b>と<b>コンソールに入る名前</b>、<b>色</b>、<b>種類</b>、<b>文字数</b>が一緒に表示されます。コンソール別の文字制限（X32 12文字 · CL/QL 8文字 · WING 16文字など）に合わせて自動で短縮します。</li> <li>名前セルを押して直接直せ、制限を超えると文字数がオレンジ色に変わります。</li> <li>色はソースの種類（ボーカル · ドラム · ベース/ギター · 鍵盤 · 管弦楽/国楽 · 再生 · 司会 · 出力）に合わせてコンソールのパレットから自動で選びます。</li> </ul> </div> </div> <div class="step"><div class="step-num">5</div> <div><div class="step-title">ファイルで取り込まないコンソール</div> <ul class="tight"> <li>DiGiCo · Soundcraft(Ui/Si/Vi) · PreSonus StudioLive · Avid VENUE · Midas PRO/HD96 · Allen &amp; Heath SQ/Qu · Yamaha DM7/DM3/TF はチャンネル名をファイルで入れる機能がないため、<b>汎用CSV（パッチシート）</b>で書き出します。Excelで開いてコンソールへ書き写します。</li> </ul>
+<ol class="howol">
+ <li>ダウンロードした <span class="mono">.csv</span> を Excel や Google スプレッドシートで開きます。</li>
+ <li>コンソールの文字数制限 · 英字変換名 · 色の表を見ながら、コンソールやエディターに入力するかコピーします。</li>
+</ol> <div class="tip">公演名とコンソール名がファイル名に入るため（<span style="font-family:var(--mono)">261220_公演名_x32.snp</span>）、複数の公演を準備してもファイルを区別できます。</div> </div> </div> </div> <h2 class="section" id="ja-changelog"> 更新履歴 <span class="clog-date" style="font-weight:600">Changelog</span></h2>
+ <div class="card">
+  <p class="clog-rule"><b style="color:var(--text)">バージョンの規則</b> — 主要機能が追加されたらメジャーを上げ（<b style="color:var(--text)">v2.0 → v3.0</b>）、調整·修正は小数で上げます（<b style="color:var(--text)">v3.1 · v3.2</b>）。最新版が一番上です。</p>
+  <ul class="clog">
+   <li class="item new">
+    <div class="clog-card">
+     <div class="clog-head"><span class="clog-ver">v3.5</span><span class="clog-date">2026.12.09</span><span class="clog-badge">最新</span></div>
+     <div class="clog-title">会場 · 公演名の自動候補 — 数文字入力するだけで候補が表示されます</div>
+     <ul class="clog-list">
+      <li><b>会場の自動候補</b> — <b>日程を読み込む → ① 会場</b> 欄に数文字入力するだけで、すぐ下に候補が表示され、<b>一度押せば</b>その会場の日程を検索します。</li>
+      <li><b>候補の順序</b> — 確認済みの会場（プリセット·別名） → よく検索した会場 → 全国の主要な文化芸術会館·会場。名前が違っても（例:「○○市文化芸術会館」と「○○文芸会館」）同じ会場を見つけます。</li>
+      <li><b>公演名の自動候補</b> — <b>② 公演名</b> 欄に2文字以上入力すると（0.28秒後）、<b>KOPIS公演DB</b>から探して<b>公演名 + 日付·会場</b>を表示します。一度押すとその公演情報が入ります。</li>
+      <li><b>誤マッチの根本的な防止</b> — 会場<b>名</b>で探すときは端末に保存された以前のアドレスを一緒に送らず、サーバーが確認した正しいアドレスで保存アドレスを自動修正します。</li>
+     </ul>
+    </div>
+   </li>
+   <li class="item">
+    <div class="clog-card">
+     <div class="clog-head"><span class="clog-ver">v3.4</span><span class="clog-date">2026.12.09</span></div>
+     <div class="clog-title">デジタルミキサーのチャンネル書き出し — 18種コンソール · ハングル名の自動英字変換</div>
+     <ul class="clog-list">
+      <li><b>ミキサー書き出し</b> — 上部ツールバー·☰メニュー·入出力シートに追加。チャンネル名とカラーだけを含み、<b>ゲイン·EQ·コンプ·ファンタム·ルーティング/パッチ</b>には触れません。</li>
+      <li><b>ファイルで直接読み込めるコンソール7種</b> — X32/M32(.snp) · X Air/M Air(.scn) · WING(.snap) · Yamaha CL/QL(InName.csv·MixName.csv) · Yamaha RIVAGE PM(CSVセット11個) · dLive·Avantis(Director CSV)。</li>
+      <li><b>残りのコンソール</b> — DiGiCo · Soundcraft · PreSonus · Avid · Midas PRO/HD96 · A&amp;H SQ/Qu · Yamaha DM7/DM3/TF は汎用CSV（全体·12文字·8文字）の参考用として書き出します。</li>
+      <li><b>ハングル → 英字の音訳</b> — カヤグム → Gayageum、クェングァリ → Kkwaenggwari、ホン·ギルドン → HongGilDong のように、辞書と初声·中声·終声の分解で必ず英字·数字の名前を作ります。ハングルを表示するコンソール（RIVAGE PM · DM7/DM3 · TF）はハングルのままにできます。</li>
+      <li><b>プレビュー</b> — 元の名前 · コンソールに入る名前 · 色 · 種類 · 文字数を表で表示し、名前セルは直接修正できます。</li>
+      <li><b>コンソール別の移行手順</b> — X32 · X Air · WING · CL/QL · RIVAGE PM · dLive · Avantis をコンソールで 1→2→3 の順に進める案内を、書き出しウィンドウと STEP 7 に追加しました。</li>
+      <li><b>このアプリについて</b> — ☰メニューと画面下部のボタンから、アプリアイコン · バージョン · 最終更新日 · 最終更新の概要 · 制作（W ArtSound Lab）を1つのウィンドウで見られます。</li>
+      <li><b>ステップ1 保有機材リストの折りたたみ</b> — 機材が登録されている場合、リストカードを閉じておくので最初の画面が簡潔です。タイトル行を押すと開き、<b>編集 · 追加</b>を押すか新しい機材を読み込むと自動で開きます。</li>
+     </ul>
+    </div>
+   </li>
+   <li class="item">
+    <div class="clog-card">
+     <div class="clog-head"><span class="clog-ver">v3.3</span><span class="clog-date">2026.12.09</span></div>
+     <div class="clog-title">全初期化の動作修正 · 最近の作業から公演を1つだけ削除</div>
+     <ul class="clog-list">
+      <li><b> すべて初期化</b> — <b>☰メニュー</b>（PCは上部ツールバー）の <b> すべて初期化 → 初期化する</b> を押すと、<b>保有機材 · 最近の作業リスト · 元に戻す履歴 · ブラウザ保存領域</b>がすべて<b>0件</b>に初期化されます。（v106でボタン接続の不具合により動作しなかった問題を修正しました。☰メニューの <b> ライダー初期化</b> も合わせて修正しています）</li>
+      <li><b> 最近の作業から1件だけ削除</b> — リスト右の <b></b> を押すとその公演だけ確認後に削除します。誤って削除した場合は案内の <b>[元に戻す]</b> ですぐ復元できます。</li>
+      <li><b> スタッフ共有画面の保護</b> — <b>?share=</b> のスタッフ画面では初期化が実行されず案内だけが表示されるため、他人の端末で公演記録を削除できません。</li>
+     </ul>
+    </div>
+   </li>
+   <li class="item">
+    <div class="clog-card">
+     <div class="clog-head"><span class="clog-ver">v3.2</span><span class="clog-date">2026.12.09</span></div>
+     <div class="clog-title">ライダーOUTPUTの正確化 · 機材集計 · 舞台要素のサイズ調整 · スナップショット名</div>
+     <ul class="clog-list">
+      <li><b> OUTPUT表を最後まで読みます</b> — ライダーでINPUT表の後ろにOUTPUT 1〜6の表が続いても、<b>SOURCE · SPEAKER · TYPE · PATCH</b>を列名どおりに読み、スピーカー·モニター·パッチをそのまま取り込みます。（INPUT 1〜6を上書きしていた問題も修正）</li>
+      <li><b> 全使用機材リストの集計</b> — <b>SKM6000 1·2·3…</b>のように番号が付いた機材は<b>SKM6000 8台</b>にまとめて表示します。DPA 4099 · SM58 · Ultra X20 のような型番はそのままにし、スピーカーの <b>*4 · * 2</b> は数量として数えます。</li>
+      <li><b> 舞台要素のサイズ調整</b> — <b>LED · 映像スクリーン、合唱ライザー</b>などの舞台要素を選ぶと、右·下に<b>ハンドル</b>が現れ、横に長く伸ばせます。（編集ウィンドウの横/縦スライダーでも調整）</li>
+      <li><b> グループ整列</b> — グループを選ぶと <b>上端 · 縦中央 · 下端 · 左 · 横中央 · 右 · 左右均等 · 上下均等</b> ボタンが表示されます。グループをドラッグすると、まとめたノードが<b>丸ごと一緒に</b>動きます。</li>
+      <li><b> スナップショット名 · 上書き</b> — SNAPSHOT の隣の <b></b> を押して名前を付け（チップに <b>1 · オープニング</b>のように表示）、このシーンの配置を<b>別の番号に上書き</b>できます。（元に戻す可能）</li>
+      <li><b> 国楽器 · 映像スクリーンのアイコン</b> — + アイコンに <b>カヤグム · コムンゴ · アジェン · ヘグム · テグム · ソグム · ピリ · テピョンソ · チャング · 太鼓</b>、<b>映像スクリーン</b>、ステージ、オーケストラピットを追加しました。</li>
+      <li><b> 新しい更新の通知</b> — 画面を開いたまま新しいバージョンが出ると「<b>新しい更新</b>」バナーが出て、押すと作業を保存してから新しい画面に切り替わります。</li>
+      <li><b> アプリのインストール案内</b>がモバイルでも画面<b>中央のカード</b>で表示されます。アイコンもアプリごとに（<b>Sound Plot · Stage Talk</b>）区別されます。</li>
+     </ul>
+    </div>
+   </li>
+   <li class="item">
+    <div class="clog-card">
+     <div class="clog-head"><span class="clog-ver">v3.1</span><span class="clog-date">2026.12.09</span></div>
+     <div class="clog-title">ホーム画面アプリのようにインストール · 接続者表示を正確に</div>
+     <ul class="clog-list">
+      <li><b> ホーム画面にアプリとしてインストール(PWA)</b> — Android Chrome·Samsung Internet、iPhone Safari、PC Chrome·Edge でアドレスバーなしの全画面で開きます。モバイルの <b>☰メニュー</b>とPCツールバーの <b>[アプリをインストール]</b> ボタンを押すとインストール画面が表示されます。（インストール案内に対応しないアプリ内ブラウザでは「他のブラウザで開く」を案内します）</li>
+      <li><b> 接続者リストを正確に</b> — 同じ人が Chrome·KakaoTalk アプリ内のように<b>2つのブラウザで接続しても1人</b>と表示され、<b>N人接続</b>の数字も人数と同じです。</li>
+      <li><b>3分間の維持</b> — スタッフが少しカカオトーク·他のアプリを見て戻っても接続者チップから消えません。代わりに <b>[接続を切る]</b> やウィンドウを閉じると<b>すぐ</b>リストから外れます。</li>
+      <li><b>+ 新規公演メニューの順序整理</b> — 一番上に <b>[カレンダー·会場から公演を読み込む]</b>（日時·場所を自動）、次に <b>ライダーなしで設計</b>（5ステップ·テキスト/音声） → <b>ライダーファイルから作る</b> → 一番下に <b>空の公演で始める</b> の順にまとめました。</li>
+      <li><b>Liveバー</b>の <b>· 最終更新</b> の前に残っていた空の中黒を整えました。</li>
+     </ul>
+    </div>
+   </li>
+   <li class="item">
+    <div class="clog-card">
+     <div class="clog-head"><span class="clog-ver">v3.0</span><span class="clog-date">2026.12.09</span></div>
+     <div class="clog-title">公演統計 · 日程連携 · メモ履歴</div>
+     <ul class="clog-list">
+      <li><b>公演統計 &amp; 役割の複数選択</b> — 最初の画面の <b>公演統計</b> タブで期間·デザイナー·スタッフで絞り込み、名前検索·自分の公演のみ表示·CSV書き出しを使えます。マイプロフィールで役割を<b>複数</b>（サウンドデザイナー + オペレーターなど）選べます。</li>
+      <li><b>日程の読み込み</b> — <b>会場ホームページ</b>の日程と<b>Googleカレンダー(.ics)</b>から公演名·日付·場所·開演時間を自動で入れ、共有中は<b>開演カウントダウン</b>がLiveバーの上で20秒ごとに更新されます。</li>
+      <li><b>Liveメモ履歴 · ✓ 確認</b> — 最近のメモ50件を送信者·時刻·写真/ファイル·確認の有無とともに時系列で見て、その場で全体通知や新しいメモを送れます。</li>
+      <li><b>モバイルの☰ドロップダウン</b> — 上部メニューを1つにまとめ、画面を押し出さずオーバーレイで開きます（PCは1行ツールバー）。</li>
+     </ul>
+    </div>
+   </li>
+   <li class="item">
+    <div class="clog-card">
+     <div class="clog-head"><span class="clog-ver">v2.1</span><span class="clog-date">2026.12.09</span></div>
+     <div class="clog-title">モバイルの余白·名称の調整</div>
+     <ul class="clog-list">
+      <li>モバイルで<b>コピー·修正ボタンが折り返していた問題</b>とタイトルの重なり·余白を直し、入出力シートの列幅を詰めました。</li>
+      <li><b>「パッチ位置(Patch Loc)」</b>名称に統一し、タブ順序·視認性を整理、INPUT/OUTPUT数を1つのバッジに統合しました。</li>
+      <li>共有バーの韓英切替の反映と<b>共有ポーリングが始まらない問題</b>を修正しました。</li>
+     </ul>
+    </div>
+   </li>
+   <li class="item">
+    <div class="clog-card">
+     <div class="clog-head"><span class="clog-ver">v2.0</span><span class="clog-date">2026.12.09</span></div>
+     <div class="clog-title">リアルタイム双方向スタッフ共有 &amp; 1:1メモ</div>
+     <ul class="clog-list">
+      <li><b>リアルタイムのスタッフウェブ共有</b> — 共有リンク·QRで監督とスタッフが同じ画面を一緒に編集します。監督画面は10秒ごと、スタッフは <b>[更新]</b> を押すと反映され、同時に編集しても上書きせず <b>[新しい更新を読み込む]</b> で確認します。</li>
+      <li><b>1:1メモ</b> — 接続者の名前チップを押して短い文·写真·ファイルを送り、受け取る側は画面中央の大きなカードで見て <b>[確認]</b> を押します。</li>
+      <li><b>監督/スタッフ画面の分離</b>、6タブ統合、<b>スナップショット別の下図·透明度</b>制御、1列シート·数量一括追加·スタンド合計。</li>
+     </ul>
+    </div>
+   </li>
+   <li class="item">
+    <div class="clog-card">
+     <div class="clog-head"><span class="clog-ver">v1.1</span><span class="clog-date">2026.12.08</span></div>
+     <div class="clog-title">用語·整列·英文文言の調整</div>
+     <ul class="clog-list">
+      <li>スタンド用語を <b>なし · Long T · Short T · Table T · I Stand · クリップ</b> に整理し、ボタン·タイトルの絵文字を外しました。</li>
+      <li>保有機材タグの<b>アスタリスク()除去</b>、ブランド·モデル·カテゴリーの<b>A→Z / 五十音順</b>統一。</li>
+      <li>英語画面の文言（数量単位·ブランド/機材ラベル·ウィザード）を整理し、ガイドにテーマ切替を追加。</li>
+     </ul>
+    </div>
+   </li>
+   <li class="item">
+    <div class="clog-card">
+     <div class="clog-head"><span class="clog-ver">v1.0</span><span class="clog-date">2026.12.08</span><span class="clog-badge">ベータオープン</span></div>
+     <div class="clog-title">W Sound Plot 正式ベータオープン</div>
+     <ul class="clog-list">
+      <li><b>2026.12.31まで全機能無料</b>のベータテストとして公開しました。</li>
+      <li><b>保有機材の登録</b>（Excel · PDF · Word · Pages）と<b>ブランド別の機材リスト</b>、5ステップウィザード·テキスト/音声入力。</li>
+      <li><b>外部ステージプロット（PDF·画像）の自動変換</b>、ステージプロットのSVGアイコン、<b>韓英切替</b>、携帯でのプロット全画面。</li>
+     </ul>
+    </div>
+   </li>
+  </ul>
+  <a class="clog-more" href="index.html">アプリを開いて新機能を使ってみる →</a>
+ </div>
 </div></section>
 </div>
 <script>
@@ -1040,64 +1483,108 @@ table{max-width:100%}
   }, 60);
  });
 
- /* ---------- 한 / 영 전환 (앱과 같은 저장 키 wal_lang_v1) ---------- */
+ /* ---------- 언어 전환 (앱과 같은 저장 키 wal_lang_v1) — 한국어 · English · 中文 · 日本語 ---------- */
  var LANG_KEY = 'wal_lang_v1';
+ var LANGS = ['ko', 'en', 'zh', 'ja'];
+ var LANG_CODE = { ko: 'KOR', en: 'EN', zh: 'CHN', ja: 'JPN' };
+ var LANG_TAG = { ko: 'ko', en: 'en', zh: 'zh-CN', ja: 'ja' };
  var curLang = 'ko';
- try { if (localStorage.getItem(LANG_KEY) === 'en') curLang = 'en'; } catch (e) {}
+ try { var savedLang = localStorage.getItem(LANG_KEY); if (LANGS.indexOf(savedLang) >= 0) curLang = savedLang; } catch (e) {}
 
  var META = {
   ko: {
    title: 'W Sound Plot · 소개와 사용 설명서',
    desc: 'W Sound Plot 무대 사운드 시스템 디자인 AI 플래너. 앱 소개와 단계별 사용 설명서, 베타 테스트 기간(2026.12.31까지)과 PRO 라이선스 안내.',
-   label: '한영 전환',
-   tip: '한국어 / English 전환'
+   label: '언어 선택 · 한국어',
+   tip: '한국어 · English · 中文 · 日本語'
   },
   en: {
    title: 'W Sound Plot · Intro & User Guide',
    desc: 'W Sound Plot — stage sound system design AI planner. App intro, step-by-step user guide, beta test period until Dec 31, 2026 and PRO license.',
-   label: 'Language',
-   tip: 'English / 한국어'
+   label: 'Language · English',
+   tip: '한국어 · English · 中文 · 日本語'
+  },
+  zh: {
+   title: 'W Sound Plot · 介绍与使用说明书',
+   desc: 'W Sound Plot 舞台音响系统设计 AI 规划器。应用介绍与分步使用说明书、测试期（至 2026.12.31）与 PRO 授权说明。',
+   label: '语言 · 中文',
+   tip: '한국어 · English · 中文 · 日本語'
+  },
+  ja: {
+   title: 'W Sound Plot · 紹介とユーザーガイド',
+   desc: 'W Sound Plot ステージサウンドシステムデザインAIプランナー。アプリ紹介とステップ別ユーザーガイド、ベータテスト期間（2026.12.31まで）とPROライセンスの案内。',
+   label: '言語 · 日本語',
+   tip: '한국어 · English · 中文 · 日本語'
   }
  };
 
- function paintSwitch(id, rightOn){
+ function paintSwitch(id, rightOn) {
   var b = document.getElementById(id);
   if (!b) return;
   b.setAttribute('aria-checked', rightOn ? 'true' : 'false');
   var ic = b.querySelectorAll('.wal-switch-ico');
   if (ic.length >= 2) { ic[0].classList.toggle('on', !rightOn); ic[1].classList.toggle('on', rightOn); }
  }
- function applyLang() {
-  var en = curLang === 'en';
-  var koEls = document.querySelectorAll('.lang-ko');
-  var enEls = document.querySelectorAll('.lang-en');
-  for (var i = 0; i < koEls.length; i++) koEls[i].hidden = en;
-  for (var i = 0; i < enEls.length; i++) enEls[i].hidden = !en;
+ function paintLangPicker() {
+  var code = document.getElementById('langBtnCode');
+  if (code && code.textContent !== (LANG_CODE[curLang] || 'KOR')) code.textContent = LANG_CODE[curLang] || 'KOR';
+  var pop = document.getElementById('langPop');
+  if (!pop) return;
+  var opts = pop.querySelectorAll('.lang-opt');
+  for (var i = 0; i < opts.length; i++) {
+   var on = opts[i].getAttribute('data-lang') === curLang;
+   opts[i].className = 'lang-opt' + (on ? ' on' : '');
+   opts[i].setAttribute('aria-selected', on ? 'true' : 'false');
+  }
   var btn = document.getElementById('langBtn');
   if (btn) {
-   paintSwitch('langBtn', en);
-   btn.setAttribute('aria-label', (en ? META.en : META.ko).label);
-   btn.setAttribute('title', (en ? META.en : META.ko).tip);
+   btn.setAttribute('aria-expanded', pop.classList.contains('open') ? 'true' : 'false');
+   btn.setAttribute('aria-label', (META[curLang] || META.ko).label);
+   btn.setAttribute('title', (META[curLang] || META.ko).tip);
   }
-  document.documentElement.lang = en ? 'en' : 'ko';
-  document.title = (en ? META.en : META.ko).title;
+ }
+ function openLangPick(on) {
+  var pop = document.getElementById('langPop');
+  if (!pop) return;
+  if (on) pop.classList.add('open'); else pop.classList.remove('open');
+  var btn = document.getElementById('langBtn');
+  if (btn) btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+ }
+ function applyLang() {
+  var lang = curLang;
+  var all = document.querySelectorAll('.lang-ko, .lang-en, .lang-zh, .lang-ja');
+  for (var i = 0; i < all.length; i++) {
+   var cls = String(all[i].className || '');
+   all[i].hidden = cls.indexOf('lang-' + lang) < 0;
+  }
+  document.documentElement.lang = LANG_TAG[lang] || 'ko';
+  var m = META[lang] || META.ko;
+  document.title = m.title;
   var md = document.querySelector('meta[name="description"]');
-  if (md) md.setAttribute('content', (en ? META.en : META.ko).desc);
+  if (md) md.setAttribute('content', m.desc);
+  paintLangPicker();
   syncFreeHint();
+  try { window.dispatchEvent(new Event('wal-guide-lang')); } catch (e) {}
  }
 
  /* 베타 테스트 기간 안내 (앱과 같은 기준일) */
- function freeHint(en) {
+ function freeHint(lang) {
   var end = Date.parse('2026-12-31T23:59:59+09:00');
   var now = Date.now();
-  if (!(end > 0 && now <= end)) return en ? 'Beta test period ended · a license is required' : '베타 테스트 기간 종료 · 정식 라이선스 필요';
-  return en ? 'Beta Test Period: Until Dec 31' : '베타 테스트 기간 12월 31일까지';
+  var t = {
+   ko: ['베타 테스트 기간 12월 31일까지', '베타 테스트 기간 종료 · 정식 라이선스 필요'],
+   en: ['Beta Test Period: Until Dec 31', 'Beta test period ended · a license is required'],
+   zh: ['测试期至 12月31日', '测试期已结束 · 需要正式授权'],
+   ja: ['ベータテスト期間 12月31日まで', 'ベータテスト期間終了 · 正規ライセンスが必要']
+  };
+  var pair = t[lang] || t.ko;
+  return (end > 0 && now <= end) ? pair[0] : pair[1];
  }
  function syncFreeHint() {
-  var ko = document.querySelectorAll('.lang-ko .free-hint');
-  for (var i = 0; i < ko.length; i++) ko[i].textContent = freeHint(false);
-  var en = document.querySelectorAll('.lang-en .free-hint');
-  for (var j = 0; j < en.length; j++) en[j].textContent = freeHint(true);
+  ['ko', 'en', 'zh', 'ja'].forEach(function (l) {
+   var els = document.querySelectorAll('.lang-' + l + ' .free-hint');
+   for (var i = 0; i < els.length; i++) els[i].textContent = freeHint(l);
+  });
  }
  setInterval(syncFreeHint, 60000);
 
@@ -1127,18 +1614,45 @@ table{max-width:100%}
   if (e.key === THEME_KEY && (e.newValue === 'dark' || e.newValue === 'light')) applyTheme(e.newValue);
  });
 
- document.getElementById('langBtn').onclick = function () {
-  curLang = curLang === 'ko' ? 'en' : 'ko';
-  try { localStorage.setItem(LANG_KEY, curLang); } catch (e) {}
+ function setLang(l) {
+  if (LANGS.indexOf(l) < 0) l = 'ko';
+  curLang = l;
+  try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
   applyLang();
- };
- /* 앱에서 언어를 바꾼 뒤 이 창을 다시 보는 경우에도 맞춘다 */
+ }
+ var langBtnEl = document.getElementById('langBtn');
+ var langPopEl = document.getElementById('langPop');
+ if (langBtnEl && langPopEl) {
+  langBtnEl.onclick = function (e) {
+   e.stopPropagation();
+   openLangPick(!langPopEl.classList.contains('open'));
+  };
+  var langOpts = langPopEl.querySelectorAll('.lang-opt');
+  for (var lo = 0; lo < langOpts.length; lo++) {
+   langOpts[lo].onclick = function (e) {
+    e.stopPropagation();
+    openLangPick(false);
+    setLang(this.getAttribute('data-lang'));
+   };
+  }
+  document.addEventListener('click', function () { openLangPick(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') openLangPick(false); });
+ }
+ /* 앱·다른 탭에서 언어를 바꾸면 이 창에도 바로 반영 */
+ window.addEventListener('storage', function (e) {
+  if (e.key !== LANG_KEY || !e.newValue || e.newValue === curLang) return;
+  if (LANGS.indexOf(e.newValue) < 0) return;
+  curLang = e.newValue;
+  applyLang();
+ });
  window.addEventListener('focus', function () {
   try {
-   var v = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ko';
+   var v = localStorage.getItem(LANG_KEY);
+   if (LANGS.indexOf(v) < 0) v = 'ko';
    if (v !== curLang) { curLang = v; applyLang(); }
   } catch (e) {}
  });
+
 
  var h = (location.hash || '').replace('#', '');
  show((h === 'manual' || h === 'changelog') ? 'manual' : 'intro', false);
@@ -1146,7 +1660,7 @@ table{max-width:100%}
  /* 앱 아래 버전(v3.1)처럼 #changelog 로 들어오면 설명서의 업데이트 기록으로 바로 내려간다 */
  if (h === 'changelog') {
   setTimeout(function () {
-   var el = document.getElementById(curLang === 'en' ? 'en-changelog' : 'ko-changelog');
+   var el = document.getElementById(curLang + '-changelog') || document.getElementById('ko-changelog');
    if (el) { try { el.scrollIntoView({ behavior: 'auto', block: 'start' }); } catch (e) { el.scrollIntoView(); } }
   }, 120);
  }
@@ -1166,7 +1680,21 @@ table{max-width:100%}
 (function () {
  var PROMPT = null;
  function isEn() { return document.documentElement.lang === 'en'; }
- function T(ko, en) { return isEn() ? en : ko; }
+ /* 한국어 · English · 中文 · 日本語 — 설치 버튼 문구 */
+ var INST_T = {
+  '앱 설치하기': { en: 'Install the app', zh: '安装应用', ja: 'アプリをインストール' },
+  '홈 화면 · 바탕화면': { en: 'Home screen · Desktop', zh: '主屏幕 · 桌面', ja: 'ホーム画面 · デスクトップ' },
+  '이미 앱으로 설치되어 열려 있습니다': { en: 'Already running as an app', zh: '已在应用模式下打开', ja: 'すでにアプリとして開いています' }
+ };
+ function T(ko, en) {
+  var l = String(document.documentElement.lang || 'ko');
+  var m = INST_T[ko];
+  if (!m) return isEn() ? en : ko;
+  if (l.indexOf('zh') === 0) return m.zh;
+  if (l.indexOf('ja') === 0) return m.ja;
+  if (l.indexOf('en') === 0) return m.en;
+  return ko;
+ }
  function isStandalone() {
   try {
    return window.matchMedia('(display-mode: standalone)').matches
@@ -1269,6 +1797,7 @@ table{max-width:100%}
   if (e.key === 'Escape') { var host = document.getElementById('installModal'); if (host && !host.hidden) closeModal(); }
  });
  sync();
+ window.addEventListener('wal-guide-lang', function () { try { sync(); } catch (e) {} });
  /* 한/영을 바꾸면 설치 버튼 글자도 따라 바뀐다 */
  try {
   new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });

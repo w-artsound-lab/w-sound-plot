@@ -990,6 +990,34 @@
   html[data-theme="light"] .wal-switch-ico{color:rgba(10,20,50,.45)}
   html[data-theme="light"] .wal-switch-ico.on{color:#A6700A}
 
+  /* ── 언어 선택 드롭다운 (KOR ▾) — 한국어 · English · 中文 · 日本語 ──
+     좁은 폰에서도 한 줄에 들어가도록 스위치 대신 코드만 보여 주는 드롭다운을 쓴다. */
+  .lang-pick{position:relative;display:inline-flex;align-items:center;flex:none}
+  .lang-btn{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 7px 0 6px;border:0;border-radius:8px;
+    background:rgba(120,120,128,.16);color:var(--text);font:inherit;font-size:10.5px;font-weight:800;
+    letter-spacing:.03em;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+  .lang-btn:hover{background:rgba(120,120,128,.26)}
+  .lang-btn .lg-globe{width:12px;height:12px;flex:0 0 auto;opacity:.75}
+  .lang-btn .lg-chev{width:8px;height:5px;flex:0 0 auto;opacity:.7}
+  html[data-theme="dark"] .lang-btn{background:rgba(255,255,255,.10);color:#EEF3FF}
+  html[data-theme="dark"] .lang-btn:hover{background:rgba(255,255,255,.18)}
+  .lang-pop{position:absolute;top:calc(100% + 6px);right:0;z-index:3200;min-width:158px;padding:5px;
+    background:var(--surface,#fff);border:.5px solid var(--border);border-radius:12px;
+    box-shadow:0 12px 34px rgba(2,12,27,.28);display:none}
+  .lang-pop.open{display:block}
+  .lang-opt{display:flex;align-items:center;gap:8px;width:100%;padding:8px 9px;border:0;border-radius:8px;
+    background:transparent;color:var(--text);font:inherit;font-size:12.5px;font-weight:700;text-align:left;
+    line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .lang-opt:hover{background:rgba(120,120,128,.12)}
+  .lang-opt .lo-code{margin-left:auto;font-size:9.5px;font-weight:900;letter-spacing:.05em;color:var(--text-muted)}
+  .lang-opt.on{background:var(--accent-dim);color:var(--accent)}
+  .lang-opt.on .lo-code{color:var(--accent)}
+  @media (max-width:430px){
+    #langPick{grid-row:2;grid-column:2;justify-self:end}
+    .lang-btn{height:22px;padding:0 6px 0 5px;font-size:10px}
+    .lang-btn .lg-globe{width:11px;height:11px}
+  }
+
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(0,0,0,0.65);
     display: none; align-items: flex-end; justify-content: center;
@@ -1072,8 +1100,12 @@
   /* ===== 1열 시트형 채널 리스트 ===== */
   .ch-list.ch-sheet { gap: 5px; }
   .ch-list.ch-sheet .ch-card { padding: 6px 8px; border-radius: 9px; align-items: center; gap: 7px; }
-  .ch-list.ch-sheet .ch-left { flex-direction: row; align-items: center; gap: 4px; }
+  .ch-list.ch-sheet .ch-left { flex-direction: column; align-items: center; gap: 3px; }
   .ch-list.ch-sheet .ch-num { min-width: 40px; height: 24px; font-size: 11px; border-radius: 6px; }
+  /* 무선 채널의 RF·배터리 미니 아이콘은 CH 배지 '아래'에 세로로 쌓아
+     오른쪽 채널명·RF·스탠드 영역을 넓게 쓴다 */
+  .ch-list.ch-sheet .ch-left .rf-mini { width: 44px; height: 17px; padding: 0 2px; gap: 1px; border-radius: 5px; }
+  .ch-list.ch-sheet .ch-left .rf-mini svg { transform: scale(.86); transform-origin: center; }
   .ch-list.ch-sheet .ch-dup-btn { min-width: 34px; height: 18px; font-size: 9.5px; border-radius: 5px; }
   .ch-list.ch-sheet .ch-name { font-size: 12.5px; }
   .ch-list.ch-sheet .ch-meta { margin-top: 1px; font-size: 11px; }
@@ -2127,6 +2159,12 @@ html[data-theme="navy"] .wal-switch-ico.on, html[data-theme="paper"] .wal-switch
 .tab:hover{ border:0; color:var(--text); background:rgba(120,120,128,.10); }
 .tab.active{ background:var(--ios-seg); color:var(--text); font-weight:600; box-shadow:var(--ios-seg-shadow); }
 .tab .tab-count{ font-size:11px; font-weight:600; color:var(--text-muted); background:transparent; padding:0 0 0 4px; }
+/* 日本語·中文는 글자가 넓어 390px에서 탭 글자가 잘리지 않게 조인다 */
+html[lang="ja"] .tabs, html[lang="zh-CN"] .tabs{ gap:4px; padding:5px; }
+html[lang="ja"] .tabs, html[lang="zh-CN"] .tabs{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+html[lang="ja"] .tabs::-webkit-scrollbar, html[lang="zh-CN"] .tabs::-webkit-scrollbar{ display:none; }
+html[lang="ja"] .tab, html[lang="zh-CN"] .tab{ flex:0 0 auto; font-size:11.5px; padding:7px 7px; letter-spacing:-0.02em; white-space:nowrap; }
+html[lang="ja"] .tab .tab-count, html[lang="zh-CN"] .tab .tab-count{ font-size:9.5px; padding-left:2px; }
 .tab.active .tab-count{ color:var(--text); background:transparent; }
 .home-bar{ margin-bottom:12px; }
 .home-bar .tabs{ flex:0 1 460px; }
@@ -2503,11 +2541,19 @@ footer .btn.sm:hover{ background:rgba(120,120,128,.12); }
       </div>
       <div class="topbar-tools">
         <button type="button" class="brand-guide-btn" id="openGuideModalBtn">설명서</button>
-        <button class="wal-switch" id="langBtn" type="button" role="switch" aria-checked="false" aria-label="한영 전환" title="한국어 / English 전환">
-          <span class="wal-switch-ico on">KOR</span>
-          <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
-          <span class="wal-switch-ico">EN</span>
-        </button>
+        <div class="lang-pick" id="langPick">
+          <button class="lang-btn" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="언어 선택" title="언어 선택 · Language">
+            <svg class="lg-globe" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.6 8h12.8M8 1.6c1.9 1.7 2.9 3.9 2.9 6.4S9.9 12.7 8 14.4C6.1 12.7 5.1 10.5 5.1 8S6.1 3.3 8 1.6z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+            <span class="lang-code" id="langBtnCode">KOR</span>
+            <svg class="lg-chev" viewBox="0 0 12 7" aria-hidden="true" focusable="false"><path d="M1 1.2 6 5.8 11 1.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="lang-pop no-i18n" id="langPop" role="listbox" aria-label="Language">
+            <button class="lang-opt on" type="button" role="option" data-lang="ko" aria-selected="true"><span class="lo-native">한국어</span><span class="lo-code">KOR</span></button>
+            <button class="lang-opt" type="button" role="option" data-lang="en" aria-selected="false"><span class="lo-native">English</span><span class="lo-code">EN</span></button>
+            <button class="lang-opt" type="button" role="option" data-lang="zh" aria-selected="false"><span class="lo-native">中文</span><span class="lo-code">CHN</span></button>
+            <button class="lang-opt" type="button" role="option" data-lang="ja" aria-selected="false"><span class="lo-native">日本語</span><span class="lo-code">JPN</span></button>
+          </div>
+        </div>
         <button class="wal-switch" id="themeBtn" type="button" role="switch" aria-checked="false" aria-label="다크/라이트 모드 전환" title="라이트 / 다크 전환">
           <span class="wal-switch-ico">LIGHT</span>
           <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
@@ -2720,13 +2766,10 @@ function walFreeDaysLeft() {
   return Math.max(0, Math.ceil((end - Date.now()) / 86400000));
 }
 function walFreeHintText() {
-  var en = (typeof walIsEn === 'function') ? walIsEn() : false;
   if (!walFreeOpenActive()) {
-    return en ? 'Beta test period ended · a license is required'
-              : '베타 테스트 기간 종료 · 정식 라이선스 필요';
+    return T('베타 테스트 기간 종료 · 정식 라이선스 필요', 'Beta test period ended · a license is required');
   }
-  return en ? 'All features free until Dec 31 · basics stay free after'
-            : '12월 31일까지 전 기능 무료 · 이후에도 기본 기능은 무료';
+  return T('12월 31일까지 전 기능 무료 · 이후에도 기본 기능은 무료', 'All features free until Dec 31 · basics stay free after');
 }
 function walFreeHintSync() {
   var list = document.querySelectorAll('[data-free-hint]');
@@ -2875,7 +2918,10 @@ function walDailyPing() {
     var day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     if (localStorage.getItem('wal_last_ping_day') === day) return;
     var lang = 'ko';
-    try { if (localStorage.getItem('wal_lang_v1') === 'en') lang = 'en'; } catch (e) {}
+    try {
+      var lv = localStorage.getItem('wal_lang_v1');
+      if (lv === 'en' || lv === 'zh' || lv === 'ja') lang = lv;
+    } catch (e) {}
     fetch(WAL_API_BASE.replace(/\/+$/, '') + '/api/ping', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -3338,10 +3384,10 @@ function walOpenWhatsNew() {
    앱 아이콘 · 이름 · 한 줄 소개 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사
    개인 실명은 쓰지 않는다 (© W ArtSound Lab)
    ========================================================= */
-var WAL_ABOUT = { ver: '3.5', build: 'sw v175', date: '2026-12-10', icon: 'icon-192.png' };
+var WAL_ABOUT = { ver: '3.6', build: 'sw v176', date: '2026-12-10', icon: 'icon-192.png' };
 function walAboutHtml() {
   var ko = (document.documentElement.lang !== 'en');
-  var T2 = function (a, b) { return ko ? a : b; };
+  var T2 = function (a, b) { return (typeof T === 'function') ? T(a, b) : (ko ? a : b); };
   var upd = ko ? [
     '아래에서 올라오는 창의 회색 핸들을 아래로 끌거나 톡 누르면 닫힙니다 — 모든 팝업에 적용',
     '쓰지 않던 구글 드라이브 계정 연결 창을 없앴습니다 — 계정 선택 버튼도 사라져 화면이 깔끔해졌습니다',
@@ -6205,12 +6251,29 @@ function bindPlotIoPanel(node, proj) {
 /* =========================================================
    Render
    ========================================================= */
-/* 언어 상태 — 한/영 토글(wal_lang_v1)을 앱 렌더링에서도 바로 읽는다 */
-function walIsEn() {
-  try { if (localStorage.getItem('wal_lang_v1') === 'en') return true; } catch (e) {}
-  return document.documentElement.lang === 'en';
+/* 언어 상태 — 언어 선택(wal_lang_v1)을 앱 렌더링에서도 바로 읽는다
+   ko · en · zh(中文) · ja(日本語) 네 가지. 값이 없으면 화면 <html lang> 을 따른다. */
+function walLang() {
+  try {
+    var v = localStorage.getItem('wal_lang_v1');
+    if (v === 'en' || v === 'zh' || v === 'ja' || v === 'ko') return v;
+  } catch (e) {}
+  var h = String(document.documentElement.lang || '');
+  if (h.indexOf('ja') === 0) return 'ja';
+  if (h.indexOf('zh') === 0) return 'zh';
+  if (h.indexOf('en') === 0) return 'en';
+  return 'ko';
 }
-function T(ko, en) { return walIsEn() ? en : ko; }
+function walIsEn() { return walLang() === 'en'; }
+/* T(한국어, English) — 화면 언어가 ja/zh 이면 사전으로 옮기고, 없으면 영문을 쓴다
+   (사전은 페이지 아래 i18n-ja-zh.js 가 window.__walT2 로 붙여 준다) */
+function T(ko, en) {
+  if (typeof window.__walT2 === 'function') {
+    var r = window.__walT2(ko, en);
+    if (r != null) return r;
+  }
+  return walIsEn() ? en : ko;
+}
 
 /* =========================================================
    커스텀 드롭다운 (W Dropdown)
@@ -7379,7 +7442,6 @@ function renderWorkspace(root) {
           <button class="btn sm primary" id="addPlotBtn" type="button" title="${esc(T('무대 요소·사람을 골라 바로 추가', 'Add stage elements and people'))}">+ 아이콘</button>
           <button class="btn sm plot-lock-btn${plotLocked ? ' on' : ''}" id="plotLockBtn" type="button" aria-pressed="${plotLocked ? 'true' : 'false'}" title="${esc(plotLocked ? T('편집 잠금을 풀고 아이콘을 다시 옮길 수 있게 합니다', 'Unlock to move icons again') : T('배치도 편집을 잠급니다 — 보기·줌만 됩니다', 'Lock the plot — view and zoom only'))}">${lockSvg}${esc(plotLocked ? T('잠금 해제', 'Unlock') : T('잠금', 'Lock'))}</button>
           <button class="btn sm" id="plotFsBtn" type="button" aria-pressed="false" title="${esc(T('헤더를 숨기고 배치도만 화면 가득 보기', 'Hide the header and view the plot full screen'))}">${esc(T('전체 화면', 'Fullscreen'))}</button>
-          <button class="btn sm" id="plotShotBtn" type="button" title="${esc(T('현재 배치도를 PNG 이미지로 저장·공유', 'Save or share the plot as a PNG'))}">${esc(T('배치도 이미지 · 공유', 'Save / Share Plot'))}</button>
           <button class="btn sm danger" id="clearPlotBtn" type="button"${plotLocked ? ' disabled style="opacity:.4"' : ''}>아이콘 비우기</button>
         </div>
       </div>
@@ -7394,11 +7456,6 @@ function renderWorkspace(root) {
         </select>
         <button class="plot-scene-chip" id="plotPageRenameBtn" type="button" style="font-size:10.5px;padding:3px 9px" title="${esc(T('배경 도면 이름 바꾸기', 'Rename the background plot'))}">${esc(T('도면 이름', 'Plot name'))}${scenePencil}</button>` : ''}
       </div>
-      <div class="plot-hint" style="font-size:12px;color:var(--text-muted);margin-bottom:8px">${(SHARE.mode === 'staff')
-        ? T('노드를 짧게 탭하면 그 그룹의 세부 채널이 열리고, <b>끌면 위치</b>를 옮길 수 있어요. 왼쪽 <b>SNAPSHOT</b> 번호로 스테이지별 배치를 바꿔 볼 수 있습니다.', 'Tap a node to open its channels, and <b>drag to move</b> it. Use the <b>SNAPSHOT</b> numbers on the left to switch stage layouts.')
-        : (plotGroupMode
-        ? T('<b style="color:var(--accent)">선택 묶기 모드 — 묶을 노드를 2개 이상 탭하거나, 빈 곳을 드래그해 한 번에 감싸세요.</b>', '<b style="color:var(--accent)">Select & Group mode — tap two or more nodes, or drag a box around them.</b>')
-        : T('파트별로 묶어 표시합니다. <b>노드를 짧게 탭하면 그 그룹의 세부 채널(CH·장비·패치 위치·48V)</b>이 열리고, <b>끌면 위치</b>를 옮길 수 있어요. <b>다중 선택</b>을 켠 뒤 노드를 탭하거나, 빈 곳을 길게(약 0.3초) 눌러 그대로 끌면 사각형으로 한 번에 골라 <b>그룹 묶기</b>를 할 수 있고, 왼쪽 <b>SNAPSHOT</b>(+ 버튼)으로 스테이지별 배치를 나누어 저장하세요.', 'Nodes are grouped by part. <b>Tap a node to open its channels (CH · gear · patch loc · 48V)</b>, and <b>drag to move</b> it. Turn on <b>Multi-Select</b> and tap nodes, or press and hold an empty spot (~0.3s) and drag a box around them, then <b>Group</b>. Keep a separate layout for each stage in the <b>SNAPSHOT</b> slots on the left (+ button).'))}</div>
       <button class="plot-fs-x" id="fsExitX" type="button" title="${esc(T('전체 화면 나가기 (Esc)', 'Exit fullscreen (Esc)'))}" aria-label="${esc(T('전체 화면 나가기', 'Exit fullscreen'))}">✕</button>
       <div class="plot-fs-bar" id="plotFsBar">
         <button class="btn sm" id="fsExitBtn" type="button" title="${esc(T('전체 화면 나가기 (Esc)', 'Exit fullscreen (Esc)'))}">✕ ${esc(T('나가기', 'Exit'))}</button>
@@ -7487,6 +7544,11 @@ function renderWorkspace(root) {
         </div>
         </div>
       </div>
+      <div class="plot-hint" style="font-size:12px;color:var(--text-muted);margin-top:8px;margin-bottom:0">${(SHARE.mode === 'staff')
+        ? T('노드를 짧게 탭하면 그 그룹의 세부 채널이 열리고, <b>끌면 위치</b>를 옮길 수 있어요. 왼쪽 <b>SNAPSHOT</b> 번호로 스테이지별 배치를 바꿔 볼 수 있습니다.', 'Tap a node to open its channels, and <b>drag to move</b> it. Use the <b>SNAPSHOT</b> numbers on the left to switch stage layouts.')
+        : (plotGroupMode
+        ? T('<b style="color:var(--accent)">선택 묶기 모드 — 묶을 노드를 2개 이상 탭하거나, 빈 곳을 드래그해 한 번에 감싸세요.</b>', '<b style="color:var(--accent)">Select & Group mode — tap two or more nodes, or drag a box around them.</b>')
+        : T('파트별로 묶어 표시합니다. <b>노드를 짧게 탭하면 그 그룹의 세부 채널(CH·장비·패치 위치·48V)</b>이 열리고, <b>끌면 위치</b>를 옮길 수 있어요. <b>다중 선택</b>을 켠 뒤 노드를 탭하거나, 빈 곳을 길게(약 0.3초) 눌러 그대로 끌면 사각형으로 한 번에 골라 <b>그룹 묶기</b>를 할 수 있고, 왼쪽 <b>SNAPSHOT</b>(+ 버튼)으로 스테이지별 배치를 나누어 저장하세요.', 'Nodes are grouped by part. <b>Tap a node to open its channels (CH · gear · patch loc · 48V)</b>, and <b>drag to move</b> it. Turn on <b>Multi-Select</b> and tap nodes, or press and hold an empty spot (~0.3s) and drag a box around them, then <b>Group</b>. Keep a separate layout for each stage in the <b>SNAPSHOT</b> slots on the left (+ button).'))}</div>
     `;
   } else {
     bodyHtml = `
@@ -7533,13 +7595,13 @@ function renderWorkspace(root) {
       <button class="tab ${currentTab==='plot'?'active':''}" data-tab="plot">${esc(T('배치도', 'Plot'))}</button>
       <button class="tab ${currentTab==='stage'?'active':''}" data-tab="stage">${esc(T('체크리스트', 'Checklist'))}</button>
     </div>
-    <div class="tab-pills">
+    ${(currentTab === 'inputs' || currentTab === 'outputs') ? '' : `<div class="tab-pills">
       <button class="tab-pill" type="button" data-tab="inputs" title="${esc(T('무선 RF 채널 보기', 'View wireless RF channels'))}">${esc(T('무선 RF', 'Wireless RF'))} <b>${rfCount}</b></button>
       <span class="tab-pill-sep">·</span>
       <button class="tab-pill" type="button" data-tab="outputs" title="${esc(T('IEM 채널 보기', 'View IEM channels'))}">IEM <b>${iemCount}</b></button>
       <span class="tab-pill-sep">·</span>
       <button class="tab-pill" type="button" data-stats="1" title="${esc(T('기간별 공연 · 디자이너 · 스탭 집계', 'Shows, designers and staff by period'))}">${esc(T('공연 통계', 'Show Stats'))}</button>
-    </div>
+    </div>`}
     ${bodyHtml}
   `;
 
@@ -12537,7 +12599,8 @@ var WAL_MENU_DIRECT = {
   aboutAppBtn: function () { walOpenAbout(); },
   topResetRiderBtn: function () { openResetRiderModal(); },
   topResetAllBtn: function () { openResetConfirmModal(); },
-  meetImportBtn: function () { document.getElementById('jsonImportInput').click(); }
+  meetImportBtn: function () { document.getElementById('jsonImportInput').click(); },
+  plotShotMenuBtn: function () { var pr = (typeof activeProj === 'function') ? activeProj() : null; if (pr) shareStagePlot(pr); }
 };
 function walMenuHtml() {
   var row = function (act, ico, ko, en) {
@@ -12557,6 +12620,7 @@ function walMenuHtml() {
     + '<div class="menu-sep"></div>'
     + row('shareStaffBtn', '', '스태프와 공유하기', 'Share with staff')
     + row('exportMenuBtn', '', '다운로드 · 내보내기', 'Download · Export')
+    + row('plotShotMenuBtn', '', '배치도 이미지 · 공유', 'Plot image · Share')
     + row('mixerExportBtn', '', '믹서 내보내기', 'Export to mixer')
     + '<div class="menu-sep"></div>'
     + row('statsBtn', '', '공연 통계', 'Show stats')
@@ -13574,8 +13638,17 @@ function walOpenGuideModal(firstRun) {
   let gmChecked = walWelcomeGuideHidden();
 
   const card = (html) => `<div style="padding:8px 10px;border-radius:8px;background:var(--surface-2)">${html}</div>`;
+  const GL = () => (typeof walLang === 'function' ? walLang() : ((typeof walIsEn === 'function' && walIsEn()) ? 'en' : 'ko'));
 
-  const introBlock = (en) => en
+  /* 소개 · 설명서 문구 — 한국어 / English / 中文 / 日本語 */
+  const GTXT = {
+    ko: { title: 'W Sound Plot 소개 · 설명서', intro: '앱 소개', guide: '사용 설명서', dontshow: '다시 열지 않음', open: '소개·설명서 전체 화면으로 보기', close: '닫기' },
+    en: { title: 'W Sound Plot Intro · Guide', intro: 'Overview', guide: 'User Guide', dontshow: "Don't show again", open: 'Open Full Guide Page', close: 'Close' },
+    zh: { title: 'W Sound Plot 介绍 · 说明书', intro: '应用介绍', guide: '使用说明书', dontshow: '不再显示', open: '查看完整说明书页面', close: '关闭' },
+    ja: { title: 'W Sound Plot 紹介 · ガイド', intro: 'アプリ紹介', guide: 'ユーザーガイド', dontshow: '次回から表示しない', open: '紹介・ガイドを全画面で見る', close: '閉じる' }
+  };
+
+  const introBlock = (lg) => (lg === 'en')
     ? `<div style="font-size:13px;line-height:1.65">
         <p style="margin-top:0"><b>W Sound Plot</b> is a working planner for live-sound directors and engineers. Starting from the gear your venue already owns, it lays out the technical rider, the in/out patch sheet, and the stage plot in one pass.</p>
         <ul style="padding-left:18px;margin:8px 0">
@@ -13584,6 +13657,28 @@ function walOpenGuideModal(firstRun) {
           <li><b>Plots from other apps</b>: upload a plot PDF or image (PNG/JPG) and the source and monitor channels and stage positions are built for you</li>
           <li><b>Live patch and plot</b>: duplicate channels, move groups of selected channels, copy the I/O sheet, and drag sources anywhere on the stage</li>
           <li><b>Save and export</b>: keep each show as a .json project file, and print the sheets or export them to PDF</li>
+        </ul>
+      </div>`
+    : (lg === 'zh')
+    ? `<div style="font-size:13px;line-height:1.65">
+        <p style="margin-top:0"><b>W Sound Plot</b> 是面向音响总监与工程师的实务规划工具：以场馆自有设备为基准，一次完成技术 rider、输入输出接口与舞台布局图设计。</p>
+        <ul style="padding-left:18px;margin:8px 0">
+          <li><b>自有设备自动匹配</b>：用 Excel·PDF 登记一次场馆设备，之后所有设计自动套用</li>
+          <li><b>三种设计方式</b>：5 步向导 · 文本/语音输入 · 技术 rider 文件（PDF/Excel/Word）自动分析</li>
+          <li><b>外部布局图自动转换</b>：上传其他应用导出的布局图 PDF 或图片（PNG/JPG），自动生成音源、监听通道与接口位置</li>
+          <li><b>实时接口与布局</b>：复制通道、多选整组移动、复制输入输出通道表、拖动自由摆放</li>
+          <li><b>项目保存与导出</b>：保存为 <code>YYMMDD_演出名称_音响设计.json</code>，并支持打印／PDF 输出</li>
+        </ul>
+      </div>`
+    : (lg === 'ja')
+    ? `<div style="font-size:13px;line-height:1.65">
+        <p style="margin-top:0"><b>W Sound Plot</b> は、会場の保有機材を基準に、テクニカルライダー・入出力パッチ・ステージプロットを一度に設計する音響監督・エンジニア向けの実務プランナーです。</p>
+        <ul style="padding-left:18px;margin:8px 0">
+          <li><b>保有機材の自動マッチング</b>：Excel・PDF で会場機材を一度登録すれば、すべての設計に自動で適用</li>
+          <li><b>3つの設計方法</b>：5ステップウィザード · テキスト/音声入力 · ライダーファイル（PDF/Excel/Word）の自動分析</li>
+          <li><b>外部プロットの自動変換</b>：他のアプリで作ったプロット PDF・画像（PNG/JPG）を読み込むと、ソース・モニターチャンネルとパッチ位置を自動生成</li>
+          <li><b>リアルタイムのパッチ・プロット</b>：チャンネル複製、複数選択のグループ移動、入出力シートのコピー、ドラッグで自由配置</li>
+          <li><b>プロジェクトの保存・書き出し</b>：<code>YYMMDD_公演名_サウンドデザイン.json</code> として保存し、印刷／PDF 出力</li>
         </ul>
       </div>`
     : `<div style="font-size:13px;line-height:1.65">
@@ -13597,13 +13692,29 @@ function walOpenGuideModal(firstRun) {
         </ul>
       </div>`;
 
-  const guideBlock = (en) => en
+  const guideBlock = (lg) => (lg === 'en')
     ? `<div style="font-size:12.5px;line-height:1.6;display:flex;flex-direction:column;gap:8px">
         ${card('<b>1. Set Up Your Venue Gear</b><br>Tap the <b>W</b> logo to open the W ArtSound Lab site, and tap the <b>W Sound Plot</b> title to come back to the start screen. Set up your venue gear from Excel · PDF · Word · CSV.')}
         ${card('<b>2. Create a Show Design</b><br>Start from <b>+ New Show</b>, or from the Overview tab, with the 5-step wizard, text · voice input, or a rider file upload — whichever is easiest.')}
         ${card('<b>3. Edit the Title, Date &amp; Time</b><br>Tap the blue <b>Show Title chip</b> at the top to edit the show title, date, time, and venue right there.')}
         ${card('<b>4. Patch Editing &amp; I/O Sheet</b><br>Tap channel rows to select several, then the ↑/↓ buttons to move them as a group, <b>+Dup</b> under the channel number, and tap a gear cell to pick from your venue gear tags.')}
         ${card('<b>5. Free Stage Plot Placement</b><br>In the Stage Plot tab, drag each source with your finger or mouse to where you want it, and use <b>Auto Layout</b> to reset. For a plot from another app, <b>Import Stage Plot (PDF · Image)</b> builds the channels and positions automatically.')}
+      </div>`
+    : (lg === 'zh')
+    ? `<div style="font-size:12.5px;line-height:1.6;display:flex;flex-direction:column;gap:8px">
+        ${card('<b>1. 登记自有设备</b><br>点 <b>W</b> 标志进入 W ArtSound Lab 官网，点 <b>W Sound Plot</b> 标题回到首页。用 Excel·PDF·Word·CSV 设置场馆设备。')}
+        ${card('<b>2. 创建设计</b><br>从 <b>+ 新建演出</b> 或总览标签开始，5 步向导、文本·语音输入、上传 rider 文件，选最方便的方式。')}
+        ${card('<b>3. 修改演出名称与时间</b><br>点击顶部的蓝色 <b>演出名称标签</b>，即可就地修改演出名称、日期、时间和场馆。')}
+        ${card('<b>4. 接口编辑 &amp; 输入输出通道表</b><br>点击通道行可多选，用 ↑/↓ 按钮整组移动；通道号下方的 <b>+复制</b> 可复制，点击设备单元格可从自有设备标签中选择。')}
+        ${card('<b>5. 舞台布局图自由摆放</b><br>在舞台布局图标签中拖动各音源，用 <b>自动排列</b> 复位。其他应用的布局图用 <b>导入外部布局图（PDF·图片）</b> 上传后，通道与位置会自动生成。')}
+      </div>`
+    : (lg === 'ja')
+    ? `<div style="font-size:12.5px;line-height:1.6;display:flex;flex-direction:column;gap:8px">
+        ${card('<b>1. 保有機材の登録</b><br><b>W</b> ロゴで W ArtSound Lab サイトへ、<b>W Sound Plot</b> のタイトルで初期画面に戻ります。Excel・PDF・Word・CSV で会場機材を設定してください。')}
+        ${card('<b>2. 公演デザインの作成</b><br><b>+ 新規公演</b> または全体タブから、5ステップウィザード・テキスト/音声入力・ライダーファイルのアップロードのうち楽な方法で始めてください。')}
+        ${card('<b>3. 公演名・日時の変更</b><br>上部の青い <b>公演名チップ</b> を押すと、公演名・日付・時間・会場をその場で変更できます。')}
+        ${card('<b>4. パッチ編集 &amp; 入出力シート</b><br>チャンネル行をタップして複数選択し、↑/↓ ボタンでまとめて移動。番号の下の <b>+複製</b>、機材セルを押すと保有機材のタグから選べます。')}
+        ${card('<b>5. ステージプロットの自由配置</b><br>ステージプロットタブで各ソースを指/マウスでドラッグして配置し、<b>自動整列</b>で初期化できます。他のアプリのプロットは <b>外部ステージプロットの読み込み（PDF·画像）</b> で読み込むと、チャンネルと位置が自動で入ります。')}
       </div>`
     : `<div style="font-size:12.5px;line-height:1.6;display:flex;flex-direction:column;gap:8px">
         ${card('<b>1. 보유 장비 등록</b><br><b>W</b> 로고를 누르면 W ArtSound Lab 홈페이지로, <b>W Sound Plot</b> 제목을 누르면 초기 화면으로 돌아옵니다. Excel·PDF·Word·CSV로 공연장 장비를 세팅하세요.')}
@@ -13614,18 +13725,19 @@ function walOpenGuideModal(firstRun) {
       </div>`;
 
   function paint() {
-    const en = (typeof walIsEn === 'function') ? walIsEn() : false;
+    const lg = GL();
+    const g = GTXT[lg] || GTXT.ko;
     openModal(`
-      <div class="modal-title">${en ? 'W Sound Plot Intro · Guide' : 'W Sound Plot 소개 · 설명서'}</div>
+      <div class="modal-title">${g.title}</div>
       <div class="modal-seg">
-        <button class="btn sm${gTab === 'intro' ? ' primary' : ''}" id="gmTabIntro" type="button" style="flex:1">${en ? 'Overview' : '앱 소개'}</button>
-        <button class="btn sm${gTab === 'guide' ? ' primary' : ''}" id="gmTabGuide" type="button" style="flex:1">${en ? 'User Guide' : '사용 설명서'}</button>
+        <button class="btn sm${gTab === 'intro' ? ' primary' : ''}" id="gmTabIntro" type="button" style="flex:1">${g.intro}</button>
+        <button class="btn sm${gTab === 'guide' ? ' primary' : ''}" id="gmTabGuide" type="button" style="flex:1">${g.guide}</button>
       </div>
-      <div id="guideModalBody" class="no-i18n" style="max-height:360px;overflow-y:auto">${gTab === 'intro' ? introBlock(en) : guideBlock(en)}</div>
+      <div id="guideModalBody" class="no-i18n" style="max-height:360px;overflow-y:auto">${gTab === 'intro' ? introBlock(lg) : guideBlock(lg)}</div>
       <div class="no-i18n" data-free-hint style="margin-top:8px;font-size:10.5px;text-align:center;opacity:0.72"></div>
       <div class="modal-actions">
-        ${firstRun ? `<label class="gm-remember"><input type="checkbox" id="gmHideAgain"${gmChecked ? ' checked' : ''} /> ${en ? "Don't show again" : '다시 열지 않음'}</label>` : ''}
-        <button class="btn" id="gmOpenPage" type="button">${en ? 'Open Full Guide Page' : '소개·설명서 전체 화면으로 보기'}</button><button class="btn primary" id="gmClose" type="button">${en ? 'Close' : '닫기'}</button>
+        ${firstRun ? `<label class="gm-remember"><input type="checkbox" id="gmHideAgain"${gmChecked ? ' checked' : ''} /> ${g.dontshow}</label>` : ''}
+        <button class="btn" id="gmOpenPage" type="button">${g.open}</button><button class="btn primary" id="gmClose" type="button">${g.close}</button>
       </div>
     `);
     document.getElementById('gmTabIntro').onclick = () => { gTab = 'intro'; paint(); };
@@ -18098,11 +18210,25 @@ window.walPlotImportTest = {
 .wpi-actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; margin-top:14px; }
 </style>
 
+<script src="i18n-ja-zh.js"></script>
 <script>
 (function(){
   const LANG_KEY = 'wal_lang_v1';
+  /* 드롭다운 순서(사용자 확정): 1 한국어(KOR) → 2 English(EN) → 3 中文(CHN) → 4 日本語(JPN) */
+  const LANGS = ['ko', 'en', 'zh', 'ja'];
+  const LANG_CODE = { ko: 'KOR', en: 'EN', zh: 'CHN', ja: 'JPN' };
+  const LANG_TAG = { ko: 'ko', en: 'en', zh: 'zh-CN', ja: 'ja' };
+  const TITLES = {
+    ko: 'W Sound Plot · 사운드 시스템 디자인 AI 플래너',
+    en: 'W Sound Plot · Sound System Design AI Planner',
+    zh: 'W Sound Plot · 音响系统设计 AI 规划器',
+    ja: 'W Sound Plot · サウンドシステムデザインAIプランナー'
+  };
   let curLang = 'ko';
-  try { if (localStorage.getItem(LANG_KEY) === 'en') curLang = 'en'; } catch (_) {}
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (LANGS.indexOf(saved) >= 0) curLang = saved;
+  } catch (_) {}
 
   const DICT = [
     ['믹서 내보내기', 'Export to Mixer'],
@@ -18706,19 +18832,137 @@ window.walPlotImportTest = {
   // 긴 문장 우선 정렬 (부분 치환 충돌 방지)
   const SORTED_KO = [...DICT].sort((a, b) => b[0].length - a[0].length);
   const KO_MAP = new Map(DICT);
+
+  /* ---- 日本語 · 中文 사전 (i18n-ja-zh.js 의 window.WAL_I18N_EXT) ---- */
+  const EXT = (window.WAL_I18N_EXT && typeof window.WAL_I18N_EXT === 'object') ? window.WAL_I18N_EXT : { ja: {}, zh: {} };
+  function buildMap(src) {
+    const m = new Map();
+    try {
+      Object.keys(src || {}).forEach((k) => {
+        const v = src[k];
+        if (k && v && k !== v) m.set(String(k), String(v));
+      });
+    } catch (_) {}
+    return m;
+  }
+  const EXT_MAP = { ja: buildMap(EXT.ja), zh: buildMap(EXT.zh) };
+  const EXT_SORTED = {
+    ja: [...EXT_MAP.ja].sort((a, b) => b[0].length - a[0].length),
+    zh: [...EXT_MAP.zh].sort((a, b) => b[0].length - a[0].length)
+  };
+  const HANGUL_RE = /[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]/;
+  function hasHangul(s) { return HANGUL_RE.test(String(s || '')); }
+  /* 남은 한글 조각을 모아 둔다 — 사전을 다듬을 때(개발용) 참고한다 */
+  const MISS = { ja: new Map(), zh: new Map() };
+  function noteMiss(lang, s) {
+    try {
+      if (!MISS[lang] || MISS[lang].size > 400) return;
+      const runs = String(s).match(/[\uac00-\ud7a3]+/g) || [];
+      runs.forEach((r) => MISS[lang].set(r, (MISS[lang].get(r) || 0) + 1));
+    } catch (_) {}
+  }
+  window.__walI18nMiss = function (lang) {
+    const m = MISS[lang] ? MISS[lang] : new Map();
+    return [...m.entries()].sort((a, b) => b[1] - a[1]).map((e) => e[0] + '\t' + e[1]);
+  };
+
+  /* 숫자 + 한글 단위 — 언어별 단위 */
+  function unitText(lang, n, unit) {
+    const num = String(n);
+    const ja = { '종': '種類', '개': '件', '대': '台', '조': 'セット', '채널': 'ch', '번': '#' };
+    const zh = { '종': '种', '개': '个', '대': '台', '조': '套', '채널': '个通道', '번': '#' };
+    const tbl = lang === 'ja' ? ja : zh;
+    if (unit === '번') return '#' + num;
+    return num + (tbl[unit] || unit);
+  }
+  function translateExt(raw, lang) {
+    if (!raw || !raw.trim()) return raw;
+    const map = EXT_MAP[lang];
+    if (!map || !map.size) return raw;
+    const lead = raw.match(/^\s*/)[0];
+    const trail = raw.match(/\s*$/)[0];
+    const core = raw.slice(lead.length, raw.length - trail.length);
+    if (map.has(core)) return lead + map.get(core) + trail;
+    let out = core;
+    out = out
+      .replace(/(\d+)\s*종/g, (m, n) => unitText(lang, n, '종'))
+      .replace(/(\d+)\s*개/g, (m, n) => unitText(lang, n, '개'))
+      .replace(/(\d+)\s*대/g, (m, n) => unitText(lang, n, '대'))
+      .replace(/(\d+)\s*조/g, (m, n) => unitText(lang, n, '조'))
+      .replace(/(\d+)\s*채널/g, (m, n) => unitText(lang, n, '채널'))
+      .replace(/(\d+)\s*번/g, (m, n) => unitText(lang, n, '번'));
+    /* 두 글자 이상 낱말만 부분 치환한다(한 글자 낱말은 문장을 망가뜨림) */
+    for (const [k, v] of EXT_SORTED[lang]) {
+      if (k.length >= 2 && out.indexOf(k) !== -1) out = out.split(k).join(v);
+    }
+    return lead + out + trail;
+  }
+  /* 최종 번역문 — 한글이 남으면 영문으로 대신한다(한국어 잔존 방지) */
+  function trFor(raw, lang) {
+    if (lang === 'en') return translateText(raw, true);
+    if (lang !== 'ja' && lang !== 'zh') return raw;
+    const t = translateExt(raw, lang);
+    if (!hasHangul(t)) return t;
+    noteMiss(lang, t);
+    const e = translateText(raw, true);
+    if (!hasHangul(e)) return e;
+    noteMiss(lang, e);
+    return e;
+  }
+  window.__walLangs = { list: LANGS, code: LANG_CODE };
+  /* 개발용 — 화면에 아직 한국어로 남는 문장을 모아 준다(ja·zh 사전 보수용) */
+  window.__walI18nTodo = function (lang) {
+    const out = [];
+    const seen = new Set();
+    const push = (t) => {
+      const v = String(t || '').trim();
+      if (!v || !hasHangul(v) || seen.has(v)) return;
+      seen.add(v); out.push(v);
+    };
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    let n;
+    while ((n = walker.nextNode())) {
+      const p = n.parentElement;
+      if (!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE') continue;
+      if (p.closest('#langPick') || p.closest('.no-i18n')) continue;
+      const orig = ORIG_TEXT.has(n) ? ORIG_TEXT.get(n) : n.nodeValue;
+      if (!hasHangul(orig)) continue;
+      const t = (lang === 'en') ? translateText(orig, true) : translateExt(orig, lang);
+      if (hasHangul(t)) push(orig);
+    }
+    document.querySelectorAll('[title],[aria-label],[placeholder]').forEach((el) => {
+      if (el.closest('#langPick')) return;
+      ['title', 'aria-label', 'placeholder'].forEach((a) => {
+        const raw = (a === 'title' ? ORIG_TITLE : a === 'aria-label' ? ORIG_ARIA : ORIG_PH).get(el);
+        if (!raw || !hasHangul(raw)) return;
+        const t = (lang === 'en') ? translateText(raw, true) : translateExt(raw, lang);
+        if (hasHangul(t)) push(raw);
+      });
+    });
+    return out;
+  };  /* T(한국어, English) 가 부르는 번역기 — 화면 언어가 ja/zh 이면 사전을 거친다 */
+  window.__walT2 = function (ko, en) {
+    if (curLang === 'ko') return ko;
+    if (curLang === 'en') return en;
+    return trFor(ko, curLang);
+  };
   const ORIG_TEXT = new WeakMap();
   const ORIG_PH = new WeakMap();
   const ORIG_TITLE = new WeakMap();
   const ORIG_ARIA = new WeakMap();
 
   /* 속성(title·placeholder·aria-label)은 문장이 쪼개져 있을 수 있어
-     부분 치환하지 않고 '완전히 같은 문장'일 때만 바꿉니다(한영 짬뽕 방지). */
-  function translateAttr(raw, toEn) {
-    if (!raw || !toEn) return raw;
+     부분 치환하지 않고 '완전히 같은 문장'일 때만 바꿉니다(언어 짬뽕 방지). */
+  function translateAttr(raw, lang) {
+    if (!raw || lang === 'ko') return raw;
     const lead = raw.match(/^\s*/)[0];
     const trail = raw.match(/\s*$/)[0];
     const core = raw.slice(lead.length, raw.length - trail.length);
-    return KO_MAP.has(core) ? lead + KO_MAP.get(core) + trail : raw;
+    if (lang === 'en') return KO_MAP.has(core) ? lead + KO_MAP.get(core) + trail : raw;
+    const map = EXT_MAP[lang];
+    if (map && map.has(core)) return lead + map.get(core) + trail;
+    if (KO_MAP.has(core)) return lead + translateText(core, true) + trail;
+    return raw;
   }
 
   /* 실행 중 새로 추가된 카테고리도 바로 한/영 번역되게 사전에 넣는다 */
@@ -18758,61 +19002,122 @@ window.walPlotImportTest = {
     if (!root || applying) return;
     applying = true;
     try {
-      const toEn = curLang === 'en';
+      const lang = curLang;
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
       let node;
       while ((node = walker.nextNode())) {
         const p = node.parentElement;
         if (!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE') continue;
-        if (p.closest('#langBtn')) continue;
+        if (p.closest('#langPick')) continue;   /* 언어 이름(한국어·English·中文·日本語)은 그대로 둔다 */
         if (p.closest('.no-i18n')) continue;   /* 사용자가 입력한 이름·공연명은 번역하지 않는다 */
         if (!ORIG_TEXT.has(node)) ORIG_TEXT.set(node, node.nodeValue);
         const orig = ORIG_TEXT.get(node);
-        const next = toEn ? translateText(orig, true) : orig;
+        const next = (lang === 'ko') ? orig : trFor(orig, lang);
         if (node.nodeValue !== next) node.nodeValue = next;
       }
       root.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
         if (!ORIG_PH.has(el)) ORIG_PH.set(el, el.getAttribute('placeholder') || '');
         const orig = ORIG_PH.get(el);
-        const next = toEn ? translateAttr(orig, true) : orig;
+        const next = translateAttr(orig, lang);
         if (el.getAttribute('placeholder') !== next) el.setAttribute('placeholder', next);
       });
       root.querySelectorAll('[title]').forEach(el => {
-        if (el.id === 'langBtn') return;
+        if (el.closest('#langPick')) return;
         if (!ORIG_TITLE.has(el)) ORIG_TITLE.set(el, el.getAttribute('title') || '');
         const orig = ORIG_TITLE.get(el);
-        const next = toEn ? translateAttr(orig, true) : orig;
+        const next = translateAttr(orig, lang);
         if (el.getAttribute('title') !== next) el.setAttribute('title', next);
       });
       root.querySelectorAll('[aria-label]').forEach(el => {
+        if (el.closest('#langPick')) return;
         if (!ORIG_ARIA.has(el)) ORIG_ARIA.set(el, el.getAttribute('aria-label') || '');
         const orig = ORIG_ARIA.get(el);
-        const next = toEn ? translateAttr(orig, true) : orig;
+        const next = translateAttr(orig, lang);
         if (el.getAttribute('aria-label') !== next) el.setAttribute('aria-label', next);
       });
-      walSwitchPaint('langBtn', !!toEn);
-      document.documentElement.lang = toEn ? 'en' : 'ko';
+      document.documentElement.lang = LANG_TAG[lang] || 'ko';
       /* 브라우저 탭 제목도 언어에 맞춰 바꿔 준다 */
-      document.title = toEn
-        ? 'W Sound Plot · Sound System Design AI Planner'
-        : 'W Sound Plot · 사운드 시스템 디자인 AI 플래너';
+      document.title = TITLES[lang] || TITLES.ko;
+      paintLangPicker();
     } finally {
       applying = false;
     }
   }
 
-  document.getElementById('langBtn')?.addEventListener('click', () => {
-    curLang = curLang === 'ko' ? 'en' : 'ko';
-    try { localStorage.setItem(LANG_KEY, curLang); } catch (_) {}
+  /* ── 언어 드롭다운 (🌐 KOR ▾) ───────────────────────────────
+     버튼에는 지금 언어 코드만, 누르면 한국어 → English → 中文 → 日本語 순서로 연다. */
+  const pickBtn = document.getElementById('langBtn');
+  const pickPop = document.getElementById('langPop');
+  const pickCode = document.getElementById('langBtnCode');
+  function paintLangPicker() {
+    if (pickCode && pickCode.textContent !== (LANG_CODE[curLang] || 'KOR')) pickCode.textContent = LANG_CODE[curLang] || 'KOR';
+    if (!pickPop) return;
+    pickPop.querySelectorAll('.lang-opt').forEach((b) => {
+      const on = b.getAttribute('data-lang') === curLang;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (pickBtn) {
+      pickBtn.setAttribute('aria-expanded', pickPop.classList.contains('open') ? 'true' : 'false');
+      pickBtn.setAttribute('title', langPickName(curLang));
+      pickBtn.setAttribute('aria-label', langPickName(curLang));
+    }
+  }
+  function langPickName(l) {
+    if (l === 'en') return 'Language · English';
+    if (l === 'zh') return '语言 · 中文';
+    if (l === 'ja') return '言語 · 日本語';
+    return '언어 선택 · 한국어';
+  }
+  function openPick(on) {
+    if (!pickPop) return;
+    pickPop.classList.toggle('open', !!on);
+    if (pickBtn) pickBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
+  function setLang(l) {
+    if (LANGS.indexOf(l) < 0) l = 'ko';
+    curLang = l;
+    try { localStorage.setItem(LANG_KEY, l); } catch (_) {}
+    applyLang(document.body);
+    try { window.dispatchEvent(new Event('wal-lang-change')); } catch (_) {}
+  }
+  window.__walSetLang = setLang;
+
+  if (pickBtn) {
+    pickBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openPick(!pickPop.classList.contains('open'));
+    });
+  }
+  if (pickPop) {
+    pickPop.querySelectorAll('.lang-opt').forEach((b) => {
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openPick(false);
+        setLang(b.getAttribute('data-lang'));
+      });
+    });
+  }
+  document.addEventListener('click', () => openPick(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') openPick(false); });
+  /* 앱끼리 같은 키(wal_lang_v1)를 쓰므로 다른 탭·설명서에서 바꾸면 여기에도 바로 반영 */
+  window.addEventListener('storage', (e) => {
+    if (e.key !== LANG_KEY || !e.newValue || e.newValue === curLang) return;
+    if (LANGS.indexOf(e.newValue) < 0) return;
+    curLang = e.newValue;
     applyLang(document.body);
     try { window.dispatchEvent(new Event('wal-lang-change')); } catch (_) {}
   });
 
   const mo = new MutationObserver(() => {
-    if (curLang === 'en' && !applying) applyLang(document.body);
+    if (curLang !== 'ko' && !applying) applyLang(document.body);
   });
   mo.observe(document.body, { childList: true, subtree: true, characterData: true });
   applyLang(document.body);
+  /* 첫 렌더는 이 사전이 붙기 전에 T()로 그려졌을 수 있다 — 한 번 다시 그려 언어를 맞춘다 */
+  if (curLang !== 'ko') {
+    try { window.dispatchEvent(new Event('wal-lang-change')); } catch (_) {}
+  }
 })();
 </script>
 <script id="wmxScript">
@@ -19573,7 +19878,7 @@ var WMX = (function () {
         + '<div class="wmx-hint">' + esc(T('표의 이름 칸을 눌러 직접 고칠 수 있습니다. 콘솔에 들어갈 글자 수가 오른쪽에 표시됩니다.', 'Tap any name to edit it. The character count on the right is what the console will hold.')) + '</div>'
         : '<div class="wmx-empty">' + esc(T('이 공연에는 아직 채널이 없습니다. 먼저 INPUT/OUTPUT을 채워 주세요.', 'This show has no channels yet. Fill in the INPUT/OUTPUT sheet first.')) + '</div>')
       + '<div class="wmx-how"><b>' + esc(T('불러오는 방법', 'How to load')) + '</b><ol class="wmx-howl">'
-      + (walIsEn() ? d.how[1] : d.how[0]).map(function (st) { return '<li>' + st + '</li>'; }).join('')
+      + ((typeof walLang === 'function' ? walLang() : (walIsEn() ? 'en' : 'ko')) === 'ko' ? d.how[0] : d.how[1]).map(function (st) { return '<li>' + st + '</li>'; }).join('')
       + '</ol></div>'
       + '<div class="modal-actions" style="justify-content:space-between">'
       + '  <span class="wmx-file" id="wmxFileName"></span>'
