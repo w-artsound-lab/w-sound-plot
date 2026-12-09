@@ -3178,7 +3178,7 @@ function walOpenWhatsNew() {
    앱 아이콘 · 이름 · 한 줄 소개 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사
    개인 실명은 쓰지 않는다 (© W ArtSound Lab)
    ========================================================= */
-var WAL_ABOUT = { ver: '3.5', build: 'sw v166', date: '2026-12-10', icon: 'icon-192.png' };
+var WAL_ABOUT = { ver: '3.5', build: 'sw v167', date: '2026-12-10', icon: 'icon-192.png' };
 function walAboutHtml() {
   var ko = (document.documentElement.lang !== 'en');
   var T2 = function (a, b) { return ko ? a : b; };
@@ -9231,9 +9231,9 @@ function bindSheetGrip(sheetEl, gripEl, onClose, opt) {
   });
   gripEl.addEventListener('pointermove', e => {
     if (!st || e.pointerId !== st.id) return;
-    let dy = e.clientY - st.y0;
-    if (dy < 0) dy = Math.max(dy * 0.2, -14);   /* 위로는 살짝만 따라온다 */
-    if (Math.abs(dy) > TAP_PX) st.moved = true;
+    const raw = e.clientY - st.y0;
+    if (Math.abs(raw) > TAP_PX) st.moved = true;
+    const dy = raw < 0 ? 0 : raw;   /* 위로는 0으로 제한 */
     st.dy = dy;
     sheetEl.style.transform = dy ? 'translateY(' + dy + 'px)' : '';
   });
