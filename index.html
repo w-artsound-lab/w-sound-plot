@@ -2704,7 +2704,7 @@ function walWhatsNewItems() {
     ['', T('☰ 메뉴 · 화면 아래 [이 앱에 대해서]', 'About this app'),
       T('앱 아이콘 · 버전 · 최종 업데이트 날짜 · 마지막 업데이트 요약 · 제작사(W ArtSound Lab)를 한 창에서 봅니다.', 'App icon, version, last update date, what changed and the maker (W ArtSound Lab) in one window.')],
     ['', T('공연장 · 공연명 자동 추천', 'Venue and show name suggestions'),
-      T('[일정 불러오기]의 공연장 칸에 \'구미\'처럼 몇 글자만 처도 확인된 공연장·전국 공연장이 바로 뜨고, 한 번 누르면 그 공연장 일정을 바로 찾습니다. 공연명 칸은 2자 이상 치면 KOPIS에서 찾아 날짜·공연장과 함께 보여 줍니다.', 'Type a few letters (e.g. “Gumi”) in the venue field to see known and nationwide venues — one tap loads that calendar. In the show field, two letters bring KOPIS matches with date and venue.')]
+      T('[일정 불러오기]의 공연장 칸에 두어 글자만 처도 확인된 공연장·전국 공연장이 바로 뜨고, 한 번 누르면 그 공연장 일정을 바로 찾습니다. 공연명 칸은 2자 이상 치면 KOPIS에서 찾아 날짜·공연장과 함께 보여 줍니다.', 'Type a few letters in the venue field to see known and nationwide venues — one tap loads that calendar. In the show field, two letters bring KOPIS matches with date and venue.')]
   ];
 }
 function walOpenWhatsNew() {
@@ -2748,7 +2748,7 @@ function walOpenWhatsNew() {
    앱 아이콘 · 이름 · 한 줄 소개 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사
    개인 실명은 쓰지 않는다 (© W ArtSound Lab)
    ========================================================= */
-var WAL_ABOUT = { ver: '3.5', build: 'sw v159', date: '2026-12-09', icon: 'icon-192.png' };
+var WAL_ABOUT = { ver: '3.5', build: 'sw v160', date: '2026-12-09', icon: 'icon-192.png' };
 function walAboutHtml() {
   var ko = (document.documentElement.lang !== 'en');
   var T2 = function (a, b) { return ko ? a : b; };
@@ -9885,7 +9885,7 @@ function joinDateTime(d, t) {
 }
 
 /* ── 공연별 디자이너 · 스탭 명단 ──────────────────────────────
-   proj.designer = '우성민' (한 명) / proj.staff = ['김철수','박영희'] (여러 명)
+   proj.designer = '디자이너 이름' (한 명) / proj.staff = ['스태프1','스태프2'] (여러 명)
    예전 프로젝트에는 이 칸이 없으므로 읽을 때는 항상 비어 있을 수 있다고 보고 다룬다. */
 function designerOf(proj) {
   return String((proj && proj.designer) || '').trim();
@@ -9926,7 +9926,7 @@ function openProjInfoModal(proj, opts) {
       <div class="field"><label>${esc(T('공연 시간', 'Time'))}</label><input id="piTimePart" type="time" value="${esc(dt.timeVal)}" /></div>
     </div>
     <div class="row2">
-      <div class="field"><label>${esc(T('디자이너', 'Designer'))}</label><input id="piDesigner" value="${esc(designerOf(proj))}" placeholder="${esc(T('예: 우성민', 'e.g. Seongmin'))}" /></div>
+      <div class="field"><label>${esc(T('디자이너', 'Designer'))}</label><input id="piDesigner" value="${esc(designerOf(proj))}" placeholder="" /></div>
       <div class="field"><label>${esc(T('장소', 'Venue'))}</label><input id="piVenue" value="${esc(pre && pre.venue ? pre.venue : (proj.venue || ''))}" /></div>
     </div>
     ${pre && (pre.runtime || pre.ageLimit) ? `<div style="font-size:11.5px;color:var(--text-muted);margin:-2px 0 8px">${esc([pre.runtime ? T('러닝타임 ' + pre.runtime, 'Runtime ' + pre.runtime) : '', pre.ageLimit ? T('관람연령 ' + pre.ageLimit, 'Age ' + pre.ageLimit) : ''].filter(Boolean).join(' · '))}</div>` : ''}
@@ -11924,7 +11924,7 @@ function openStepDesignWizard(targetProjId) {
           <div class="field"><label>공연 날짜</label><input id="wzDatePart" type="date" value="${esc(dt.dateVal)}" /></div>
           <div class="field"><label>공연 시간</label><input id="wzTimePart" type="time" value="${esc(dt.timeVal)}" /></div>
         </div>
-        <div class="field"><label>공연 장소</label><input id="wzVenue" placeholder="예: 구미문화예술회관 대공연장" value="${esc(st.venue)}" /></div>
+        <div class="field"><label>공연 장소</label><input id="wzVenue" placeholder="" value="${esc(st.venue)}" /></div>
       `;
     } else if (st.step === 2) {
       const genres = [
@@ -13540,7 +13540,7 @@ function walOpenProfileModal(opts) {
   openModal(`
     <div class="modal-title">${esc(firstRun ? T('시작하기 전에 — 내 정보', 'Before we start — about you') : T('내 프로필', 'My profile'))}</div>
     <div style="font-size:12px;color:var(--text-muted);line-height:1.65;margin-bottom:12px">${esc(T('이름과 역할은 공유 화면의 이름 칩, 최근 수정 기록, 새 공연의 디자이너 · 스탭 칸에 자동으로 쓰입니다. 역할은 여러 개를 함께 고를 수 있고, 나중에 [내 프로필]에서 언제든 바꿀 수 있어요.', 'Your name and roles are used for the share name chip, the last-edit line and the designer/staff fields of new shows. You can pick more than one role, and change them any time in [My profile].'))}</div>
-    <div class="field"><label>${esc(T('내 이름', 'My name'))}</label><input id="upName" maxlength="24" value="${esc(cur.name)}" placeholder="${esc(T('예: 우성민', 'e.g. Seongmin'))}" /></div>
+    <div class="field"><label>${esc(T('내 이름', 'My name'))}</label><input id="upName" maxlength="24" value="${esc(cur.name)}" placeholder="" /></div>
     <div class="field">
       <label>${esc(T('나의 역할', 'My roles'))} <span style="font-weight:600;color:var(--text-muted);font-size:11px;letter-spacing:0">${esc(T('여러 개 선택 가능 · 1개 이상', 'Pick one or more'))}</span></label>
       <div class="stats-chips" id="upRoles">
@@ -13918,7 +13918,7 @@ var SHARE = {
 /* 브라우저별 고유 ID — 접속자 수(presence)를 사람 단위로 센다 (탭을 여러 개 열어도 1명) */
 var SHARE_CID = '';
 /* 사람 구분 키 — 같은 이름이면 여러 브라우저(크롭 + 카톡 인앱 등)로 들어와도 한 사람.
-   '우성민 (오퍼레이터)' / '우성민 (사운드 디자이너)' 처럼 뒤에 붙은 역할 표기는 빼고 비교한다. */
+   '이름 (오퍼레이터)' / '이름 (사운드 디자이너)' 처럼 뒤에 붙은 역할 표기는 빼고 비교한다. */
 function sharePersonKey(name, cid) {
   var n = String(name == null ? '' : name).replace(/\s+/g, '').toLowerCase();
   n = n.replace(/[\(\[\{（【][^\)\]\}）】]*[\)\]\}）】]$/, '');
@@ -14595,7 +14595,7 @@ function walCalendarPickModal(onPick) {
     <div id="walVenuePane">
       <div style="font-size:11.5px;color:var(--text-muted);line-height:1.65;margin-bottom:8px">${esc(T('공연장 이름만 넣으면 공식 공연일정을 찾아 공연명·날짜·시작 시간·장소를 가져옵니다.', 'Type the venue name and it finds the official calendar — title, date, start time and hall come in.'))}</div>
       <div style="display:flex;gap:6px;margin-bottom:8px">
-        <input id="venueNameInput" class="field" style="margin:0" value="${esc(nameSaved)}" autocomplete="off" placeholder="${esc(T('예: 구미문화예술회관', 'e.g. Gumi Arts Center'))}" />
+        <input id="venueNameInput" class="field" style="margin:0" value="${esc(nameSaved)}" autocomplete="off" placeholder="" />
         <button class="btn sm primary" id="venueFindBtn" type="button">${esc(T('찾기', 'Find'))}</button>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
@@ -14756,7 +14756,7 @@ function walCalendarPickModal(onPick) {
     var name = String((nameEl || {}).value || '').trim();
     var typedUrl = String((urlEl || {}).value || '').trim();
     /* 이름으로 찾을 때는 기기에 남아 있던 예전 주소를 함께 보내지 않는다
-       (구미시문화예술회관을 찾았는데 예전 대전 주소가 같이 가 오매칭되던 문제) */
+       (저장된 예전 주소가 같이 가 다른 지역 공연장으로 오매칭되던 문제) */
     var u = String(explicit || url || (onlyUrl ? typedUrl : (name ? '' : typedUrl))).trim();
     if (onlyUrl && !u) u = typedUrl;
     if (!u && !name) return toast(T('공연장 이름을 넣어 주세요.', 'Type the venue name first.'));
