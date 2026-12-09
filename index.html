@@ -5110,6 +5110,19 @@ function unitForGear(name, cat) {
   return '개';
 }
 
+function projNotesCardHtml(proj) {
+  /* W Stage Meet 회의 결과나 라이더 분석으로 들어온 메모를 화면에서 바로 볼 수 있게 */
+  const list = (proj && proj.notes) ? proj.notes : [];
+  const lines = list.map(n => String(typeof n === 'string' ? n : (n && n.text) || '')).filter(t => t.trim());
+  if (!lines.length) return '';
+  return `<div class="card">
+        <div class="section-bar" style="margin-top:0">
+          <div class="section-title">${esc(T('회의 노트 · 메모', 'Meeting notes · memo'))}</div>
+        </div>
+        ${lines.map(tx => `<div class="no-i18n" style="font-size:12.5px;line-height:1.62;color:var(--text);border-left:2px solid var(--border);padding:2px 0 2px 8px;margin-bottom:5px;white-space:pre-wrap">${esc(tx)}</div>`).join('')}
+      </div>`;
+}
+
 function renderWorkspace(root) {
   const proj = activeProj();
   /* 2단계 화면 제목 — 1단계(renderOnboarding) 제목과 같은 스타일로 통일 */
@@ -5267,6 +5280,7 @@ function renderWorkspace(root) {
           </div>
         `).join('')}
       </div>
+      ${projNotesCardHtml(proj)}
     `;
   } else if (currentTab === 'inout') {
     const ioIn = (field, chNo, val, extra) => `<input class="io-in ${field === 'name' ? 'name' : ''} ${extra || ''}" data-io-kind="input" data-io-ch="${esc(chNo)}" data-io-field="${field}" value="${esc(val == null ? '' : val)}" placeholder="${field === 'name' ? esc(T('소스명', 'Source')) : ''}" />`;
@@ -5595,6 +5609,7 @@ function renderWorkspace(root) {
           </div>
         `).join('')}
       </div>
+      ${projNotesCardHtml(proj)}
     `;
   }
 
@@ -10090,7 +10105,8 @@ document.getElementById('topResetAllBtn').onclick = openResetConfirmModal;
    ========================================================= */
 var WAL_MENU_DIRECT = {
   topResetRiderBtn: function () { openResetRiderModal(); },
-  topResetAllBtn: function () { openResetConfirmModal(); }
+  topResetAllBtn: function () { openResetConfirmModal(); },
+  meetImportBtn: function () { document.getElementById('jsonImportInput').click(); }
 };
 function walMenuHtml() {
   var row = function (act, ico, ko, en) {
@@ -10106,6 +10122,7 @@ function walMenuHtml() {
     + row('saveProjectBtn', '💾', '프로젝트 저장', 'Save project')
     + row('saveAsProjectBtn', '🗂', '다른 이름으로 저장', 'Save as')
     + row('loadProjectBtn', '📂', '프로젝트 불러오기', 'Open project')
+    + row('meetImportBtn', '🤝', 'W Stage Meet 회의 결과(.json)', 'W Stage Meet minutes (.json)')
     + '<div class="menu-sep"></div>'
     + row('shareStaffBtn', '📣', '스태프와 공유하기', 'Share with staff')
     + row('exportMenuBtn', '⬇️', '다운로드 · 내보내기', 'Download · Export')
@@ -11044,6 +11061,10 @@ document.getElementById('newProjBtn').onclick = () => {
   openModal(`
     <div class="modal-title">+ 새 공연 만들기</div>
     <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:14px">
+      <button class="btn" id="npMeetBtn" style="border:1.5px solid rgba(241,184,70,.55);background:rgba(241,184,70,.12);font-weight:800">🤝 ${esc(T('W Stage Meet 회의 결과(.json) 불러오기', 'Import W Stage Meet minutes (.json)'))}</button>
+      <div style="font-size:11.5px;color:var(--text-muted);line-height:1.5;margin:0 2px">${esc(T('회의에서 정리한 음향 요청·반입 장비·주의점·결정사항과 크로스체크를 그대로 가져옵니다', 'Brings the sound requests, gear, watch-outs, decisions and crosscheck notes from the meeting'))}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:14px">
       <button class="btn" id="npCalendarBtn">📅 ${esc(T('캘린더 · 공연장에서 공연 불러오기', 'Import a show from calendar / venue site'))}</button>
       <div style="font-size:11.5px;color:var(--text-muted);line-height:1.5;margin:0 2px">${esc(T('공연 일시 · 장소가 자동으로 채워집니다', 'The show date and venue fill in automatically'))}</div>
     </div>
@@ -11063,6 +11084,7 @@ document.getElementById('newProjBtn').onclick = () => {
     <div class="modal-actions"><button class="btn" id="npCancel">닫기</button></div>
   `);
   document.getElementById('npCancel').onclick = closeModal;
+  document.getElementById('npMeetBtn').onclick = () => { closeModal(); document.getElementById('jsonImportInput').click(); };
   document.getElementById('npStepBtn').onclick = () => { closeModal(); openStepDesignWizard(null); };
   document.getElementById('npTextBtn').onclick = () => { closeModal(); openTextDesignModal(null); };
   document.getElementById('npRiderBtn').onclick = () => { if (!walGateFeature('rider')) return; closeModal(); document.getElementById('riderFileInput').click(); };
@@ -11974,13 +11996,82 @@ document.addEventListener('drop', async function (e) {
   else if (kind === 'rider') processRiderFile(file);
 });
 
+/* =========================================================
+   불러오기 — W Stage Meet 회의 결과(.json) / W Sound Plot 프로젝트(.json)
+   ---------------------------------------------------------
+   Meet이 내보낸 { type:'w_artsound_project', project:{…} } 에는
+   공연명·일시·장소와 함께 회의에서 정리한 notes(요청사항·반입 장비·주의점·
+   결정사항·참석)와 checks(당일 크로스체크)가 담겨 있다.
+   그 내용을 하나도 버리지 않고 공연의 메모·체크리스트로 옮긴다.
+   ========================================================= */
+function walNoteText(v) {
+  if (v == null) return '';
+  if (typeof v === 'string') return v;
+  return String(v.text != null ? v.text : (v.note != null ? v.note : (v.body != null ? v.body : '')));
+}
+function walNormalizeImportedProject(src) {
+  if (!src || typeof src !== 'object') return null;
+  const base = createEmptyProject(src.title || '', src.date || '', src.venue || '');
+  const proj = Object.assign({}, base, src);
+  /* id·제목·일시·장소는 파일 값을 우선하고, 없으면 만든 값 그대로 */
+  proj.id = (src.id && String(src.id)) || base.id;
+  proj.title = String(src.title || base.title);
+  proj.date = String(src.date || '');
+  proj.time = String(src.time || '');
+  proj.venue = String(src.venue || '');
+  proj.riderName = String(src.riderName || '');
+  /* 디자이너·스탭은 파일에 있을 때만 덮어쓴다 (없으면 내 프로필 기본값 유지) */
+  if (!String(src.designer || '').trim()) proj.designer = base.designer;
+  if (!(Array.isArray(src.staff) && src.staff.length)) proj.staff = base.staff.slice();
+  ['inputs', 'outputs', 'plot', 'plotPages', 'instruments', 'accessories'].forEach(k => {
+    if (!Array.isArray(proj[k])) proj[k] = [];
+  });
+  proj.activePlotIdx = Number.isFinite(src.activePlotIdx) ? src.activePlotIdx : 0;
+  proj.plotBg = Object.assign({ show: true, opacity: 0.35 }, proj.plotBg || {});
+
+  /* 메모 — notes(문자열/객체) + memo·meetSummary·meeting 안의 값까지 모은다 */
+  const notes = [];
+  const seen = {};
+  const addNote = (v) => {
+    const t = String(walNoteText(v)).replace(/\s+$/, '').trim();
+    if (!t || seen[t]) return;
+    seen[t] = 1;
+    notes.push({ id: 'n_' + Date.now().toString(36) + '_' + notes.length, text: t });
+  };
+  (Array.isArray(src.notes) ? src.notes : []).forEach(addNote);
+  ['memo', 'meetSummary', 'summary', 'meetingMemo', 'notesText'].forEach(k => { if (src[k]) addNote(src[k]); });
+  const meet = src.meeting;
+  if (meet && typeof meet === 'object') {
+    const head = [String(meet.date || '').trim(), String(meet.place || '').trim(),
+      meet.host ? T('진행 ', 'Led by ') + String(meet.host).trim() : '',
+      meet.attendees ? T('참석 ', 'Attendees ') + String(meet.attendees).trim() : ''].filter(Boolean).join(' · ');
+    if (head) addNote(T('회의 정보: ', 'Meeting: ') + head);
+    if (meet.memo) addNote(meet.memo);
+  }
+  /* 기존 메모가 있는 프로젝트를 다시 불러와도 Meet 메모는 그대로 살린다 */
+  if (notes.length) proj.notes = notes;
+  else if (!Array.isArray(proj.notes)) proj.notes = [];
+
+  /* 체크리스트 — Meet의 당일 크로스체크(담당자 포함) */
+  const checks = (Array.isArray(src.checks) ? src.checks : []).map(c => ({
+    id: (c && c.id) || uid(),
+    text: String(walNoteText(c) || '').trim(),
+    done: !!(c && c.done)
+  })).filter(c => c.text);
+  if (checks.length) proj.checks = checks;
+  if (!Array.isArray(proj.checks)) proj.checks = [];
+  return proj;
+}
+
 document.getElementById('jsonImportInput').onchange = async (e) => {
   const file = e.target.files[0]; e.target.value = '';
   if (!file) return;
   try {
     const data = JSON.parse(await file.text());
     if (data.type === 'w_artsound_project' && data.project) {
-      const impProj = data.project;
+      const isMeet = String(data.app || '').indexOf('stage-meet') >= 0;
+      const impProj = walNormalizeImportedProject(data.project);
+      if (!impProj) throw new Error('project');
       ensureShowMeta(impProj);
       const existIdx = projects.findIndex(p => p.id === impProj.id);
       if (existIdx >= 0) projects[existIdx] = impProj;
@@ -11988,8 +12079,15 @@ document.getElementById('jsonImportInput').onchange = async (e) => {
       activeProjId = impProj.id;
       if (inventory.length === 0 && Array.isArray(data.inventory)) inventory = data.inventory;
       viewMode = 'workspace';
+      currentTab = 'summary';
       saveState(); render();
-      toast(`"${impProj.title || '프로젝트'}" 불러왔어요!`);
+      const nc = (impProj.notes || []).length;
+      const cc = (impProj.checks || []).length;
+      toast((isMeet
+        ? T('W Stage Meet 회의 결과를 불러왔어요: ', 'W Stage Meet minutes imported: ')
+        : '"')
+        + (impProj.title || T('프로젝트', 'project'))
+        + (isMeet ? ` · ${T('메모', 'notes')} ${nc} · ${T('체크', 'checks')} ${cc}` : T('" 불러왔어요!', '" imported!')));
       return;
     }
     if (Array.isArray(data.inventory)) inventory = data.inventory;
