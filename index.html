@@ -2257,6 +2257,16 @@ html[data-theme="dark"] .modal-backdrop, html[data-theme="navy"] .modal-backdrop
     background:rgba(120,120,128,.32); margin:-6px auto 12px; }
   html[data-theme="dark"] #modalBackdrop #modalBody::before, html[data-theme="navy"] #modalBackdrop #modalBody::before{ background:rgba(235,235,245,.28); }
 }
+/* 바텀시트 핸들 — 손가락으로 잡을 수 있는 영역(.sheet-grab). 아래로 끌거나 톡 누르면 닫힌다 */
+.modal-sheet{ position:relative; display:flex; justify-content:center; align-items:flex-end; width:100%; max-width:100%; }
+.sheet-grab{ display:none; }
+@media (max-width: 767px){
+  #modalBackdrop .modal{ overscroll-behavior:contain; }
+  .modal-backdrop:not(.modal-centered) .modal-sheet .sheet-grab{
+    display:block; position:absolute; top:2px; left:50%; transform:translateX(-50%);
+    width:min(100%, 460px); height:30px; z-index:6;
+    touch-action:none; -webkit-user-select:none; user-select:none; cursor:grab; }
+}
 .modal-backdrop.modal-centered{ align-items:center; padding:16px; }
 .modal-backdrop.modal-centered .modal{ border-radius:18px; max-width:420px; box-shadow:0 30px 70px -24px rgba(0,0,0,.5); }
 .modal-actions{ gap:10px; margin-top:18px; }
@@ -3168,15 +3178,17 @@ function walOpenWhatsNew() {
    앱 아이콘 · 이름 · 한 줄 소개 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사
    개인 실명은 쓰지 않는다 (© W ArtSound Lab)
    ========================================================= */
-var WAL_ABOUT = { ver: '3.5', build: 'sw v161', date: '2026-12-10', icon: 'icon-192.png' };
+var WAL_ABOUT = { ver: '3.5', build: 'sw v166', date: '2026-12-10', icon: 'icon-192.png' };
 function walAboutHtml() {
   var ko = (document.documentElement.lang !== 'en');
   var T2 = function (a, b) { return ko ? a : b; };
   var upd = ko ? [
+    '아래에서 올라오는 창의 회색 핸들을 아래로 끌거나 톡 누르면 닫힙니다 — 모든 팝업에 적용',
     '쓰지 않던 구글 드라이브 계정 연결 창을 없앴습니다 — 계정 선택 버튼도 사라져 화면이 깔끔해졌습니다',
     '라이더 파일은 기기 파일 선택창에서 Google 드라이브를 골라 올리고, 문서·시트·슬라이드는 링크를 붙여 넣어 불러옵니다 (그대로)',
     '앱 코드 정리 — 남아 있던 서버 목록 호출을 덜어 냄'
   ] : [
+    'Drag the grey handle of a bottom sheet down, or tap it, to close — on every popup',
     'Removed the unused Google Drive account window — the account buttons are gone and the screen is cleaner',
     'Upload a rider from Google Drive via the device file picker, or paste a Docs · Sheets · Slides link (unchanged)',
     'Code cleanup — an unused server list call was dropped'
@@ -9163,6 +9175,8 @@ function openModal(html, opts) {
   /* opts.center: 화면 정가운데 카드로 (앱 설치 안내 등) */
   document.getElementById('modalBackdrop').classList.toggle('modal-centered', !!(opts && opts.center));
   document.getElementById('modalBackdrop').classList.add('open');
+  /* 이전에 던져 두고 내려간 시트 위치가 남지 않게 */
+  mb.style.transition = ''; mb.style.transform = ''; mb.style.willChange = '';
   modalOpenedAt = Date.now();
 }
 function closeModal() {
@@ -9170,16 +9184,99 @@ function closeModal() {
   const bd = document.getElementById('modalBackdrop');
   bd.classList.remove('open');
   bd.classList.remove('modal-centered');
-  document.getElementById('modalBody').classList.remove('modal-wide');
+  const mb = document.getElementById('modalBody');
+  mb.classList.remove('modal-wide');
+  mb.style.transition = ''; mb.style.transform = ''; mb.style.willChange = '';
 }
 /* 모바일: 탭(pointerup)으로 팝업을 열면 곧이어 같은 자리에서 합성 click이 발생해
    팝업 뒤 배경(backdrop)을 눌러 방금 열린 창이 즉시 닫히는 문제가 있었다.
    열린 직후 400ms 안의 backdrop 클릭은 무시한다. */
 document.getElementById('modalBackdrop').onclick = e => {
-  if (e.target.id !== 'modalBackdrop') return;
+  if (e.target.id !== 'modalBackdrop' && !e.target.classList.contains('modal-sheet')) return;
   if (Date.now() - modalOpenedAt < 400) return;
   closeModal();
 };
+
+/* =========================================================
+   바텀시트 핸들 — 아래로 끌어 닫기 · 톡 눌러 닫기
+   시트(모달) 위쪽 잡기 영역을 잡고 아래로 당기면 translateY로 따라오고,
+   90px 이상 또는 빠르게 튕기면 닫힌다. 모자라면 제자리로 돌아간다.
+   ========================================================= */
+function bindSheetGrip(sheetEl, gripEl, onClose, opt) {
+  if (!sheetEl || !gripEl || gripEl.dataset.walGrip === '1') return;
+  gripEl.dataset.walGrip = '1';
+  opt = opt || {};
+  const TAP_PX = opt.tapPx || 6;      /* 이보다 적게 움직이면 '톡' */
+  /* 닫힌 뒤 같은 자리에서 click이 발생해 뒤 화면 버튼이 눌리는 것을 막는다 */
+  const swallowClick = () => {
+    const kill = ev => { ev.stopPropagation(); ev.preventDefault(); };
+    document.addEventListener('click', kill, true);
+    window.setTimeout(() => document.removeEventListener('click', kill, true), 400);
+  };
+  const CLOSE_PX = opt.closePx || 90; /* 이만큼 내리면 닫힘 */
+  const FLICK = opt.flick || 0.55;    /* px/ms — 빠르게 튕기면 더 짧게 내려도 닫힘 */
+  let st = null;
+  const reset = () => {
+    sheetEl.style.transition = '';
+    sheetEl.style.transform = '';
+    sheetEl.style.willChange = '';
+  };
+  gripEl.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (sheetEl.scrollTop > 2) return;
+    st = { id: e.pointerId, y0: e.clientY, t0: performance.now(), dy: 0, moved: false };
+    sheetEl.style.transition = 'none';
+    sheetEl.style.willChange = 'transform';
+    try { gripEl.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  gripEl.addEventListener('pointermove', e => {
+    if (!st || e.pointerId !== st.id) return;
+    let dy = e.clientY - st.y0;
+    if (dy < 0) dy = Math.max(dy * 0.2, -14);   /* 위로는 살짝만 따라온다 */
+    if (Math.abs(dy) > TAP_PX) st.moved = true;
+    st.dy = dy;
+    sheetEl.style.transform = dy ? 'translateY(' + dy + 'px)' : '';
+  });
+  const finish = e => {
+    if (!st || (e && e.pointerId !== undefined && e.pointerId !== st.id)) return;
+    const s = st;
+    st = null;
+    const dur = Math.max(1, performance.now() - s.t0);
+    const vy = s.dy / dur;
+    sheetEl.style.willChange = '';
+    if (!s.moved && dur < 600) { reset(); swallowClick(); onClose(); return; }   /* 톡 눌러 닫기 */
+    if (s.dy > CLOSE_PX || (s.dy > 24 && vy > FLICK)) {          /* 충분히 내리면 닫힘 */
+      sheetEl.style.transition = 'transform .2s cubic-bezier(.4,0,.55,1)';
+      sheetEl.style.transform = 'translateY(' + (sheetEl.offsetHeight + 24) + 'px)';
+      window.setTimeout(() => { reset(); swallowClick(); onClose(); }, 185);
+    } else {                                                    /* 모자라면 원위치 */
+      sheetEl.style.transition = 'transform .24s cubic-bezier(.22,.9,.3,1)';
+      sheetEl.style.transform = 'translateY(0px)';
+      window.setTimeout(() => {
+        sheetEl.style.transition = '';
+        sheetEl.style.transform = '';
+      }, 250);
+    }
+  };
+  gripEl.addEventListener('pointerup', finish);
+  gripEl.addEventListener('pointercancel', () => { if (!st) return; st = null; reset(); });
+  gripEl.addEventListener('lostpointercapture', finish);
+}
+/* 모달(#modalBody)을 .modal-sheet 로 감싸고 위쪽에 잡기 영역을 둔다 */
+(function walSheetSetup() {
+  const bd = document.getElementById('modalBackdrop');
+  const mb = document.getElementById('modalBody');
+  if (!bd || !mb || !mb.parentNode || bd.querySelector(':scope > .modal-sheet')) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-sheet';
+  bd.insertBefore(wrap, mb);
+  wrap.appendChild(mb);
+  const grab = document.createElement('div');
+  grab.className = 'sheet-grab';
+  grab.setAttribute('aria-hidden', 'true');
+  wrap.appendChild(grab);
+  bindSheetGrip(mb, grab, closeModal);
+})();
 
 /* =========================================================
    보유 장비 수동 추가 (카테고리별 글로벌 표준 모델 태그)

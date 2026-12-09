@@ -34,8 +34,9 @@
    - v163: 설명서(guide.html) 한·영 문체를 공식 매뉴얼 문체로 정리(구어체·홍보 표현 제거) · 문구 변경이므로 새 기능 안내는 그대로
    - v164: 화면 전체를 Apple / iOS 네이티브 스타일로 (시스템 팔레트·프로스티드 헤더·세그먼트 탭·인셋 카드·바텀 시트) · 기능·저장 키 그대로
    - v165: 공연장 일정에서 지난 공연은 숨기고 오늘 이후 남은 공연부터 (지난 공연 N건 보기 토글)
+   - v166: 바텀시트(모달) 회색 핸들을 아래로 끌어 닫기 · 톡 누러 닫기 (터치·마우스)
 */
-const CACHE_VERSION = 'wal-pro-v165';
+const CACHE_VERSION = 'wal-pro-v166';
 /* v139: 공통 토글 스위치 · 딥 네이비/시안 브랜드 컬러 · W Stage Meet 회의 결과 받기 */
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 
