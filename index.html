@@ -1720,6 +1720,58 @@ html[data-theme="navy"] .stats-range input[type="date"]::-webkit-calendar-picker
 .home-recent-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; flex-wrap: wrap; }
 body.share-staff .home-bar, body.share-staff #homeStatsPanel { display: none; }
 </style>
+<style id="wmxStyle">
+.wmx-note { font-size: 12.5px; line-height: 1.6; color: var(--text-muted); background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; margin-bottom: 10px; }
+.wmx-pick { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.wmx-lab { font-size: 11px; font-weight: 800; letter-spacing: .04em; color: var(--text-muted); }
+.wmx-sel { flex: 1 1 240px; min-width: 0; height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700; }
+.wmx-sel-model { flex: 0 0 auto; min-width: 92px; }
+.wmx-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.wmx-tag { font-size: 10.5px; font-weight: 800; letter-spacing: .02em; color: var(--text-muted); border: 1px solid var(--border); background: var(--surface-2); border-radius: 999px; padding: 3px 9px; }
+.wmx-ko { display: flex; flex-direction: column; gap: 3px; margin: 2px 0 10px; }
+.wmx-check { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: var(--text); cursor: pointer; }
+.wmx-check input { width: 15px; height: 15px; accent-color: var(--accent); }
+.wmx-check input:disabled { opacity: .4; }
+.wmx-ko-note { font-size: 11.5px; line-height: 1.55; color: var(--text-muted); }
+.wmx-tablewrap { max-height: 46vh; overflow: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.wmx-table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
+.wmx-table th:nth-child(1) { width: 58px; }
+.wmx-table th:nth-child(2) { width: 21%; }
+.wmx-table th:nth-child(4) { width: 84px; }
+.wmx-table th:nth-child(5) { width: 106px; }
+.wmx-table th:nth-child(6) { width: 62px; }
+.wmx-table th { position: sticky; top: 0; z-index: 1; background: var(--surface-2); font-size: 10.5px; font-weight: 800; letter-spacing: .03em; color: var(--text-muted); text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.wmx-table td { padding: 4px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap; }
+.wmx-table tr:last-child td { border-bottom: 0; }
+.wmx-ch { font-family: var(--mono); font-size: 11px; font-weight: 800; color: var(--accent); }
+.wmx-orig { color: var(--text-muted); max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.wmx-in { width: 100%; min-width: 110px; height: 28px; padding: 0 7px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 700; }
+.wmx-in:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.wmx-colin { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--text-muted); }
+.wmx-sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(255,255,255,.28); flex: none; }
+.wmx-cat { font-size: 11px; color: var(--text-muted); }
+.wmx-len { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); text-align: right; }
+.wmx-len.over { color: var(--amber); font-weight: 800; }
+.wmx-hint { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+.wmx-empty { font-size: 12.5px; color: var(--text-muted); padding: 14px; border: 1px dashed var(--border); border-radius: 12px; text-align: center; }
+.wmx-how { font-size: 12px; line-height: 1.65; color: var(--text); background: var(--accent-dim); border: 1px solid rgba(56,189,248,.28); border-radius: 10px; padding: 9px 11px; margin-top: 10px; }
+.wmx-how b { display: block; font-size: 10.5px; letter-spacing: .04em; color: var(--accent); margin-bottom: 3px; }
+.wmx-file { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); align-self: center; overflow: hidden; text-overflow: ellipsis; max-width: 46%; }
+@media (max-width: 640px) {
+  .wmx-table { font-size: 11px; }
+  .wmx-table th { font-size: 9.5px; padding: 6px 4px; }
+  .wmx-table td { padding: 3px 4px; }
+  .wmx-table th:nth-child(1) { width: 42px; }
+  .wmx-table th:nth-child(2) { width: 74px; }
+  .wmx-table th:nth-child(4) { width: 40px; }
+  .wmx-table th:nth-child(5), .wmx-table td:nth-child(5) { display: none; }
+  .wmx-table th:nth-child(6) { width: 46px; }
+  .wmx-orig { max-width: 72px; }
+  .wmx-in { min-width: 0; }
+  .wmx-colin > span.no-i18n { display: none; }
+  .wmx-file { display: none; }
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1765,6 +1817,7 @@ body.share-staff .home-bar, body.share-staff #homeStatsPanel { display: none; }
       <span class="da-sep"></span>
       <button class="btn sm" id="shareStaffBtn" type="button" title="공연명·일시·장소와 전체 INPUT/OUTPUT 패치를 텍스트로 정리해 스태프에게 보냅니다">스태프 공유</button>
       <button class="btn sm" id="exportMenuBtn" data-pro-lock type="button">내보내기</button>
+      <button class="btn sm" id="mixerExportBtn" type="button" title="디지털 믹서용 채널명·색상 파일 만들기">믹서 내보내기</button>
       <span class="da-sep"></span>
       <button class="btn sm danger" id="topResetRiderBtn" type="button" title="현재 공연의 라이더·채널만 비웁니다">라이더 초기화</button>
       <button class="btn sm danger" id="topResetAllBtn" type="button" title="모든 공연·장비를 지웁니다">전체 초기화</button>
@@ -5817,6 +5870,7 @@ function renderWorkspace(root) {
       <div class="section-bar">
         <div class="section-title">인아웃 시트 (IN ${proj.inputs.length} · OUT ${proj.outputs.length})</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn sm primary" id="mixerExportBtnSheet" type="button" title="${esc(T('게인·EQ·패치를 건드리지 않고 채널명·색상만 디지털 믹서용 파일로 내보냅니다', 'Export channel names and colours for your digital mixer — gain, EQ and patch stay untouched'))}">${esc(T('믹서로 내보내기', 'Export to mixer'))}</button>
           <button class="btn sm" id="riderReportBtn" type="button" title="${esc(T('올린 라이더 파일·추출 원문과 함께 제보', 'Send the rider file and extracted text with your report'))}">${esc(T('인식 오류 제보하기', 'Report'))}</button>
           <button class="btn sm" id="copyInOutSheetBtn" type="button">${esc(T('시트 내용 텍스트 복사', 'Copy Sheet Text'))}</button>
         </div>
@@ -10862,6 +10916,7 @@ function walMenuHtml() {
     + '<div class="menu-sep"></div>'
     + row('shareStaffBtn', '', '스태프와 공유하기', 'Share with staff')
     + row('exportMenuBtn', '', '다운로드 · 내보내기', 'Download · Export')
+    + row('mixerExportBtn', '', '믹서 내보내기', 'Export to mixer')
     + '<div class="menu-sep"></div>'
     + row('statsBtn', '', '공연 통계', 'Show stats')
     + row('profileBtn', '', '내 프로필', 'My profile')
@@ -16262,6 +16317,9 @@ window.walPlotImportTest = {
   try { if (localStorage.getItem(LANG_KEY) === 'en') curLang = 'en'; } catch (_) {}
 
   const DICT = [
+    ['믹서 내보내기', 'Export to Mixer'],
+    ['믹서로 내보내기', 'Export to mixer'],
+    ['디지털 믹서용 채널명·색상 파일 만들기', 'Build a channel name & colour file for your digital mixer'],
     ['W Sound Plot · 사운드 시스템 디자인 AI 플래너', 'W Sound Plot · Sound System Design AI Planner'],
     ['사운드 시스템 디자인 AI 플래너 · by W ArtSound Lab', 'Sound System Design AI Planner · by W ArtSound Lab'],
     ['사운드시스템디자인 AI플래너', 'Sound System Design AI Planner'],
@@ -16972,6 +17030,730 @@ window.walPlotImportTest = {
   });
   mo.observe(document.body, { childList: true, subtree: true, characterData: true });
   applyLang(document.body);
+})();
+</script>
+<script id="wmxScript">
+/* =========================================================
+   W Sound Plot — 디지털 믹서 채널 내보내기 (Export to mixer)
+   ---------------------------------------------------------
+   · 채널명(name) · 색상(colour) · 아웃풋/버스 이름만 내보낸다.
+     게인 · EQ · 컴프 · 팬텀 · 라우팅/패치는 파일에 넣지 않는다.
+   · 한글 이름은 콘솔이 한글을 못 읽으면 발음대로 영문으로 바꾼다
+     (사전 우선 → 한글 음절 초·중·종성 분해 로마자 변환).
+   ========================================================= */
+var WMX = (function () {
+  'use strict';
+
+  /* ---------------- 1. 한글 → 영문 음차 ---------------- */
+  /* 자주 쓰는 공연·악기·역할 용어는 통째로 바꾼다 (긴 단어가 먼저 걸리도록 길이순 정렬) */
+  var KO_DICT = {
+    /* 국악기 · 국악 */
+    '꽹과리': 'Kkwaenggwari', '태평소': 'Taepyeongso', '가야금': 'Gayageum', '거문고': 'Geomungo',
+    '해금': 'Haegeum', '아쟁': 'Ajaeng', '대금': 'Daegeum', '소금': 'Sogeum', '피리': 'Piri',
+    '장구': 'Janggu', '장고': 'Janggu', '판소리': 'Pansori', '민요': 'Folk', '국악': 'Gugak',
+    '북': 'Buk', '징': 'Jing', '꽹가리': 'Kkwaenggwari', '소리': 'Sori', '사물': 'Samul',
+    '킥': 'Kick', '스네어': 'Snare', '하이햇': 'Hat', '햇': 'Hat', '톰': 'Tom', '오버헤드': 'OH',
+    '베이스드럼': 'Kick', '스네어드럼': 'Snare', '심벌즈': 'Cymbal', '윈드차임': 'Chime',
+    '엠알': 'MR', '엠알엘': 'MR L', '멀티': 'Multi', '리허설': 'Rehearsal', '연주': 'Play',
+    '아리랑': 'Arirang', '해금1': 'Haegeum1',
+    /* 보컬 · 합창 */
+    '보컬': 'Vocal', '코러스': 'Chorus', '합창': 'Choir', '합창단': 'Choir', '독창': 'Solo',
+    '중창': 'Ensemble', '리드': 'Lead', '백보컬': 'B.Vocal', '화음': 'Harmony',
+    '소프라노': 'Soprano', '알토': 'Alto', '테너': 'Tenor', '바리톤': 'Baritone',
+    '어린이': 'Kids', '어린이합창': 'Kids Choir', '남성': 'Male', '여성': 'Female',
+    /* 사회 · 진행 */
+    '사회자': 'MC', '사회': 'MC', '진행': 'MC', '아나운서': 'Announcer', '해설': 'Narration',
+    '토크백': 'Talkback', '큐': 'Cue', '스태프': 'Staff', '감독': 'Director', '지휘': 'Conductor',
+    /* 건반 */
+    '피아노': 'Piano', '그랜드피아노': 'Grand Piano', '업라이트': 'Upright', '전자피아노': 'E.Piano',
+    '건반': 'Keys', '키보드': 'Keyboard', '신스': 'Synth', '신디': 'Synth', '신디사이저': 'Synth',
+    '오르간': 'Organ', '아코디언': 'Accordion', '하프시코드': 'Harpsichord', '샘플러': 'Sampler',
+    /* 현악 */
+    '바이올린': 'Violin', '비올라': 'Viola', '첼로': 'Cello', '더블베이스': 'D.Bass',
+    '콘트라베이스': 'C.Bass', '콘트라': 'C.Bass', '하프': 'Harp', '현악': 'Strings',
+    '스트링': 'Strings', '실내악': 'Chamber',
+    /* 관악 */
+    '플루트': 'Flute', '피콜로': 'Piccolo', '클라리넷': 'Clarinet', '오보에': 'Oboe',
+    '바순': 'Bassoon', '색소폰': 'Sax', '색소폰알토': 'A.Sax', '트럼펫': 'Trumpet',
+    '트롬본': 'Trombone', '호른': 'Horn', '튜바': 'Tuba', '관악': 'Winds', '금관': 'Brass',
+    '목관': 'Woodwind', '오케스트라': 'Orchestra', '관현악': 'Orchestra',
+    /* 리듬 · 기타 */
+    '드럼': 'Drum', '드럼스': 'Drums', '베이스': 'Bass', '기타': 'Guitar', '어쿠스틱': 'Acoustic',
+    '일렉': 'Elec', '일렉트릭': 'Electric', '우쿨렐레': 'Ukulele', '만돌린': 'Mandolin',
+    '밴조': 'Banjo', '베이스기타': 'Bass', '통기타': 'A.Guitar', '클래식기타': 'C.Guitar',
+    /* 타악 */
+    '퍼커션': 'Perc', '타악': 'Perc', '카혼': 'Cajon', '젬베': 'Djembe', '콩가': 'Conga',
+    '봉고': 'Bongo', '팀파니': 'Timpani', '팀파니1': 'Timpani', '실로폰': 'Xylophone',
+    '마림바': 'Marimba', '심벌': 'Cymbal', '심벌즈': 'Cymbal', '캐스터네츠': 'Castanet',
+    '트라이앵글': 'Triangle', '탬버린': 'Tambourine', '윈드챠임': 'Chime', '글로켄': 'Glocken',
+    /* 무대 · 출력 */
+    '메인': 'Main', '서브': 'Sub', '센터': 'Center', '모니터': 'Mon', '웨지': 'Wedge',
+    '사이드': 'Side', '프론트': 'Front', '필': 'Fill', '리턴': 'Return', '드럼필': 'Drum Fill',
+    '인이어': 'IEM', '무대': 'Stage', '객석': 'Audience', '딜레이': 'Delay',
+    '스피커': 'Speaker', '앰프': 'Amp', '서브우퍼': 'Sub', '리코딩': 'Rec', '녹음': 'Rec',
+    '방송': 'Broadcast', '송출': 'Stream', '매트릭스': 'Matrix', '프로그램': 'Program',
+    /* 입력 계통 */
+    '무선': 'WL', '유선': 'Wired', '핸드': 'Handheld', '핀마이크': 'Lav', '헤드셋': 'Headset',
+    '앰비언스': 'Ambience', '룸': 'Room', '리드보컬': 'Lead Vocal', '코러스1': 'Chorus1',
+    '재생': 'Playback', '음원': 'Playback', '컴퓨터': 'PC', '영상': 'Video', '태블릿': 'Tablet',
+    '폰': 'Phone', '디제이': 'DJ', '씨디': 'CD', '엠알': 'MR', '반주': 'MR',
+    /* 사람 이름에 자주 붙는 호칭 */
+    '님': '', '씨': '', '선생': 'Sir', '박수': 'Clap', '효과음': 'SFX', '샘플': 'Sample'
+  };
+  var DICT_KEYS = Object.keys(KO_DICT).filter(function (k) { return k; }).sort(function (a, b) { return b.length - a.length; });
+
+  var CHO = ['g', 'kk', 'n', 'd', 'tt', 'r', 'm', 'b', 'pp', 's', 'ss', '', 'j', 'jj', 'ch', 'k', 't', 'p', 'h'];
+  var JUNG = ['a', 'ae', 'ya', 'yae', 'eo', 'e', 'yeo', 'ye', 'o', 'wa', 'wae', 'oe', 'yo', 'u', 'wo', 'we', 'wi', 'yu', 'eu', 'ui', 'i'];
+  var JONG = ['', 'k', 'k', 'k', 'n', 'n', 'n', 't', 'l', 'k', 'm', 'l', 'l', 'l', 'p', 'l', 'm', 'p', 'p', 't', 't', 'ng', 't', 't', 'k', 't', 'p', 't'];
+  /* 받침이 뒤 음절의 ㅇ(모음)을 만나면 소리가 넘어간다 — 강이 → Gang-i → Gangi */
+  var LINK = ['', 'g', 'kk', 'gs', 'n', 'nj', 'n', 'd', 'r', 'lg', 'lm', 'lb', 'ls', 'lt', 'lp', 'r', 'm', 'b', 'bs', 's', 'ss', 'ng', 'j', 'ch', 'k', 't', 'p', 'h'];
+
+  /* 8자 콘솔에서 잘려 어색해지는 이름은 짧은 표기를 쓴다 */
+  var SHORT8 = { 'Kkwaenggwari': 'Kkwaeng', 'Taepyeongso': 'Taepyong', 'Accordion': 'Accord', 'Harmonica': 'Harmca', 'Tambourine': 'Tambrn', 'Castanet': 'Castnt', 'Soprano': 'Sopr', 'Baritone': 'Bariton' };
+  function short8(name) {
+    var out = String(name || '');
+    Object.keys(SHORT8).forEach(function (k) {
+      out = out.replace(new RegExp('\\b' + k + '\\b', 'g'), SHORT8[k]);
+    });
+    return out;
+  }
+  function isHangul(c) { var n = c.charCodeAt(0); return n >= 0xAC00 && n <= 0xD7A3; }
+
+  /* 한글 음절 덩어리 → 로마자 (음절마다 첫 글자 대문자) */
+  function hangulRunToRoman(run) {
+    var S = [], i, n;
+    for (i = 0; i < run.length; i++) {
+      n = run.charCodeAt(i) - 0xAC00;
+      S.push({ c: Math.floor(n / 588), u: Math.floor((n % 588) / 28), j: n % 28 });
+    }
+    var out = '';
+    for (i = 0; i < S.length; i++) {
+      var linked = (i > 0 && S[i].c === 11 && S[i - 1].j);
+      var head = linked ? LINK[S[i - 1].j] : CHO[S[i].c];
+      var nextLinks = (i + 1 < S.length) && S[i + 1].c === 11 && S[i].j;
+      var tail = nextLinks ? '' : JONG[S[i].j];
+      var piece = head + JUNG[S[i].u] + tail;
+      if (!piece) continue;
+      out += linked ? piece : piece.charAt(0).toUpperCase() + piece.slice(1);
+    }
+    return out;
+  }
+
+  /* 사전에 있는 말은 통째로, 없으면 음절 변환. 한글·영문·숫자가 섞여도 된다. */
+  function romanize(text) {
+    var src = String(text == null ? '' : text);
+    if (!src) return '';
+    var out = '';
+    var i = 0;
+    while (i < src.length) {
+      var ch = src.charAt(i);
+      if (isHangul(ch)) {
+        /* 한글 덩어리 + 뒤따르는 숫자까지 붙여 본다 (예: 보컬1) */
+        var j = i;
+        while (j < src.length && isHangul(src.charAt(j))) j++;
+        var run = src.slice(i, j);
+        var num = '';
+        while (j < src.length && /[0-9]/.test(src.charAt(j))) { num += src.charAt(j); j++; }
+        /* 사전: 덩어리 전체 → 없으면 앞에서부터 가장 긴 사전 단어부터 */
+        if (KO_DICT[run] != null) {
+          out += KO_DICT[run];
+        } else {
+          var rest = run, acc = '';
+          while (rest.length) {
+            var hit = null;
+            for (var k = 0; k < DICT_KEYS.length; k++) {
+              var key = DICT_KEYS[k];
+              if (key.length <= rest.length && rest.slice(0, key.length) === key) { hit = key; break; }
+            }
+            if (hit) { if (acc) acc += ' '; acc += KO_DICT[hit]; rest = rest.slice(hit.length); }
+            else { acc += hangulRunToRoman(rest.charAt(0)); rest = rest.slice(1); }
+          }
+          out += acc;
+        }
+        out += num;
+        i = j;
+      } else {
+        out += ch;
+        i++;
+      }
+    }
+    /* 정리: 중복 공백 · 앞뒤 공백 · 문장부호 */
+    return out.replace(/[^\x20-\x7E]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  /* 콘솔 글자 수에 맞춰 자르기 — 띄어쓰기 → 붙여쓰기 → 음절 단위 축약 순서 */
+  function fitName(name, max) {
+    var s = String(name == null ? '' : name).trim();
+    if (!max || s.length <= max) return { text: s, cut: false };
+    var compact = s.replace(/\s+/g, '');
+    if (compact.length <= max) return { text: compact, cut: false };
+    /* CamelCase 음절 경계까지만 남긴다 */
+    var parts = compact.match(/[A-Z][a-z]*|[0-9]+|[^A-Za-z0-9]+/g) || [compact];
+    var acc = '';
+    for (var i = 0; i < parts.length; i++) {
+      if ((acc + parts[i]).length > max) break;
+      acc += parts[i];
+    }
+    if (acc.length >= Math.max(3, Math.floor(max * 0.6))) return { text: acc, cut: true };
+    return { text: compact.slice(0, max), cut: true };
+  }
+
+  /* ---------------- 2. 소스 종류 자동 분류 ---------------- */
+  var CAT_RULES = [
+    ['vocal', /보컬|노래|가창|보컬|리드\s?보컬|솔로|코러스|합창|콰이어|chorus|choir|vocal|vox|voice|soprano|alto|tenor|baritone|lead\s?v|b\.?vox|harmony/i],
+    ['drum', /드럼|킥|스네어|스네어|햇|하이햇|탐|오버헤드|심벌|팀파니|drum|kick|snare|hat|tom|overhead|\boh\b|cymbal|timpani|perc|퍼커션|타악|카혼|젬베|콩가|봉고|마림바|실로폰|글로켄|탬버린|cajon|djembe|conga|bongo|marimba/i],
+    ['rhythm', /베이스|기타|우쿨렐레|만돌린|밴조|하프|bass|guitar|ukulele|mandolin|banjo|harp|d\.?bass|c\.?bass/i],
+    ['keys', /건반|피아노|키보드|신스|신디|오르간|아코디언|piano|keys?|keyboard|synth|organ|accordion|rhodes|wurli|sampler|e\.?piano/i],
+    ['acoustic', /가야금|거문고|해금|아쟁|대금|소금|피리|태평소|장구|징|꽹과리|판소리|국악|바이올린|비올라|첼로|더블베이스|콘트라|플루트|피콜로|클라리넷|오보에|바순|색소폰|트럼펫|트롬본|호른|튜바|현악|관악|금관|목관|오케스트라|관현악|violin|viola|cello|flute|piccolo|clarinet|oboe|bassoon|sax|trumpet|trombone|horn|tuba|strings|brass|woodwind|orchestra|gayageum|geomungo|haegeum|ajaeng|daegeum|piri|taepyeongso|janggu|kkwaenggwari/i],
+    ['playback', /재생|음원|반주|컴퓨터|pc|맥|노트북|영상|video|mr\b|mtr|playback|daw|cd\b|bt\b|tablet|태블릿|폰|phone|dj|sample|sfx|효과음/i],
+    ['mc', /사회|진행|아나운서|해설|토크백|큐\b|mc\b|talkback|\btb\b|announcer|narration|cue\b|staff|감독|director|지휘|conductor/i]
+  ];
+  var OUT_RULES = [
+    ['main', /메인|main|\blr\b|l\/r|left|right|프로그램|program|센터|center|centre|pa\b|foh/i],
+    ['output', /웨지|모니터|mon|wedge|iem|in.?ear|인이어|사이드|side|필|fill|리턴|return|드럼필|서브|sub|딜레이|delay|스피커|speaker|매트릭스|matrix|리코딩|rec|녹음|방송|broadcast|송출|stream|cue/i]
+  ];
+  function categorize(row) {
+    var txt = [row.orig, row.gear, row.note].filter(Boolean).join(' ');
+    var rules = row.kind === 'out' ? OUT_RULES : CAT_RULES;
+    for (var i = 0; i < rules.length; i++) if (rules[i][1].test(txt)) return rules[i][0];
+    return row.kind === 'out' ? 'output' : 'other';
+  }
+
+  /* ---------------- 3. 콘솔 정의 ---------------- */
+  /* col: 카테고리별 콘솔 색상 값, icon: 야마하 아이콘 글자 */
+  var PAL = {
+    x32: { vocal: 'RD', drum: 'YE', rhythm: 'GN', keys: 'CY', acoustic: 'MG', playback: 'BL', mc: 'WH', output: 'WH', main: 'WH', other: 'OFF' },
+    xair: { vocal: 1, drum: 3, rhythm: 2, keys: 6, acoustic: 5, playback: 4, mc: 7, output: 7, main: 7, other: 0 },
+    wing: { vocal: 9, drum: 7, rhythm: 5, keys: 4, acoustic: 15, playback: 14, mc: 17, output: 16, main: 18, other: 1 },
+    yamaha: { vocal: 'Red', drum: 'Yellow', rhythm: 'Green', keys: 'Cyan', acoustic: 'Magenta', playback: 'Purple', mc: 'Orange', output: 'Orange', main: 'Blue', other: 'Off' },
+    ah: { vocal: 'Red', drum: 'Yellow', rhythm: 'Green', keys: 'Cyan', acoustic: 'Magenta', playback: 'Blue', mc: 'White', output: 'White', main: 'Blue', other: 'Off' }
+  };
+  var YAM_ICON = { vocal: 'Male', drum: 'Drumkit', rhythm: 'E.Guitar', keys: 'Keyboard', acoustic: 'Strings', playback: 'PC', mc: 'Podium', output: 'Wedge', main: 'Wedge', other: 'Dynamic' };
+  var CAT_LABEL = {
+    vocal: ['보컬 · 코러스', 'Vocal · Chorus'], drum: ['드럼 · 타악', 'Drums · Perc'], rhythm: ['베이스 · 기타', 'Bass · Guitar'],
+    keys: ['건반 · 신스', 'Keys · Synth'], acoustic: ['관 · 현 · 국악', 'Orch · Trad'], playback: ['재생 · PC', 'Playback · PC'],
+    mc: ['사회 · 토크백', 'MC · Talkback'], output: ['출력 · 모니터', 'Output · Mon'], main: ['메인 · LR', 'Main · LR'], other: ['기타', 'Other']
+  };
+
+  var CONSOLES = [
+    { id: 'x32', group: 'beh', fmt: 'snp', max: 12, ko: false, pal: 'x32',
+      name: 'Behringer X32 · Midas M32',
+      how: ['USB에 .snp 복사 → SCENES 화면 SNIPPETS 탭 → UTILITY → Import → 불러올 슬롯에서 GO. (X32-Edit / M32-Edit에서도 열립니다)',
+            'Copy the .snp to USB → SCENES screen, SNIPPETS tab → UTILITY → Import, then load it with GO. (X32-Edit / M32-Edit also open it.)'] },
+    { id: 'xair', group: 'beh', fmt: 'scn', max: 12, ko: false, pal: 'xair',
+      name: 'Behringer X Air · Midas M Air (XR12/16/18 · X18 · MR12/18)',
+      how: ['X AIR Edit (M AIR Edit)에서 Load 버튼으로 .scn을 엽니다. 채널명과 색만 들어 있는 부분 씬이라 나머지 설정은 그대로입니다.',
+            'Open the .scn with the Load button in X AIR Edit (M AIR Edit). It is a partial scene with names and colours only.'] },
+    { id: 'wing', group: 'beh', fmt: 'snap', max: 16, ko: false, pal: 'wing',
+      name: 'Behringer WING · WING Compact · WING Rack',
+      how: ['USB의 .snap을 LIBRARY 화면에서 불러옵니다. 채널이 소스 이름을 따라가는 링크(Customization link)를 꺼 두어 입력한 이름이 보입니다.',
+            'Load the .snap from the LIBRARY screen on USB. The source-name link is off so your names show.'] },
+    { id: 'hd96', group: 'beh', fmt: 'generic', max: 12, ko: false, pal: 'x32',
+      name: 'Midas PRO2 · PRO3 · Heritage-D (HD96)',
+      how: ['이 콘솔은 채널명을 파일로 가져오는 기능이 없어 CSV 참고용으로 내보냅니다. 콘솔에서 직접 입력하거나 패치 시트로 쓰세요.',
+            'This console has no file-based name import, so a reference CSV is exported. Type the names on the console or use it as a patch sheet.'] },
+    { id: 'clql', group: 'yam', fmt: 'yamaha-cl', max: 8, ko: false, pal: 'yamaha',
+      name: 'Yamaha CL5 · CL3 · QL5 · QL1',
+      how: ['압축을 풀어 CL/QL Editor에서 File → CSV File Import → 폴더 선택 → 콘솔로 전송. 콘솔이 CSV를 직접 읽지는 않습니다.',
+            'Unzip and use File → CSV File Import in CL/QL Editor, pick the folder, then send the session to the desk.'] },
+    { id: 'rivage', group: 'yam', fmt: 'yamaha-rivage', max: 16, ko: true, pal: 'yamaha',
+      name: 'Yamaha RIVAGE PM (PM7 · PM10 · CS-R3)',
+      how: ['USB에 넣고 콘솔 SETUP → SAVE/LOAD → CSV EXPORT/IMPORT → IMPORT. PM Editor에서도 같은 방식으로 불러옵니다.',
+            'Put it on USB, then on the desk: SETUP → SAVE/LOAD → CSV EXPORT/IMPORT → IMPORT. PM Editor loads it the same way.'] },
+    { id: 'dm7', group: 'yam', fmt: 'generic', max: 8, ko: true, pal: 'yamaha',
+      name: 'Yamaha DM7 · DM7 Compact · DM3',
+      how: ['DM Editor는 채널명 CSV 가져오기를 지원하지 않아 CSV 참고용으로 내보냅니다. 한글 이름은 그대로 담깁니다.',
+            'DM Editor has no channel-name CSV import, so a reference CSV is exported. Korean names are kept.'] },
+    { id: 'tf', group: 'yam', fmt: 'generic', max: 12, ko: true, pal: 'yamaha',
+      name: 'Yamaha TF1 · TF3 · TF5 · TF-RACK',
+      how: ['TF Editor는 채널명 CSV 가져오기를 지원하지 않아 CSV 참고용으로 내보냅니다. 한글 이름은 그대로 담깁니다.',
+            'TF Editor has no channel-name CSV import, so a reference CSV is exported. Korean names are kept.'] },
+    { id: 'dlive', group: 'ah', fmt: 'ah-csv', max: 8, ko: false, pal: 'ah',
+      name: 'Allen & Heath dLive',
+      how: ['dLive Director(2.00 이상) System 화면 → Import CSV → Apply → 쇼를 콘솔로 전송.',
+            'In dLive Director (V2.00+): System screen → Import CSV → Apply, then transfer the show to the desk.'] },
+    { id: 'avantis', group: 'ah', fmt: 'ah-csv', max: 8, ko: false, pal: 'ah',
+      name: 'Allen & Heath Avantis · Avantis Solo',
+      how: ['Avantis Director(1.20 이상) Connection → CSV Import/Export → Import → Apply → 콘솔로 전송.',
+            'In Avantis Director (V1.20+): Connection → CSV Import/Export → Import → Apply, then transfer to the desk.'] },
+    { id: 'sq', group: 'ah', fmt: 'generic', max: 6, ko: false, pal: 'ah',
+      name: 'Allen & Heath SQ-5 · SQ-6 · SQ-7',
+      how: ['SQ는 채널명 파일 가져오기가 없어 CSV 참고용으로 내보냅니다. 이름 6자에 맞춰 줄여 담습니다.',
+            'SQ has no name-file import, so a reference CSV is exported with names cut to 6 characters.'] },
+    { id: 'qu', group: 'ah', fmt: 'generic', max: 8, ko: false, pal: 'ah',
+      name: 'Allen & Heath Qu-16 · Qu-24 · Qu-32 · Qu-SB',
+      how: ['Qu는 채널명 파일 가져오기가 없어 CSV 참고용으로 내보냅니다.',
+            'Qu has no name-file import, so a reference CSV is exported.'] },
+    { id: 'digico', group: 'etc', fmt: 'generic', max: 12, ko: false, pal: 'x32',
+      name: 'DiGiCo SD · Quantum (SD12 · SD10 · SD7 · Quantum 338)',
+      how: ['DiGiCo 세션(.ses)은 2진 파일이라 채널명만 따로 넣을 수 없습니다. CSV를 보며 콘솔에서 직접 입력하세요.',
+            'DiGiCo sessions (.ses) are binary, so names cannot be injected alone. Use the CSV as a sheet and type them in.'] },
+    { id: 'soundcraft', group: 'etc', fmt: 'generic', max: 16, ko: false, pal: 'ah',
+      name: 'Soundcraft Ui12 · Ui16 · Ui24R · Si · Vi',
+      how: ['Ui 계열은 웹 UI에서 직접 입력합니다(쇼 파일은 전체 상태 파일이라 이름만 넣을 수 없습니다). CSV를 참고하세요.',
+            'On the Ui series, type names in the web UI (show files hold the whole state). Use the CSV as a sheet.'] },
+    { id: 'presonus', group: 'etc', fmt: 'generic', max: 12, ko: false, pal: 'x32',
+      name: 'PreSonus StudioLive Series III',
+      how: ['Universal Control의 씬 파일은 2진 파일이라 이름만 넣을 수 없습니다. CSV를 참고해 직접 입력하세요.',
+            'Universal Control scene files are binary. Use the CSV as a sheet and type the names in.'] },
+    { id: 'avid', group: 'etc', fmt: 'generic', max: 12, ko: false, pal: 'ah',
+      name: 'Avid VENUE S6L',
+      how: ['VENUE 쇼 파일은 2진 파일이라 이름만 넣을 수 없습니다. CSV를 참고해 직접 입력하세요.',
+            'VENUE show files are binary. Use the CSV as a sheet and type the names in.'] },
+    { id: 'universal', group: 'etc', fmt: 'generic', max: 0, ko: true, pal: 'x32',
+      name: 'Universal — 범용 CSV (전체 이름 · 12자 · 8자)',
+      nameEn: 'Universal — CSV sheet (full · 12 · 8 char)',
+      how: ['어느 콘솔이든 엑셀로 열어 채널명·색을 옮겨 적는 패치 시트로 씁니다.',
+            'A patch sheet for any console: open it in a spreadsheet and copy the names and colours.'] }
+  ];
+  var GROUPS = [
+    ['beh', 'Behringer · Midas', 'Behringer · Midas'],
+    ['yam', 'Yamaha', 'Yamaha'],
+    ['ah', 'Allen & Heath', 'Allen & Heath'],
+    ['etc', '그 외 · 범용', 'Others · Universal']
+  ];
+
+  /* ---------------- 4. 파일 만들기 ---------------- */
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function csvLines(rows) { return rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n'; }
+  function x32mask(n) { if (n <= 0) return 0; return n >= 31 ? 0x7FFFFFFF : (Math.pow(2, n) - 1); }
+
+  /* Behringer X32 / Midas M32 — 스니펫(.snp). config 항목만 담아 게인·EQ·라우팅은 건드리지 않는다 */
+  function buildSnp(state) {
+    var chs = state.rows.filter(function (r) { return r.kind === 'in'; }).length;
+    var outs = state.rows.filter(function (r) { return r.kind === 'out'; }).length;
+    var L = [];
+    var snipName = ('WSP ' + romanize(state.showName)).replace(/["\r\n]/g, ' ').slice(0, 40) || 'W Sound Plot';
+    L.push('#4.0# "' + snipName + '" 2 ' + x32mask(chs) + ' ' + (x32mask(Math.min(outs, 16)) << 16) + ' 0 1');
+    L.push('# W Sound Plot — channel names and colours only (no gain, EQ, dynamics, routing or patch)');
+    L.push('# Load: SCENES > SNIPPETS > UTILITY > Import, then GO on the slot');
+    state.rows.forEach(function (r) {
+      var node = r.kind === 'in' ? '/ch/' : '/bus/';
+      L.push(node + pad2(r.ch) + '/config/name "' + String(r.out).replace(/"/g, '') + '"');
+      L.push(node + pad2(r.ch) + '/config/color ' + r.color);
+    });
+    return [{ name: state.fileBase + '.snp', text: L.join('\r\n') + '\r\n' }];
+  }
+
+  /* Behringer X Air / Midas M Air — 부분 씬(.scn). 이름·색만 담는다 */
+  function buildScn(state) {
+    var L = [];
+    L.push('# W Sound Plot — channel names and colours only');
+    L.push('# Load: X AIR Edit > Load');
+    state.rows.forEach(function (r) {
+      var node = r.kind === 'in' ? '/ch/' : '/bus/';
+      L.push(node + pad2(r.ch) + '/config "' + String(r.out).replace(/"/g, '') + '" ' + r.color);
+    });
+    return [{ name: state.fileBase + '.scn', text: L.join('\r\n') + '\r\n' }];
+  }
+
+  /* Behringer WING — 스냅샷(.snap) JSON. 채널·버스 이름과 색만 담는다 */
+  function buildSnap(state) {
+    var ae = { ch: {}, bus: {} };
+    state.rows.forEach(function (r) {
+      var box = r.kind === 'in' ? ae.ch : ae.bus;
+      box[String(r.ch)] = { name: String(r.out), col: r.color, icon: 0, clink: false };
+    });
+    var doc = {
+      type: 'snapshot.11',
+      creator: 'W Sound Plot',
+      creator_vers: '1.0',
+      creator_model: 'WING-EDIT',
+      creator_name: 'W Sound Plot',
+      name: 'WSP ' + state.showName,
+      created: new Date().toISOString().replace('T', ' ').slice(0, 19),
+      ae_data: ae
+    };
+    return [{ name: state.fileBase + '.snap', text: JSON.stringify(doc, null, 2) }];
+  }
+
+  /* Yamaha CL / QL — InName.csv + MixName.csv (CL/QL Editor의 CSV File Import) */
+  function buildYamahaCl(state, model) {
+    var ins = state.rows.filter(function (r) { return r.kind === 'in'; });
+    var outs = state.rows.filter(function (r) { return r.kind === 'out'; });
+    var info = ['[Information]', model, 'V4.1'];
+    var inRows = ['[InName]', 'IN,NAME,COLOR,ICON,'];
+    ins.forEach(function (r) {
+      inRows.push('_' + pad2(Math.min(r.ch, 64)) + ',' + r.out + ',' + r.color + ',' + r.icon + ',');
+    });
+    var mixRows = ['[MixName]', 'MIX,NAME,COLOR,ICON,'];
+    outs.forEach(function (o) {
+      mixRows.push('_' + pad2(Math.min(o.ch, 24)) + ',' + o.out + ',' + o.color + ',' + o.icon + ',');
+    });
+    var readme = [
+      'W Sound Plot — Yamaha ' + model + ' channel names',
+      '',
+      '1) Unzip this folder.',
+      '2) Open ' + model + ' Editor (CL Editor / QL Editor) and load your show.',
+      '3) File > CSV File Import, select this folder and press Open.',
+      '4) Send the session to the console as usual.',
+      '',
+      'Only channel names, colours and icons change. Gain, EQ, dynamics, 48V and patching are not in these files.',
+      'If the editor reports the other seven CSV files as missing, that is expected: they are not needed and the import still applies.',
+      '',
+      '한글 안내: 압축을 풀고 ' + model + ' Editor → File → CSV File Import → 이 폴더를 선택하세요.',
+      '채널명·색·아이콘만 바뀌고 게인·EQ·48V·패치는 건드리지 않습니다.'
+    ].join('\r\n');
+    return [
+      { name: 'InName.csv', text: csvBom(info.concat(inRows).join('\r\n') + '\r\n') },
+      { name: 'MixName.csv', text: csvBom(info.concat(mixRows).join('\r\n') + '\r\n') },
+      { name: 'READ-ME.txt', text: readme }
+    ];
+  }
+
+  /* Yamaha RIVAGE PM — PM Editor CSV 세트 */
+  function buildYamahaRivage(state, model) {
+    var ins = state.rows.filter(function (r) { return r.kind === 'in'; });
+    var outs = state.rows.filter(function (r) { return r.kind === 'out'; });
+    function head(section) {
+      return ['[Information]', model, 'DSP-RX', 'V7.10', '[' + section + ']'];
+    }
+    var inRows = ['IN,NAME,COLOR,ICON,'];
+    ins.forEach(function (r) {
+      inRows.push('_' + pad3(Math.min(r.ch, 288)) + ',' + r.out + ',' + r.color + ',' + r.icon + ',');
+    });
+    var mixRows = ['MIX,NAME,COLOR,ICON,'];
+    outs.forEach(function (o) {
+      mixRows.push('_' + pad2(Math.min(o.ch, 72)) + ',' + o.out + ',' + o.color + ',' + o.icon + ',');
+    });
+    var files = [
+      { name: 'InName.csv', text: csvBom(head('InName').concat(inRows).join('\r\n') + '\r\n') },
+      { name: 'MixName.csv', text: csvBom(head('MixName').concat(mixRows).join('\r\n') + '\r\n') },
+      /* 이름·색만 쓰고 나머지는 머리줄만 있는 빈 파일로 둔다(설정을 건드리지 않음) */
+      { name: 'MtxName.csv', text: csvBom(head('MtxName').concat(['MATRIX,NAME,COLOR,ICON,']).join('\r\n') + '\r\n') },
+      { name: 'StName.csv', text: csvBom(head('StName').concat(['STEREO,NAME,COLOR,ICON,']).join('\r\n') + '\r\n') },
+      { name: 'MuteDCAName.csv', text: csvBom(head('MuteDCAName').concat(['DCA,NAME,COLOR,ICON,']).join('\r\n') + '\r\n') },
+      { name: 'InPatch.csv', text: head('InPatch').concat(['IN PATCH,SOURCE,COMMENT']).join('\r\n') + '\r\n' },
+      { name: 'InInsPatch.csv', text: csvBom(head('InInsPatch').concat(['IN INS PATCH,->A,A->,->B,B->,->C,C->,->D,D->,']).join('\r\n') + '\r\n') },
+      { name: 'OutInsPatch.csv', text: csvBom(head('OutInsPatch').concat(['OUT INS PATCH,->A,A->,->B,B->,->C,C->,->D,D->,']).join('\r\n') + '\r\n') },
+      { name: 'PortRackPatch.csv', text: head('PortRackPatch').concat(['PortRack PATCH,SOURCE,COMMENT']).join('\r\n') + '\r\n' },
+      { name: 'RecordingPatch.csv', text: csvBom(head('RecordingPatch').concat(['Recording PATCH,SOURCE,']).join('\r\n') + '\r\n') },
+      { name: 'SubInPatch.csv', text: head('SubInPatch').concat(['SubIn PATCH,SOURCE,COMMENT']).join('\r\n') + '\r\n' },
+      { name: 'READ-ME.txt', text: [
+        'W Sound Plot — Yamaha RIVAGE PM channel names',
+        '',
+        'Console: copy this folder to a USB stick, then SETUP > SAVE/LOAD > CSV EXPORT/IMPORT > IMPORT.',
+        'PM Editor: File > CSV import, select this folder.',
+        '',
+        'Only InName.csv and MixName.csv carry rows. The other files are headers only, so they change nothing.',
+        'Gain, EQ, dynamics, 48V and patching are not in these files.',
+        '',
+        '한글 안내: 폴더를 USB에 넣고 콘솔 SETUP → SAVE/LOAD → CSV EXPORT/IMPORT → IMPORT.',
+        'InName·MixName 두 파일에만 내용이 있고 나머지는 머리줄만 있어 아무 설정도 바뀌지 않습니다.'
+      ].join('\r\n') }
+    ];
+    return files;
+  }
+
+  /* Allen & Heath dLive / Avantis — Director CSV */
+  function buildAh(state) {
+    var blank17 = ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''];
+    var L = [];
+    L.push(['[Version]', 'V1.0'].concat(blank17).concat(['', '', '']).slice(0, 27).map(csvCell).join(','));
+    L.push(['[Channels]'].concat(blank17).concat(['', '', '']).slice(0, 27).map(csvCell).join(','));
+    state.rows.forEach(function (r) {
+      var type = r.kind === 'in' ? 'Input' : 'Aux';
+      var row = [type, r.ch, r.out, r.color, '', '', '', '', '', ''].concat(blank17).slice(0, 27);
+      L.push(row.map(csvCell).join(','));
+    });
+    return [{ name: state.fileBase + '-director.csv', text: L.join('\r\n') + '\r\n' }];
+  }
+
+  /* 범용 CSV — 콘솔·에디터가 이름 파일을 받지 않는 기종, 또는 참고용 */
+  function buildGeneric(state) {
+    var L = [];
+    L.push(['CH', 'KIND', 'NAME (full)', 'NAME (12)', 'NAME (8)', 'COLOR', 'TYPE', 'MIC / SPEAKER', 'PATCH', 'NOTE'].map(csvCell).join(','));
+    state.rows.forEach(function (r) {
+      var name = state.keepKo ? r.orig : r.out;
+      var f12 = fitName(name, 12).text, f8 = fitName(name, 8).text;
+      L.push([r.kind === 'in' ? 'IN ' + r.ch : 'OUT ' + r.ch, r.kind === 'in' ? 'INPUT' : 'OUTPUT',
+        name, f12, f8, r.color, T(CAT_LABEL[r.cat][0], CAT_LABEL[r.cat][1]),
+        r.gear || '', r.patch || '', r.note || ''].map(csvCell).join(','));
+    });
+    return [{ name: state.fileBase + '-patch-sheet.csv', text: csvBom(L.join('\r\n') + '\r\n') }];
+  }
+  function csvBom(text) { return '\uFEFF' + text; }
+  function pad2(n) { n = String(n); return n.length < 2 ? '0' + n : n; }
+  function pad3(n) { n = String(n); while (n.length < 3) n = '0' + n; return n; }
+
+  /* ---------------- 5. ZIP (무압축) ---------------- */
+  var CRC_TABLE = (function () {
+    var t = [], c, n, k;
+    for (n = 0; n < 256; n++) {
+      c = n;
+      for (k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(bytes) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function makeZip(files) {
+    var enc = new TextEncoder();
+    var parts = [], central = [], offset = 0, i;
+    files.forEach(function (f) {
+      var nameB = enc.encode(f.name);
+      var dataB = enc.encode(f.text);
+      var crc = crc32(dataB);
+      var local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true); local.setUint16(4, 20, true); local.setUint16(6, 0x0800, true);
+      local.setUint16(8, 0, true); local.setUint16(10, 0, true); local.setUint16(12, 0, true);
+      local.setUint32(14, crc, true); local.setUint32(18, dataB.length, true); local.setUint32(22, dataB.length, true);
+      local.setUint16(26, nameB.length, true); local.setUint16(28, 0, true);
+      parts.push(new Uint8Array(local.buffer), nameB, dataB);
+      var cen = new DataView(new ArrayBuffer(46));
+      cen.setUint32(0, 0x02014b50, true); cen.setUint16(4, 20, true); cen.setUint16(6, 20, true);
+      cen.setUint16(8, 0x0800, true); cen.setUint16(10, 0, true); cen.setUint16(12, 0, true); cen.setUint16(14, 0, true);
+      cen.setUint32(16, crc, true); cen.setUint32(20, dataB.length, true); cen.setUint32(24, dataB.length, true);
+      cen.setUint16(28, nameB.length, true); cen.setUint16(30, 0, true); cen.setUint16(32, 0, true);
+      cen.setUint16(34, 0, true); cen.setUint16(36, 0, true); cen.setUint32(38, 0, true); cen.setUint32(42, offset, true);
+      central.push(new Uint8Array(cen.buffer), nameB);
+      offset += 30 + nameB.length + dataB.length;
+    });
+    var cenSize = central.reduce(function (a, b) { return a + b.length; }, 0);
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(4, 0, true); end.setUint16(6, 0, true);
+    end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, cenSize, true); end.setUint32(16, offset, true); end.setUint16(20, 0, true);
+    return new Blob(parts.concat(central, [new Uint8Array(end.buffer)]), { type: 'application/zip' });
+  }
+
+  /* ---------------- 6. 상태 · 미리보기 ---------------- */
+  var S = { open: false, id: 'x32', model: { clql: 'CL5', rivage: 'CS-R3' }, keepKo: false, rows: [], showName: '', fileBase: 'mixer' };
+
+  function def() { for (var i = 0; i < CONSOLES.length; i++) if (CONSOLES[i].id === S.id) return CONSOLES[i]; return CONSOLES[0]; }
+  function koAllowed() { return !!def().ko; }
+
+  function buildRows() {
+    var proj = (typeof activeProj === 'function') ? activeProj() : null;
+    var rows = [];
+    if (proj) {
+      (proj.inputs || []).slice().sort(function (a, b) { return (Number(a.ch) || 0) - (Number(b.ch) || 0); }).forEach(function (c) {
+        rows.push({ kind: 'in', ch: Number(c.ch) || 0, orig: String(c.name || '').trim(), gear: String(c.mic || c.gear || ''), patch: String(c.loc || c.patch || ''), note: String(c.note || '') });
+      });
+      (proj.outputs || []).slice().sort(function (a, b) { return (Number(a.ch) || 0) - (Number(b.ch) || 0); }).forEach(function (c) {
+        rows.push({ kind: 'out', ch: Number(c.ch) || 0, orig: String(c.name || '').trim(), gear: String(c.gear || ''), patch: String(c.loc || c.patch || ''), note: String(c.note || '') });
+      });
+    }
+    rows.forEach(function (r) { r.cat = categorize(r); });
+    return rows;
+  }
+
+  /* 이름·색을 콘솔 규격에 맞춰 계산한다 */
+  function applyFormat() {
+    var d = def(), pal = PAL[d.pal];
+    S.rows.forEach(function (r) {
+      r.color = pal[r.cat] != null ? pal[r.cat] : pal.other;
+      r.icon = YAM_ICON[r.cat] || 'Blank';
+      var keep = koAllowed() && S.keepKo;
+      var eng = keep ? r.orig : romanize(r.orig);
+      if (!keep && d.max && d.max <= 8) eng = short8(eng);
+      var fit = fitName(eng, d.max);
+      r.out = fit.text || (r.kind === 'in' ? 'CH' + r.ch : 'OUT' + r.ch);
+      r.cut = fit.cut;
+      r.manual = false;
+    });
+  }
+
+  function colorChip(c) {
+    /* 실제 콘솔 색을 화면에서도 알아볼 수 있게 대표색으로 보여 준다 */
+    var map = {
+      RD: '#e23b3b', YE: '#e8c81e', GN: '#2fb35a', CY: '#25b6c9', BL: '#3d6ce0', MG: '#d043c0', WH: '#e6ecf7', OFF: '#55607a',
+      Red: '#e23b3b', Yellow: '#e8c81e', Green: '#2fb35a', Cyan: '#25b6c9', Blue: '#3d6ce0', Magenta: '#d043c0', White: '#e6ecf7', Orange: '#e8862a', Purple: '#8b5cf6', Off: '#55607a'
+    };
+    var hex = map[String(c)] || (typeof c === 'number' ? (['#55607a', '#e23b3b', '#2fb35a', '#e8c81e', '#3d6ce0', '#d043c0', '#25b6c9', '#e6ecf7', '#55607a', '#e23b3b', '#2fb35a', '#e8c81e', '#3d6ce0', '#d043c0', '#25b6c9', '#e6ecf7'][c] || '#55607a') : '#55607a');
+    return '<span class="wmx-sw" style="background:' + hex + '"></span>';
+  }
+
+  function previewHtml() {
+    var d = def();
+    var ins = S.rows.filter(function (r) { return r.kind === 'in'; });
+    var outs = S.rows.filter(function (r) { return r.kind === 'out'; });
+    var limit = d.max ? (d.max + '자') : T('제한 없음', 'no limit');
+    var rowsHtml = S.rows.map(function (r, i) {
+      var over = d.max && r.out.length > d.max;
+      var nonAscii = /[^\x20-\x7E]/.test(r.out) && !(d.ko && S.keepKo);
+      return '<tr data-wmx-row="' + i + '">'
+        + '<td class="wmx-ch">' + (r.kind === 'in' ? 'IN ' : 'OUT ') + esc(String(r.ch)) + '</td>'
+        + '<td class="wmx-orig no-i18n">' + esc(r.orig || '-') + '</td>'
+        + '<td class="wmx-out"><input class="wmx-in no-i18n" data-wmx-name="' + i + '" type="text" value="' + esc(r.out) + '" maxlength="' + (d.max || 64) + '" aria-label="' + esc(T('내보낼 이름', 'Exported name')) + '" /></td>'
+        + '<td class="wmx-col"><span class="wmx-colin">' + colorChip(r.color) + '<span class="no-i18n">' + esc(String(r.color)) + '</span></span></td>'
+        + '<td class="wmx-cat no-i18n">' + esc(T(CAT_LABEL[r.cat][0], CAT_LABEL[r.cat][1])) + '</td>'
+        + '<td class="wmx-len' + (over || nonAscii ? ' over' : '') + '">' + r.out.length + (d.max ? '/' + d.max : '') + (nonAscii ? ' !' : '') + '</td>'
+        + '</tr>';
+    }).join('');
+    var koreanNote = d.ko
+      ? T('이 콘솔은 한글 채널명을 표시합니다. 체크를 풀면 발음대로 영문으로 바꿔 내보냅니다.', 'This console shows Korean names. Untick to convert them to English by sound instead.')
+      : T('이 콘솔은 한글을 표시하지 못해 한글 이름을 발음대로 영문으로 바꿔 내보냅니다.', 'This console cannot show Korean, so Korean names are converted to English by sound.');
+    return ''
+      + '<div class="wmx-note">' + esc(T('게인 · EQ · 컴프 · 팬텀 · 라우팅/패치는 건드리지 않고 채널명과 색상만 내보냅니다.', 'Only channel names and colours are exported. Gain, EQ, dynamics, phantom and routing/patch are never touched.')) + '</div>'
+      + '<div class="wmx-pick">'
+      + '  <label class="wmx-lab">' + esc(T('콘솔', 'Console')) + '</label>'
+      + '  <select class="wmx-sel" id="wmxConsole">' + GROUPS.map(function (g) {
+            return '<optgroup label="' + esc(T(g[1], g[2])) + '">' + CONSOLES.filter(function (c) { return c.group === g[0]; }).map(function (c) {
+              return '<option value="' + c.id + '"' + (c.id === S.id ? ' selected' : '') + '>' + esc(T(c.name, c.nameEn || c.name)) + (c.fmt === 'generic' ? esc(T(' · CSV 참고용', ' · CSV sheet')) : '') + '</option>';
+            }).join('') + '</optgroup>';
+          }).join('') + '</select>'
+      + (S.id === 'clql' || S.id === 'rivage' ? '<select class="wmx-sel wmx-sel-model" id="wmxModel">' + (S.id === 'clql' ? ['CL5', 'CL3', 'QL5', 'QL1'] : ['CS-R3', 'PM7', 'PM10']).map(function (m) {
+            return '<option value="' + m + '"' + (S.model[S.id] === m ? ' selected' : '') + '>' + m + '</option>';
+          }).join('') + '</select>' : '')
+      + '</div>'
+      + '<div class="wmx-meta">'
+      + '  <span class="wmx-tag">' + esc(d.fmt === 'generic' ? T('CSV 참고용', 'CSV sheet') : T('파일 불러오기 지원', 'File import supported')) + '</span>'
+      + '  <span class="wmx-tag">' + esc(T('이름 ', 'Name ') + limit) + '</span>'
+      + '  <span class="wmx-tag">' + esc(T('IN ', 'IN ') + ins.length + T(' · OUT ', ' · OUT ') + outs.length) + '</span>'
+      + '</div>'
+      + '<div class="wmx-ko">'
+      + '  <label class="wmx-check"><input type="checkbox" id="wmxKeepKo"' + (koAllowed() && S.keepKo ? ' checked' : '') + (koAllowed() ? '' : ' disabled') + ' /> <span>' + esc(T('한글 이름 그대로 내보내기', 'Keep Korean names')) + '</span></label>'
+      + '  <div class="wmx-ko-note">' + esc(koreanNote) + '</div>'
+      + '</div>'
+      + (S.rows.length ? ''
+        + '<div class="wmx-tablewrap"><table class="wmx-table"><thead><tr>'
+        + '<th>CH</th><th>' + esc(T('원본 이름', 'Original')) + '</th><th>' + esc(T('콘솔에 들어갈 이름', 'Name on console')) + '</th><th>' + esc(T('색', 'Colour')) + '</th><th>' + esc(T('종류', 'Type')) + '</th><th>' + esc(T('글자', 'Chars')) + '</th>'
+        + '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>'
+        + '<div class="wmx-hint">' + esc(T('표의 이름 칸을 눌러 직접 고칠 수 있습니다. 콘솔에 들어갈 글자 수가 오른쪽에 표시됩니다.', 'Tap any name to edit it. The character count on the right is what the console will hold.')) + '</div>'
+        : '<div class="wmx-empty">' + esc(T('이 공연에는 아직 채널이 없습니다. 먼저 INPUT/OUTPUT을 채워 주세요.', 'This show has no channels yet. Fill in the INPUT/OUTPUT sheet first.')) + '</div>')
+      + '<div class="wmx-how"><b>' + esc(T('불러오는 방법', 'How to load')) + '</b> ' + esc(T(d.how[0], d.how[1])) + '</div>'
+      + '<div class="modal-actions" style="justify-content:space-between">'
+      + '  <span class="wmx-file" id="wmxFileName"></span>'
+      + '  <span style="display:flex;gap:8px">'
+      + '    <button class="btn" type="button" id="wmxCancel">' + esc(T('닫기', 'Close')) + '</button>'
+      + '    <button class="btn primary" type="button" id="wmxDownload"' + (S.rows.length ? '' : ' disabled') + '>' + esc(T('파일 내려받기', 'Download file')) + '</button>'
+      + '  </span>'
+      + '</div>';
+  }
+
+  function baseName() {
+    var d = def();
+    var stamp = (typeof getYYMMDD === 'function') ? getYYMMDD() + '_' : '';
+    return (stamp + S.showName + '_' + d.id).replace(/[\\/:*?"<>|\s]+/g, '_').replace(/_+/g, '_').slice(0, 80);
+  }
+  function fileNamesFor() {
+    var d = def();
+    S.fileBase = baseName();
+    if (d.fmt === 'snp') return S.fileBase + '.snp';
+    if (d.fmt === 'scn') return S.fileBase + '.scn';
+    if (d.fmt === 'snap') return S.fileBase + '.snap';
+    if (d.fmt === 'ah-csv') return S.fileBase + '-director.csv';
+    if (d.fmt === 'generic') return S.fileBase + '-patch-sheet.csv';
+    if (d.fmt === 'yamaha-cl') return S.fileBase + '_' + S.model.clql + '_CSV.zip';
+    if (d.fmt === 'yamaha-rivage') return S.fileBase + '_RIVAGE_CSV.zip';
+    return S.fileBase;
+  }
+
+  function paint() {
+    var mb = document.getElementById('modalBody');
+    if (!mb) return;
+    mb.innerHTML = '<div class="modal-title">' + esc(T('믹서 내보내기', 'Export to Mixer')) + '</div>' + previewHtml();
+    bind();
+    var fn = document.getElementById('wmxFileName');
+    if (fn) fn.textContent = fileNamesFor();
+  }
+
+  function bind() {
+    var sel = document.getElementById('wmxConsole');
+    if (sel) sel.onchange = function () {
+      S.id = sel.value;
+      var d = def();
+      S.keepKo = !!d.ko;
+      applyFormat();
+      paint();
+    };
+    var msel = document.getElementById('wmxModel');
+    if (msel) msel.onchange = function () { S.model[S.id] = msel.value; paint(); };
+    var kk = document.getElementById('wmxKeepKo');
+    if (kk) kk.onchange = function () { S.keepKo = !!kk.checked; applyFormat(); paint(); };
+    var cancel = document.getElementById('wmxCancel');
+    if (cancel) cancel.onclick = closeModal;
+    var body = document.getElementById('modalBody');
+    body.querySelectorAll('[data-wmx-name]').forEach(function (inp) {
+      inp.oninput = function () {
+        var i = Number(inp.getAttribute('data-wmx-name'));
+        if (!S.rows[i]) return;
+        S.rows[i].out = inp.value;
+        S.rows[i].manual = true;
+        var tr = inp.closest('tr');
+        var lenCell = tr ? tr.querySelector('.wmx-len') : null;
+        if (lenCell) {
+          var over = def().max && inp.value.length > def().max;
+          var __na = /[^\x20-\x7E]/.test(inp.value) && !(def().ko && S.keepKo);
+          lenCell.textContent = inp.value.length + (def().max ? '/' + def().max : '') + (__na ? ' !' : '');
+          lenCell.classList.toggle('over', !!(over || __na));
+        }
+      };
+    });
+    var dl = document.getElementById('wmxDownload');
+    if (dl) dl.onclick = doDownload;
+  }
+
+  function doDownload() {
+    var d = def();
+    var files;
+    if (d.fmt === 'snp') files = buildSnp(S);
+    else if (d.fmt === 'scn') files = buildScn(S);
+    else if (d.fmt === 'snap') files = buildSnap(S);
+    else if (d.fmt === 'ah-csv') files = buildAh(S);
+    else if (d.fmt === 'yamaha-cl') files = buildYamahaCl(S, S.model.clql);
+    else if (d.fmt === 'yamaha-rivage') files = buildYamahaRivage(S, S.model.rivage);
+    else files = buildGeneric(S);
+
+    if (files.length === 1 && d.fmt !== 'yamaha-cl' && d.fmt !== 'yamaha-rivage') {
+      triggerDownload(files[0].name, files[0].text, 'text/plain;charset=utf-8');
+    } else {
+      var blob = makeZip(files);
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (d.fmt === 'yamaha-cl' ? S.fileBase + '_' + S.model.clql + '_CSV.zip' : S.fileBase + '_RIVAGE_CSV.zip');
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+    }
+    toast(T('믹서 파일을 만들었습니다', 'Mixer file created') + ' — ' + T(d.name, d.nameEn || d.name));
+  }
+
+  function open() {
+    var proj = (typeof activeProj === 'function') ? activeProj() : null;
+    S.showName = (proj && proj.title) ? String(proj.title) : T('공연', 'Show');
+    var base = (typeof getYYMMDD === 'function') ? getYYMMDD() + '_' : '';
+    S.fileBase = (base + S.showName + '_' + (def().id === 'universal' ? 'patchsheet' : def().id)).replace(/[\\/:*?"<>|\s]+/g, '_').replace(/_+/g, '_').slice(0, 80);
+    S.rows = buildRows();
+    S.keepKo = !!def().ko;
+    S.open = true;
+    applyFormat();
+    if (typeof openModal === 'function') {
+      openModal('<div class="modal-title">' + esc(T('믹서 내보내기', 'Export to Mixer')) + '</div>' + previewHtml(), { wide: true });
+      bind();
+      var fn = document.getElementById('wmxFileName');
+      if (fn) fn.textContent = fileNamesFor();
+    }
+  }
+
+  /* 언어가 바뀌면 열린 창을 다시 그린다 */
+  try {
+    window.addEventListener('wal-lang-change', function () {
+      if (S.open && document.getElementById('modalBackdrop').classList.contains('open') && document.getElementById('wmxConsole')) paint();
+    });
+  } catch (e) {}
+
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('#mixerExportBtn, #mixerExportBtnSheet') : null;
+    if (!t) return;
+    e.preventDefault();
+    open();
+  });
+
+  return {
+    open: open,
+    romanize: romanize,
+    fitName: fitName,
+    consoles: CONSOLES,
+    _state: S
+  };
 })();
 </script>
 </body>

@@ -456,6 +456,7 @@
   <a href="#ko-step41">STEP 4-1 · 도면 가져오기</a>
   <a href="#ko-step5">STEP 5 · 함께 고치기</a>
   <a href="#ko-step6">STEP 6 · 라이선스·설치</a>
+  <a href="#ko-step7">STEP 7 · 믹서 내보내기</a>
   <a href="#ko-install"> 앱 설치</a>
   <a href="#ko-help">막혔을 때</a>
   <a href="#ko-changelog" class="clog-on"> 업데이트 기록</a>
@@ -470,13 +471,26 @@
  <footer> <b style="color:var(--text)">© W ArtSound Lab</b> · W Sound Plot<br>
    문의 · 앱 하단 <b>피드백 · 제안하기</b>로 의견을 보내 주세요
    <div class="free-hint" style="margin-top:4px;font-size:11px;opacity:.72"></div>
-  </footer> <h2 class="section" id="ko-changelog"> 업데이트 기록 <span class="clog-date" style="font-weight:600">Changelog</span></h2>
+  </footer> <h2 class="section" id="ko-step7">STEP 7 · 디지털 믹서 채널 내보내기</h2> <div class="card"><div class="step"><div class="step-num">1</div> <div><div class="step-title">어디서 여나요</div> <ul class="tight"> <li>상단 <b class="k">믹서 내보내기</b> 버튼, <b>☰ 메뉴</b>, 또는 인아웃 시트 위의 <b class="k">믹서로 내보내기</b> 버튼.</li> <li>콘솔을 고르면 채널명·색상이 들어간 파일이 바로 만들어집니다. <b>게인 · EQ · 컴프 · 팬텀 · 라우팅/패치</b>는 파일에 담지 않으므로 지금 쓰는 쇼에 그대로 올려도 안전합니다.</li> </ul> </div> </div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">콘솔 고르기 — 파일로 바로 불러오는 기종</div> <ul class="tight"> <li><b>Behringer X32 · Midas M32</b> — <span style="font-family:var(--mono)">.snp</span> 스니펫. USB → SCENES → SNIPPETS 탭 → UTILITY → Import → GO.</li> <li><b>Behringer X Air · Midas M Air</b> (XR12/16/18 · X18 · MR12/18) — <span style="font-family:var(--mono)">.scn</span> 부분 씬. X AIR Edit의 <b>Load</b>.</li> <li><b>Behringer WING · Compact · Rack</b> — <span style="font-family:var(--mono)">.snap</span>. USB → LIBRARY에서 불러오기. (먼저 WING Edit에서 열어 확인한 뒤 저장한 파일을 쓰는 것을 권합니다)</li> <li><b>Yamaha CL5/CL3/QL5/QL1</b> — <span style="font-family:var(--mono)">InName.csv</span> + <span style="font-family:var(--mono)">MixName.csv</span> 압축 파일. CL/QL Editor → File → CSV File Import → 폴더 선택.</li> <li><b>Yamaha RIVAGE PM</b> — PM Editor CSV 세트 11개 파일. 콘솔 SETUP → SAVE/LOAD → CSV EXPORT/IMPORT → IMPORT.</li> <li><b>Allen &amp; Heath dLive · Avantis</b> — Director CSV. dLive Director 2.00+ / Avantis Director 1.20+에서 Import CSV → Apply.</li> </ul> </div> </div> <div class="step"><div class="step-num">3</div> <div><div class="step-title">한글 채널명은 발음대로 영문으로</div> <ul class="tight"> <li>야마하 RIVAGE PM · DM7/DM3 · TF처럼 한글을 표시하는 콘솔은 <b>한글 그대로</b> 내보내고, 체크를 풀면 영문으로 바꿉니다.</li> <li>나머지 콘솔(X32 · X Air · WING · CL/QL · dLive · Avantis 등)은 한글을 표시하지 못하므로 <b>발음대로 영문으로 자동 변환</b>합니다. 예: <b>가야금 → Gayageum</b>, <b>꽹과리 → Kkwaenggwari</b>, <b>조경선 → JoGyeongSeon</b>.</li> <li>사전에 없는 이름도 초성·중성·종성을 풀어 로마자로 바꾸므로 결과는 항상 영문·숫자입니다.</li> </ul> </div> </div> <div class="step"><div class="step-num">4</div> <div><div class="step-title">미리보기에서 눈으로 확인</div> <ul class="tight"> <li>표에 <b>원본 이름</b>과 <b>콘솔에 들어갈 이름</b>, <b>색</b>, <b>종류</b>, <b>글자 수</b>가 함께 나옵니다. 콘솔별 글자 제한(X32 12자 · CL/QL 8자 · WING 16자 등)에 맞춰 자동으로 줄여 줍니다.</li> <li>이름 칸을 눌러 직접 고칠 수 있고, 제한을 넘으면 글자 수가 주황색으로 바뀝니다.</li> <li>색은 소스 종류(보컬 · 드럼 · 베이스/기타 · 건반 · 관현악/국악 · 재생 · 사회 · 출력)에 맞춰 콘솔 팔레트에서 자동으로 고릅니다.</li> </ul> </div> </div> <div class="step"><div class="step-num">5</div> <div><div class="step-title">파일로 가져오지 않는 콘솔</div> <ul class="tight"> <li>DiGiCo · Soundcraft(Ui/Si/Vi) · PreSonus StudioLive · Avid VENUE · Midas PRO/HD96 · Allen &amp; Heath SQ/Qu · Yamaha DM7/DM3/TF는 채널명을 파일로 넣는 기능이 없어 <b>범용 CSV(패치 시트)</b>로 내보냅니다. 엑셀로 열어 콘솔에서 옮겨 적으면 됩니다.</li> </ul> <div class="tip">공연명과 콘솔 이름이 파일 이름에 들어가므로(<span style="font-family:var(--mono)">261220_공연명_x32.snp</span>) 여러 공연을 준비해도 헷갈리지 않습니다.</div> </div> </div> </div> <h2 class="section" id="ko-changelog"> 업데이트 기록 <span class="clog-date" style="font-weight:600">Changelog</span></h2>
  <div class="card">
   <p class="clog-rule"><b style="color:var(--text)">버전 규칙</b> — 큰 기능이 들어가면 주 버전을 올리고(<b style="color:var(--text)">v2.0 → v3.0</b>), 다듬기·수정은 소수점으로 올립니다(<b style="color:var(--text)">v3.1 · v3.2</b>). 최신 버전이 맨 위입니다.</p>
   <ul class="clog">
    <li class="item new">
     <div class="clog-card">
-     <div class="clog-head"><span class="clog-ver">v3.3</span><span class="clog-date">2026.12.09</span><span class="clog-badge">최신</span></div>
+     <div class="clog-head"><span class="clog-ver">v3.4</span><span class="clog-date">2026.12.09</span><span class="clog-badge">최신</span></div>
+     <div class="clog-title">디지털 믹서 채널 내보내기 — 18종 콘솔 · 한글 이름 자동 영문 변환</div>
+     <ul class="clog-list">
+      <li><b>믹서 내보내기</b> — 상단 툴바 · ☰ 메뉴 · 인아웃 시트에 추가. 채널명과 색상만 담고 <b>게인·EQ·컴프·팬텀·라우팅/패치</b>는 건드리지 않습니다.</li>
+      <li><b>파일로 바로 불러오는 콘솔 7종</b> — X32/M32(.snp) · X Air/M Air(.scn) · WING(.snap) · Yamaha CL/QL(InName.csv·MixName.csv) · Yamaha RIVAGE PM(CSV 세트 11개) · dLive·Avantis(Director CSV).</li>
+      <li><b>나머지 콘솔</b> — DiGiCo · Soundcraft · PreSonus · Avid · Midas PRO/HD96 · A&amp;H SQ/Qu · Yamaha DM7/DM3/TF는 범용 CSV(전체·12자·8자) 참고용으로 내보냅니다.</li>
+      <li><b>한글 → 영문 음차</b> — 가야금 → Gayageum, 꽹과리 → Kkwaenggwari, 조경선 → JoGyeongSeon처럼 사전과 초·중·종성 분해로 항상 영문·숫자 이름을 만듭니다. 한글을 표시하는 콘솔(RIVAGE PM · DM7/DM3 · TF)은 한글 그대로 둘 수 있습니다.</li>
+      <li><b>미리보기</b> — 원본 이름 · 콘솔에 들어갈 이름 · 색 · 종류 · 글자 수를 표로 보여 주고, 이름 칸을 직접 고칠 수 있습니다.</li>
+     </ul>
+    </div>
+   </li>
+   <li class="item">
+    <div class="clog-card">
+     <div class="clog-head"><span class="clog-ver">v3.3</span><span class="clog-date">2026.12.09</span></div>
      <div class="clog-title">전체 초기화가 확실하게 · 최근 작업에서 공연 하나만 삭제</div>
      <ul class="clog-list">
       <li><b> 전체 초기화</b> — <b>☰ 메뉴</b>(PC는 상단 툴바)의 <b> 전체 초기화 → 초기화하기</b>를 누르면 <b>보유 장비 · 최근 작업 목록 · 실행 취소 기록 · 브라우저 저장소</b>가 모두 <b>0건</b>으로 비워집니다. (v106에서 버튼 연결이 끊겨 아무 일도 일어나지 않던 문제를 고쳤습니다. ☰ 메뉴의 <b> 라이더 초기화</b>도 함께 살렸습니다.)</li>
@@ -581,6 +595,7 @@
   <a href="#en-step41">STEP 4-1 · Import plot</a>
   <a href="#en-step5">STEP 5 · Work together</a>
   <a href="#en-step6">STEP 6 · License · install</a>
+  <a href="#en-step7">STEP 7 · Export to mixer</a>
   <a href="#en-install"> Install app</a>
   <a href="#en-help">When stuck</a>
   <a href="#en-changelog" class="clog-on"> Changelog</a>
@@ -594,13 +609,26 @@
  <footer> <b style="color:var(--text)">© W ArtSound Lab</b> · W Sound Plot<br>
    Contact · send us a note with the <b>Feedback</b> button at the bottom of the app
    <div class="free-hint" style="margin-top:4px;font-size:11px;opacity:.72"></div>
-  </footer> <h2 class="section" id="en-changelog"> Changelog</h2>
+  </footer> <h2 class="section" id="en-step7">STEP 7 · Export to a digital mixer</h2> <div class="card"><div class="step"><div class="step-num">1</div> <div><div class="step-title">Where to open it</div> <ul class="tight"> <li>The <b class="k">Export to Mixer</b> button in the top bar, the <b>☰ menu</b>, or <b class="k">Export to mixer</b> above the I/O sheet.</li> <li>Pick your console and the file with channel names and colours is built right away. <b>Gain, EQ, dynamics, phantom and routing/patch</b> are never written, so it is safe to load onto the show you are already using.</li> </ul> </div> </div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">Consoles that read a file directly</div> <ul class="tight"> <li><b>Behringer X32 · Midas M32</b> — <span style="font-family:var(--mono)">.snp</span> snippet. USB → SCENES → SNIPPETS tab → UTILITY → Import → GO.</li> <li><b>Behringer X Air · Midas M Air</b> (XR12/16/18 · X18 · MR12/18) — partial <span style="font-family:var(--mono)">.scn</span>. Use <b>Load</b> in X AIR Edit.</li> <li><b>Behringer WING · Compact · Rack</b> — <span style="font-family:var(--mono)">.snap</span>. Load from the LIBRARY screen on USB. (Open it once in WING Edit, check it and save — then load that save.)</li> <li><b>Yamaha CL5/CL3/QL5/QL1</b> — a zip with <span style="font-family:var(--mono)">InName.csv</span> + <span style="font-family:var(--mono)">MixName.csv</span>. CL/QL Editor → File → CSV File Import → pick the folder.</li> <li><b>Yamaha RIVAGE PM</b> — the 11-file PM Editor CSV set. On the desk: SETUP → SAVE/LOAD → CSV EXPORT/IMPORT → IMPORT.</li> <li><b>Allen &amp; Heath dLive · Avantis</b> — Director CSV. Import CSV → Apply in dLive Director 2.00+ / Avantis Director 1.20+.</li> </ul> </div> </div> <div class="step"><div class="step-num">3</div> <div><div class="step-title">Korean names become English by sound</div> <ul class="tight"> <li>Consoles that show Korean (Yamaha RIVAGE PM · DM7/DM3 · TF) keep the Korean name as it is; untick the box to convert it.</li> <li>Every other console (X32 · X Air · WING · CL/QL · dLive · Avantis and more) cannot show Korean, so names are <b>converted to English by sound</b>: <b>가야금 → Gayageum</b>, <b>꽹과리 → Kkwaenggwari</b>, <b>조경선 → JoGyeongSeon</b>.</li> <li>Names outside the dictionary are romanized syllable by syllable, so the result is always plain ASCII.</li> </ul> </div> </div> <div class="step"><div class="step-num">4</div> <div><div class="step-title">Check it in the preview</div> <ul class="tight"> <li>The table shows the <b>original name</b>, the <b>name the console will hold</b>, the <b>colour</b>, the <b>type</b> and the <b>character count</b>, shortened to each console's limit (X32 12 · CL/QL 8 · WING 16 and so on).</li> <li>Tap any name to edit it; the count turns amber when it goes over the limit.</li> <li>Colours are picked from the console palette by source type (vocal · drums · bass/guitar · keys · orchestral/traditional · playback · MC · output).</li> </ul> </div> </div> <div class="step"><div class="step-num">5</div> <div><div class="step-title">Consoles with no name-file import</div> <ul class="tight"> <li>DiGiCo · Soundcraft (Ui/Si/Vi) · PreSonus StudioLive · Avid VENUE · Midas PRO/HD96 · Allen &amp; Heath SQ/Qu · Yamaha DM7/DM3/TF cannot take names from a file, so they get the <b>universal CSV patch sheet</b> instead — open it in a spreadsheet and type the names on the desk.</li> </ul> <div class="tip">The show name and console are part of the file name (<span style="font-family:var(--mono)">261220_ShowName_x32.snp</span>), so several shows are easy to tell apart.</div> </div> </div> </div> <h2 class="section" id="en-changelog"> Changelog</h2>
  <div class="card">
   <p class="clog-rule"><b style="color:var(--text)">Version rule</b> — a major feature bumps the main version (<b style="color:var(--text)">v2.0 → v3.0</b>); fixes and polish move the decimal (<b style="color:var(--text)">v3.1 · v3.2</b>). Newest first.</p>
   <ul class="clog">
    <li class="item new">
     <div class="clog-card">
-     <div class="clog-head"><span class="clog-ver">v3.3</span><span class="clog-date">2026.12.09</span><span class="clog-badge">Latest</span></div>
+     <div class="clog-head"><span class="clog-ver">v3.4</span><span class="clog-date">2026.12.09</span><span class="clog-badge">Latest</span></div>
+     <div class="clog-title">Export to a digital mixer — 18 consoles · Korean names converted to English</div>
+     <ul class="clog-list">
+      <li><b>Export to Mixer</b> — in the top toolbar, the ☰ menu and above the I/O sheet. It writes channel names and colours only; <b>gain, EQ, dynamics, phantom and routing/patch</b> are never touched.</li>
+      <li><b>Seven consoles read a file directly</b> — X32/M32 (.snp) · X Air/M Air (.scn) · WING (.snap) · Yamaha CL/QL (InName.csv · MixName.csv) · Yamaha RIVAGE PM (11-file CSV set) · dLive and Avantis (Director CSV).</li>
+      <li><b>Other consoles</b> — DiGiCo · Soundcraft · PreSonus · Avid · Midas PRO/HD96 · A&amp;H SQ/Qu · Yamaha DM7/DM3/TF get the universal CSV sheet (full · 12 char · 8 char).</li>
+      <li><b>Korean to English by sound</b> — 가야금 → Gayageum, 꽹과리 → Kkwaenggwari, 조경선 → JoGyeongSeon, using a dictionary and syllable-by-syllable romanization, so names are always ASCII. Consoles that show Korean (RIVAGE PM · DM7/DM3 · TF) can keep it.</li>
+      <li><b>Preview</b> — original name, the name the console will hold, colour, type and character count in one table, and every name can be edited in place.</li>
+     </ul>
+    </div>
+   </li>
+   <li class="item">
+    <div class="clog-card">
+     <div class="clog-head"><span class="clog-ver">v3.3</span><span class="clog-date">2026.12.09</span></div>
      <div class="clog-title">Reset all really clears · delete a single show</div>
      <ul class="clog-list">
       <li><b> Reset all</b> — <b>☰ Menu</b> (the top toolbar on a PC) → <b> Reset all → Reset</b> now empties your <b>venue gear · Recent Shows list · undo history · browser storage</b> to <b>zero</b>. (The buttons had been disconnected since v106 and did nothing — <b> Reset rider</b> in the ☰ menu is fixed too.)</li>

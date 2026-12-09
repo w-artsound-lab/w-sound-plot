@@ -21,8 +21,10 @@
    - v148: 헤더 설명서 알약을 토글 스위치 높이에 맞춰 24px·11px로
    - v149: 전체 사용장비 목록을 화면 폭에 따라 1~3열 카드 그리드로
    - v150: 얇은 LED 막대에서는 세로 크기 핸들이 노드 가운데를 가리지 않게 아래로 내림
+   - v151: 최근 작업 삭제 버튼 정리 · 스탠드 종류별 집계 · 라이더 파일 배지
+   - v152: 디지털 믹서 채널 내보내기(18종 콘솔) · 한글 이름 발음 영문 변환 · 미리보기 편집
 */
-const CACHE_VERSION = 'wal-pro-v151';
+const CACHE_VERSION = 'wal-pro-v152';
 /* v139: 공통 토글 스위치 · 딥 네이비/시안 브랜드 컬러 · W Stage Meet 회의 결과 받기 */
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 
