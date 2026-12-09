@@ -1305,6 +1305,10 @@ html[data-theme="light"], html[data-theme="paper"] {
 </style>
 <style>
 /* ===== W Sound Plot (by W ArtSound Lab) · 라이선스 UI 스타일 ===== */
+/* W ArtSound Lab 앱 간 연동 — 로고 그라데이션(골드 → 시안) 점 + ON AIR 펄스 */
+.wal-live-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; background: linear-gradient(135deg, #F1B846, #13C6D6); vertical-align: 1px; animation: walLivePulse 2.4s cubic-bezier(.4,0,.6,1) infinite; }
+@keyframes walLivePulse { 0% { box-shadow: 0 0 0 0 rgba(19,198,214,.55); opacity: 1 } 40% { box-shadow: 0 0 0 5px rgba(19,198,214,0); opacity: .7 } 70% { box-shadow: 0 0 0 0 rgba(241,184,70,0); opacity: 1 } 100% { box-shadow: 0 0 0 0 rgba(19,198,214,.55); opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .wal-live-dot { animation: none; box-shadow: none; } }
 .lic-badge {
   border-radius: 999px; padding: 0 10px; height: 24px; min-height: 24px;
   font-size: 11px; font-weight: 800; line-height: 1;
@@ -2951,18 +2955,28 @@ function walFeatureBody(feature) {
       + '<div class="lic-mini">다른 키로 바꾸려면 아래에 새 키를 입력하세요. (기기를 옮길 때 같은 키를 다시 입력해도 됩니다.)</div>';
   }
   if (walTier() === 'open') {
-    return '<div class="lic-panel"><b>12월 31일까지 전 기능 무료</b><br>'
-      + '<b>2026.12.31까지</b> 모든 기능을 무료로 사용하실 수 있습니다.<br>'
-      + '유료 전환 후에도 <b>기본 기능</b>(단일 공연 패치·인아웃 시트 수동 편집, 무대 배치도, 보유 장비 1세트 등 개인 현장 작업 대부분)은 <b>기간 제한 없이 계속 무료</b>입니다.</div>'
-      + '<div class="lic-panel" style="margin-top:8px"><b>고급 기능 (Pro)</b>만 QLab 방식의 현장 친화적 라이선스로 전환됩니다.<br>'
-      + '실시간 스태프 공유(LIVE) · 디지털 믹서 내보내기 · AI 테크니컬 라이더 분석 · 클라우드 공연 DB</div>'
+    return '<div class="lic-panel"><b>' + T('Basic 버전 · 기본 기능 · 무료', 'Basic · core features · free') + '</b><br>'
+      + T('<b>2026.12.31까지</b> 모든 기능을 무료로 사용하실 수 있습니다. 유료 전환 후에도 <b>기본 기능</b>(단일 공연 패치·인아웃 시트 수동 편집, 무대 배치도, 보유 장비 1세트 등 개인 현장 작업 대부분)은 <b>기간 제한 없이 계속 무료</b>입니다.',
+          'Everything is free until Dec 31, 2026. After the paid transition, <b>basic features</b> (single-show patch · I/O sheet editing, stage plot, one venue gear set — most personal on-site work) <b>stay free with no time limit</b>.')
+      + '</div>'
+      + '<div class="lic-panel" style="margin-top:8px"><b>' + T('Pro 버전 · 고급 기능 · 유료', 'Pro · advanced features · paid') + '</b><br>'
+      + T('실시간 스태프 공유(LIVE) · 디지털 믹서 내보내기 · AI 테크니컬 라이더 분석 · 클라우드 공연 DB',
+          'LIVE staff sharing · digital mixer export · AI technical rider analysis · cloud show DB')
+      + '<br><span class="wal-live-dot" aria-hidden="true"></span>' + T('W ArtSound Lab 앱 간 상호 연동 (W RF Plot · W Stage Meet 등)',
+          'Interop with other W ArtSound Lab apps (W RF Plot, W Stage Meet and more)')
+      + '</div>'
+      + '<div class="lic-panel" style="margin-top:8px"><b>' + T('Pro 요금제 — 1주일 렌트 또는 평생 소장', 'Pro plans — 1-week rental or lifetime') + '</b><br>'
+      + T('· <b>1주일 렌트</b> — 필요한 주에만 1주일 단위로 이용합니다.<br>· <b>평생 소장</b> — 한 번 구매로 계속 사용합니다.',
+          '· <b>1-week rental</b> — use it for the single week you need it.<br>· <b>Lifetime</b> — buy once and keep using it.')
+      + '</div>'
       + '<div class="lic-panel" style="margin-top:8px;font-size:11.5px;color:var(--text-muted)">'
-      + '소중한 피드백이 앱에 실제 반영될 경우, <b>향후 유료화 전환 시 선착순 10분께 정식 라이선스를 무료로</b> 드립니다.</div>'
-      + '<div class="lic-panel" style="margin-top:8px;font-size:11.5px;color:var(--text-muted)">'
-      + '<b>EN</b> Everything is free until Dec 31, 2026. After the paid transition, <b>basic features</b> (single-show patch · I/O sheet editing, stage plot, one venue gear set — most personal on-site work) <b>stay free with no time limit</b>. Only <b>advanced features</b> (LIVE staff sharing, digital mixer export, AI rider analysis, cloud show DB) move to a QLab-style, crew-friendly Pro licence.</div>'
-      + '<div class="lic-mini">의견은 앱 아래 <b>피드백 · 제안하기</b>로 보내 주세요. 정식 라이선스 키가 이미 있으시면 아래에 입력해 두시면 베타 테스트 기간이 끝난 뒤에도 그대로 쓰실 수 있습니다.</div>';
+      + T('소중한 피드백이 앱에 실제 반영될 경우, <b>향후 유료화 전환 시 선착순 10분께 정식 라이선스를 무료로</b> 드립니다.',
+          'If your feedback makes it into the app, the first 10 people receive a full licence free when the paid plans begin.')
+      + '</div>'
+      + '<div class="lic-mini">' + T('의견은 앱 아래 <b>피드백 · 제안하기</b>로 보내 주세요. 정식 라이선스 키가 이미 있으시면 아래에 입력해 두시면 베타 테스트 기간이 끝난 뒤에도 그대로 쓰실 수 있습니다.',
+          'Send feedback with <b>Feedback</b> at the bottom of the app. If you already have a licence key, enter it below and it keeps working after the beta period ends.') + '</div>';
   }
-  return '<div class="lic-panel">지금은 정품 인증 전 상태입니다. 베타 테스트 기간이 끝나 정식 라이선스 키를 입력하면 모든 기능이 열립니다.</div>'
+  return '<div class="lic-panel">' + T('지금은 Basic 버전(무료) 상태입니다. Pro 버전(1주일 렌트 · 평생 소장) 라이선스 키를 입력하면 무제한 프로젝트 · 라이더 파일 자동 분석 · 내보내기까지 모두 열립니다.', 'You are on Basic (free). Enter a Pro licence key (1-week rental or lifetime) to unlock unlimited projects, automatic rider analysis and export.') + '</div>'
     + '<ul class="lic-list">'
     + '<li>무제한 공연 프로젝트</li>'
     + '<li>테크니컬 라이더 파일 자동 분석</li>'
@@ -2989,15 +3003,20 @@ function walOpenProModal(feature) {
     + '</div>'
     + (openMode
       ? '<div class="lic-buy">'
-        + '<b>앞으로</b> — <b>12월 31일까지는 전 기능 무료</b>입니다. 유료 전환 후에도 <b>기본 기능</b>(단일 공연 패치·인아웃 시트 수동 편집, 무대 배치도, 보유 장비 1세트 등 개인 현장 작업 대부분)은 <b>계속 무료</b>이고, <b>고급 기능</b>(실시간 공유 LIVE · 디지털 믹서 내보내기 · AI 라이더 분석 · 클라우드 DB)만 QLab 방식의 현장 친화적 Pro 라이선스로 전환됩니다. (단기·구독·영구 등 가격·기간은 전환 시점에 앱과 협회 공지로 알려 드리겠습니다.)<br>'
-        + '<b>1개 키당 기기 2대까지</b> 등록됩니다. (PC 1대 + 폰 1대처럼 두 기기까지 사용 가능)'
+        + T('<b>앞으로</b> — <b>12월 31일까지는 전 기능 무료</b>입니다. 유료 전환 후에도 <b>Basic 버전</b>(단일 공연 패치·인아웃 시트 수동 편집, 무대 배치도, 보유 장비 1세트 등 개인 현장 작업 대부분)은 <b>계속 무료</b>이고, <b>Pro 버전</b>(실시간 공유 LIVE · 디지털 믹서 내보내기 · AI 라이더 분석 · 클라우드 DB · W ArtSound Lab 앱 간 상호 연동)만 유료입니다. Pro는 <b>1주일 렌트</b>(필요한 주에만)와 <b>평생 소장</b>(한 번 구매) 두 가지로 준비 중이며, 가격은 전환 시점에 앱과 협회 공지로 알려 드립니다.',
+            '<b>Coming</b> — everything is free until Dec 31. After the paid transition <b>Basic</b> (single-show patch · I/O sheet editing, stage plot, one venue gear set and most personal on-site work) <b>stays free</b>, and only <b>Pro</b> (LIVE sharing · digital mixer export · AI rider analysis · cloud DB · interop between W ArtSound Lab apps) is paid. Pro is being prepared as a <b>1-week rental</b> (only the week you need) or a <b>lifetime</b> licence; prices will be announced in the app and by the association.') + '<br>'
+        + T('<b>1개 키당 기기 2대까지</b> 등록됩니다. (PC 1대 + 폰 1대처럼 두 기기까지 사용 가능)',
+            '<b>Up to 2 devices per key</b> (e.g. one PC and one phone).')
         + (lic ? '<div class="lic-mini">현재 인증: ' + lic.key + '</div>' : '')
         + '</div>'
       : '<div class="lic-buy">'
-        + '<b>구매 안내</b> — 정식 라이선스 키를 입력하면 무제한 프로젝트 · 라이더 파일 자동 분석 · 내보내기가 영구 해제됩니다. (1회 구매 · 평생 이용)<br>'
-        + '구매 · 문의 : <span class="lic-mail">gumiartsound@gmail.com</span><br>'
-        + '<b>1개 키당 기기 2대까지</b> 등록됩니다. (PC 1대 + 폰 1대처럼 두 기기까지 사용 가능)<br>'
-        + '기기를 바꾸셨거나 2대를 넘겨 등록이 막히면 위 메일로 기기 초기화를 요청해 주세요.'
+        + T('<b>구매 안내</b> — Pro 버전 라이선스 키를 입력하면 무제한 프로젝트 · 라이더 파일 자동 분석 · 내보내기가 열립니다. (1주일 렌트 · 평생 소장 가운데 선택)<br>',
+            '<b>How to buy</b> — a Pro licence key unlocks unlimited projects, automatic rider analysis and export. Choose a <b>1-week rental</b> or a <b>lifetime</b> licence.<br>')
+        + T('구매 · 문의 : ', 'Contact for purchase: ') + '<span class="lic-mail">gumiartsound@gmail.com</span><br>'
+        + T('<b>1개 키당 기기 2대까지</b> 등록됩니다. (PC 1대 + 폰 1대처럼 두 기기까지 사용 가능)<br>',
+            '<b>Up to 2 devices per key</b> (e.g. one PC and one phone).<br>')
+        + T('기기를 바꾸셨거나 2대를 넘겨 등록이 막히면 위 메일로 기기 초기화를 요청해 주세요.',
+            'If you replaced a device or a third device is blocked, email us for a device reset.')
         + (lic ? '<div class="lic-mini">현재 인증: ' + lic.key + '</div>' : '')
         + '</div>')
   );
@@ -3319,7 +3338,7 @@ function walOpenWhatsNew() {
    앱 아이콘 · 이름 · 한 줄 소개 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사
    개인 실명은 쓰지 않는다 (© W ArtSound Lab)
    ========================================================= */
-var WAL_ABOUT = { ver: '3.5', build: 'sw v167', date: '2026-12-10', icon: 'icon-192.png' };
+var WAL_ABOUT = { ver: '3.5', build: 'sw v173', date: '2026-12-10', icon: 'icon-192.png' };
 function walAboutHtml() {
   var ko = (document.documentElement.lang !== 'en');
   var T2 = function (a, b) { return ko ? a : b; };
