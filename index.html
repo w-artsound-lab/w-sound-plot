@@ -11792,7 +11792,8 @@ var SHARE = {
   updatedAt: 0, lastPushAt: 0,
   dirty: false, inFlight: false, timer: null, pollTimer: null,
   remotePending: false, suspendAuto: false, pendingPush: false,
-  online: 0,       /* 서버가 알려 준 접속자 수 (최근 25초) */
+  online: 0,       /* 서버가 알려 준 접속자 수 (최근 3분 안에 신호를 보낸 사람) */
+  hiddenPingAt: 0, /* 숨은 탭에서 마지막으로 접속자 신호만 보낸 때 */
   users: [],       /* 접속 중인 사람 [{ cid, name }] */
   lastEdit: null,  /* 마지막 수정 { by, sum, at } */
   msgSince: 0,     /* 이 시각 이후에 온 쪽지만 받는다(서버 시각) */
@@ -12719,7 +12720,16 @@ function startSharePolling() {
   /* 링크를 열자마자 접속자 수를 한 번 받아 온다 (10초를 기다리지 않게) */
   setTimeout(function () { if (SHARE.id && !SHARE.inFlight) sharePresencePing(); }, 500);
   SHARE.pollTimer = setInterval(function () {
-    if (!SHARE.id || document.hidden || SHARE.inFlight) return;
+    if (!SHARE.id) return;
+    /* 다른 앱·다른 탭을 보고 있어도 접속자 신호만은 1분에 한 번 보낸다 —
+       3분 창 안에 계속 남아, 돌아왔을 때 접속자 목록에 그대로 있다 */
+    if (document.hidden) {
+      if (Date.now() - Number(SHARE.hiddenPingAt || 0) < 55000) return;
+      SHARE.hiddenPingAt = Date.now();
+      sharePresencePing();
+      return;
+    }
+    if (SHARE.inFlight) return;
     if (Date.now() - SHARE.lastPushAt < 4000) return;
     pullShare(false);
   }, 10000);
