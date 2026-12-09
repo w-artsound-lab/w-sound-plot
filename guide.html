@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>W Sound Plot · 소개와 사용 설명서</title>
 <meta name="description" content="W Sound Plot 무대 사운드 시스템 디자인 AI 플래너. 앱 소개와 단계별 사용 설명서, 베타 테스트 기간(2026.12.31까지)과 PRO 라이선스 안내." />
-<meta name="theme-color" content="#0b0f17" />
+<meta name="theme-color" content="#F2F2F7" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" type="image/svg+xml" href="icon.svg" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
@@ -1133,7 +1133,7 @@ html[data-theme="light"] .install-modal-foot button.primary{ color:#FFFFFF; }
    paintSwitch('themeBtn', dark);
   }
   var mc = document.querySelector('meta[name="theme-color"]');
-  if (mc) mc.setAttribute('content', dark ? '#0b0f17' : '#f1f5f9');
+  if (mc) mc.setAttribute('content', dark ? '#000000' : '#F2F2F7');
  }
  var initTheme = 'light';
  try { var savedTheme = localStorage.getItem(THEME_KEY); if (savedTheme === 'dark' || savedTheme === 'light') initTheme = savedTheme; } catch (e) {}

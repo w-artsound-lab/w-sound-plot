@@ -12,8 +12,8 @@
     "browser"
   ],
   "orientation": "any",
-  "background_color": "#0b0f17",
-  "theme_color": "#0b0f17",
+  "background_color": "#F2F2F7",
+  "theme_color": "#F2F2F7",
   "lang": "ko",
   "dir": "ltr",
   "categories": [
