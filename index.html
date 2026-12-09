@@ -610,6 +610,22 @@
     margin-top:10px; padding:5px 11px; border-radius:999px; font-size:11.5px; font-weight:700;
     background:var(--green-dim); color:var(--green); border:1.5px solid rgba(52,211,153,0.45); max-width:100%; }
   .inv-file-badge b { color:var(--text); font-weight:800; word-break:break-all; }
+  /* 스태프 공유 — 미공유는 느리게 깜빡, 공유 중은 LIVE + 빨간 REC 테두리 */
+  @keyframes walSharePulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(19,198,214,0); }
+    50% { box-shadow: 0 0 0 4px rgba(19,198,214,0.16); }
+  }
+  .share-idle { animation: walSharePulse 2.4s ease-in-out infinite; border-color: rgba(19,198,214,0.55) !important; }
+  .share-live {
+    border-color: #ef4444 !important; color: #ef4444 !important;
+    background: rgba(239,68,68,0.10) !important;
+    box-shadow: inset 0 0 0 2px rgba(239,68,68,0.28) !important; animation: none !important;
+    font-weight: 900 !important;
+  }
+  @keyframes walRecBlink { 50% { opacity: 0.2; } }
+  .share-live .rec-dot { display:inline-block; width:8px; height:8px; border-radius:50%;
+    background:#ef4444; margin-right:6px; vertical-align:0; animation: walRecBlink 1.1s steps(2,end) infinite; }
+  html[data-theme="light"] .share-live, html[data-theme="paper"] .share-live { color:#b91c1c !important; border-color:#dc2626 !important; }
   /* 라이트 배경에서는 녹색 글자가 흐려 보인다 — 진한 청록 + 옅은 배지 배경으로 */
   html[data-theme="light"] .inv-file-badge,
   html[data-theme="paper"] .inv-file-badge {
@@ -11173,6 +11189,8 @@ document.getElementById('loadProjectBtn')?.addEventListener('click', () => docum
 document.getElementById('statsBtn')?.addEventListener('click', () => openStatsModal());
 document.getElementById('profileBtn')?.addEventListener('click', () => walOpenProfileModal({}));
 document.getElementById('shareStaffBtn')?.addEventListener('click', () => { try { shareWithStaff(activeProj()); } catch (e) { toast('공유 요약을 만들지 못했어요.'); } });
+try { walShareBtnPaint(); } catch (e) {}
+setInterval(function () { try { walShareBtnPaint(); } catch (e) {} }, 4000);
 
 /* 로고 배지는 브랜드 대문으로 — 부모(#brandHomeBtn)의 초기 화면 이동과 겹치지 않게 막는다 */
 document.getElementById('brandSiteLink')?.addEventListener('click', (e) => { e.stopPropagation(); });
@@ -13061,7 +13079,20 @@ function shareBarButtonsHtml() {
 function shareBarHtml() {
   return shareBarLeftHtml() + '<div class="sb-actions">' + shareBarButtonsHtml() + '</div>';
 }
+/* 스태프 공유 버튼 상태 — 미공유(느린 깜빡임) / 공유 중(LIVE + 빨간 REC) */
+function walShareBtnPaint() {
+  var b = document.getElementById('shareStaffBtn');
+  if (!b) return;
+  var live = !!(window.SHARE && SHARE.id && SHARE.mode);
+  b.classList.toggle('share-live', !!live);
+  b.classList.toggle('share-idle', !live);
+  if (live) b.innerHTML = '<span class="rec-dot" aria-hidden="true"></span>' + T('LIVE · 공유 중', 'LIVE · sharing');
+  else b.textContent = T('스태프 공유', 'Share with staff');
+  b.title = live ? T('스태프와 실시간으로 공유 중입니다', 'Sharing live with staff')
+                 : T('공연명·일시·장소와 전체 패치를 스태프에게 보냅니다', 'Send the show and the full patch to staff');
+}
 function refreshShareUI() {
+  try { walShareBtnPaint(); } catch (e) {}
   var isStaff = SHARE.mode === 'staff';
   var on = !!SHARE.id && (isStaff || !!activeShareMeta());
   var bar = document.getElementById('shareBar');
