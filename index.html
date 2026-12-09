@@ -535,6 +535,9 @@
   .plot-node.is-resizable.rz-thin .plot-sub { display:none; }
   .plot-node.is-resizable.rz-hairline { padding:0 4px; border-radius:6px; }
   .plot-node.is-resizable.rz-hairline .plot-lbl { font-size:7px; font-weight:700; line-height:1; }
+  /* 얇은 막대에서는 세로 핸들이 노드 가운데를 가리지 않게 아래로 내린다 */
+  .plot-node.is-resizable.rz-thin .node-rz-h { bottom:-16px; height:12px; width:34px; }
+  .plot-node.is-resizable.rz-thin.rz-hairline .node-rz-h { bottom:-16px; }
 
   /* ---------- 배치도 아이콘 ↔ INPUT / OUTPUT 채널 연결 ---------- */
   .io-link { margin-top:12px; padding-top:10px; border-top:1px dashed rgba(148,163,184,0.4); }
