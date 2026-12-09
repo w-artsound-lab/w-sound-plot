@@ -28,8 +28,9 @@
    - v156: [이 앱에 대해서](아이콘·버전·최종 업데이트·마지막 업데이트 요약·제작사) · 1단계 보유 장비 목록 접기 · v3.4
    - v157: 푸터 [이 앱에 대해서] 버튼 영문 라벨 · 자산 캐시
    - v158: 이 앱에 대해서 빌드 표기(sw v158)
+   - v159: 공연장·공연명 자동 추천(자동완성) · 이름으로 찾을 때 예전 주소를 보내지 않고 서버가 확인한 주소로 스스로 고침 · v3.5
 */
-const CACHE_VERSION = 'wal-pro-v158';
+const CACHE_VERSION = 'wal-pro-v159';
 /* v139: 공통 토글 스위치 · 딥 네이비/시안 브랜드 컬러 · W Stage Meet 회의 결과 받기 */
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 
