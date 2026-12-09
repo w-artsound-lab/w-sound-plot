@@ -14719,7 +14719,8 @@ function walCalendarPickModal(onPick) {
     vCard.innerHTML = '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:8px;border:1px solid var(--line,#2a3550);border-radius:10px">'
       + '<span></span><div style="min-width:0;flex:1"><b style="font-size:12.5px">' + esc(vVenue.name || '') + '</b>'
       + '<div style="font-size:10px;color:var(--text-muted);word-break:break-all">' + esc(vVenue.url || '') + '</div></div>'
-      + '<span style="font-size:10px;font-weight:800;color:var(--text-muted)">' + esc(vVenue.source === 'preset' ? T('확인된 공연장', 'known') : T('자동 탐색', 'auto')) + '</span></div>';
+      + '<span style="font-size:10px;font-weight:800;color:var(--text-muted)">' + esc(vVenue.source === 'preset' ? T('확인된 공연장', 'known')
+        : (vVenue.source === 'manual' ? T('직접 연결', 'linked') : T('자동 탐색', 'auto'))) + '</span></div>';
   };
   var vDrawCands = function () {
     if (!vCandBox) return;
