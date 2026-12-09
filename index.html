@@ -2520,6 +2520,170 @@ footer .btn.sm:hover{ background:rgba(120,120,128,.12); }
   text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; }
 .plot-mini-type { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
 #plotDetailMore[hidden] { display: none !important; }
+
+/* ===== 2026-12-10 v177 · 1화면 1주인공 (1줄 요약 바 · 홈 다이어트) ===== */
+/* 부가 컨트롤은 1줄 요약 바로 접어 두고, 그 줄을 누를 때만 펼친다 */
+.wsum { display: flex; flex-direction: column; gap: 6px; }
+.wsum-bar { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 9px 12px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text);
+  font: inherit; font-size: 12.5px; font-weight: 800; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; }
+.wsum-bar:active { background: var(--surface-2); }
+.wsum-bar .wsum-t { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1 1 auto;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wsum-bar .wsum-m { color: var(--text-muted); font-weight: 600; }
+.wsum-bar .wsum-n { font-family: var(--mono); font-weight: 800; color: var(--accent); }
+.wsum-bar .wsum-car { flex: 0 0 auto; display: inline-flex; align-items: center; color: var(--text-muted); }
+.wsum-bar .wsum-car svg { width: 12px; height: 7px; transition: transform .18s ease; }
+.wsum-bar[aria-expanded="true"] .wsum-car svg { transform: rotate(180deg); }
+.wsum-body { padding-top: 2px; }
+.wsum-body[hidden] { display: none !important; }
+.wsum-bar .sb-dot { width: 8px; height: 8px; }
+
+/* 바텀시트 — 위로 끌어올린 상태(핸들 확장)에서는 화면 위쪽까지 크게 */
+#modalBackdrop .modal[data-sheet-exp="1"] { max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; }
+#modalBackdrop .modal { transition: height .22s cubic-bezier(.22,.9,.3,1); }
+
+/* 첫 화면 주인공 — + 새 공연 */
+.home-new { display: flex; align-items: center; gap: 9px; width: 100%; padding: 15px 16px; margin: 0 0 14px;
+  border: 0; border-radius: 16px; background: var(--accent); color: #FFFFFF; font: inherit;
+  font-size: 15.5px; font-weight: 800; letter-spacing: -.01em; cursor: pointer;
+  box-shadow: 0 10px 24px -12px rgba(10,132,255,.72); -webkit-tap-highlight-color: transparent; }
+.home-new:active { transform: scale(.994); }
+.home-new svg { width: 17px; height: 17px; flex: 0 0 auto; }
+.home-new .hn-sub { margin-left: auto; font-size: 11.5px; font-weight: 600; opacity: .82; white-space: nowrap; }
+.home-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+.home-link { display: inline-flex; align-items: center; gap: 4px; border: 0; background: transparent;
+  color: var(--accent); font: inherit; font-size: 11.5px; font-weight: 700; padding: 3px 0; cursor: pointer;
+  white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.home-link .hm { color: var(--text-muted); font-weight: 600; }
+.home-foot { display: flex; justify-content: flex-end; margin: 10px 0 2px; }
+
+/* 사용장비 목록 카드형 — 폰 2열, 넓어지면 3~5열 */
+.gear-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 700px) { .gear-summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } }
+@media (min-width: 1024px) { .gear-summary-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1360px) { .gear-summary-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.gear-summary-card { min-width: 0; flex-wrap: wrap; }
+.gear-summary-name { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 699px) {
+  .gear-summary-card { padding: 8px 9px; gap: 6px; border-radius: 11px; align-items: flex-start; }
+  .gear-summary-card .gear-summary-left { gap: 6px; }
+  .gear-summary-card .gear-summary-name { font-size: 12px; line-height: 1.32; }
+  .gear-summary-card .gear-summary-meta { font-size: 10px; gap: 3px; }
+  .gear-summary-card .qty-pill { font-size: 11px; padding: 3px 8px; }
+  .gear-summary-card .acc-ctrl { gap: 3px; }
+  .gear-summary-card .mini-btn { padding: 2px 6px; }
+}
+
+/* 실시간 공유 바 — 평소 1줄 요약, 누르면 펼침 */
+.share-bar.on { flex-wrap: nowrap; }
+.share-bar .sb-wrap { display: flex; flex-direction: column; gap: 9px; width: 100%; min-width: 0; }
+.share-bar .sb-sum { display: flex; align-items: center; gap: 7px; width: 100%; padding: 0; border: 0;
+  background: transparent; color: var(--text); font: inherit; font-size: 12px; font-weight: 800; text-align: left;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.share-bar .sb-sum .sb-sum-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.share-bar .sb-sum .sb-car { margin-left: auto; flex: 0 0 auto; display: inline-flex; align-items: center; color: var(--text-muted); }
+.share-bar .sb-sum .sb-car svg { width: 12px; height: 7px; transition: transform .18s ease; }
+.share-bar .sb-sum[aria-expanded="true"] .sb-car svg { transform: rotate(180deg); }
+.share-bar .sb-more { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.share-bar .sb-more:not([hidden]) .sb-head, .share-bar .sb-more:not([hidden]) .sb-online { display: none; }
+.share-bar .sb-more[hidden] { display: none !important; }
+
+/* 배치도 — 도면 바로 위 통합 1줄 아이콘 툴바 (모바일 : 정렬·더보기는 드롭다운) */
+.plot-grp-bar { flex-wrap: nowrap; overflow: visible; gap: 4px; padding: 5px 6px; align-items: center; }
+.plot-grp-bar > .plot-ico, .plot-grp-bar > .plot-tsep { align-self: center; }
+.plot-grp-bar .plot-ms-btn { width: 34px; height: 34px; border-radius: 10px; }
+.plot-ico { width: 34px; height: 34px; flex: 0 0 auto; display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--text);
+  cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.plot-grp-bar .plot-ico { margin: 0; }
+.plot-ico svg { width: 17px; height: 17px; }
+.plot-ico svg.caret { width: 9px; height: 6px; }
+.plot-ico:active { transform: scale(.96); }
+.plot-ico[disabled] { opacity: .38; }
+.plot-ico.accent { color: #0A84FF; border-color: rgba(10,132,255,.48); background: rgba(10,132,255,.12); }
+html[data-theme="light"] .plot-ico.accent, html[data-theme="paper"] .plot-ico.accent { color: #007AFF; }
+.plot-ico.on { color: #FFFFFF; border-color: #007AFF; background: #007AFF; }
+html[data-theme="dark"] .plot-ico.on, html[data-theme="navy"] .plot-ico.on { background: #0A84FF; border-color: #0A84FF; }
+.plot-tsep { width: 1px; height: 20px; background: var(--border); margin: 0 2px; flex: 0 0 auto; }
+.plot-ico.plot-zoom-btn, .plot-ico.plot-align-btn { width: auto; min-width: 50px; display: inline-flex; gap: 4px;
+  padding: 0 7px; font-family: var(--mono); font-size: 11.5px; font-weight: 800; }
+.plot-ico.plot-align-btn { min-width: 44px; }
+.plot-ico.plot-zoom-btn span { font-variant-numeric: tabular-nums; }
+@media (max-width: 359px) {
+  .plot-grp-bar { gap: 3px; }
+  .plot-ico { width: 31px; height: 31px; border-radius: 9px; }
+  .plot-ico svg { width: 16px; height: 16px; }
+  .plot-ico.plot-zoom-btn, .plot-ico.plot-align-btn { min-width: 44px; padding: 0 5px; font-size: 11px; }
+}
+/* 정렬 패널 — 폰에서는 [정렬 ▾]을 눌렀을 때만, 태블릿·PC에서는 늘 한 줄로 펼침 */
+.plot-align-panel { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 12;
+  padding: 8px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
+  box-shadow: 0 18px 40px -18px rgba(0,0,0,.55); }
+.plot-align-panel.open { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.plot-align-panel .stage-align-bar { margin: 0; padding: 0; border: 0; flex-wrap: wrap; gap: 6px; }
+.plot-align-panel .plot-auto-align { margin-left: auto; }
+/* 작은 팝오버 — 확대·축소 / 더보기 */
+.plot-pop { position: absolute; top: calc(100% + 6px); z-index: 13; display: flex; gap: 4px; padding: 8px;
+  border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
+  box-shadow: 0 18px 40px -18px rgba(0,0,0,.55); }
+.plot-pop[hidden] { display: none !important; }
+#plotZoomPop { left: 0; }
+.plot-pop-btn { width: 40px; height: 36px; display: grid; place-items: center; padding: 0; border: 1px solid var(--border);
+  border-radius: 9px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 13px; font-weight: 800;
+  cursor: pointer; }
+.plot-pop-btn svg { width: 15px; height: 15px; }
+.plot-pop-btn.plot-pop-txt { width: auto; min-width: 52px; padding: 0 8px; font-family: var(--mono); font-size: 11.5px; }
+.plot-pop-list { right: 0; flex-direction: column; min-width: 178px; gap: 2px; }
+.plot-pop-row { display: flex; align-items: center; gap: 9px; width: 100%; padding: 9px 10px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--text); font: inherit; font-size: 12.5px; font-weight: 700; text-align: left; cursor: pointer; }
+.plot-pop-row svg { width: 16px; height: 16px; flex: 0 0 auto; }
+.plot-pop-row:active { background: var(--surface-2); }
+.plot-pop-row[disabled] { opacity: .4; }
+.plot-pop-row.is-ready { color: #007AFF; }
+.plot-pop-row.danger { color: #E0554F; }
+.plot-sel-row { display: flex; gap: 6px; align-items: center; margin: 0 0 6px; }
+@media (min-width: 768px) {
+  /* 태블릿·PC — 접지 않고 핵심 메뉴를 한 줄에 모두 펼친다 */
+  #plotAlignMenuBtn, #plotMoreBtn, #zoomResetBtn { display: none; }   /* 배율은 − / % / + 로 펼쳐 둔다 */
+  #addPlotBtn { order: 1; } #plotLockBtn { order: 2; } #plotFsBtn { order: 3; }
+  .plot-grp-bar > .plot-tsep { order: 5; }
+  #plotGroupModeBtn { order: 6; }
+  .plot-align-panel { order: 7; display: flex !important; position: static; left: auto; right: auto; top: auto;
+    padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+    flex-wrap: nowrap; align-items: center; gap: 6px; margin-left: 2px; }
+  .plot-align-panel .stage-align-bar { flex-wrap: nowrap; }
+  .plot-align-panel .stage-align-title { font-size: 10px; }
+  #plotZoomPop { order: 4; position: static; display: flex !important; gap: 3px; padding: 0; border: 0;
+    background: transparent; box-shadow: none; }
+  #plotZoomPop .plot-pop-btn { width: 30px; height: 32px; border-radius: 9px; }
+  #plotZoomPop .plot-pop-btn.plot-pop-txt { min-width: 48px; }
+  #plotMorePop { order: 8; position: static; display: flex !important; flex-direction: row; gap: 4px; padding: 0;
+    border: 0; background: transparent; box-shadow: none; min-width: 0; }
+  #plotMorePop .plot-pop-row { width: 34px; height: 34px; padding: 0; justify-content: center;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+  #plotMorePop .plot-pop-row span { display: none; }
+  #plotMorePop .plot-pop-row.danger { border-color: rgba(224,85,79,.34); background: transparent; }
+}
+
+/* SNAPSHOT · SCENE — 도면 캔버스 아래 가로 줄 */
+.plot-snaps { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start;
+  gap: 5px; max-height: 112px; margin-top: 8px; padding: 6px 8px; }
+.plot-snaps-title { flex-basis: auto; width: auto; padding: 0 2px 0 0; white-space: nowrap; text-align: left; }
+.plot-snaps { justify-content: flex-start; }
+.plot-scene-bar { margin-top: 8px; }
+
+/* 작업 탭(전체 · 인아웃 시트 · INPUT · OUTPUT · 배치도 · 체크리스트) — 활성 탭을 또렷하게 */
+.tabs .tab.active, .tabs .tab-btn.active { background: #007AFF; border-color: #007AFF; color: #FFFFFF;
+  box-shadow: 0 3px 10px -3px rgba(0,122,255,.62); }
+.tabs .tab.active:hover, .tabs .tab-btn.active:hover { background: #007AFF; border-color: #007AFF; color: #FFFFFF; }
+.tabs .tab.active .tab-count { background: rgba(255,255,255,.28); color: #FFFFFF; }
+html[data-theme="dark"] .tabs .tab.active, html[data-theme="navy"] .tabs .tab.active,
+html[data-theme="dark"] .tabs .tab-btn.active, html[data-theme="navy"] .tabs .tab-btn.active {
+  background: #0A84FF; border-color: #0A84FF; color: #FFFFFF; box-shadow: 0 3px 12px -3px rgba(10,132,255,.68); }
+html[data-theme="dark"] .tabs .tab.active:hover, html[data-theme="navy"] .tabs .tab.active:hover {
+  background: #0A84FF; border-color: #0A84FF; color: #FFFFFF; }
 </style>
 </head>
 <body>
@@ -3309,7 +3473,7 @@ let homeTab = 'recent';      // 감독 모드 첫 화면: 'recent'(최근 작업
    [확인]·[닫기]를 누르면 wal_seen_update_ver_v1 에 저장해 다시 뜨지 않는다.
    푸터·☰ 메뉴의 [새 기능 안내]로 언제든 다시 볼 수 있다.
    ========================================================= */
-var APP_UPDATE_VER = '3.5';   /* 주버전.소수점 — 큰 기능은 v4.0, 다듬기는 v3.3 (설명서 [업데이트 기록]과 같은 규칙) */
+var APP_UPDATE_VER = '3.7';   /* 주버전.소수점 — 큰 기능은 v4.0, 다듬기는 v3.3 (설명서 [업데이트 기록]과 같은 규칙) */
 /* 화면 아래 © 옆에 지금 버전을 적는다 — 누르면 설명서의 [업데이트 기록]으로 간다 */
 (function walShowAppVer() {
   var el = document.getElementById('appVerTxt');
@@ -3329,6 +3493,16 @@ function walSetSeenUpdateVer() {
 }
 function walWhatsNewItems() {
   return [
+    ['', T('첫 화면 · 전체 탭 다이어트', 'Cleaner home and All tab'),
+      T('실시간 공유 바와 보유 장비는 1줄 요약(「보유 장비 44종 등록됨 · 수정 ▾」)으로 접혀 있고, 누를 때만 펼쳐집니다. 첫 화면에는 [+ 새 공연]과 최근 작업이 주인공으로 보입니다.', 'The live bar and your venue gear now sit in a one-line summary ("44 items registered · Edit ▾") that opens on tap, so [+ New show] and recent shows own the first screen.')],
+    ['', T('사용장비 목록 카드형 2열', 'Gear cards in two columns'),
+      T('전체 탭의 사용장비 목록을 카드형으로 보면 폰에서 2열, 태블릿·PC에서는 화면 폭에 맞춰 3~5열로 자동으로 넓어집니다.', 'Card view of the gear list is two columns on a phone and widens to 3–5 columns on tablet and desktop.')],
+    ['', T('배치도 1줄 아이콘 툴바 · SNAPSHOT 아래로', 'One-line plot toolbar · SNAPSHOT below'),
+      T('배치도 위쪽 버튼을 한 줄 아이콘 툴바로 합쳤습니다. 폰에서는 [정렬 ▾]·[⋯]로 접히고, 태블릿·PC에서는 정렬 아이콘이 늘 펼쳐집니다. SNAPSHOT·SCENE은 도면 아래로 옮겼습니다.', 'The buttons above the plot are one icon row: [Align ▾] and [⋯] fold on a phone and stay open on tablet and desktop. SNAPSHOT and SCENE moved below the drawing.')],
+    ['', T('바텀시트를 위로 끌어 크게', 'Drag a sheet up to enlarge'),
+      T('팝업의 회색 핸들을 위로 끌면 화면 위쪽(92%)까지 커지고 안쪽이 스크롤됩니다. 아래로 당기면 먼저 원래 크기로 접히고, 한 번 더 당기면 닫힙니다.', 'Drag the grey handle up and the sheet grows to 92% of the screen with its own scroll. Drag down to shrink back, once more to close.')],
+    ['', T('해외 공연장은 [해외] 배지', 'Overseas venues get a Global badge'),
+      T('공연장 칸에 외국 공연장 이름을 넣으면 위키데이터·OSM·뮤직브레인즈에서 찾아 [해외] 배지로 보여 줍니다.', 'Type an overseas venue and it is found via Wikidata, OSM or MusicBrainz and tagged [Global].')],
     ['', T('디지털 믹서 채널 내보내기', 'Mixer channel export'),
       T('상단 툴바·☰ 메뉴·인아웃 시트에서 콘솔 18종으로 채널명과 색만 내보냅니다. X32/M32 · X Air · WING · Yamaha CL/QL · RIVAGE PM · dLive·Avantis는 콘솔에서 바로 불러오는 파일로, 나머지는 범용 CSV로 내보냅니다. 게인·EQ·컴프·팬텀은 건드리지 않습니다.', 'Export channel names and colours to 18 consoles from the toolbar, ☰ menu or the in/out sheet. X32/M32 · X Air · WING · CL/QL · RIVAGE PM · dLive·Avantis load the file directly; the rest get a generic CSV. Gain, EQ, comp and phantom are untouched.')],
     ['', T('한글 이름을 영문으로 자동 변환', 'Korean names become English'),
@@ -3384,7 +3558,7 @@ function walOpenWhatsNew() {
    앱 아이콘 · 이름 · 한 줄 소개 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사
    개인 실명은 쓰지 않는다 (© W ArtSound Lab)
    ========================================================= */
-var WAL_ABOUT = { ver: '3.6', build: 'sw v176', date: '2026-12-10', icon: 'icon-192.png' };
+var WAL_ABOUT = { ver: '3.7', build: 'sw v177', date: '2026-12-10', icon: 'icon-192.png' };
 function walAboutHtml() {
   var ko = (document.documentElement.lang !== 'en');
   var T2 = function (a, b) { return (typeof T === 'function') ? T(a, b) : (ko ? a : b); };
@@ -6630,6 +6804,12 @@ function setIoCol(k) {
   window.scrollTo(0, sy);
 }
 
+/* 라이더·디자인이 이미 반영된 공연에서 '라이더 반영됨 · 디자인 다시 하기' 줄을 펼쳤는지 (공연별) */
+var riderToolsOpenByProj = {};
+function riderToolsOpen(proj) {
+  var id = (proj && proj.id) || '_';
+  return !!riderToolsOpenByProj[id];
+}
 var gearViewMode = 'card';
 try { var __gv = localStorage.getItem(LS_GEAR_VIEW_KEY); if (__gv === 'list' || __gv === 'card') gearViewMode = __gv; } catch (e) {}
 function gearViewToggleHtml() {
@@ -6816,38 +6996,22 @@ function restoreScrollPos() {
   try { requestAnimationFrame(apply); } catch (e) {}
 }
 
-function renderOnboarding(root) {
-  STATS_STORE.target = 'home';
-  /* 공연 통계 탭 — 첫 화면 안에서 기간별 집계 · 공연 리스트를 바로 펼친다 */
-  if (homeTab === 'stats') {
-    statsEnsureRange();
-    root.innerHTML = homeBarHtml() + `
-      <div class="card" id="homeStatsPanel" style="padding:12px">
-        ${statsListHtml(statsBuild(), 'home')}
-      </div>`;
-    bindHome(root);
-    bindStats(root.querySelector('#homeStatsPanel') || root);
-    return;
-  }
-  root.innerHTML = homeBarHtml() + recentShowsHtml() + `
+/* 접기 화살표(요약 바) — 아이콘만 남기고 글자는 두지 않는다 */
+function wsumCaret() {
+  return '<svg viewBox="0 0 12 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1 1.2 6 5.8 11 1.2"/></svg>';
+}
+/* 1단계 — 보유 장비가 아직 없을 때는 바로 세팅으로 유도한다(업로드 상자 그대로) */
+function gearSetupCardHtml() {
+  const hasProj = (inventory.length || (projects || []).length);
+  return `
     <div class="card">
-      ${(() => {
-        /* 이미 등록된 보유 장비가 있으면 접어 둔다 — 첫 화면이 업로드 상자로 가득 차지 않게 */
-        const nInv = (inventory || []).length;
-        const folded = nInv > 0;
-        return `<div class="step-head-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
-        <button class="ob-fold-btn" id="obStep1Toggle" type="button" aria-expanded="${folded ? 'false' : 'true'}" aria-controls="obStep1Body">
-          <span class="ob-fold-t">${T('1단계 · 내 공연장/팀 보유 장비 세팅', 'STEP 1 · Set up your venue gear')}</span>
-          ${nInv > 0 ? `<span class="ob-fold-meta">${esc(T('등록 완료', 'Registered'))} (${nInv}${esc(T('종', ' items'))})</span>` : ''}
-          <span class="ob-fold-ic">${folded ? esc(T('펼치기/수정', 'Open / edit')) + ' ▾' : esc(T('접기', 'Close')) + ' ▴'}</span>
-        </button>
-        ${(inventory.length || (projects || []).length) ? `<button class="btn sm primary" id="toStep2Btn" type="button" style="flex:0 0 auto;white-space:nowrap">${esc(T('다음 단계 →', 'Next Step →'))}</button>` : ''}
+      <div class="step-head-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+        <div class="step-heading" style="font-size:13.5px;font-weight:800;min-width:0">${esc(T('1단계 · 내 공연장/팀 보유 장비 세팅', 'STEP 1 · Set up your venue gear'))}</div>
+        ${hasProj ? `<button class="btn sm primary" id="toStep2Btn" type="button" style="flex:0 0 auto;white-space:nowrap">${esc(T('다음 단계 →', 'Next Step →'))}</button>` : ''}
       </div>
-      <div class="ob-fold-body" id="obStep1Body"${folded ? ' hidden' : ''}>
-      <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px">`;
-      })()}
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px">
         ${T('보유하고 계신 장비 리스트를 <b>Excel(.xlsx/.xls/.csv)</b>, <b>PDF</b>, <b>Word(.doc/.docx)</b>로 올리면, 이후 모든 공연의 테크니컬 라이더를 올릴 때 내 장비에 맞춰 자동으로 사운드 디자인을 만들어 드려요.',
-            'Upload your venue gear list as <b>Excel (.xlsx/.xls/.csv)</b>, <b>PDF</b> or <b>Word (.doc/.docx)</b> — from then on, every rider you upload is auto-designed to fit your gear.')}
+          'Upload your venue gear list as <b>Excel (.xlsx/.xls/.csv)</b>, <b>PDF</b> or <b>Word (.doc/.docx)</b> — from then on, every rider you upload is auto-designed to fit your gear.')}
       </div>
       <div class="upload-box" id="obUploadInvBtn" data-drop="inventory" title="${T('클릭하거나 파일을 끌어다 놓으세요', 'Click or drag & drop a file')}">
         <div class="upload-title">${T('보유 장비 리스트 파일 첨부하기 (Excel · PDF · Word)', 'Attach your gear list (Excel · PDF · Word)')}</div>
@@ -6862,90 +7026,118 @@ function renderOnboarding(root) {
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
         <button class="btn sm" id="dlSampleCsvBtn" type="button">${T('장비 양식(.csv) 받기', 'Download gear template (.csv)')}</button>
       </div>
-      </div>
     </div>
 
-    ${inventory.length ? '' : onboardingGearQuickAddHtml()}
-
-    ${inventory.length ? `
-    <div class="card">
-      <div class="section-bar" style="margin-top:0;margin-bottom:${invCardOpen ? '6px' : '0'}">
-        <button class="ob-fold-btn inv-fold" id="invCardToggle" type="button" aria-expanded="${invCardOpen ? 'true' : 'false'}" aria-controls="invCardBody">
-          <span class="ob-fold-t">${T('등록된 보유 장비 (' + inventory.length + '종)', 'Registered gear (' + inventory.length + ')')}</span>
-          <span class="ob-fold-ic">${invCardOpen ? '· ' + esc(T('접기', 'Close')) + ' ▴' : '· ' + esc(T('펼치기', 'Open')) + ' ▾'}</span>
+    ${inventory.length ? '' : onboardingGearQuickAddHtml()}`;
+}
+/* 1단계 — 장비가 이미 등록돼 있으면 '보유 장비 N종 등록됨 · 수정 ▾' 1줄 요약 바로 접어 둔다.
+   펼치면 파일 교체·링크·장비 리스트(수정·추가)가 이 안에서 모두 해결된다. */
+function gearSumHtml() {
+  const n = (inventory || []).length;
+  const open = !!invCardOpen;
+  const lf = readLastInvFile();
+  return `
+    <div class="card" style="padding:12px">
+      <div class="wsum">
+        <button class="wsum-bar" id="invCardToggle" type="button" aria-expanded="${open ? 'true' : 'false'}" aria-controls="invCardBody">
+          <span class="wsum-t">${esc(T('보유 장비', 'Venue gear'))} <span class="wsum-n">${n}${esc(T('종', ''))}</span> ${esc(T('등록됨', 'registered'))}<span class="wsum-m">· ${esc(T('수정', 'Edit'))}</span></span>
+          <span class="wsum-car">${wsumCaret()}</span>
         </button>
-      </div>
-      <div class="ob-fold-body" id="invCardBody"${invCardOpen ? '' : ' hidden'}>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin:0 0 8px">
-        <button class="btn sm" id="exportInvPdfBtn" type="button">${esc(T('PDF로 내보내기', 'Export PDF'))}</button>
-        <button class="btn sm" id="invReportBtn" type="button" title="${esc(T('올린 장비 파일·추출 텍스트와 함께 제보', 'Send the uploaded gear file and extracted text with your report'))}">${esc(T('인식 오류 제보하기', 'Report'))}</button>
-      </div>
-      <div class="tabs" style="margin:8px 0 10px;grid-template-columns:repeat(2,1fr)">
-        <button class="tab-btn ${invSubTab === 'list' ? 'active' : ''}" id="invTabListBtn" type="button">장비 리스트</button>
-        <button class="tab-btn ${invSubTab === 'edit' ? 'active' : ''}" id="invTabEditBtn" type="button">${esc(T('수정 · 추가', 'Edit · Add'))}</button>
-      </div>
-      ${invSubTab === 'list' ? `
-        <div data-keep-scroll="inv-table" style="max-height:420px;overflow-x:auto;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:10px">
-          <table style="width:100%;min-width:680px;border-collapse:collapse;font-size:12.5px;text-align:left;table-layout:auto">
-            <thead>
-              <tr style="border-bottom:2px solid var(--border);color:var(--text-muted);font-size:11px;background:var(--surface-2)">
-                <th style="padding:7px 10px;white-space:nowrap">분류</th>
-                <th style="padding:7px 10px;white-space:nowrap">브랜드</th>
-                <th style="padding:7px 10px;white-space:nowrap">장비명</th>
-                <th style="padding:7px 10px;text-align:center;white-space:nowrap">수량</th>
-                <th style="padding:7px 10px;text-align:center;white-space:nowrap">수정 · 삭제</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${inventory.map(item => `
-                <tr style="border-bottom:1px solid var(--border)">
-                  <td style="padding:6px 10px;color:var(--text-muted);white-space:nowrap">${catBadgeHtml(catLabel(item.category), item.category, item.name)}</td>
-                  <td class="no-i18n" style="padding:6px 10px;font-family:var(--mono);font-size:11.5px;white-space:nowrap">${esc(item.brand || '-')}</td>
-                  <td class="no-i18n" style="padding:6px 10px;font-weight:600;white-space:nowrap">${esc(item.name)}</td>
-                  <td style="padding:6px 6px;text-align:center;white-space:nowrap">
-                    <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap">
-                      <button class="mini-btn" data-inv-dec="${esc(item.id)}" title="수량 -1" style="padding:3px 7px;line-height:1">−</button>
-                      <span style="font-family:var(--mono);font-size:11.5px;min-width:32px;text-align:center;display:inline-block">${item.qty}${unitForGear(item.name, item.category)}</span>
-                      <button class="mini-btn" data-inv-inc="${esc(item.id)}" title="수량 +1" style="padding:3px 7px;line-height:1">+</button>
-                    </div>
-                  </td>
-                  <td style="padding:6px 6px;text-align:center;white-space:nowrap">
-                    <div style="display:inline-flex;align-items:center;gap:4px;flex-wrap:nowrap">
-                      <button class="btn sm" data-edit-inv="${esc(item.id)}" title="수정" style="padding:3px 8px;font-size:11px;border-radius:7px">수정</button>
-                      <button class="icon-btn" data-inv-up="${esc(item.id)}" title="위로 이동" style="width:26px;height:26px;font-size:11.5px;border-radius:7px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 14.5L12 9l5.5 5.5"/></svg></button>
-                      <button class="icon-btn" data-inv-down="${esc(item.id)}" title="아래로 이동" style="width:26px;height:26px;font-size:11.5px;border-radius:7px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5L12 15l5.5-5.5"/></svg></button>
-                      <button class="btn sm danger" data-del-inv="${esc(item.id)}" title="삭제" style="padding:3px 8px;font-size:11px;border-radius:7px">삭제</button>
-                    </div>
-                  </td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      ` : `
-        ${onboardingGearQuickAddHtml({ inline: true })}
-        <div style="max-height:420px;overflow-y:auto">
-          ${inventory.map(item => `
-            <div class="inv-item">
-              <div class="inv-item-main">
-                <div class="inv-item-name no-i18n">${item.brand ? `<span class="pill" style="margin-right:4px">${esc(item.brand)}</span>` : ''}${esc(item.name)} ${item.badge === 'new' ? '<span class="pill iem">NEW</span>' : item.badge === 'updated' ? '<span class="pill p48">변경</span>' : ''}</div>
-                <div class="inv-item-cat" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${catBadgeHtml(catLabel(item.category), item.category, item.name)} <span>· 수량 ${item.qty}${item.prevQty != null && item.prevQty !== item.qty ? ` (이전 ${item.prevQty})` : ''}</span></div>
-              </div>
-              <div class="acc-ctrl">
-                <button class="mini-btn" data-inv-dec="${esc(item.id)}">-</button>
-                <button class="mini-btn" data-inv-inc="${esc(item.id)}">+</button>
-                <button class="btn sm" data-edit-inv="${esc(item.id)}" title="수정" style="padding:3px 8px;font-size:11px;border-radius:7px">수정</button>
-                <button class="icon-btn" data-inv-up="${esc(item.id)}" title="위로 이동"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 14.5L12 9l5.5 5.5"/></svg></button>
-                <button class="icon-btn" data-inv-down="${esc(item.id)}" title="아래로 이동"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5L12 15l5.5-5.5"/></svg></button>
-                <button class="btn sm danger" data-del-inv="${esc(item.id)}" title="삭제" style="padding:3px 8px;font-size:11px;border-radius:7px">삭제</button>
-              </div>
+        <div class="wsum-body" id="invCardBody"${open ? '' : ' hidden'}>
+          <div class="upload-box" id="obUploadInvBtn" data-drop="inventory" style="padding:12px" title="${T('클릭하거나 파일을 끌어다 놓으세요', 'Click or drag & drop a file')}">
+            <div class="upload-title" style="font-size:13.5px">${T('보유 장비 리스트 파일 첨부하기 (Excel · PDF · Word)', 'Attach your gear list (Excel · PDF · Word)')}</div>
+            <div class="upload-sub">${T('클릭하거나 파일을 끌어다 놓으세요 (드래그 앤 드롭) — .xlsx, .xls, .csv, .pdf, .doc, .docx, .pptx', 'Click or drag & drop a file — .xlsx, .xls, .csv, .pdf, .doc, .docx')}</div>
+            ${lf ? `<div class="inv-file-badge">${esc(T('현재 반영된 파일', 'Loaded file'))}: <b>${esc(lf.name)}</b> (${esc(T(lf.count + '종', lf.count + ' items'))})</div>` : ''}
+          </div>
+          ${gLinkRowHtml('inventory', 'obInv')}
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px">
+            <button class="btn sm" id="dlSampleCsvBtn" type="button">${T('장비 양식(.csv) 받기', 'Download gear template (.csv)')}</button>
+            <button class="btn sm" id="exportInvPdfBtn" type="button">${esc(T('PDF로 내보내기', 'Export PDF'))}</button>
+            <button class="btn sm" id="invReportBtn" type="button" title="${esc(T('올린 장비 파일·추출 텍스트와 함께 제보', 'Send the uploaded gear file and extracted text with your report'))}">${esc(T('인식 오류 제보하기', 'Report'))}</button>
+          </div>
+          <div class="tabs" style="margin:0 0 10px;grid-template-columns:repeat(2,minmax(0,1fr))">
+            <button class="tab ${invSubTab === 'list' ? 'active' : ''}" id="invTabListBtn" type="button">${esc(T('장비 리스트', 'Gear list'))}</button>
+            <button class="tab ${invSubTab === 'edit' ? 'active' : ''}" id="invTabEditBtn" type="button">${esc(T('수정 · 추가', 'Edit · Add'))}</button>
+          </div>
+          ${invSubTab === 'list' ? `
+            <div data-keep-scroll="inv-table" style="max-height:420px;overflow-x:auto;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:10px">
+              <table style="width:100%;min-width:680px;border-collapse:collapse;font-size:12.5px;text-align:left;table-layout:auto">
+                <thead>
+                  <tr style="border-bottom:2px solid var(--border);color:var(--text-muted);font-size:11px;background:var(--surface-2)">
+                    <th style="padding:7px 10px;white-space:nowrap">분류</th>
+                    <th style="padding:7px 10px;white-space:nowrap">브랜드</th>
+                    <th style="padding:7px 10px;white-space:nowrap">장비명</th>
+                    <th style="padding:7px 10px;text-align:center;white-space:nowrap">수량</th>
+                    <th style="padding:7px 10px;text-align:center;white-space:nowrap">수정 · 삭제</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${inventory.map(item => `
+                    <tr style="border-bottom:1px solid var(--border)">
+                      <td style="padding:6px 10px;color:var(--text-muted);white-space:nowrap">${catBadgeHtml(catLabel(item.category), item.category, item.name)}</td>
+                      <td class="no-i18n" style="padding:6px 10px;font-family:var(--mono);font-size:11.5px;white-space:nowrap">${esc(item.brand || '-')}</td>
+                      <td class="no-i18n" style="padding:6px 10px;font-weight:600;white-space:nowrap">${esc(item.name)}</td>
+                      <td style="padding:6px 6px;text-align:center;white-space:nowrap">
+                        <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap">
+                          <button class="mini-btn" data-inv-dec="${esc(item.id)}" title="수량 -1" style="padding:3px 7px;line-height:1">−</button>
+                          <span style="font-family:var(--mono);font-size:11.5px;min-width:32px;text-align:center;display:inline-block">${item.qty}${unitForGear(item.name, item.category)}</span>
+                          <button class="mini-btn" data-inv-inc="${esc(item.id)}" title="수량 +1" style="padding:3px 7px;line-height:1">+</button>
+                        </div>
+                      </td>
+                      <td style="padding:6px 6px;text-align:center;white-space:nowrap">
+                        <div style="display:inline-flex;align-items:center;gap:4px;flex-wrap:nowrap">
+                          <button class="btn sm" data-edit-inv="${esc(item.id)}" title="수정" style="padding:3px 8px;font-size:11px;border-radius:7px">수정</button>
+                          <button class="icon-btn" data-inv-up="${esc(item.id)}" title="위로 이동" style="width:26px;height:26px;font-size:11.5px;border-radius:7px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 14.5L12 9l5.5 5.5"/></svg></button>
+                          <button class="icon-btn" data-inv-down="${esc(item.id)}" title="아래로 이동" style="width:26px;height:26px;font-size:11.5px;border-radius:7px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5L12 15l5.5-5.5"/></svg></button>
+                          <button class="btn sm danger" data-del-inv="${esc(item.id)}" title="삭제" style="padding:3px 8px;font-size:11px;border-radius:7px">삭제</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
             </div>
-          `).join('')}
+          ` : `
+            ${onboardingGearQuickAddHtml({ inline: true })}
+            <div style="max-height:420px;overflow-y:auto">
+              ${inventory.map(item => `
+                <div class="inv-item">
+                  <div class="inv-item-main">
+                    <div class="inv-item-name no-i18n">${item.brand ? `<span class="pill" style="margin-right:4px">${esc(item.brand)}</span>` : ''}${esc(item.name)} ${item.badge === 'new' ? '<span class="pill iem">NEW</span>' : item.badge === 'updated' ? '<span class="pill p48">변경</span>' : ''}</div>
+                    <div class="inv-item-cat" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${catBadgeHtml(catLabel(item.category), item.category, item.name)} <span>· 수량 ${item.qty}${item.prevQty != null && item.prevQty !== item.qty ? ` (이전 ${item.prevQty})` : ''}</span></div>
+                  </div>
+                  <div class="acc-ctrl">
+                    <button class="mini-btn" data-inv-dec="${esc(item.id)}">-</button>
+                    <button class="mini-btn" data-inv-inc="${esc(item.id)}">+</button>
+                    <button class="btn sm" data-edit-inv="${esc(item.id)}" title="수정" style="padding:3px 8px;font-size:11px;border-radius:7px">수정</button>
+                    <button class="icon-btn" data-inv-up="${esc(item.id)}" title="위로 이동"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 14.5L12 9l5.5 5.5"/></svg></button>
+                    <button class="icon-btn" data-inv-down="${esc(item.id)}" title="아래로 이동"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5L12 15l5.5-5.5"/></svg></button>
+                    <button class="btn sm danger" data-del-inv="${esc(item.id)}" title="삭제" style="padding:3px 8px;font-size:11px;border-radius:7px">삭제</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
         </div>
-      `}
       </div>
-    </div>` : ''}
-  `;
+    </div>`;
+}
+
+function renderOnboarding(root) {
+  STATS_STORE.target = 'home';
+  /* 공연 통계 탭 — 첫 화면 안에서 기간별 집계 · 공연 리스트를 바로 펼친다 */
+  if (homeTab === 'stats') {
+    statsEnsureRange();
+    root.innerHTML = homeBarHtml() + `
+      <div class="card" id="homeStatsPanel" style="padding:12px">
+        ${statsListHtml(statsBuild(), 'home')}
+      </div>`;
+    bindHome(root);
+    bindStats(root.querySelector('#homeStatsPanel') || root);
+    return;
+  }
+  const nInv = (inventory || []).length;
+  root.innerHTML = homeBarHtml() + recentShowsHtml() + (nInv ? gearSumHtml() : gearSetupCardHtml());
 
   document.getElementById('obUploadInvBtn').onclick = () => document.getElementById('invFileInput').click();
   bindGLink('inventory', 'obInv');
@@ -7128,8 +7320,18 @@ function renderWorkspace(root) {
     proj.outputs.forEach(o => addG(o.gear, '출력', 'OUT ' + o.ch));
     const list = Object.values(map);
 
+    /* 이미 라이더·디자인이 반영된 공연은 큰 상자 대신 1줄 요약 바로 접어 두고,
+       바로 아래 '전체 사용장비 목록'이 화면 위쪽에 오게 한다 */
+    const designApplied = !!proj.riderName || ((proj.inputs || []).length + (proj.outputs || []).length) > 0;
+    const rtOpen = designApplied ? !!riderToolsOpen(proj) : true;
     bodyHtml = `
-      <div class="card" id="wsRiderToolsCard" style="padding:12px;margin-bottom:10px">
+      <div class="card" id="wsRiderToolsCard" style="padding:${designApplied && !rtOpen ? '9px 12px' : '12px'};margin-bottom:10px">
+        ${designApplied ? `
+        <button class="wsum-bar" id="wsRiderToolsToggle" type="button" aria-expanded="${rtOpen ? 'true' : 'false'}" aria-controls="wsRiderToolsBody">
+          <span class="wsum-t">${esc(T('라이더 반영됨', 'Rider applied'))}<span class="wsum-m">· ${esc(T('디자인 다시 하기', 'Redesign'))}</span></span>
+          <span class="wsum-car">${wsumCaret()}</span>
+        </button>
+        <div class="wsum-body" id="wsRiderToolsBody"${rtOpen ? '' : ' hidden'}>` : ''}
         <div style="font-size:12.5px;font-weight:800;color:var(--accent);margin-bottom:6px">라이더 없이 디자인하기</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
           <button class="btn primary sm" id="wsStepDesignBtn" type="button" style="padding:10px 6px;justify-content:center;text-align:center">단계별 선택으로 디자인</button>
@@ -7153,6 +7355,7 @@ function renderWorkspace(root) {
           ${gLinkRowHtml('rider', 'wsRider')}
           </div>`;
         })()}
+        ${designApplied ? '</div>' : ''}
       </div>
 
       <div class="section-bar">
@@ -7178,7 +7381,7 @@ function renderWorkspace(root) {
                 <div class="gear-summary-name" style="display:flex;align-items:center;gap:6px;user-select:text;-webkit-user-select:text">
                   <span style="user-select:text;-webkit-user-select:text">${esc(g.name)}</span>
                 </div>
-                <div class="gear-summary-meta" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${catBadgeHtml(g.cat, g.cat, g.name)} <span>· ${esc(g.chs.join(', '))}</span></div>
+                <div class="gear-summary-meta" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">${catBadgeHtml(g.cat, g.cat, g.name)} <span>${esc(g.chs.join(', '))}</span></div>
               </div>
             </div>
             <span class="qty-pill">${g.count}${unitForGear(g.name, g.cat)}</span>
@@ -7429,32 +7632,8 @@ function renderWorkspace(root) {
     const scenePencil = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.2 8.8a2.55 2.55 0 0 0-3.6-3.6L4.4 16.4 4 20z"/><path d="M13.9 6.7l3.4 3.4"/></svg>';
     const lockSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/>' + (plotLocked ? '<path d="M8 10.5V7.5a4 4 0 0 1 7.4-2.1"/>' : '<path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>') + '</svg>';
     bodyHtml = `
-      <div class="section-bar">
+            <div class="section-bar">
         <div class="section-title">무대 배치도 ${curPdfPlot ? '(라이더 원본 도면)' : '(자유 배치 모드)'}</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-          <div style="display:inline-flex;align-items:center;gap:3px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:2px 4px">
-            <button class="mini-btn" type="button" id="zoomOutBtn" style="border:none" aria-label="축소"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h12"/></svg></button>
-            <button class="mini-btn" type="button" id="zoomResetBtn" style="border:none;font-family:var(--mono)">${zoomPct}%</button>
-            <button class="mini-btn" type="button" id="zoomInBtn" style="border:none" aria-label="확대"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v12"/><path d="M6 12h12"/></svg></button>
-          </div>
-          <button class="btn sm" id="autoLayoutPlotBtn" type="button" title="현재 인풋·아웃풋 패치 기준으로 기본 위치 재정렬">기본 정렬</button>
-          <button class="btn sm${(plotClip && plotClip.nodes && plotClip.nodes.length) ? ' is-ready' : ''}" id="plotPasteBtn" type="button"${(plotClip && plotClip.nodes && plotClip.nodes.length) ? '' : ' disabled'} title="${esc(T('복사한 요소를 붙여넣기 (Ctrl/⌘+V)', 'Paste the copied element (Ctrl/⌘+V)'))}">${esc(T('붙여넣기', 'Paste'))}</button>
-          <button class="btn sm primary" id="addPlotBtn" type="button" title="${esc(T('무대 요소·사람을 골라 바로 추가', 'Add stage elements and people'))}">+ 아이콘</button>
-          <button class="btn sm plot-lock-btn${plotLocked ? ' on' : ''}" id="plotLockBtn" type="button" aria-pressed="${plotLocked ? 'true' : 'false'}" title="${esc(plotLocked ? T('편집 잠금을 풀고 아이콘을 다시 옮길 수 있게 합니다', 'Unlock to move icons again') : T('배치도 편집을 잠급니다 — 보기·줌만 됩니다', 'Lock the plot — view and zoom only'))}">${lockSvg}${esc(plotLocked ? T('잠금 해제', 'Unlock') : T('잠금', 'Lock'))}</button>
-          <button class="btn sm" id="plotFsBtn" type="button" aria-pressed="false" title="${esc(T('헤더를 숨기고 배치도만 화면 가득 보기', 'Hide the header and view the plot full screen'))}">${esc(T('전체 화면', 'Fullscreen'))}</button>
-          <button class="btn sm danger" id="clearPlotBtn" type="button"${plotLocked ? ' disabled style="opacity:.4"' : ''}>아이콘 비우기</button>
-        </div>
-      </div>
-      <div class="plot-scene-bar">
-        <span class="plot-scene-lab">SCENE</span>
-        <button class="plot-scene-chip" id="plotSceneBtn" type="button" title="${esc(T('이 장면의 이름을 적거나 바꿉니다', 'Name or rename this scene'))}">
-          <span class="nm">${esc(sceneLabel)}</span>${scenePencil}
-        </button>
-        ${plotPages.length > 1 ? `
-        <select class="plot-scene-sel" id="plotPageSel" title="${esc(T('배경 도면 고르기', 'Choose background plot'))}">
-          ${plotPages.map((pg, i) => `<option value="${i}"${i === activePlotIdx ? ' selected' : ''}>${esc(pg.title || T('도면 ' + (i + 1), 'Plot ' + (i + 1)))}</option>`).join('')}
-        </select>
-        <button class="plot-scene-chip" id="plotPageRenameBtn" type="button" style="font-size:10.5px;padding:3px 9px" title="${esc(T('배경 도면 이름 바꾸기', 'Rename the background plot'))}">${esc(T('도면 이름', 'Plot name'))}${scenePencil}</button>` : ''}
       </div>
       <button class="plot-fs-x" id="fsExitX" type="button" title="${esc(T('전체 화면 나가기 (Esc)', 'Exit fullscreen (Esc)'))}" aria-label="${esc(T('전체 화면 나가기', 'Exit fullscreen'))}">✕</button>
       <div class="plot-fs-bar" id="plotFsBar">
@@ -7473,6 +7652,83 @@ function renderWorkspace(root) {
         ${plotMultiSel.length >= 2 ? `<button class="btn sm primary" id="fsMakeGroupBtn" type="button">${esc(T('묶기', 'Group'))} (${plotMultiSel.length})</button>` : ''}
       </div>
       <div class="plot-shell">
+        <div class="stage-viewport${plotLocked ? ' is-locked' : ''}" id="stageViewport">
+        <span class="plot-lock-badge">${lockSvg}${esc(T('편집 잠금', 'Editing locked'))}</span>
+        <div class="plot-bg-bar" title="${esc(T('이 스냅샷에 깔 배경 도면입니다. 스냅샷마다 따로 가져오거나 바꿀 수 있어요.', 'The background plot of this snapshot — each snapshot can have its own.'))}">
+          ${curPdfPlot ? `
+          <div class="plot-bg-row">
+            <button class="theme-switch plot-bg-switch ${bgShow ? 'is-on' : ''}" id="plotBgToggleBtn" type="button" role="switch" aria-checked="${bgShow ? 'true' : 'false'}">
+              <span class="plot-bg-label">${esc(T('배경 도면', 'Bg Plot'))}</span>
+              <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
+            </button>
+            <span class="plot-bg-name" title="${esc(bgTitle)}">${esc(bgTitle || T('가져온 도면', 'Imported plot'))}</span>
+            <button class="btn sm" id="plotImportBtn" type="button" title="${esc(T('이 스냅샷의 배경 도면을 다른 PDF·이미지로 바꿉니다', 'Replace this snapshot\'s background plot with another PDF or image'))}">${esc(T('도면 변경', 'Change plot'))}</button>
+          </div>
+          <div class="plot-bg-row">
+            <span class="plot-bg-opacity">
+              <span class="plot-bg-op-label">${esc(T('투명도', 'Opacity'))}</span>
+              <input type="range" id="plotBgOpacity" min="0" max="100" step="5" value="${bgPct}" aria-label="${esc(T('배경 도면 투명도', 'Background plot opacity'))}">
+              <span class="plot-bg-op-val" id="plotBgOpacityVal">${bgPct}%</span>
+            </span>
+          </div>` : `
+          <div class="plot-bg-row">
+            <span class="plot-bg-empty">${esc(T('배경 도면 없음', 'No background plot'))}</span>
+            <button class="btn sm primary" id="plotImportBtn" type="button" title="${esc(T('다른 앱에서 뽑은 배치도 PDF·이미지를 올리면 이 스냅샷의 배경 도면이 됩니다', 'Upload a plot PDF or image — it becomes the background of this snapshot'))}">${esc(T('+ 외부 도면 추가 (PDF·이미지)', '+ Add plot (PDF · Image)'))}</button>
+          </div>`}
+        </div>
+        <div class="plot-grp-bar" id="plotToolsBar" role="toolbar" aria-label="${esc(T('배치도 도구', 'Plot tools'))}">
+          <button class="plot-ico accent" id="addPlotBtn" type="button" title="${esc(T('무대 요소·사람 골라 추가', 'Add stage elements and people'))}" aria-label="${esc(T('아이콘 추가', 'Add icon'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.2"/><path d="M12 8.2v7.6"/><path d="M8.2 12h7.6"/></svg></button>
+          <button class="plot-ico${plotLocked ? ' on' : ''}" id="plotLockBtn" type="button" aria-pressed="${plotLocked ? 'true' : 'false'}" title="${esc(plotLocked ? T('편집 잠금을 풀고 아이콘을 다시 옮길 수 있게 합니다', 'Unlock to move icons again') : T('배치도 편집을 잠급니다 — 보기·줌만 됩니다', 'Lock the plot — view and zoom only'))}" aria-label="${esc(plotLocked ? T('잠금 해제', 'Unlock') : T('잠금', 'Lock'))}">${lockSvg}</button>
+          <button class="plot-ico" id="plotFsBtn" type="button" aria-pressed="false" title="${esc(T('헤더를 숨기고 배치도만 화면 가득 보기', 'Hide the header and view the plot full screen'))}" aria-label="${esc(T('전체 화면', 'Fullscreen'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.8H4.6a.8.8 0 0 0-.8.8v3.9"/><path d="M15.5 3.8h3.9a.8.8 0 0 1 .8.8v3.9"/><path d="M15.5 20.2h3.9a.8.8 0 0 0 .8-.8v-3.9"/><path d="M8.5 20.2H4.6a.8.8 0 0 1-.8-.8v-3.9"/></svg></button>
+          <button class="plot-ico plot-zoom-btn" id="zoomResetBtn" type="button" aria-haspopup="true" aria-expanded="false" title="${esc(T('배율 — 눌러서 확대·축소', 'Zoom — tap to zoom in or out'))}" aria-label="${esc(T('배율', 'Zoom'))}"><span id="zoomResetTxt">${zoomPct}%</span><svg class="caret" viewBox="0 0 12 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1.2 6 5.8 11 1.2"/></svg></button>
+          <span class="plot-tsep" aria-hidden="true"></span>
+          <button class="plot-ico plot-ms-btn${plotGroupMode ? ' on' : ''}" id="plotGroupModeBtn" type="button" title="${esc(T('다중 선택 — 켜면 탭해서 여러 개를 고르고 그룹으로 묶습니다', 'Multi-Select — turn on and tap several items to group them'))}" aria-label="${esc(T('다중 선택', 'Multi-Select'))}" aria-pressed="${plotGroupMode ? 'true' : 'false'}">${plotMultiIconSvg()}${plotMultiSel.length ? `<span class="ms-n">${plotMultiSel.length}</span>` : ''}</button>
+          <button class="plot-ico plot-align-btn" id="plotAlignMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" title="${esc(T('정렬 — 7종 정렬 · 기본 정렬', 'Align — 7 align tools · Auto layout'))}" aria-label="${esc(T('정렬', 'Align'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16"/><rect x="8" y="6" width="11" height="3.4" rx="1.2"/><rect x="8" y="14.6" width="7" height="3.4" rx="1.2"/></svg><svg class="caret" viewBox="0 0 12 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1.2 6 5.8 11 1.2"/></svg></button>
+          <button class="plot-ico" id="plotMoreBtn" type="button" aria-haspopup="true" aria-expanded="false" title="${esc(T('더보기 — 붙여넣기 · 아이콘 비우기', 'More — Paste · Clear icons'))}" aria-label="${esc(T('더보기', 'More'))}"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5.4" cy="12" r="1.85"/><circle cx="12" cy="12" r="1.85"/><circle cx="18.6" cy="12" r="1.85"/></svg></button>
+
+          <div class="plot-align-panel" id="plotAlignPop" role="menu" aria-label="${esc(T('정렬', 'Align'))}">
+            ${stageAlignBarHtml(plotMultiSel.length)}
+            <button class="btn sm plot-auto-align" id="autoLayoutPlotBtn" type="button" title="${esc(T('현재 인풋·아웃풋 패치 기준으로 기본 위치 재정렬', 'Re-layout by the current input/output patch'))}">${esc(T('기본 정렬', 'Auto layout'))}</button>
+          </div>
+
+          <div class="plot-pop" id="plotZoomPop" hidden role="menu">
+            <button class="plot-pop-btn" type="button" id="zoomOutBtn" title="${esc(T('축소', 'Zoom out'))}" aria-label="${esc(T('축소', 'Zoom out'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+            <button class="plot-pop-btn plot-pop-txt" type="button" id="zoom100Btn" title="${esc(T('배율 — 누르면 100%로 되돌립니다', 'Zoom — tap to reset to 100%'))}">${zoomPct}%</button>
+            <button class="plot-pop-btn" type="button" id="zoomInBtn" title="${esc(T('확대', 'Zoom in'))}" aria-label="${esc(T('확대', 'Zoom in'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12"/><path d="M6 12h12"/></svg></button>
+          </div>
+
+          <div class="plot-pop plot-pop-list" id="plotMorePop" hidden role="menu">
+            <button class="plot-pop-row${(plotClip && plotClip.nodes && plotClip.nodes.length) ? ' is-ready' : ''}" id="plotPasteBtn" type="button"${(plotClip && plotClip.nodes && plotClip.nodes.length) ? '' : ' disabled'} title="${esc(T('복사한 요소를 붙여넣기 (Ctrl/⌘+V)', 'Paste the copied element (Ctrl/⌘+V)'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.2" y="3.4" width="7.6" height="3.4" rx="1.2"/><path d="M15.8 5.1h2.4a1.6 1.6 0 0 1 1.6 1.6v11.4a1.6 1.6 0 0 1-1.6 1.6H5.8a1.6 1.6 0 0 1-1.6-1.6V6.7a1.6 1.6 0 0 1 1.6-1.6h2.4"/></svg><span>${esc(T('붙여넣기', 'Paste'))}</span></button>
+            <button class="plot-pop-row danger" id="clearPlotBtn" type="button"${plotLocked ? ' disabled' : ''} title="${esc(T('무대 위 아이콘을 모두 비웁니다', 'Clear every icon on the stage'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15"/><path d="M9.2 7V5.2a1 1 0 0 1 1-1h3.6a1 1 0 0 1 1 1V7"/><path d="M6.4 7l.9 11.3a1.6 1.6 0 0 0 1.6 1.5h6.2a1.6 1.6 0 0 0 1.6-1.5L17.6 7"/><path d="M10.4 10.8v5.4"/><path d="M13.6 10.8v5.4"/></svg><span>${esc(T('아이콘 비우기', 'Clear icons'))}</span></button>
+          </div>
+        </div>
+        ${plotMultiSel.length >= 2 ? `<div class="plot-sel-row"><button class="btn sm primary" id="makeGroupBtn" type="button">${esc(T('그룹 묶기', 'Group'))} (${plotMultiSel.length})</button><button class="btn sm" id="plotSelClearBtn" type="button">${esc(T('선택 취소', 'Clear'))}</button></div>` : (plotMultiSel.length === 1 && plotGroupMode ? `<div class="plot-sel-row"><button class="btn sm" id="plotSelClearBtn" type="button">${esc(T('선택 취소', 'Clear'))}</button></div>` : '')}
+        <div class="stage-wrap" id="stageCanvas" style="width:${zoomPct}%">
+          ${curPdfPlot ? `<img class="plot-bg-img" src="${esc(curPdfPlot.url)}" alt="${esc(curPdfPlot.title)}" style="width:100%;height:auto;display:block;border-radius:10px;pointer-events:none;user-select:none;opacity:${bgOpacity}" />` : renderStageCanvasBg(proj)}
+          ${(proj.plot || []).filter(n => !plotHiddenIds(proj).has(n.id)).map(n => `
+            ${plotNodeHtml(n)}
+          `).join('')}
+          ${plotGroupsOf(proj).map(g => `
+            <div class="plot-node plot-group ${g.id === selectedPlotId ? 'selected' : ''}" data-gid="${esc(g.id)}" style="left:${g.x}%;top:${g.y}%" title="${esc(T('그룹', 'Group'))} · ${esc(g.name)} · ${plotGroupChCount(proj, g)}ch">
+              <span class="plot-lbl">${esc(g.name)} (${plotGroupChCount(proj, g)}ch)</span>
+            </div>
+          `).join('')}
+          <div class="plot-marquee" id="plotMarquee" aria-hidden="true"></div>
+          <div class="plot-lp-ring" id="plotLpRing" aria-hidden="true"></div>
+        </div>
+        </div>
+      </div>
+      <div class="plot-scene-bar">
+        <span class="plot-scene-lab">SCENE</span>
+        <button class="plot-scene-chip" id="plotSceneBtn" type="button" title="${esc(T('이 장면의 이름을 적거나 바꿉니다', 'Name or rename this scene'))}">
+          <span class="nm">${esc(sceneLabel)}</span>${scenePencil}
+        </button>
+        ${plotPages.length > 1 ? `
+        <select class="plot-scene-sel" id="plotPageSel" title="${esc(T('배경 도면 고르기', 'Choose background plot'))}">
+          ${plotPages.map((pg, i) => `<option value="${i}"${i === activePlotIdx ? ' selected' : ''}>${esc(pg.title || T('도면 ' + (i + 1), 'Plot ' + (i + 1)))}</option>`).join('')}
+        </select>
+        <button class="plot-scene-chip" id="plotPageRenameBtn" type="button" style="font-size:10.5px;padding:3px 9px" title="${esc(T('배경 도면 이름 바꾸기', 'Rename the background plot'))}">${esc(T('도면 이름', 'Plot name'))}${scenePencil}</button>` : ''}
+      </div>
         <div class="plot-snaps" title="${esc(T('스테이지별 배치를 SNAPSHOT으로 나누어 저장합니다(최대 99개 · PRO). 탭하면 전환, 길게 누르면 이름·비우기', 'Save each stage layout as a SNAPSHOT (up to 99 · PRO). Tap to switch, long-press to name or clear'))}">
           <div class="plot-snaps-title">SNAPSHOT</div>
           ${(() => {
@@ -7499,56 +7755,11 @@ function renderWorkspace(root) {
             return out;
           })()}
         </div>
-        <div class="stage-viewport${plotLocked ? ' is-locked' : ''}" id="stageViewport">
-        <span class="plot-lock-badge">${lockSvg}${esc(T('편집 잠금', 'Editing locked'))}</span>
-        <div class="plot-bg-bar" title="${esc(T('이 스냅샷에 깔 배경 도면입니다. 스냅샷마다 따로 가져오거나 바꿀 수 있어요.', 'The background plot of this snapshot — each snapshot can have its own.'))}">
-          ${curPdfPlot ? `
-          <div class="plot-bg-row">
-            <button class="theme-switch plot-bg-switch ${bgShow ? 'is-on' : ''}" id="plotBgToggleBtn" type="button" role="switch" aria-checked="${bgShow ? 'true' : 'false'}">
-              <span class="plot-bg-label">${esc(T('배경 도면', 'Bg Plot'))}</span>
-              <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
-            </button>
-            <span class="plot-bg-name" title="${esc(bgTitle)}">${esc(bgTitle || T('가져온 도면', 'Imported plot'))}</span>
-            <button class="btn sm" id="plotImportBtn" type="button" title="${esc(T('이 스냅샷의 배경 도면을 다른 PDF·이미지로 바꿉니다', 'Replace this snapshot\'s background plot with another PDF or image'))}">${esc(T('도면 변경', 'Change plot'))}</button>
-          </div>
-          <div class="plot-bg-row">
-            <span class="plot-bg-opacity">
-              <span class="plot-bg-op-label">${esc(T('투명도', 'Opacity'))}</span>
-              <input type="range" id="plotBgOpacity" min="0" max="100" step="5" value="${bgPct}" aria-label="${esc(T('배경 도면 투명도', 'Background plot opacity'))}">
-              <span class="plot-bg-op-val" id="plotBgOpacityVal">${bgPct}%</span>
-            </span>
-          </div>` : `
-          <div class="plot-bg-row">
-            <span class="plot-bg-empty">${esc(T('배경 도면 없음', 'No background plot'))}</span>
-            <button class="btn sm primary" id="plotImportBtn" type="button" title="${esc(T('다른 앱에서 뽑은 배치도 PDF·이미지를 올리면 이 스냅샷의 배경 도면이 됩니다', 'Upload a plot PDF or image — it becomes the background of this snapshot'))}">${esc(T('+ 외부 도면 추가 (PDF·이미지)', '+ Add plot (PDF · Image)'))}</button>
-          </div>`}
-        </div>
-        <div class="plot-grp-bar">
-          <button class="plot-ms-btn${plotGroupMode ? ' on' : ''}" id="plotGroupModeBtn" type="button" title="${esc(T('다중 선택 — 켜면 탭해서 여러 개를 고르고 그룹으로 묶습니다', 'Multi-Select — turn on and tap several items to group them'))}" aria-label="${esc(T('다중 선택', 'Multi-Select'))}" aria-pressed="${plotGroupMode ? 'true' : 'false'}">${plotMultiIconSvg()}${plotMultiSel.length ? `<span class="ms-n">${plotMultiSel.length}</span>` : ''}</button>
-          ${plotMultiSel.length >= 2 ? `<button class="btn sm primary plot-make-group" id="makeGroupBtn" type="button">${esc(T('그룹 묶기', 'Group'))} (${plotMultiSel.length})</button>` : ''}
-          ${plotMultiSel.length >= 1 && plotGroupMode ? `<button class="btn sm plot-make-group" id="plotSelClearBtn" type="button">${esc(T('선택 취소', 'Clear'))}</button>` : ''}
-          ${stageAlignBarHtml(plotMultiSel.length)}
-        </div>
-        <div class="stage-wrap" id="stageCanvas" style="width:${zoomPct}%">
-          ${curPdfPlot ? `<img class="plot-bg-img" src="${esc(curPdfPlot.url)}" alt="${esc(curPdfPlot.title)}" style="width:100%;height:auto;display:block;border-radius:10px;pointer-events:none;user-select:none;opacity:${bgOpacity}" />` : renderStageCanvasBg(proj)}
-          ${(proj.plot || []).filter(n => !plotHiddenIds(proj).has(n.id)).map(n => `
-            ${plotNodeHtml(n)}
-          `).join('')}
-          ${plotGroupsOf(proj).map(g => `
-            <div class="plot-node plot-group ${g.id === selectedPlotId ? 'selected' : ''}" data-gid="${esc(g.id)}" style="left:${g.x}%;top:${g.y}%" title="${esc(T('그룹', 'Group'))} · ${esc(g.name)} · ${plotGroupChCount(proj, g)}ch">
-              <span class="plot-lbl">${esc(g.name)} (${plotGroupChCount(proj, g)}ch)</span>
-            </div>
-          `).join('')}
-          <div class="plot-marquee" id="plotMarquee" aria-hidden="true"></div>
-          <div class="plot-lp-ring" id="plotLpRing" aria-hidden="true"></div>
-        </div>
-        </div>
-      </div>
       <div class="plot-hint" style="font-size:12px;color:var(--text-muted);margin-top:8px;margin-bottom:0">${(SHARE.mode === 'staff')
-        ? T('노드를 짧게 탭하면 그 그룹의 세부 채널이 열리고, <b>끌면 위치</b>를 옮길 수 있어요. 왼쪽 <b>SNAPSHOT</b> 번호로 스테이지별 배치를 바꿔 볼 수 있습니다.', 'Tap a node to open its channels, and <b>drag to move</b> it. Use the <b>SNAPSHOT</b> numbers on the left to switch stage layouts.')
+        ? T('노드를 짧게 탭하면 그 그룹의 세부 채널이 열리고, <b>끌면 위치</b>를 옮길 수 있어요. 도면 아래 <b>SNAPSHOT</b> 번호로 스테이지별 배치를 바꿔 볼 수 있습니다.', 'Tap a node to open its channels, and <b>drag to move</b> it. Use the <b>SNAPSHOT</b> numbers below the plot to switch stage layouts.')
         : (plotGroupMode
         ? T('<b style="color:var(--accent)">선택 묶기 모드 — 묶을 노드를 2개 이상 탭하거나, 빈 곳을 드래그해 한 번에 감싸세요.</b>', '<b style="color:var(--accent)">Select & Group mode — tap two or more nodes, or drag a box around them.</b>')
-        : T('파트별로 묶어 표시합니다. <b>노드를 짧게 탭하면 그 그룹의 세부 채널(CH·장비·패치 위치·48V)</b>이 열리고, <b>끌면 위치</b>를 옮길 수 있어요. <b>다중 선택</b>을 켠 뒤 노드를 탭하거나, 빈 곳을 길게(약 0.3초) 눌러 그대로 끌면 사각형으로 한 번에 골라 <b>그룹 묶기</b>를 할 수 있고, 왼쪽 <b>SNAPSHOT</b>(+ 버튼)으로 스테이지별 배치를 나누어 저장하세요.', 'Nodes are grouped by part. <b>Tap a node to open its channels (CH · gear · patch loc · 48V)</b>, and <b>drag to move</b> it. Turn on <b>Multi-Select</b> and tap nodes, or press and hold an empty spot (~0.3s) and drag a box around them, then <b>Group</b>. Keep a separate layout for each stage in the <b>SNAPSHOT</b> slots on the left (+ button).'))}</div>
+        : T('파트별로 묶어 표시합니다. <b>노드를 짧게 탭하면 그 그룹의 세부 채널(CH·장비·패치 위치·48V)</b>이 열리고, <b>끌면 위치</b>를 옮길 수 있어요. <b>다중 선택</b>을 켠 뒤 노드를 탭하거나, 빈 곳을 길게(약 0.3초) 눌러 그대로 끌면 사각형으로 한 번에 골라 <b>그룹 묶기</b>를 할 수 있고, 도면 아래 <b>SNAPSHOT</b>(+ 버튼)으로 스테이지별 배치를 나누어 저장하세요.', 'Nodes are grouped by part. <b>Tap a node to open its channels (CH · gear · patch loc · 48V)</b>, and <b>drag to move</b> it. Turn on <b>Multi-Select</b> and tap nodes, or press and hold an empty spot (~0.3s) and drag a box around them, then <b>Group</b>. Keep a separate layout for each stage in the <b>SNAPSHOT</b> slots below the plot (+ button).'))}</div>
     `;
   } else {
     bodyHtml = `
@@ -7614,6 +7825,19 @@ function renderWorkspace(root) {
   document.getElementById('wsStepDesignBtn')?.addEventListener('click', () => openStepDesignWizard(proj.id));
   document.getElementById('wsTextDesignBtn')?.addEventListener('click', () => openTextDesignModal(proj.id));
   document.getElementById('wsUploadRiderBtn')?.addEventListener('click', () => { if (!walGateFeature('rider')) return; document.getElementById('riderFileInput').click(); });
+  document.getElementById('wsRiderToolsToggle')?.addEventListener('click', () => {
+    const id = (proj && proj.id) || '_';
+    riderToolsOpenByProj[id] = !riderToolsOpen(proj);
+    const body = document.getElementById('wsRiderToolsBody');
+    const btn = document.getElementById('wsRiderToolsToggle');
+    const open = riderToolsOpenByProj[id];
+    if (body) body.hidden = !open;
+    if (btn) {
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      const card = document.getElementById('wsRiderToolsCard');
+      if (card) card.style.padding = open ? '12px' : '9px 12px';
+    }
+  });
   document.getElementById('wsRiderFoldBtn')?.addEventListener('click', () => {
     const id = (proj && proj.id) || '_';
     riderFoldByProj[id] = !riderFoldOpen(proj);
@@ -9414,10 +9638,12 @@ function bindPlotHandlers(proj) {
     plotZoom = Math.max(0.6, Math.min(3.0, Math.round(z * 100) / 100));
     canvas.style.width = Math.round(plotZoom * 100) + '%';
     try { walApplyPlotNodeScale(); } catch (e) {}
-    const zr = document.getElementById('zoomResetBtn');
+    const zr = document.getElementById('zoomResetTxt') || document.getElementById('zoomResetBtn');
     if (zr) zr.textContent = Math.round(plotZoom * 100) + '%';
     const zf = document.getElementById('fsZoomResetBtn');
     if (zf) zf.textContent = Math.round(plotZoom * 100) + '%';
+    const z1 = document.getElementById('zoom100Btn');
+    if (z1) z1.textContent = Math.round(plotZoom * 100) + '%';
   };
   try { walApplyPlotNodeScale(); } catch (e) {}
   /* 전체 화면 배치도 — 헤더를 감추고 화면 전체를 쓴다 */
@@ -9496,7 +9722,58 @@ function bindPlotHandlers(proj) {
   });
   document.getElementById('zoomInBtn').onclick = () => setZoom(plotZoom + 0.35);
   document.getElementById('zoomOutBtn').onclick = () => setZoom(plotZoom - 0.35);
-  document.getElementById('zoomResetBtn').onclick = () => setZoom(1);
+  /* 배치도 1줄 툴바 — 배율 · 정렬 · 더보기 드롭다운
+     (폰 <768px: 접힌 채로 두고 누를 때 펼침 / 태블릿·PC: 정렬 아이콘은 늘 한 줄로 펼쳐 둔다) */
+  const plotPopClose = () => {
+    ['plotZoomPop', 'plotMorePop'].forEach(function (id) { const p = document.getElementById(id); if (p) p.hidden = true; });
+    const ap = document.getElementById('plotAlignPop');
+    if (ap) ap.classList.remove('open');
+    ['zoomResetBtn', 'plotMoreBtn', 'plotAlignMenuBtn'].forEach(function (id) {
+      const b = document.getElementById(id);
+      if (b) b.setAttribute('aria-expanded', 'false');
+    });
+  };
+  const plotPopToggle = (id, btnId) => {
+    const pop = document.getElementById(id);
+    if (!pop) return;
+    const willOpen = pop.hidden;
+    plotPopClose();
+    if (!willOpen) return;
+    pop.hidden = false;
+    const b = document.getElementById(btnId);
+    if (b) b.setAttribute('aria-expanded', 'true');
+  };
+  const plotAlignToggle = (force) => {
+    const ap = document.getElementById('plotAlignPop');
+    if (!ap) return;
+    const willOpen = (force === true) ? true : !ap.classList.contains('open');
+    plotPopClose();
+    if (!willOpen) return;
+    ap.classList.add('open');
+    const b = document.getElementById('plotAlignMenuBtn');
+    if (b) b.setAttribute('aria-expanded', 'true');
+  };
+  document.getElementById('zoomResetBtn')?.addEventListener('click', () => plotPopToggle('plotZoomPop', 'zoomResetBtn'));
+  document.getElementById('zoom100Btn')?.addEventListener('click', () => { setZoom(1); plotPopClose(); });
+  document.getElementById('plotMoreBtn')?.addEventListener('click', () => plotPopToggle('plotMorePop', 'plotMoreBtn'));
+  document.getElementById('plotAlignMenuBtn')?.addEventListener('click', () => plotAlignToggle());
+  if (!window.__walPlotPopBound) {
+    window.__walPlotPopBound = true;
+    document.addEventListener('click', function (e) {
+      try {
+        if (!document.getElementById('plotToolsBar')) return;
+        const t = e.target;
+        if (t && t.closest && (t.closest('#plotToolsBar') || t.closest('.plot-align-panel') || t.closest('.plot-pop'))) return;
+        ['plotZoomPop', 'plotMorePop'].forEach(function (id) { const p = document.getElementById(id); if (p) p.hidden = true; });
+        const ap = document.getElementById('plotAlignPop');
+        if (ap) ap.classList.remove('open');
+        ['zoomResetBtn', 'plotMoreBtn', 'plotAlignMenuBtn'].forEach(function (id) {
+          const b = document.getElementById(id);
+          if (b) b.setAttribute('aria-expanded', 'false');
+        });
+      } catch (err) {}
+    }, true);
+  }
   document.getElementById('plotImportBtn')?.addEventListener('click', () => { if (typeof window.walPlotImportPick === 'function') window.walPlotImportPick(); });
   document.getElementById('autoLayoutPlotBtn')?.addEventListener('click', () => { syncPlotNodesFromPatch(proj, true); selectedPlotId = null; saveState(); render(); toast('패치 기준으로 무대 배치도를 기본 정렬했어요.'); });
   /* 배경 도면 표시 토글 · 투명도 슬라이더 */
@@ -9538,6 +9815,10 @@ function bindPlotHandlers(proj) {
     plotGroupMode = !plotGroupMode;
     if (!plotGroupMode) plotMultiSel = [];
     render();
+    /* 폰에서는 다중 선택을 켜면 바로 정렬 아이콘이 펼쳐지게 (태블릿·PC는 늘 펼쳐져 있다) */
+    if (plotGroupMode && window.innerWidth < 768) {
+      try { document.getElementById('plotAlignMenuBtn')?.click(); } catch (e) {}
+    }
   });
   document.getElementById('makeGroupBtn')?.addEventListener('click', () => makeStageGroup(proj));
   document.getElementById('fsGroupBtn')?.addEventListener('click', () => {
@@ -9902,8 +10183,9 @@ function openModal(html, opts) {
   /* opts.center: 화면 정가운데 카드로 (앱 설치 안내 등) */
   document.getElementById('modalBackdrop').classList.toggle('modal-centered', !!(opts && opts.center));
   document.getElementById('modalBackdrop').classList.add('open');
-  /* 이전에 던져 두고 내려간 시트 위치가 남지 않게 */
-  mb.style.transition = ''; mb.style.transform = ''; mb.style.willChange = '';
+  /* 이전에 던져 두고 내려간 시트 위치·펼친 높이가 남지 않게 */
+  mb.style.transition = ''; mb.style.transform = ''; mb.style.willChange = ''; mb.style.height = '';
+  delete mb.dataset.sheetExp; delete mb.dataset.sheetBase;
   modalOpenedAt = Date.now();
 }
 function closeModal() {
@@ -9913,7 +10195,8 @@ function closeModal() {
   bd.classList.remove('modal-centered');
   const mb = document.getElementById('modalBody');
   mb.classList.remove('modal-wide');
-  mb.style.transition = ''; mb.style.transform = ''; mb.style.willChange = '';
+  mb.style.transition = ''; mb.style.transform = ''; mb.style.willChange = ''; mb.style.height = '';
+  delete mb.dataset.sheetExp; delete mb.dataset.sheetBase;
 }
 /* 모바일: 탭(pointerup)으로 팝업을 열면 곧이어 같은 자리에서 합성 click이 발생해
    팝업 뒤 배경(backdrop)을 눌러 방금 열린 창이 즉시 닫히는 문제가 있었다.
@@ -9925,9 +10208,11 @@ document.getElementById('modalBackdrop').onclick = e => {
 };
 
 /* =========================================================
-   바텀시트 핸들 — 아래로 끌어 닫기 · 톡 눌러 닫기
-   시트(모달) 위쪽 잡기 영역을 잡고 아래로 당기면 translateY로 따라오고,
-   90px 이상 또는 빠르게 튕기면 닫힌다. 모자라면 제자리로 돌아간다.
+   바텀시트 핸들 — 아래로 끌어 닫기 · 위로 끌어 크게 펼치기 · 톡 눌러 닫기
+   · 아래로 당기면 translateY로 따라오고, 90px 이상 또는 빠르게 튕기면 닫힌다.
+   · 위로 당기면 시트 높이가 늘어나 화면 위쪽(92vh)까지 커지고, 그때부터는
+     시트 안쪽이 스크롤된다(내용이 길어 잘리지 않게).
+   · 펼친 뒤에는 아래로 당기면 먼저 원래 크기로 접히고, 한 번 더 당기면 닫힌다.
    ========================================================= */
 function bindSheetGrip(sheetEl, gripEl, onClose, opt) {
   if (!sheetEl || !gripEl || gripEl.dataset.walGrip === '1') return;
@@ -9942,25 +10227,66 @@ function bindSheetGrip(sheetEl, gripEl, onClose, opt) {
   };
   const CLOSE_PX = opt.closePx || 90; /* 이만큼 내리면 닫힘 */
   const FLICK = opt.flick || 0.55;    /* px/ms — 빠르게 튕기면 더 짧게 내려도 닫힘 */
+  const EXPAND_RATIO = opt.expandRatio || 0.92;   /* 펼쳤을 때 화면 높이 비율 */
   let st = null;
+  const expanded = () => sheetEl.dataset.sheetExp === '1';
+  const baseHeight = () => {
+    const v = Number(sheetEl.dataset.sheetBase);
+    return v > 0 ? v : sheetEl.offsetHeight;
+  };
+  const maxHeight = () => Math.round((window.innerHeight || document.documentElement.clientHeight || 720) * EXPAND_RATIO);
   const reset = () => {
     sheetEl.style.transition = '';
     sheetEl.style.transform = '';
     sheetEl.style.willChange = '';
   };
+  const collapse = (animate) => {
+    delete sheetEl.dataset.sheetExp;
+    const base = baseHeight();
+    delete sheetEl.dataset.sheetBase;
+    if (!animate) { sheetEl.style.height = ''; sheetEl.style.transition = ''; reset(); return; }
+    sheetEl.style.transition = 'height .22s cubic-bezier(.22,.9,.3,1)';
+    sheetEl.style.height = base + 'px';
+    sheetEl.style.transform = '';
+    window.setTimeout(() => { sheetEl.style.height = ''; sheetEl.style.transition = ''; }, 230);
+  };
+  const expand = () => {
+    const base = sheetEl.offsetHeight;
+    sheetEl.dataset.sheetBase = String(base);
+    sheetEl.dataset.sheetExp = '1';
+    sheetEl.style.transform = '';
+    sheetEl.style.transition = 'height .22s cubic-bezier(.22,.9,.3,1)';
+    sheetEl.style.height = maxHeight() + 'px';
+    window.setTimeout(() => { sheetEl.style.transition = ''; }, 240);
+  };
   gripEl.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (sheetEl.scrollTop > 2) return;
-    st = { id: e.pointerId, y0: e.clientY, t0: performance.now(), dy: 0, moved: false };
+    st = {
+      id: e.pointerId, y0: e.clientY, t0: performance.now(), dy: 0, moved: false,
+      h0: sheetEl.offsetHeight, wasExp: expanded(), base: baseHeight(), mode: 'move'
+    };
     sheetEl.style.transition = 'none';
-    sheetEl.style.willChange = 'transform';
+    sheetEl.style.willChange = 'height, transform';
     try { gripEl.setPointerCapture(e.pointerId); } catch (err) {}
   });
   gripEl.addEventListener('pointermove', e => {
     if (!st || e.pointerId !== st.id) return;
     const raw = e.clientY - st.y0;
     if (Math.abs(raw) > TAP_PX) st.moved = true;
-    const dy = raw < 0 ? 0 : raw;   /* 위로는 0으로 제한 */
+    /* 위로 끌거나, 이미 펼쳐진 시트를 끌면 → 높이 조절 */
+    if (raw < 0 || st.wasExp) {
+      st.mode = 'resize';
+      const max = maxHeight();
+      const floor = st.wasExp ? Math.min(st.base, st.h0) : st.h0;
+      const h = Math.max(floor, Math.min(max, st.h0 - raw));
+      st.dy = h - st.h0;
+      sheetEl.style.height = Math.round(h) + 'px';
+      sheetEl.style.transform = '';
+      return;
+    }
+    /* 접힌 시트를 아래로 → 따라 내려간다 */
+    const dy = raw < 0 ? 0 : raw;
     st.dy = dy;
     sheetEl.style.transform = dy ? 'translateY(' + dy + 'px)' : '';
   });
@@ -9971,11 +10297,28 @@ function bindSheetGrip(sheetEl, gripEl, onClose, opt) {
     const dur = Math.max(1, performance.now() - s.t0);
     const vy = s.dy / dur;
     sheetEl.style.willChange = '';
-    if (!s.moved && dur < 600) { reset(); swallowClick(); onClose(); return; }   /* 톡 눌러 닫기 */
+    if (!s.moved && dur < 600) { reset(); sheetEl.style.height = ''; swallowClick(); onClose(); return; }   /* 톡 눌러 닫기 */
+    if (s.mode === 'resize') {
+      const max = maxHeight();
+      const nowH = sheetEl.offsetHeight;
+      const grow = nowH > s.h0;                       /* 위로 키운 동작인가 */
+      const upFlick = (s.dy / dur) < -0.5;
+      if (grow || (upFlick && !s.wasExp)) {
+        if (nowH > (s.h0 + max) / 2 || upFlick) { expand(); return; }
+        collapse(true); return;
+      }
+      /* 아래로 줄인 동작 — 원래 크기 근처면 접고, 아니면 펼친 채로 둔다 */
+      if (nowH <= s.base + 24) { collapse(true); return; }
+      if (nowH < (s.base + max) / 2) { collapse(true); return; }
+      sheetEl.style.transition = 'height .2s cubic-bezier(.22,.9,.3,1)';
+      sheetEl.style.height = max + 'px';
+      window.setTimeout(() => { sheetEl.style.transition = ''; }, 220);
+      return;
+    }
     if (s.dy > CLOSE_PX || (s.dy > 24 && vy > FLICK)) {          /* 충분히 내리면 닫힘 */
       sheetEl.style.transition = 'transform .2s cubic-bezier(.4,0,.55,1)';
       sheetEl.style.transform = 'translateY(' + (sheetEl.offsetHeight + 24) + 'px)';
-      window.setTimeout(() => { reset(); swallowClick(); onClose(); }, 185);
+      window.setTimeout(() => { reset(); sheetEl.style.height = ''; swallowClick(); onClose(); }, 185);
     } else {                                                    /* 모자라면 원위치 */
       sheetEl.style.transition = 'transform .24s cubic-bezier(.22,.9,.3,1)';
       sheetEl.style.transform = 'translateY(0px)';
@@ -9986,9 +10329,10 @@ function bindSheetGrip(sheetEl, gripEl, onClose, opt) {
     }
   };
   gripEl.addEventListener('pointerup', finish);
-  gripEl.addEventListener('pointercancel', () => { if (!st) return; st = null; reset(); });
+  gripEl.addEventListener('pointercancel', () => { if (!st) return; st = null; reset(); if (!expanded()) sheetEl.style.height = ''; });
   gripEl.addEventListener('lostpointercapture', finish);
 }
+
 /* 모달(#modalBody)을 .modal-sheet 로 감싸고 위쪽에 잡기 영역을 둔다 */
 (function walSheetSetup() {
   const bd = document.getElementById('modalBackdrop');
@@ -14855,15 +15199,21 @@ function recentShowsHtml() {
   const rows = recentShowRows();
   const chip = walProfileChip();
   return `
-    <div class="home-recent-head">
-      <div class="section-title" style="font-size:13.5px">${esc(T('최근 작업', 'Recent Shows'))} <span style="font-family:var(--mono);color:var(--accent)">${rows.length}</span></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button class="btn sm" type="button" data-home-profile title="${esc(T('내 이름 · 역할', 'My name · role'))}">${esc(T('내 프로필', 'My profile'))}<span class="no-i18n">${chip ? ' · ' + esc(chip) : ''}</span></button>
-        <button class="btn sm primary" type="button" data-home-new>${esc(T('+ 새 공연', '+ New show'))}</button>
-      </div>
+    <button class="home-new" type="button" data-home-new>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+      <span>${esc(T('새 공연', 'New show'))}</span>
+      <span class="hn-sub">${esc(T('라이더 하나로 시작', 'Start from a rider'))}</span>
+    </button>
+    <div class="home-head">
+      <div class="section-title" style="font-size:13px">${esc(T('최근 작업', 'Recent Shows'))} <span style="font-family:var(--mono);color:var(--accent)">${rows.length}</span></div>
+      ${rows.length ? `<button class="btn sm" type="button" data-home-resume style="padding:5px 10px;font-size:11.5px">${esc(T('이어서 작업 →', 'Resume →'))}</button>` : ''}
     </div>
-    ${rows.length ? rows.map(recentShowRowHtml).join('') : `<div class="card" style="color:var(--text-muted);font-size:12.5px">${esc(T('아직 공연이 없어요. [+ 새 공연]으로 첫 공연을 만들어 보세요.', 'No shows yet — tap [+ New show] to start.'))}</div>`}`;
+    ${rows.length ? rows.map(recentShowRowHtml).join('') : `<div class="card" style="color:var(--text-muted);font-size:12.5px">${esc(T('아직 공연이 없어요. [+ 새 공연]으로 첫 공연을 만들어 보세요.', 'No shows yet — tap [+ New show] to start.'))}</div>`}
+    <div class="home-foot">
+      <button class="home-link" type="button" data-home-profile title="${esc(T('내 이름 · 역할', 'My name · role'))}">${esc(T('내 프로필', 'My profile'))}<span class="hm no-i18n">${chip ? ' · ' + esc(chip) : ''}</span></button>
+    </div>`;
 }
+
 function openShowFromHome(id) {
   const p = (projects || []).find(x => x.id === id);
   if (!p) return toast(T('공연을 찾지 못했어요.', 'Show not found.'));
@@ -15053,7 +15403,8 @@ var SHARE = {
   msgSince: 0,     /* 이 시각 이후에 온 쪽지만 받는다(서버 시각) */
   msgSeen: {},     /* 이미 보여 준 쪽지 id */
   audioCtx: null,
-  error: ''
+  error: '',
+  folded: true     /* 실시간 공유 바는 평소 1줄 요약으로 접어 둔다 (누르면 펼침) */
 };
 
 /* 브라우저별 고유 ID — 접속자 수(presence)를 사람 단위로 센다 (탭을 여러 개 열어도 1명) */
@@ -15317,6 +15668,22 @@ function setShareOnline(n) {
     el.textContent = shareOnlineText();
     el.style.display = next ? '' : 'none';
   }
+  try { shareSumSync(); } catch (e) {}
+}
+/* 1줄 요약(🔴 Live · 1명 접속 ▾)의 글자·펼침 상태를 맞춘다 */
+function shareSumSync() {
+  var t = document.getElementById('sbSumTxt');
+  if (t) {
+    var n = Math.max(0, Number(SHARE.online) || 0);
+    t.textContent = 'Live' + (n ? ' · ' + shareOnlineText() : '');
+  }
+  var b = document.querySelector('#shareBar .sb-sum');
+  if (b) b.setAttribute('aria-expanded', SHARE.folded ? 'false' : 'true');
+  var more = document.getElementById('sbMore');
+  if (more) {
+    if (SHARE.folded) more.setAttribute('hidden', '');
+    else more.removeAttribute('hidden');
+  }
 }
 function shareBarHeadText() {
   return T('Live 활성화 중', 'Live Active');
@@ -15388,8 +15755,18 @@ function shareBarButtonsHtml() {
   btns += '<button class="btn sm danger" type="button" data-sb="disconnect">' + esc(T('연결 끊기', 'Disconnect')) + '</button>';
   return btns;
 }
+function shareSummaryHtml() {
+  var n = Math.max(0, Number(SHARE.online) || 0);
+  return '<button class="sb-sum" type="button" data-sb="toggle" aria-expanded="' + (SHARE.folded ? 'false' : 'true') + '" title="'
+    + esc(T('눌러서 링크·QR · 쪽지 기록 · 업데이트 · 연결 끊기 펼치기', 'Tap to open Link · QR, message log, update and disconnect')) + '">'
+    + '<span class="sb-dot" aria-hidden="true"></span>'
+    + '<span class="sb-sum-t" id="sbSumTxt">Live' + (n ? ' · ' + esc(shareOnlineText()) : '') + '</span>'
+    + '<span class="sb-car">' + wsumCaret() + '</span></button>';
+}
 function shareBarHtml() {
-  return shareBarLeftHtml() + '<div class="sb-actions">' + shareBarButtonsHtml() + '</div>';
+  return '<div class="sb-wrap">' + shareSummaryHtml()
+    + '<div class="sb-more" id="sbMore"' + (SHARE.folded ? ' hidden' : '') + '>'
+    + shareBarLeftHtml() + '<div class="sb-actions">' + shareBarButtonsHtml() + '</div></div></div>';
 }
 /* 스태프 공유 버튼 상태 — 미공유(느린 깜빡임) / 공유 중(LIVE + 빨간 REC) */
 function walShareBtnPaint() {
@@ -15424,6 +15801,7 @@ function refreshShareUI() {
       bar.dataset.mode = mode;
       bar.innerHTML = shareBarHtml();
     }
+    try { shareSumSync(); } catch (e) {}
     bindShareBarEvents();
   }
   var ub = document.getElementById('syncUpdateBtn');
@@ -15573,13 +15951,22 @@ var walAc = (function () {
     pop.style.left = Math.round(Math.max(8, Math.min(r.left, vw - w - 8))) + 'px';
     pop.style.visibility = '';
   }
+  /* 해외 공연장 — 서버(위키데이터·OSM·뮤직브레인즈)가 찾은 곳은 '전국'이 아니라 '해외'로 적는다 */
+  function isGlobalVenue(it) {
+    return !!it && (it.source === 'wikidata' || it.source === 'osm' || it.source === 'musicbrainz');
+  }
   function sourceText(it) {
+    if (isGlobalVenue(it)) {
+      var bits = [String(it.city || '').trim(), String(it.country || '').trim()].filter(Boolean);
+      return bits.length ? bits.join(' · ') : T('해외 공연장', 'overseas venue');
+    }
     if (it.source === 'recent') return T('최근 찾은 공연장', 'recent venue');
     if (it.source === 'quick' || it.source === 'preset') return it.city ? it.city + ' · ' + T('확인된 공연장', 'known venue') : T('확인된 공연장', 'known venue');
     if (it.source === 'popular') return it.city ? it.city + ' · ' + T('자주 찾는 공연장', 'often used') : T('자주 찾는 공연장', 'often used');
     return it.city ? it.city + ' · ' + T('전국 공연장', 'venue') : T('전국 공연장', 'venue');
   }
   function badgeText(it) {
+    if (isGlobalVenue(it)) return T('해외', 'Global');
     if (it.source === 'recent') return T('최근', 'recent');
     if (it.source === 'quick' || it.source === 'preset') return T('확인', 'known');
     if (it.source === 'popular') return T('자주', 'top');
@@ -16210,6 +16597,8 @@ function walShowCountParts(proj) {
 function walShowCountSync() {
   var el = document.getElementById('showCount');
   if (!el) return;
+  /* 첫 화면(1단계)에서는 최근 작업 카드와 겹치므로 배지를 띄우지 않는다 */
+  if (typeof viewMode !== 'undefined' && viewMode === 'onboarding') { el.classList.remove('on'); el.innerHTML = ''; return; }
   var on = false;
   try { on = !!SHARE.id && (SHARE.mode === 'staff' || !!activeShareMeta()); } catch (e) { on = false; }
   var proj = null;
@@ -16229,6 +16618,7 @@ function bindShareBarEvents() {
     var b = e.target.closest('[data-sb]');
     if (!b) return;
     var act = b.dataset.sb;
+    if (act === 'toggle') { SHARE.folded = !SHARE.folded; shareSumSync(); return; }
     if (act === 'update') { onShareUpdateClick(); return; }
     if (act === 'refresh') { pullShare(true); return; }
     if (act === 'pull-new') { applyPendingRemote(); return; }
