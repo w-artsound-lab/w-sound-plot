@@ -145,6 +145,13 @@
  .step-title { font-size:15.5px; font-weight:800; margin:4px 0 0; }
  ul.tight { margin:8px 0 0; padding-left:20px; font-size:13px; line-height:1.78; color:var(--muted); }
  ul.tight b { color:var(--text); }
+ ul.tight + ol.howol { margin-top:9px; }
+ ol.howol { margin:6px 0 0; padding-left:22px; font-size:13px; line-height:1.72; color:var(--muted); }
+ ol.howol li { margin-top:3px; }
+ ol.howol b { color:var(--text); }
+ .how-sub { margin-top:14px; font-size:13px; font-weight:800; color:var(--text); }
+ .how-sub:first-child { margin-top:0; }
+ .how-sub .mono { font-family:var(--mono); font-size:11.5px; font-weight:600; color:var(--accent); }
  .tip { margin-top:10px; border-left:3px solid var(--accent); background:var(--accent-dim);
      border-radius:0 10px 10px 0; padding:9px 12px; font-size:12.5px; line-height:1.65; }
  .tip.warn { border-left-color:var(--amber); background:var(--amber-dim); }
@@ -471,7 +478,48 @@
  <footer> <b style="color:var(--text)">© W ArtSound Lab</b> · W Sound Plot<br>
    문의 · 앱 하단 <b>피드백 · 제안하기</b>로 의견을 보내 주세요
    <div class="free-hint" style="margin-top:4px;font-size:11px;opacity:.72"></div>
-  </footer> <h2 class="section" id="ko-step7">STEP 7 · 디지털 믹서 채널 내보내기</h2> <div class="card"><div class="step"><div class="step-num">1</div> <div><div class="step-title">어디서 여나요</div> <ul class="tight"> <li>상단 <b class="k">믹서 내보내기</b> 버튼, <b>☰ 메뉴</b>, 또는 인아웃 시트 위의 <b class="k">믹서로 내보내기</b> 버튼.</li> <li>콘솔을 고르면 채널명·색상이 들어간 파일이 바로 만들어집니다. <b>게인 · EQ · 컴프 · 팬텀 · 라우팅/패치</b>는 파일에 담지 않으므로 지금 쓰는 쇼에 그대로 올려도 안전합니다.</li> </ul> </div> </div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">콘솔 고르기 — 파일로 바로 불러오는 기종</div> <ul class="tight"> <li><b>Behringer X32 · Midas M32</b> — <span style="font-family:var(--mono)">.snp</span> 스니펫. USB → SCENES → SNIPPETS 탭 → UTILITY → Import → GO.</li> <li><b>Behringer X Air · Midas M Air</b> (XR12/16/18 · X18 · MR12/18) — <span style="font-family:var(--mono)">.scn</span> 부분 씬. X AIR Edit의 <b>Load</b>.</li> <li><b>Behringer WING · Compact · Rack</b> — <span style="font-family:var(--mono)">.snap</span>. USB → LIBRARY에서 불러오기. (먼저 WING Edit에서 열어 확인한 뒤 저장한 파일을 쓰는 것을 권합니다)</li> <li><b>Yamaha CL5/CL3/QL5/QL1</b> — <span style="font-family:var(--mono)">InName.csv</span> + <span style="font-family:var(--mono)">MixName.csv</span> 압축 파일. CL/QL Editor → File → CSV File Import → 폴더 선택.</li> <li><b>Yamaha RIVAGE PM</b> — PM Editor CSV 세트 11개 파일. 콘솔 SETUP → SAVE/LOAD → CSV EXPORT/IMPORT → IMPORT.</li> <li><b>Allen &amp; Heath dLive · Avantis</b> — Director CSV. dLive Director 2.00+ / Avantis Director 1.20+에서 Import CSV → Apply.</li> </ul> </div> </div> <div class="step"><div class="step-num">3</div> <div><div class="step-title">한글 채널명은 발음대로 영문으로</div> <ul class="tight"> <li>야마하 RIVAGE PM · DM7/DM3 · TF처럼 한글을 표시하는 콘솔은 <b>한글 그대로</b> 내보내고, 체크를 풀면 영문으로 바꿉니다.</li> <li>나머지 콘솔(X32 · X Air · WING · CL/QL · dLive · Avantis 등)은 한글을 표시하지 못하므로 <b>발음대로 영문으로 자동 변환</b>합니다. 예: <b>가야금 → Gayageum</b>, <b>꽹과리 → Kkwaenggwari</b>, <b>조경선 → JoGyeongSeon</b>.</li> <li>사전에 없는 이름도 초성·중성·종성을 풀어 로마자로 바꾸므로 결과는 항상 영문·숫자입니다.</li> </ul> </div> </div> <div class="step"><div class="step-num">4</div> <div><div class="step-title">미리보기에서 눈으로 확인</div> <ul class="tight"> <li>표에 <b>원본 이름</b>과 <b>콘솔에 들어갈 이름</b>, <b>색</b>, <b>종류</b>, <b>글자 수</b>가 함께 나옵니다. 콘솔별 글자 제한(X32 12자 · CL/QL 8자 · WING 16자 등)에 맞춰 자동으로 줄여 줍니다.</li> <li>이름 칸을 눌러 직접 고칠 수 있고, 제한을 넘으면 글자 수가 주황색으로 바뀝니다.</li> <li>색은 소스 종류(보컬 · 드럼 · 베이스/기타 · 건반 · 관현악/국악 · 재생 · 사회 · 출력)에 맞춰 콘솔 팔레트에서 자동으로 고릅니다.</li> </ul> </div> </div> <div class="step"><div class="step-num">5</div> <div><div class="step-title">파일로 가져오지 않는 콘솔</div> <ul class="tight"> <li>DiGiCo · Soundcraft(Ui/Si/Vi) · PreSonus StudioLive · Avid VENUE · Midas PRO/HD96 · Allen &amp; Heath SQ/Qu · Yamaha DM7/DM3/TF는 채널명을 파일로 넣는 기능이 없어 <b>범용 CSV(패치 시트)</b>로 내보냅니다. 엑셀로 열어 콘솔에서 옮겨 적으면 됩니다.</li> </ul> <div class="tip">공연명과 콘솔 이름이 파일 이름에 들어가므로(<span style="font-family:var(--mono)">261220_공연명_x32.snp</span>) 여러 공연을 준비해도 헷갈리지 않습니다.</div> </div> </div> </div> <h2 class="section" id="ko-changelog"> 업데이트 기록 <span class="clog-date" style="font-weight:600">Changelog</span></h2>
+  </footer> <h2 class="section" id="ko-step7">STEP 7 · 디지털 믹서 채널 내보내기</h2> <div class="card"><div class="step"><div class="step-num">1</div> <div><div class="step-title">어디서 여나요</div> <ul class="tight"> <li>상단 <b class="k">믹서 내보내기</b> 버튼, <b>☰ 메뉴</b>, 또는 인아웃 시트 위의 <b class="k">믹서로 내보내기</b> 버튼.</li> <li>콘솔을 고르면 채널명·색상이 들어간 파일이 바로 만들어집니다. <b>게인 · EQ · 컴프 · 팬텀 · 라우팅/패치</b>는 파일에 담지 않으므로 지금 쓰는 쇼에 그대로 올려도 안전합니다.</li> </ul> </div> </div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">콘솔 고르기 — 파일로 바로 불러오는 기종</div> <div class="how-sub">Behringer X32 · Midas M32 <span class="mono">.snp</span> 스니펫</div>
+<ol class="howol">
+ <li>내려받은 <span class="mono">.snp</span> 파일을 FAT32로 포맷한 USB 메모리 루트(또는 폴더)에 복사합니다.</li>
+ <li>콘솔에 USB를 꽂고 <b>SCENES</b> → <b>SNIPPETS</b> 탭 → <b>UTILITY</b> → <b>Import</b>로 파일을 불러옵니다.</li>
+ <li>불러온 스니펫을 골라 <b>LOAD</b>(또는 <b>GO</b>)를 누르면 게인·EQ는 그대로 두고 채널명·색상만 적용됩니다. X32-Edit · M32-Edit에서도 같은 파일을 열 수 있습니다.</li>
+</ol>
+<div class="how-sub">Behringer X Air · M Air <span class="mono">.scn</span> 부분 씬</div>
+<ol class="howol">
+ <li>PC나 태블릿에 <span class="mono">.scn</span> 파일을 저장하고 <b>X AIR Edit</b>(또는 <b>M AIR Edit</b>)를 실행해 콘솔에 연결합니다.</li>
+ <li>위쪽 <b>Load</b>를 눌러 <span class="mono">.scn</span> 파일을 고르면 채널명·색상만 콘솔에 바로 반영됩니다. (게인·EQ는 파일에 없어 그대로입니다)</li>
+</ol>
+<div class="how-sub">Behringer WING · Compact · Rack <span class="mono">.snap</span> 스냅샷</div>
+<ol class="howol">
+ <li><b>WING Edit</b>(PC)에서 <span class="mono">.snap</span> 파일을 한 번 열어 확인한 뒤 <b>Save</b>해 두는 것을 권합니다.</li>
+ <li>그 파일을 USB 메모리에 담아 콘솔에 꽂고 <b>LIBRARY</b> 화면에서 해당 스냅샷을 고릅니다.</li>
+ <li><b>LOAD</b>를 누르고 스코프(Scopes)에서 <b>Name · Color</b>가 켜져 있는지 확인하면 채널명·색상만 적용됩니다.</li>
+</ol>
+<div class="how-sub">Yamaha CL5 · CL3 · QL5 · QL1 <span class="mono">.zip</span> → InName.csv · MixName.csv</div>
+<ol class="howol">
+ <li>내려받은 <span class="mono">.zip</span> 압축을 PC에서 풉니다(<span class="mono">InName.csv</span> · <span class="mono">MixName.csv</span> 확인).</li>
+ <li><b>CL/QL Editor</b>를 실행하고 <b>File</b> → <b>CSV File Import</b>에서 압축을 푼 폴더를 고릅니다.</li>
+ <li>콘솔과 동기화(<b>Sync</b>)하면 채널명·색상이 들어갑니다. 콘솔이 CSV를 직접 읽지는 않습니다.</li>
+</ol>
+<div class="how-sub">Yamaha RIVAGE PM <span class="mono">.zip</span> → CSV 11종</div>
+<ol class="howol">
+ <li><span class="mono">.zip</span> 압축을 풀어 USB 메모리에 폴더째 복사합니다.</li>
+ <li>콘솔에서 <b>SETUP</b> → <b>SAVE/LOAD</b> → <b>CSV EXPORT/IMPORT</b> → <b>IMPORT</b>로 불러옵니다. (PM Editor에서도 같은 방식입니다)</li>
+</ol>
+<div class="how-sub">Allen &amp; Heath dLive <span class="mono">.csv</span> — Director</div>
+<ol class="howol">
+ <li>PC에서 <b>dLive Director</b>(2.00 이상)를 실행하고 콘솔에 연결합니다.</li>
+ <li><b>CSV Import/Export</b> 메뉴에서 내려받은 <span class="mono">.csv</span>를 골라 <b>Apply</b>를 누릅니다.</li>
+</ol>
+<div class="how-sub">Allen &amp; Heath Avantis <span class="mono">.csv</span> — Director</div>
+<ol class="howol">
+ <li>PC에서 <b>Avantis Director</b>(1.20 이상)를 실행하고 콘솔에 연결합니다.</li>
+ <li><b>CSV Import/Export</b> 메뉴에서 내려받은 <span class="mono">.csv</span>를 골라 <b>Apply</b>를 누릅니다.</li>
+</ol> </div> </div> <div class="step"><div class="step-num">3</div> <div><div class="step-title">한글 채널명은 발음대로 영문으로</div> <ul class="tight"> <li>야마하 RIVAGE PM · DM7/DM3 · TF처럼 한글을 표시하는 콘솔은 <b>한글 그대로</b> 내보내고, 체크를 풀면 영문으로 바꿉니다.</li> <li>나머지 콘솔(X32 · X Air · WING · CL/QL · dLive · Avantis 등)은 한글을 표시하지 못하므로 <b>발음대로 영문으로 자동 변환</b>합니다. 예: <b>가야금 → Gayageum</b>, <b>꽹과리 → Kkwaenggwari</b>, <b>조경선 → JoGyeongSeon</b>.</li> <li>사전에 없는 이름도 초성·중성·종성을 풀어 로마자로 바꾸므로 결과는 항상 영문·숫자입니다.</li> </ul> </div> </div> <div class="step"><div class="step-num">4</div> <div><div class="step-title">미리보기에서 눈으로 확인</div> <ul class="tight"> <li>표에 <b>원본 이름</b>과 <b>콘솔에 들어갈 이름</b>, <b>색</b>, <b>종류</b>, <b>글자 수</b>가 함께 나옵니다. 콘솔별 글자 제한(X32 12자 · CL/QL 8자 · WING 16자 등)에 맞춰 자동으로 줄여 줍니다.</li> <li>이름 칸을 눌러 직접 고칠 수 있고, 제한을 넘으면 글자 수가 주황색으로 바뀝니다.</li> <li>색은 소스 종류(보컬 · 드럼 · 베이스/기타 · 건반 · 관현악/국악 · 재생 · 사회 · 출력)에 맞춰 콘솔 팔레트에서 자동으로 고릅니다.</li> </ul> </div> </div> <div class="step"><div class="step-num">5</div> <div><div class="step-title">파일로 가져오지 않는 콘솔</div> <ul class="tight"> <li>DiGiCo · Soundcraft(Ui/Si/Vi) · PreSonus StudioLive · Avid VENUE · Midas PRO/HD96 · Allen &amp; Heath SQ/Qu · Yamaha DM7/DM3/TF는 채널명을 파일로 넣는 기능이 없어 <b>범용 CSV(패치 시트)</b>로 내보냅니다. 엑셀로 열어 콘솔에서 옮겨 적으면 됩니다.</li> </ul>
+<ol class="howol">
+ <li>내려받은 <span class="mono">.csv</span>를 엑셀이나 구글 시트로 엽니다.</li>
+ <li>콘솔 제한 글자수 · 영문 변환 이름 · 색상 표를 보면서 콘솔이나 에디터에 입력하거나 복사합니다.</li>
+</ol> <div class="tip">공연명과 콘솔 이름이 파일 이름에 들어가므로(<span style="font-family:var(--mono)">261220_공연명_x32.snp</span>) 여러 공연을 준비해도 헷갈리지 않습니다.</div> </div> </div> </div> <h2 class="section" id="ko-changelog"> 업데이트 기록 <span class="clog-date" style="font-weight:600">Changelog</span></h2>
  <div class="card">
   <p class="clog-rule"><b style="color:var(--text)">버전 규칙</b> — 큰 기능이 들어가면 주 버전을 올리고(<b style="color:var(--text)">v2.0 → v3.0</b>), 다듬기·수정은 소수점으로 올립니다(<b style="color:var(--text)">v3.1 · v3.2</b>). 최신 버전이 맨 위입니다.</p>
   <ul class="clog">
@@ -485,6 +533,7 @@
       <li><b>나머지 콘솔</b> — DiGiCo · Soundcraft · PreSonus · Avid · Midas PRO/HD96 · A&amp;H SQ/Qu · Yamaha DM7/DM3/TF는 범용 CSV(전체·12자·8자) 참고용으로 내보냅니다.</li>
       <li><b>한글 → 영문 음차</b> — 가야금 → Gayageum, 꽹과리 → Kkwaenggwari, 조경선 → JoGyeongSeon처럼 사전과 초·중·종성 분해로 항상 영문·숫자 이름을 만듭니다. 한글을 표시하는 콘솔(RIVAGE PM · DM7/DM3 · TF)은 한글 그대로 둘 수 있습니다.</li>
       <li><b>미리보기</b> — 원본 이름 · 콘솔에 들어갈 이름 · 색 · 종류 · 글자 수를 표로 보여 주고, 이름 칸을 직접 고칠 수 있습니다.</li>
+      <li><b>콘솔별 옮기는 순서</b> — X32 · X Air · WING · CL/QL · RIVAGE PM · dLive · Avantis를 콘솔에서 1→2→3 순서로 따라 하는 안내를 내보내기 창과 STEP 7에 넣었습니다.</li>
      </ul>
     </div>
    </li>
@@ -609,7 +658,48 @@
  <footer> <b style="color:var(--text)">© W ArtSound Lab</b> · W Sound Plot<br>
    Contact · send us a note with the <b>Feedback</b> button at the bottom of the app
    <div class="free-hint" style="margin-top:4px;font-size:11px;opacity:.72"></div>
-  </footer> <h2 class="section" id="en-step7">STEP 7 · Export to a digital mixer</h2> <div class="card"><div class="step"><div class="step-num">1</div> <div><div class="step-title">Where to open it</div> <ul class="tight"> <li>The <b class="k">Export to Mixer</b> button in the top bar, the <b>☰ menu</b>, or <b class="k">Export to mixer</b> above the I/O sheet.</li> <li>Pick your console and the file with channel names and colours is built right away. <b>Gain, EQ, dynamics, phantom and routing/patch</b> are never written, so it is safe to load onto the show you are already using.</li> </ul> </div> </div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">Consoles that read a file directly</div> <ul class="tight"> <li><b>Behringer X32 · Midas M32</b> — <span style="font-family:var(--mono)">.snp</span> snippet. USB → SCENES → SNIPPETS tab → UTILITY → Import → GO.</li> <li><b>Behringer X Air · Midas M Air</b> (XR12/16/18 · X18 · MR12/18) — partial <span style="font-family:var(--mono)">.scn</span>. Use <b>Load</b> in X AIR Edit.</li> <li><b>Behringer WING · Compact · Rack</b> — <span style="font-family:var(--mono)">.snap</span>. Load from the LIBRARY screen on USB. (Open it once in WING Edit, check it and save — then load that save.)</li> <li><b>Yamaha CL5/CL3/QL5/QL1</b> — a zip with <span style="font-family:var(--mono)">InName.csv</span> + <span style="font-family:var(--mono)">MixName.csv</span>. CL/QL Editor → File → CSV File Import → pick the folder.</li> <li><b>Yamaha RIVAGE PM</b> — the 11-file PM Editor CSV set. On the desk: SETUP → SAVE/LOAD → CSV EXPORT/IMPORT → IMPORT.</li> <li><b>Allen &amp; Heath dLive · Avantis</b> — Director CSV. Import CSV → Apply in dLive Director 2.00+ / Avantis Director 1.20+.</li> </ul> </div> </div> <div class="step"><div class="step-num">3</div> <div><div class="step-title">Korean names become English by sound</div> <ul class="tight"> <li>Consoles that show Korean (Yamaha RIVAGE PM · DM7/DM3 · TF) keep the Korean name as it is; untick the box to convert it.</li> <li>Every other console (X32 · X Air · WING · CL/QL · dLive · Avantis and more) cannot show Korean, so names are <b>converted to English by sound</b>: <b>가야금 → Gayageum</b>, <b>꽹과리 → Kkwaenggwari</b>, <b>조경선 → JoGyeongSeon</b>.</li> <li>Names outside the dictionary are romanized syllable by syllable, so the result is always plain ASCII.</li> </ul> </div> </div> <div class="step"><div class="step-num">4</div> <div><div class="step-title">Check it in the preview</div> <ul class="tight"> <li>The table shows the <b>original name</b>, the <b>name the console will hold</b>, the <b>colour</b>, the <b>type</b> and the <b>character count</b>, shortened to each console's limit (X32 12 · CL/QL 8 · WING 16 and so on).</li> <li>Tap any name to edit it; the count turns amber when it goes over the limit.</li> <li>Colours are picked from the console palette by source type (vocal · drums · bass/guitar · keys · orchestral/traditional · playback · MC · output).</li> </ul> </div> </div> <div class="step"><div class="step-num">5</div> <div><div class="step-title">Consoles with no name-file import</div> <ul class="tight"> <li>DiGiCo · Soundcraft (Ui/Si/Vi) · PreSonus StudioLive · Avid VENUE · Midas PRO/HD96 · Allen &amp; Heath SQ/Qu · Yamaha DM7/DM3/TF cannot take names from a file, so they get the <b>universal CSV patch sheet</b> instead — open it in a spreadsheet and type the names on the desk.</li> </ul> <div class="tip">The show name and console are part of the file name (<span style="font-family:var(--mono)">261220_ShowName_x32.snp</span>), so several shows are easy to tell apart.</div> </div> </div> </div> <h2 class="section" id="en-changelog"> Changelog</h2>
+  </footer> <h2 class="section" id="en-step7">STEP 7 · Export to a digital mixer</h2> <div class="card"><div class="step"><div class="step-num">1</div> <div><div class="step-title">Where to open it</div> <ul class="tight"> <li>The <b class="k">Export to Mixer</b> button in the top bar, the <b>☰ menu</b>, or <b class="k">Export to mixer</b> above the I/O sheet.</li> <li>Pick your console and the file with channel names and colours is built right away. <b>Gain, EQ, dynamics, phantom and routing/patch</b> are never written, so it is safe to load onto the show you are already using.</li> </ul> </div> </div> <div class="step"><div class="step-num">2</div> <div><div class="step-title">Consoles that read a file directly</div> <div class="how-sub">Behringer X32 · Midas M32 <span class="mono">.snp</span> snippet</div>
+<ol class="howol">
+ <li>Copy the downloaded <span class="mono">.snp</span> to the root (or a folder) of a FAT32 USB stick.</li>
+ <li>Plug the USB into the console, then <b>SCENES</b> → <b>SNIPPETS</b> tab → <b>UTILITY</b> → <b>Import</b> to read the file.</li>
+ <li>Pick the snippet and press <b>LOAD</b> (or <b>GO</b>): gain and EQ stay as they are and only names and colours change. X32-Edit · M32-Edit open the same file.</li>
+</ol>
+<div class="how-sub">Behringer X Air · M Air <span class="mono">.scn</span> partial scene</div>
+<ol class="howol">
+ <li>Save the <span class="mono">.scn</span> on a PC or tablet, then open <b>X AIR Edit</b> (or <b>M AIR Edit</b>) and connect to the console.</li>
+ <li>Press <b>Load</b> at the top and pick the <span class="mono">.scn</span> — only names and colours land on the console. (Gain and EQ are not in the file, so they stay.)</li>
+</ol>
+<div class="how-sub">Behringer WING · Compact · Rack <span class="mono">.snap</span> snapshot</div>
+<ol class="howol">
+ <li>Open the <span class="mono">.snap</span> once in <b>WING Edit</b> (PC), check it and <b>Save</b> — then use that save.</li>
+ <li>Put the file on a USB stick, plug it into the console and pick the snapshot on the <b>LIBRARY</b> screen.</li>
+ <li>Press <b>LOAD</b> and check that <b>Name · Color</b> are ticked under Scopes, so only names and colours apply.</li>
+</ol>
+<div class="how-sub">Yamaha CL5 · CL3 · QL5 · QL1 <span class="mono">.zip</span> → InName.csv · MixName.csv</div>
+<ol class="howol">
+ <li>Unzip the downloaded <span class="mono">.zip</span> on a PC (it holds <span class="mono">InName.csv</span> · <span class="mono">MixName.csv</span>).</li>
+ <li>Open <b>CL/QL Editor</b>, then <b>File</b> → <b>CSV File Import</b> and pick the unzipped folder.</li>
+ <li>Sync with the console and the names and colours are in. The desk does not read the CSV by itself.</li>
+</ol>
+<div class="how-sub">Yamaha RIVAGE PM <span class="mono">.zip</span> → 11 CSV files</div>
+<ol class="howol">
+ <li>Unzip and copy the folder to a USB stick as it is.</li>
+ <li>On the desk: <b>SETUP</b> → <b>SAVE/LOAD</b> → <b>CSV EXPORT/IMPORT</b> → <b>IMPORT</b>. (PM Editor loads it the same way.)</li>
+</ol>
+<div class="how-sub">Allen &amp; Heath dLive <span class="mono">.csv</span> — Director</div>
+<ol class="howol">
+ <li>Run <b>dLive Director</b> (V2.00+) on a PC and connect to the console.</li>
+ <li>In <b>CSV Import/Export</b>, pick the downloaded <span class="mono">.csv</span> and press <b>Apply</b>.</li>
+</ol>
+<div class="how-sub">Allen &amp; Heath Avantis <span class="mono">.csv</span> — Director</div>
+<ol class="howol">
+ <li>Run <b>Avantis Director</b> (V1.20+) on a PC and connect to the console.</li>
+ <li>In <b>CSV Import/Export</b>, pick the downloaded <span class="mono">.csv</span> and press <b>Apply</b>.</li>
+</ol> </div> </div> <div class="step"><div class="step-num">3</div> <div><div class="step-title">Korean names become English by sound</div> <ul class="tight"> <li>Consoles that show Korean (Yamaha RIVAGE PM · DM7/DM3 · TF) keep the Korean name as it is; untick the box to convert it.</li> <li>Every other console (X32 · X Air · WING · CL/QL · dLive · Avantis and more) cannot show Korean, so names are <b>converted to English by sound</b>: <b>가야금 → Gayageum</b>, <b>꽹과리 → Kkwaenggwari</b>, <b>조경선 → JoGyeongSeon</b>.</li> <li>Names outside the dictionary are romanized syllable by syllable, so the result is always plain ASCII.</li> </ul> </div> </div> <div class="step"><div class="step-num">4</div> <div><div class="step-title">Check it in the preview</div> <ul class="tight"> <li>The table shows the <b>original name</b>, the <b>name the console will hold</b>, the <b>colour</b>, the <b>type</b> and the <b>character count</b>, shortened to each console's limit (X32 12 · CL/QL 8 · WING 16 and so on).</li> <li>Tap any name to edit it; the count turns amber when it goes over the limit.</li> <li>Colours are picked from the console palette by source type (vocal · drums · bass/guitar · keys · orchestral/traditional · playback · MC · output).</li> </ul> </div> </div> <div class="step"><div class="step-num">5</div> <div><div class="step-title">Consoles with no name-file import</div> <ul class="tight"> <li>DiGiCo · Soundcraft (Ui/Si/Vi) · PreSonus StudioLive · Avid VENUE · Midas PRO/HD96 · Allen &amp; Heath SQ/Qu · Yamaha DM7/DM3/TF cannot take names from a file, so they get the <b>universal CSV patch sheet</b> instead — open it in a spreadsheet and type the names on the desk.</li> </ul>
+<ol class="howol">
+ <li>Open the downloaded <span class="mono">.csv</span> in Excel or Google Sheets.</li>
+ <li>Use the sheet as a guide — console character limit, English name and colour — and type or copy the names into the console or editor.</li>
+</ol> <div class="tip">The show name and console are part of the file name (<span style="font-family:var(--mono)">261220_ShowName_x32.snp</span>), so several shows are easy to tell apart.</div> </div> </div> </div> <h2 class="section" id="en-changelog"> Changelog</h2>
  <div class="card">
   <p class="clog-rule"><b style="color:var(--text)">Version rule</b> — a major feature bumps the main version (<b style="color:var(--text)">v2.0 → v3.0</b>); fixes and polish move the decimal (<b style="color:var(--text)">v3.1 · v3.2</b>). Newest first.</p>
   <ul class="clog">
@@ -623,6 +713,7 @@
       <li><b>Other consoles</b> — DiGiCo · Soundcraft · PreSonus · Avid · Midas PRO/HD96 · A&amp;H SQ/Qu · Yamaha DM7/DM3/TF get the universal CSV sheet (full · 12 char · 8 char).</li>
       <li><b>Korean to English by sound</b> — 가야금 → Gayageum, 꽹과리 → Kkwaenggwari, 조경선 → JoGyeongSeon, using a dictionary and syllable-by-syllable romanization, so names are always ASCII. Consoles that show Korean (RIVAGE PM · DM7/DM3 · TF) can keep it.</li>
       <li><b>Preview</b> — original name, the name the console will hold, colour, type and character count in one table, and every name can be edited in place.</li>
+      <li><b>Step-by-step loading</b> — 1→2→3 instructions per console (X32 · X Air · WING · CL/QL · RIVAGE PM · dLive · Avantis) in the export panel and in STEP 7.</li>
      </ul>
     </div>
    </li>

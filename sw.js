@@ -24,8 +24,9 @@
    - v151: 최근 작업 삭제 버튼 정리 · 스탠드 종류별 집계 · 라이더 파일 배지
    - v152: 디지털 믹서 채널 내보내기(18종 콘솔) · 한글 이름 발음 영문 변환 · 미리보기 편집
    - v153: 믹서 내보내기 다듬기 — 이름 끝 번호 유지 · WING/X Air 색 이름 표시 · SQ/Qu 6자 규격
+   - v154: 불러오는 방법을 콘솔별 1→2→3 순서로 (내보내기 창 · 설명서 STEP 7)
 */
-const CACHE_VERSION = 'wal-pro-v153';
+const CACHE_VERSION = 'wal-pro-v154';
 /* v139: 공통 토글 스위치 · 딥 네이비/시안 브랜드 컬러 · W Stage Meet 회의 결과 받기 */
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 
