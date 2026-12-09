@@ -1305,9 +1305,9 @@ html[data-theme="light"], html[data-theme="paper"] {
 </style>
 <style>
 /* ===== W Sound Plot (by W ArtSound Lab) · 라이선스 UI 스타일 ===== */
-/* W ArtSound Lab 앱 간 연동 — 로고 그라데이션(골드 → 시안) 점 + ON AIR 펄스 */
-.wal-live-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; background: linear-gradient(135deg, #F1B846, #13C6D6); vertical-align: 1px; animation: walLivePulse 2.4s cubic-bezier(.4,0,.6,1) infinite; }
-@keyframes walLivePulse { 0% { box-shadow: 0 0 0 0 rgba(19,198,214,.55); opacity: 1 } 40% { box-shadow: 0 0 0 5px rgba(19,198,214,0); opacity: .7 } 70% { box-shadow: 0 0 0 0 rgba(241,184,70,0); opacity: 1 } 100% { box-shadow: 0 0 0 0 rgba(19,198,214,.55); opacity: 1 } }
+/* W ArtSound Lab 앱 간 연동 — ON AIR 빨간 점 + 빨간 펄스 링 */
+.wal-live-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; background: #FF3B30; box-shadow: 0 0 4px rgba(255,59,48,.55); vertical-align: 1px; animation: walLivePulse 2.4s cubic-bezier(.4,0,.6,1) infinite; }
+@keyframes walLivePulse { 0% { box-shadow: 0 0 4px rgba(255,59,48,.55), 0 0 0 0 rgba(255,59,48,.45); opacity: 1 } 40% { box-shadow: 0 0 4px rgba(255,59,48,.55), 0 0 0 5px rgba(255,59,48,0); opacity: .7 } 70% { box-shadow: 0 0 4px rgba(255,59,48,.55), 0 0 0 0 rgba(255,59,48,0); opacity: 1 } 100% { box-shadow: 0 0 4px rgba(255,59,48,.55), 0 0 0 0 rgba(255,59,48,.45); opacity: 1 } }
 @media (prefers-reduced-motion: reduce) { .wal-live-dot { animation: none; box-shadow: none; } }
 .lic-badge {
   border-radius: 999px; padding: 0 10px; height: 24px; min-height: 24px;
@@ -3338,7 +3338,7 @@ function walOpenWhatsNew() {
    앱 아이콘 · 이름 · 한 줄 소개 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사
    개인 실명은 쓰지 않는다 (© W ArtSound Lab)
    ========================================================= */
-var WAL_ABOUT = { ver: '3.5', build: 'sw v173', date: '2026-12-10', icon: 'icon-192.png' };
+var WAL_ABOUT = { ver: '3.5', build: 'sw v174', date: '2026-12-10', icon: 'icon-192.png' };
 function walAboutHtml() {
   var ko = (document.documentElement.lang !== 'en');
   var T2 = function (a, b) { return ko ? a : b; };

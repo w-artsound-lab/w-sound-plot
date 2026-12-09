@@ -492,9 +492,9 @@ table{max-width:100%}
   .brand-sub{font-size:11px}
 }
 </style>
-<style>/* W ArtSound Lab 앱 간 연동 — 로고 그라데이션(골드 → 시안) 점 + ON AIR 펄스 */
-.wal-live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;background:linear-gradient(135deg,#F1B846,#13C6D6);vertical-align:1px;animation:walLivePulse 2.4s cubic-bezier(.4,0,.6,1) infinite}
-@keyframes walLivePulse{0%{box-shadow:0 0 0 0 rgba(19,198,214,.55);opacity:1}40%{box-shadow:0 0 0 5px rgba(19,198,214,0);opacity:.7}70%{box-shadow:0 0 0 0 rgba(241,184,70,0);opacity:1}100%{box-shadow:0 0 0 0 rgba(19,198,214,.55);opacity:1}}
+<style>/* W ArtSound Lab 앱 간 연동 — ON AIR 빨간 점 + 빨간 펄스 링 */
+.wal-live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;background:#FF3B30;box-shadow:0 0 4px rgba(255,59,48,.55);vertical-align:1px;animation:walLivePulse 2.4s cubic-bezier(.4,0,.6,1) infinite}
+@keyframes walLivePulse{0%{box-shadow:0 0 4px rgba(255,59,48,.55),0 0 0 0 rgba(255,59,48,.45);opacity:1}40%{box-shadow:0 0 4px rgba(255,59,48,.55),0 0 0 5px rgba(255,59,48,0);opacity:.7}70%{box-shadow:0 0 4px rgba(255,59,48,.55),0 0 0 0 rgba(255,59,48,0);opacity:1}100%{box-shadow:0 0 4px rgba(255,59,48,.55),0 0 0 0 rgba(255,59,48,.45);opacity:1}}
 @media(prefers-reduced-motion:reduce){.wal-live-dot{animation:none;box-shadow:none}}
 </style>
 </head>
