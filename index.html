@@ -17194,7 +17194,13 @@ var WMX = (function () {
       if ((acc + parts[i]).length > max) break;
       acc += parts[i];
     }
-    if (acc.length >= Math.max(3, Math.floor(max * 0.6))) return { text: acc, cut: true };
+    /* 이름 끝의 번호(보컬1 → Vocal1)는 남긴다 — 채널을 구분하는 데 꼭 필요하다 */
+    var numM = compact.match(/(\d+)$/);
+    if (numM && acc && acc.slice(-numM[1].length) !== numM[1]) {
+      var keep = max - numM[1].length;
+      if (keep >= 2) acc = acc.slice(0, keep).replace(/[^A-Za-z0-9]+$/, '') + numM[1];
+    }
+    if (acc.length >= 3) return { text: acc, cut: true };
     return { text: compact.slice(0, max), cut: true };
   }
 
@@ -17276,14 +17282,14 @@ var WMX = (function () {
       name: 'Allen & Heath Avantis · Avantis Solo',
       how: ['Avantis Director(1.20 이상) Connection → CSV Import/Export → Import → Apply → 콘솔로 전송.',
             'In Avantis Director (V1.20+): Connection → CSV Import/Export → Import → Apply, then transfer to the desk.'] },
-    { id: 'sq', group: 'ah', fmt: 'generic', max: 6, ko: false, pal: 'ah',
+    { id: 'sq', group: 'ah', fmt: 'generic', max: 6, ko: false, nospace: true, pal: 'ah',
       name: 'Allen & Heath SQ-5 · SQ-6 · SQ-7',
-      how: ['SQ는 채널명 파일 가져오기가 없어 CSV 참고용으로 내보냅니다. 이름 6자에 맞춰 줄여 담습니다.',
-            'SQ has no name-file import, so a reference CSV is exported with names cut to 6 characters.'] },
-    { id: 'qu', group: 'ah', fmt: 'generic', max: 8, ko: false, pal: 'ah',
+      how: ['SQ는 채널명 파일 가져오기가 없어 CSV 참고용으로 내보냅니다. 콘솔 이름 칸이 6자·공백 없음이라 그에 맞춰 담습니다.',
+            'SQ has no name-file import, so a reference CSV is exported. SQ holds 6 characters with no spaces, so names are cut to that.'] },
+    { id: 'qu', group: 'ah', fmt: 'generic', max: 6, ko: false, nospace: true, pal: 'ah',
       name: 'Allen & Heath Qu-16 · Qu-24 · Qu-32 · Qu-SB',
-      how: ['Qu는 채널명 파일 가져오기가 없어 CSV 참고용으로 내보냅니다.',
-            'Qu has no name-file import, so a reference CSV is exported.'] },
+      how: ['Qu는 채널명 파일 가져오기가 없어 CSV 참고용으로 내보냅니다. 콘솔 이름 칸이 6자·공백 없음이라 그에 맞춰 담습니다.',
+            'Qu has no name-file import, so a reference CSV is exported. Qu holds 6 characters with no spaces.'] },
     { id: 'digico', group: 'etc', fmt: 'generic', max: 12, ko: false, pal: 'x32',
       name: 'DiGiCo SD · Quantum (SD12 · SD10 · SD7 · Quantum 338)',
       how: ['DiGiCo 세션(.ses)은 2진 파일이라 채널명만 따로 넣을 수 없습니다. CSV를 보며 콘솔에서 직접 입력하세요.',
@@ -17465,12 +17471,13 @@ var WMX = (function () {
   /* 범용 CSV — 콘솔·에디터가 이름 파일을 받지 않는 기종, 또는 참고용 */
   function buildGeneric(state) {
     var L = [];
-    L.push(['CH', 'KIND', 'NAME (full)', 'NAME (12)', 'NAME (8)', 'COLOR', 'TYPE', 'MIC / SPEAKER', 'PATCH', 'NOTE'].map(csvCell).join(','));
+    var limit = def().max;
+    L.push(['CH', 'KIND', 'NAME (full)', 'NAME (console' + (limit ? ' max ' + limit : '') + ')', 'NAME (12)', 'NAME (8)', 'COLOR', 'TYPE', 'MIC / SPEAKER', 'PATCH', 'NOTE'].map(csvCell).join(','));
     state.rows.forEach(function (r) {
-      var name = state.keepKo ? r.orig : r.out;
+      var name = state.keepKo ? r.orig : romanize(r.orig);
       var f12 = fitName(name, 12).text, f8 = fitName(name, 8).text;
       L.push([r.kind === 'in' ? 'IN ' + r.ch : 'OUT ' + r.ch, r.kind === 'in' ? 'INPUT' : 'OUTPUT',
-        name, f12, f8, r.color, T(CAT_LABEL[r.cat][0], CAT_LABEL[r.cat][1]),
+        name, r.out, f12, f8, r.color, T(CAT_LABEL[r.cat][0], CAT_LABEL[r.cat][1]),
         r.gear || '', r.patch || '', r.note || ''].map(csvCell).join(','));
     });
     return [{ name: state.fileBase + '-patch-sheet.csv', text: csvBom(L.join('\r\n') + '\r\n') }];
@@ -17554,6 +17561,7 @@ var WMX = (function () {
       var keep = koAllowed() && S.keepKo;
       var eng = keep ? r.orig : romanize(r.orig);
       if (!keep && d.max && d.max <= 8) eng = short8(eng);
+      if (d.nospace) eng = eng.replace(/\s+/g, '');
       var fit = fitName(eng, d.max);
       r.out = fit.text || (r.kind === 'in' ? 'CH' + r.ch : 'OUT' + r.ch);
       r.cut = fit.cut;
@@ -17682,9 +17690,8 @@ var WMX = (function () {
         var lenCell = tr ? tr.querySelector('.wmx-len') : null;
         if (lenCell) {
           var over = def().max && inp.value.length > def().max;
-          var __na = /[^\x20-\x7E]/.test(inp.value) && !(def().ko && S.keepKo);
-          lenCell.textContent = inp.value.length + (def().max ? '/' + def().max : '') + (__na ? ' !' : '');
-          lenCell.classList.toggle('over', !!(over || __na));
+          lenCell.textContent = inp.value.length + (def().max ? '/' + def().max : '') + (/[^\x20-\x7E]/.test(inp.value) ? ' !' : '');
+          lenCell.classList.toggle('over', !!(over || /[^\x20-\x7E]/.test(inp.value)));
         }
       };
     });
