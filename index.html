@@ -877,6 +877,8 @@
   .toast .toast-msg { flex: 1 1 auto; min-width: 6em; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.45; }
   .toast .toast-act { flex: 0 0 auto; border: 1px solid var(--accent); background: var(--accent); color: #04121f;
     font: inherit; font-size: 12px; font-weight: 800; padding: 6px 10px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
+  /* 확인 팝업이 떠 있을 때는 [실행 취소] 토스트가 팝업 버튼을 가리지 않게 뒤로 물러난다 */
+  body:has(.modal-backdrop.open) .toast.has-act { z-index: 59; }
   /* 파일·목록 이름 바꾸기 기능은 두지 않는다 (2026-12-09 사용자 요청) */
 
   /* 데스크톱에서도 기본은 1열(시트형). 2열 카드는 사용자가 토글로 고를 때만. */
@@ -1460,6 +1462,16 @@ html[data-theme="light"] .cat-badge, html[data-theme="paper"] .cat-badge { box-s
   cursor: pointer; text-align: left; font-family: inherit; width: 100%;
 }
 .stats-show:hover, .stats-show:active { border-color: var(--accent); }
+/* 최근 작업 한 줄 = 공연 열기 + 오른쪽 🗑 삭제 */
+.recent-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.recent-row .stats-show { flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
+.recent-del {
+  flex: 0 0 auto; width: 38px; height: 38px; padding: 0; cursor: pointer; font-family: inherit;
+  border: 1px solid var(--border); border-radius: 11px; background: var(--surface-2);
+  color: var(--text-muted); font-size: 15px; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+}
+.recent-del:hover, .recent-del:active { border-color: var(--red); color: var(--red); background: var(--red-dim); }
 .stats-show .sd { flex: 0 0 auto; min-width: 62px; font-family: var(--mono); font-size: 11px; color: var(--text-muted); padding-top: 1px; white-space: nowrap; }
 .stats-show .sb { flex: 1 1 auto; min-width: 0; display: block; overflow: hidden; }
 .stats-show .st { display: block; font-size: 13px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2304,7 +2316,7 @@ let homeTab = 'recent';      // 감독 모드 첫 화면: 'recent'(최근 작업
    [확인]·[닫기]를 누르면 wal_seen_update_ver_v1 에 저장해 다시 뜨지 않는다.
    푸터·☰ 메뉴의 [새 기능 안내]로 언제든 다시 볼 수 있다.
    ========================================================= */
-var APP_UPDATE_VER = '3.2';   /* 주버전.소수점 — 큰 기능은 v4.0, 다듬기는 v3.2 (설명서 [업데이트 기록]과 같은 규칙) */
+var APP_UPDATE_VER = '3.3';   /* 주버전.소수점 — 큰 기능은 v4.0, 다듬기는 v3.3 (설명서 [업데이트 기록]과 같은 규칙) */
 /* 화면 아래 © 옆에 지금 버전을 적는다 — 누르면 설명서의 [업데이트 기록]으로 간다 */
 (function walShowAppVer() {
   var el = document.getElementById('appVerTxt');
@@ -2319,6 +2331,10 @@ function walSetSeenUpdateVer() {
 }
 function walWhatsNewItems() {
   return [
+    ['🧹', T('전체 초기화가 확실하게 지워집니다', 'Reset all really clears'),
+      T('☰ 메뉴 → ⚠️ 전체 초기화 → 초기화하기를 누르면 보유 장비·최근 작업 목록·실행 취소 기록·브라우저 저장소가 모두 0건으로 비워집니다. (v106에서 버튼 연결이 끊겨 누리도 아무 일도 없던 문제를 고쳤습니다. ☰ 메뉴의 🧹 라이더 초기화도 함께 살렸습니다)', 'Reset all in the ☰ menu now really empties your gear, the Recent Shows list, the undo history and the browser storage. (The buttons had been disconnected since v106 — Reset rider in the ☰ menu is fixed too.)')],
+    ['🗑', T('최근 작업에서 공연 하나만 삭제', 'Delete a single show'),
+      T('최근 작업 목록 오른쪽 🗑 을 누르면 그 공연만 확인 후 지웁니다. 잘못 지웠다면 안내의 [실행 취소]로 바로 되살릴 수 있습니다.', 'Tap 🗑 on the right of a Recent Shows row to remove just that show after a confirmation — [Undo] in the notice brings it straight back.')],
     ['🔊', T('라이더 OUTPUT 표를 끝까지 읽어요', 'OUTPUT table fully parsed'),
       T('구글 슬라이드·파워포인트 라이더의 OUTPUT 1~6처럼 채널 표가 두 번째로 나와도 SOURCE/SPEAKER/TYPE/PATCH를 열 이름대로 읽어 스피커·모니터·패치를 그대로 가져옵니다. INPUT 채널을 덮어쓰던 문제도 고쳤습니다.', 'When a rider has a second table (OUTPUT 1~6), SOURCE / SPEAKER / TYPE / PATCH are now read by column name — speakers, monitors and patch stay intact, and INPUT channels are never overwritten.')],
     ['🏷️', T('전체 사용장비 목록 합산', 'Gear list totals'),
@@ -8444,7 +8460,16 @@ function openInventoryUpdateDiffModal(newItems, fileName) {
   };
 }
 
+/* 스태프 공유 화면(?share=)에서는 이 기기의 저장소를 지우지 않는다 — 만든 사람 화면에서만 */
+function walResetBlockedInStaffView() {
+  if (typeof SHARE === 'undefined' || !SHARE || SHARE.mode !== 'staff') return false;
+  toast(T('스태프 공유 화면에서는 초기화할 수 없어요. 공연을 만든 감독 화면에서 해 주세요.',
+    'You cannot reset from a staff share view — do it on the director screen that made the show.'));
+  return true;
+}
+
 function openResetRiderModal() {
+  if (walResetBlockedInStaffView()) return;
   openModal(`
     <div class="modal-title">테크니컬 라이더 초기화</div>
     <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px">
@@ -8472,35 +8497,98 @@ function openResetRiderModal() {
   };
 }
 
+/* ---------- 전체 초기화 ----------
+   최근 작업(projects)·보유 장비(inventory)·실행 취소 기록·브라우저 저장소를 모두 0건으로 비운다.
+   프로필·테마·언어·공연장 일정 주소 같은 ‘내 설정’은 그대로 둔다.
+   --------------------------------------------------------- */
+function walClearWorkStorage() {
+  var keys = [
+    LS_INV_KEY, LS_PROJ_KEY, LS_ACTIVE_KEY, LS_VIEW_KEY, LS_LAST_INV_FILE,
+    WAL_TOUCH_KEY, 'sdt_pending_drive_rider', 'sd_proj_order', 'sdt_debug_last', 'wal_last_import_v1',
+    LS_CUSTOM_CATS_KEY, LS_CUSTOM_TAGS_KEY
+  ];
+  keys.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+  /* 예전 버전(v42 이전)이 남긴 공연별 저장 — sd_proj_XXXX */
+  try {
+    var old = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf('sd_proj_') === 0) old.push(k);
+    }
+    old.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+  } catch (e) {}
+}
+/* 실시간 공유가 켜져 있으면 10초마다 서버 내용을 다시 받아와 지운 공연을 되살린다 — 먼저 끊는다 */
+function walStopLiveShareForReset() {
+  if (typeof SHARE === 'undefined' || !SHARE) return;
+  try { if (SHARE.id) sharePresenceLeave(); } catch (e) {}
+  try { if (SHARE.pollTimer) clearInterval(SHARE.pollTimer); } catch (e) {}
+  try { if (SHARE.timer) clearTimeout(SHARE.timer); } catch (e) {}
+  SHARE.pollTimer = null; SHARE.timer = null;
+  SHARE.mode = ''; SHARE.id = ''; SHARE.token = '';
+  SHARE.updatedAt = 0; SHARE.lastPushAt = 0; SHARE.dirty = false;
+  SHARE.inFlight = false; SHARE.remotePending = false; SHARE.suspendAuto = false;
+  SHARE.pendingPush = false; SHARE.online = 0; SHARE.users = []; SHARE.error = '';
+  try { refreshShareUI(); } catch (e) {}
+  try {
+    if (document.body.classList.contains('share-staff')) {
+      document.body.classList.remove('share-staff');
+      var u = new URL(location.href);
+      if (u.searchParams.has('share')) {
+        u.searchParams.delete('share');
+        var qs = u.searchParams.toString();
+        history.replaceState(null, '', u.pathname + (qs ? '?' + qs : '') + (u.hash || ''));
+      }
+    }
+  } catch (e) {}
+}
+function walResetAllWork() {
+  /* 1) 데이터 — 최근 작업·장비 모두 0건 */
+  inventory = [];
+  projects = [];
+  activeProjId = null;
+  selectedPlotId = null;
+  plotZoom = 1;
+  plotGroupMode = false;
+  plotMultiSel = [];
+  selectedInIdxs = new Set();
+  selectedOutIdxs = new Set();
+  currentTab = 'summary';
+  homeTab = 'recent';
+  viewMode = 'onboarding';
+  /* 2) 실행 취소 · 다시 실행 기록 */
+  undoStack.length = 0;
+  redoStack.length = 0;
+  /* 3) 실시간 공유 세션 (서버 내용이 되살아나는 길을 막는다) */
+  walStopLiveShareForReset();
+  /* 4) 브라우저 저장소 */
+  walClearWorkStorage();
+  /* 5) 화면·저장 상태 — 새로고침해도 0건에서 시작하게 '[]'로 남긴다 */
+  lastSnapshotStr = snapshotNow();
+  persistOnly();
+  /* 화면 모드 키는 굳이 남기지 않는다 — 저장소가 빈 상태로 끝난다(다음에 열면 'onboarding' 기본값) */
+  try { localStorage.removeItem(LS_VIEW_KEY); } catch (e) {}
+  closeModal();
+  render();
+  toast(T('보유 장비와 공연 기록을 모두 지웠어요 · 최근 작업 0',
+    'All venue gear and show designs cleared · Recent Shows 0'));
+}
+
 function openResetConfirmModal() {
+  if (walResetBlockedInStaffView()) return;
   openModal(`
-    <div class="modal-title">전체 초기화</div>
-    <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px">
-      업로드된 <b>보유 장비 리스트</b>와 <b>생성된 모든 공연 디자인</b>이 삭제되고 처음 상태로 돌아갑니다. 계속할까요?
+    <div class="modal-title">${esc(T('전체 초기화', 'Reset everything'))}</div>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px;line-height:1.75">
+      ${T('업로드된 <b>보유 장비 리스트</b>와 <b>생성된 모든 공연 디자인</b>(최근 작업 목록 포함)이 삭제되고 처음 상태로 돌아갑니다.<br>되돌릴 수 없어요. 계속할까요?',
+          'Your <b>venue gear list</b> and <b>every show design you made</b> (including the Recent Shows list) will be deleted and the app returns to its first state.<br>This cannot be undone. Continue?')}
     </div>
     <div class="modal-actions">
-      <button class="btn" id="rstCancel">취소</button>
-      <button class="btn danger" id="rstConfirm">초기화하기</button>
+      <button class="btn" id="rstCancel" type="button">${esc(T('취소', 'Cancel'))}</button>
+      <button class="btn danger" id="rstConfirm" type="button">${esc(T('초기화하기', 'Reset'))}</button>
     </div>
   `);
   document.getElementById('rstCancel').onclick = closeModal;
-  document.getElementById('rstConfirm').onclick = () => {
-    inventory = [];
-    projects = [];
-    activeProjId = null;
-    selectedPlotId = null;
-    viewMode = 'onboarding';
-    try {
-      localStorage.removeItem(LS_INV_KEY);
-      localStorage.removeItem(LS_PROJ_KEY);
-      localStorage.removeItem(LS_ACTIVE_KEY);
-      localStorage.removeItem(LS_VIEW_KEY);
-      localStorage.removeItem(LS_LAST_INV_FILE);
-    } catch(e) {}
-    closeModal();
-    render();
-    toast('장비와 공연 데이터가 모두 초기화되었습니다.');
-  };
+  document.getElementById('rstConfirm').onclick = walResetAllWork;
 }
 
 function openSimplePrompt(title, placeholder, onSave) {
@@ -9988,6 +10076,10 @@ try { window.addEventListener('wal-lang-change', function () { setTimeout(syncTo
 
 document.getElementById('undoBtn').onclick = undoAction;
 document.getElementById('redoBtn').onclick = redoAction;
+/* v106에서 ☰ 메뉴로 옮기면서 이 두 줄이 빠져, 툴바 버튼도 메뉴 항목(같은 버튼을 눌러 주는 방식)도
+   아무 일도 하지 않았다. 다시 연결한다. */
+document.getElementById('topResetRiderBtn').onclick = openResetRiderModal;
+document.getElementById('topResetAllBtn').onclick = openResetConfirmModal;
 
 /* =========================================================
    ☰ 메뉴 — 상단을 밀지 않고 떠서 열리는 드롭다운
@@ -9995,6 +10087,10 @@ document.getElementById('redoBtn').onclick = redoAction;
    항목은 숨겨 둔 실제 버튼을 눌러 준다(권한·잠금 처리를 그대로 쓴다).
    바깥을 누르거나 항목을 고르면 닫힌다.
    ========================================================= */
+var WAL_MENU_DIRECT = {
+  topResetRiderBtn: function () { openResetRiderModal(); },
+  topResetAllBtn: function () { openResetConfirmModal(); }
+};
 function walMenuHtml() {
   var row = function (act, ico, ko, en) {
     return '<button class="menu-item" type="button" role="menuitem" data-menu-act="' + act + '">'
@@ -10054,7 +10150,10 @@ function walMenuHtml() {
     var it = e.target && e.target.closest ? e.target.closest('[data-menu-act]') : null;
     if (!it) return;
     close();
-    var target = document.getElementById(it.getAttribute('data-menu-act'));
+    var act = it.getAttribute('data-menu-act');
+    /* 버튼을 거치지 않고 바로 부르는 항목 — 버튼이 숨어 있거나 없어도 동작한다 */
+    if (WAL_MENU_DIRECT[act]) { try { WAL_MENU_DIRECT[act](); } catch (err) {} return; }
+    var target = document.getElementById(act);
     if (target) { try { target.click(); } catch (err) {} }
   });
   document.addEventListener('click', function (e) {
@@ -12141,15 +12240,59 @@ function recentShowRowHtml(r) {
   const meta = [];
   if (r.designer) meta.push(T('디자이너', 'Designer') + ' ' + r.designer);
   if (r.staff.length) meta.push(T('스탭', 'Staff') + ' ' + r.staff.join(', '));
+  const delLabel = T('이 공연 삭제', 'Delete this show');
   return `
-    <button class="stats-show" type="button" data-home-open="${esc(r.id)}">
-      <span class="sd">${esc(r.date ? statsDateLabel(r.date) : T('날짜 미정', 'No date'))}</span>
-      <span class="sb">
-        <span class="st no-i18n">${esc(r.title)}</span>
-        <span class="sm no-i18n">${esc(meta.length ? meta.join(' · ') : T('디자이너 · 스탭 미입력', 'No designer or staff yet'))}</span>
-      </span>
-      <span class="stats-badges"><span class="stats-badge">IN ${r.inN}</span><span class="stats-badge">OUT ${r.outN}</span></span>
-    </button>`;
+    <div class="recent-row">
+      <button class="stats-show" type="button" data-home-open="${esc(r.id)}">
+        <span class="sd">${esc(r.date ? statsDateLabel(r.date) : T('날짜 미정', 'No date'))}</span>
+        <span class="sb">
+          <span class="st no-i18n">${esc(r.title)}</span>
+          <span class="sm no-i18n">${esc(meta.length ? meta.join(' · ') : T('디자이너 · 스탭 미입력', 'No designer or staff yet'))}</span>
+        </span>
+        <span class="stats-badges"><span class="stats-badge">IN ${r.inN}</span><span class="stats-badge">OUT ${r.outN}</span></span>
+      </button>
+      <button class="recent-del" type="button" data-home-del="${esc(r.id)}" title="${esc(delLabel)}" aria-label="${esc(delLabel)}">🗑</button>
+    </div>`;
+}
+/* 최근 작업 한 건만 지우기 — 확인을 받고, 실수였다면 [실행 취소]로 되살릴 수 있게 기록을 남긴다 */
+function openDeleteShowConfirm(id) {
+  const p = (projects || []).find(x => x && x.id === id);
+  if (!p) return;
+  const title = String(p.title || '').trim() || T('제목 없는 공연', 'Untitled show');
+  openModal(`
+    <div class="modal-title">${esc(T('공연 삭제', 'Delete show'))}</div>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px;line-height:1.75">
+      <b class="no-i18n">${esc(title)}</b><br>
+      ${esc(T('이 공연을 목록에서 지웁니다. 보유 장비는 그대로 남아요.', 'This show will be removed from the list. Your venue gear stays.'))}<br>
+      ${esc(T('잠깐! 실수로 지웠다면 [실행 취소]로 되살릴 수 있어요.', 'If you delete it by mistake, [Undo] brings it back.'))}
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="delShowCancel" type="button">${esc(T('취소', 'Cancel'))}</button>
+      <button class="btn danger" id="delShowOk" type="button">${esc(T('삭제', 'Delete'))}</button>
+    </div>
+  `);
+  document.getElementById('delShowCancel').onclick = closeModal;
+  document.getElementById('delShowOk').onclick = () => { closeModal(); deleteShowById(id); };
+}
+function deleteShowById(id) {
+  const idx = (projects || []).findIndex(x => x && x.id === id);
+  if (idx < 0) return;
+  const title = String(projects[idx].title || '').trim() || T('공연', 'Show');
+  pushHistory();                       /* ↩ 로 되살릴 수 있게 현재 상태를 남긴다 */
+  projects.splice(idx, 1);
+  try {
+    const m = walTouchMap();
+    if (m[id]) { delete m[id]; localStorage.setItem(WAL_TOUCH_KEY, JSON.stringify(m)); }
+  } catch (e) {}
+  if (activeProjId === id) {
+    activeProjId = projects[0] ? projects[0].id : null;
+    selectedPlotId = null;
+    if (!projects.length) viewMode = 'onboarding';
+  }
+  lastSnapshotStr = snapshotNow();
+  persistOnly();
+  render();
+  walToastAction(esc(T('‘' + title + '’ 공연을 삭제했어요.', '“' + title + '” deleted.')), T('실행 취소', 'Undo'), function () { undoAction(); });
 }
 function homeBarHtml() {
   return `
@@ -12218,6 +12361,7 @@ function bindHome(root) {
   });
   root.querySelectorAll('[data-home-profile]').forEach(b => b.onclick = () => walOpenProfileModal({}));
   root.querySelectorAll('[data-home-open]').forEach(b => b.onclick = () => openShowFromHome(b.dataset.homeOpen));
+  root.querySelectorAll('[data-home-del]').forEach(b => b.onclick = () => openDeleteShowConfirm(b.dataset.homeDel));
 }
 
 /* 첫 실행 안내 — 소개·설명서 팝업 (다시 열지 않음 선택 가능) */

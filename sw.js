@@ -9,8 +9,10 @@
    - v127: 무대 요소 크기 조절 · 그룹 정렬 · 새 업데이트 알림 배너 (v3.2)
    - v128: W Sound Plot 아이콘을 W 로고 가족(아크·배치 노드)으로 교체
    - v130: 헤더 로고를 새 아이콘으로 (배지에 꽉 차게)
+   - v131: 앱 아이콘·헤더 배지를 마스터 W 본체로 통일 · 자산 캐시 v3.5
+   - v132: 전체 초기화가 정말로 다 지워지도록 수정(최근 작업 0) · 최근 작업에서 공연 하나만 삭제 (v3.3)
 */
-const CACHE_VERSION = 'wal-pro-v131';
+const CACHE_VERSION = 'wal-pro-v132';
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 
 const PRECACHE = [
