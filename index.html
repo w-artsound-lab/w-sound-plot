@@ -15029,7 +15029,9 @@ function walCalendarPickModal(onPick) {
     }
     if (!vPastShown) {
       html += rows(up);
-      if (n) html += vPastBtn(T('지난 공연 ' + n + '건 숨김 · 보기', n + ' past hidden · Show'), 'show');
+      if (n) html += up.length
+        ? vPastBtn(T('지난 공연 ' + n + '건 숨김 · 보기', n + ' past hidden · Show'), 'show')
+        : vPastBtn(T('지난 공연 ' + n + '건 보기', 'Show ' + n + ' past'), 'show');
     } else {
       html += rows(up);
       if (n) {
