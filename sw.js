@@ -22,7 +22,7 @@
    - v149: 전체 사용장비 목록을 화면 폭에 따라 1~3열 카드 그리드로
    - v150: 얇은 LED 막대에서는 세로 크기 핸들이 노드 가운데를 가리지 않게 아래로 내림
 */
-const CACHE_VERSION = 'wal-pro-v150';
+const CACHE_VERSION = 'wal-pro-v151';
 /* v139: 공통 토글 스위치 · 딥 네이비/시안 브랜드 컬러 · W Stage Meet 회의 결과 받기 */
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 

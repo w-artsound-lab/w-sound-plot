@@ -355,6 +355,8 @@
   }
   .gear-summary-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
   .gear-summary-name { font-weight: 700; font-size: 13.5px; word-break: keep-all; }
+  .gear-summary-card.is-stand { border-color: rgba(56,189,248,0.38); background: rgba(56,189,248,0.07); }
+  .gear-summary-card.is-stand .gear-summary-meta { margin-top: 2px; color: var(--text-muted); font-size: 10.5px; }
   .gear-summary-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
   .qty-pill {
     font-family: var(--mono); font-weight: 800; font-size: 14.5px;
@@ -364,6 +366,9 @@
     letter-spacing: -0.02em;
   }
   .acc-ctrl { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  /* 기능 아이콘 — 단색 라인 SVG(stroke=currentColor, 1.8px) */
+  .mini-btn>svg,.icon-btn>svg,.snap-edit>svg,.recent-del>svg{display:block;margin:auto;pointer-events:none}
+  .mini-btn{display:inline-flex;align-items:center;justify-content:center;line-height:1}
   .mini-btn {
     border: 1.5px solid rgba(148,163,184,0.35); background: var(--surface-3); color: var(--text);
     border-radius: 7px; padding: 4px 9px; font-size: 12px; font-weight: 700; cursor: pointer;
@@ -655,6 +660,23 @@
   body.plot-fs .plot-grp-bar { position: fixed; top: calc(50px + env(safe-area-inset-top)); left: 8px; right: 8px; z-index: 79; margin: 0; }
 
   /* 1단계 업로드 박스 · 현재 반영된 파일 배지 */
+  /* 1단계 카드 접기/펼치기 (보유 장비가 이미 있으면 접힌 채로) */
+  .ob-fold-btn { display:flex; align-items:center; gap:8px; flex:1 1 auto; min-width:0; padding:0; border:0;
+    background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+  .ob-fold-t { font-size:17px; font-weight:800; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ob-fold-meta { flex:0 0 auto; font-size:11px; font-weight:800; color:var(--green);
+    background:var(--green-dim); border:1px solid rgba(52,211,153,.45); border-radius:999px; padding:2px 8px; }
+  .ob-fold-ic { flex:0 0 auto; margin-left:auto; font-size:11px; font-weight:800; color:var(--text-muted); white-space:nowrap; }
+  @media (max-width:430px){
+    .step-head-row{gap:6px}
+    .ob-fold-btn{flex-wrap:wrap;row-gap:4px}
+    .ob-fold-t{flex:1 0 100%;font-size:15.5px;white-space:normal;line-height:1.3}
+    .ob-fold-ic{margin-left:0}
+    .ob-fold-meta{font-size:10.5px}
+  }
+  .ob-fold-body[hidden]{display:none}
+  .ob-fold-body{animation:obFoldIn .18s ease}
+  @keyframes obFoldIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
   .inv-file-badge { display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:center;
     margin-top:10px; padding:5px 11px; border-radius:999px; font-size:11.5px; font-weight:700;
     background:var(--green-dim); color:var(--green); border:1.5px solid rgba(52,211,153,0.45); max-width:100%; }
@@ -915,6 +937,15 @@
   .wal-switch-ico{font-size:10.5px;font-weight:800;line-height:1;letter-spacing:.02em;
     color:rgba(238,243,255,.55);transition:color .18s}
   .wal-switch-ico.on{color:#F1B846}
+
+/* 폰(≤430px) — LIGHT|DARK 라벨이 들어와도 헤더가 넘치지 않게 간격·글자를 조인다 */
+@media (max-width:430px){
+  .wal-switch{gap:3px;padding:0}
+  .wal-switch-ico{font-size:9.5px;letter-spacing:0}
+}
+/* 폰 — 설명서 알약은 ☰ 메뉴에 있으니 헤더에서는 앱명 자리를 비켜 준다 */
+@media (max-width:430px){ .topbar-head .brand-guide-btn{display:none} }
+@media (max-width:430px){ .topbar-head .brand-badge{width:32px;height:32px;border-radius:10px} .topbar-head .brand-title{font-size:13.5px} }
   html[data-theme="light"] .wal-switch-track{background:rgba(10,20,50,.08);border-color:rgba(10,20,50,.16)}
   html[data-theme="light"] .wal-switch-thumb{background:#FFFFFF}
   html[data-theme="light"] .wal-switch-ico{color:rgba(10,20,50,.45)}
@@ -1597,10 +1628,10 @@ html[data-theme="light"] .cat-badge, html[data-theme="paper"] .cat-badge { box-s
 .recent-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
 .recent-row .stats-show { flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
 .recent-del {
-  flex: 0 0 auto; width: 38px; height: 38px; padding: 0; cursor: pointer; font-family: inherit;
+  flex: 0 0 auto; height: 38px; padding: 0 11px; cursor: pointer; font-family: inherit;
   border: 1px solid var(--border); border-radius: 11px; background: var(--surface-2);
-  color: var(--text-muted); font-size: 15px; line-height: 1;
-  display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted); font-size: 11.5px; font-weight: 800; letter-spacing: -0.01em; line-height: 1;
+  white-space: nowrap; display: flex; align-items: center; justify-content: center;
 }
 .recent-del:hover, .recent-del:active { border-color: var(--red); color: var(--red); background: var(--red-dim); }
 .stats-show .sd { flex: 0 0 auto; min-width: 62px; font-family: var(--mono); font-size: 11px; color: var(--text-muted); padding-top: 1px; white-space: nowrap; }
@@ -1715,9 +1746,9 @@ body.share-staff .home-bar, body.share-staff #homeStatsPanel { display: none; }
           <span class="wal-switch-ico">EN</span>
         </button>
         <button class="wal-switch" id="themeBtn" type="button" role="switch" aria-checked="false" aria-label="다크/라이트 모드 전환" title="라이트 / 다크 전환">
-          <span class="wal-switch-ico"></span>
+          <span class="wal-switch-ico">LIGHT</span>
           <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
-          <span class="wal-switch-ico on"></span>
+          <span class="wal-switch-ico on">DARK</span>
         </button>
         <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-haspopup="true" aria-label="메뉴 열기" title="메뉴"><span class="menu-btn-ico">☰</span><span class="menu-btn-txt" id="menuBtnTxt">메뉴 열기</span></button>
       </div>
@@ -5231,10 +5262,10 @@ function T(ko, en) { return walIsEn() ? en : ko; }
    ========================================================= */
 const STAND_DEFS = [
   { key: 'none', ko: '없음', en: 'None', short: '없음' },
-  { key: 'boom_long', ko: 'Long T', en: 'Long T', short: 'Long T' },
-  { key: 'boom_short', ko: 'Short T', en: 'Short T', short: 'Short T' },
-  { key: 'table', ko: 'Table T', en: 'Table T', short: 'Table T' },
-  { key: 'istand', ko: 'I Stand', en: 'I Stand', short: 'I Stand' },
+  { key: 'boom_long', ko: '롱티 (Long T)', en: 'Long T', short: '롱티' },
+  { key: 'boom_short', ko: '숏티 (Short T)', en: 'Short T', short: '숏티' },
+  { key: 'table', ko: '테이블티 (Table T)', en: 'Table T', short: '테이블티' },
+  { key: 'istand', ko: 'I 스탠드', en: 'I Stand', short: 'I 스탠드' },
   { key: 'clip', ko: '클립', en: 'Clip', short: '클립' }
 ];
 /* 예전 저장 데이터의 스탠드 값(한글·영문 이름)도 지금 키로 맞춰 준다 */
@@ -5244,6 +5275,8 @@ const STAND_LEGACY = {
   '스트레이트': 'istand', 'straight': 'istand', 'straight stand': 'istand', 'i stand': 'istand', 'istand': 'istand', 'i-stand': 'istand',
   'table t': 'table', 'tablet': 'table', 'table': 'table', '테이블': 'table',
   '클립': 'clip', '클립/홀더': 'clip', 'clip': 'clip', 'clip / holder': 'clip', 'clip/holder': 'clip', 'holder': 'clip',
+  '롱티': 'boom_long', '롱티(long t)': 'boom_long', '숏티': 'boom_short', '숏티(short t)': 'boom_short',
+  '테이블티': 'table', '테이블티(table t)': 'table', 'i 스탠드': 'istand',
   'di': 'none', '없음': 'none', '없음/di': 'none', 'none': 'none', 'none / di': 'none', 'di box': 'none', 'di박스': 'none'
 };
 function standKey(v) {
@@ -5372,17 +5405,27 @@ function renderOnboarding(root) {
   }
   root.innerHTML = homeBarHtml() + recentShowsHtml() + `
     <div class="card">
-      <div class="step-head-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
-        <div style="font-size:17px;font-weight:800;min-width:0">${T('1단계 · 내 공연장/팀 보유 장비 세팅', 'STEP 1 · Set up your venue gear')}</div>
+      ${(() => {
+        /* 이미 등록된 보유 장비가 있으면 접어 둔다 — 첫 화면이 업로드 상자로 가득 차지 않게 */
+        const nInv = (inventory || []).length;
+        const folded = nInv > 0;
+        return `<div class="step-head-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+        <button class="ob-fold-btn" id="obStep1Toggle" type="button" aria-expanded="${folded ? 'false' : 'true'}" aria-controls="obStep1Body">
+          <span class="ob-fold-t">${T('1단계 · 내 공연장/팀 보유 장비 세팅', 'STEP 1 · Set up your venue gear')}</span>
+          ${nInv > 0 ? `<span class="ob-fold-meta">${esc(T('등록 완료', 'Registered'))} (${nInv}${esc(T('종', ' items'))})</span>` : ''}
+          <span class="ob-fold-ic">${folded ? esc(T('펼치기/수정', 'Open / edit')) + ' ▾' : esc(T('접기', 'Close')) + ' ▴'}</span>
+        </button>
         ${(projects || []).length ? `<button class="btn sm" id="toStep2Btn" type="button" style="flex:0 0 auto;white-space:nowrap">${esc(T('다음 단계 →', 'Next Step →'))}</button>` : ''}
       </div>
-      <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px">
+      <div class="ob-fold-body" id="obStep1Body"${folded ? ' hidden' : ''}>
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px">`;
+      })()}
         ${T('보유하고 계신 장비 리스트를 <b>Excel(.xlsx/.xls/.csv)</b>, <b>PDF</b>, <b>Word(.doc/.docx)</b>로 올리면, 이후 모든 공연의 테크니컬 라이더를 올릴 때 내 장비에 맞춰 자동으로 사운드 디자인을 만들어 드려요.',
             'Upload your venue gear list as <b>Excel (.xlsx/.xls/.csv)</b>, <b>PDF</b> or <b>Word (.doc/.docx)</b> — from then on, every rider you upload is auto-designed to fit your gear.')}
       </div>
       <div class="upload-box" id="obUploadInvBtn" data-drop="inventory" title="${T('클릭하거나 파일을 끌어다 놓으세요', 'Click or drag & drop a file')}">
-        <div class="upload-title">${T('보유 장비 리스트 파일 첨부하기 (Excel · PDF · Word · Google Docs/Sheets/Slides)', 'Attach your gear list (Excel · PDF · Word · Google Docs/Sheets/Slides)')}</div>
-        <div class="upload-sub">${T('클릭하거나 파일을 끌어다 놓으세요 (드래그 앤 드롭) — .xlsx, .xls, .csv, .pdf, .doc, .docx, .pptx', 'Click or drag & drop a file — .xlsx, .xls, .csv, .pdf, .doc, .docx')}<br>${T('※ 구글 드라이브의 Google Docs · Sheets · Slides도 바로 골라 올릴 수 있어요.', '※ Google Docs / Sheets / Slides in Google Drive can be picked and uploaded directly.')}<br>${T('※ HWP 파일은 PDF로 변환 후 업로드 부탁드립니다.', '※ For HWP files, please convert to PDF before uploading.')}</div>
+        <div class="upload-title">${T('보유 장비 리스트 파일 첨부하기 (Excel · PDF · Word)', 'Attach your gear list (Excel · PDF · Word)')}</div>
+        <div class="upload-sub">${T('클릭하거나 파일을 끌어다 놓으세요 (드래그 앤 드롭) — .xlsx, .xls, .csv, .pdf, .doc, .docx, .pptx', 'Click or drag & drop a file — .xlsx, .xls, .csv, .pdf, .doc, .docx')}<br>${T('※ Google Docs · Sheets · Slides는 아래 링크 입력칸에 공유 주소를 붙여 넣어 주세요.', 'For Google Docs · Sheets · Slides, paste the share link below.')}<br>${T('※ HWP 파일은 PDF로 변환 후 업로드 부탁드립니다.', '※ For HWP files, please convert to PDF before uploading.')}</div>
         ${(() => {
           const lf = readLastInvFile();
           if (!lf) return '';
@@ -5393,6 +5436,7 @@ function renderOnboarding(root) {
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
         <button class="btn sm" id="dlSampleCsvBtn" type="button">${T('장비 양식(.csv) 받기', 'Download gear template (.csv)')}</button>
         ${inventory.length ? `<button class="btn sm go-design-btn" id="goWorkspaceBtn" type="button">${T('사운드 시스템 디자인 화면으로 (' + inventory.length + '종) →', 'To Sound System Design (' + inventory.length + ' types) →')}</button>` : ''}
+      </div>
       </div>
     </div>
 
@@ -5445,8 +5489,8 @@ function renderOnboarding(root) {
                   <td style="padding:6px 6px;text-align:center;white-space:nowrap">
                     <div style="display:inline-flex;align-items:center;gap:4px;flex-wrap:nowrap">
                       <button class="btn sm" data-edit-inv="${esc(item.id)}" title="수정" style="padding:3px 8px;font-size:11px;border-radius:7px">수정</button>
-                      <button class="icon-btn" data-inv-up="${esc(item.id)}" title="위로 이동" style="width:26px;height:26px;font-size:11.5px;border-radius:7px"></button>
-                      <button class="icon-btn" data-inv-down="${esc(item.id)}" title="아래로 이동" style="width:26px;height:26px;font-size:11.5px;border-radius:7px"></button>
+                      <button class="icon-btn" data-inv-up="${esc(item.id)}" title="위로 이동" style="width:26px;height:26px;font-size:11.5px;border-radius:7px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 14.5L12 9l5.5 5.5"/></svg></button>
+                      <button class="icon-btn" data-inv-down="${esc(item.id)}" title="아래로 이동" style="width:26px;height:26px;font-size:11.5px;border-radius:7px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5L12 15l5.5-5.5"/></svg></button>
                       <button class="btn sm danger" data-del-inv="${esc(item.id)}" title="삭제" style="padding:3px 8px;font-size:11px;border-radius:7px">삭제</button>
                     </div>
                   </td>
@@ -5467,8 +5511,8 @@ function renderOnboarding(root) {
                 <button class="mini-btn" data-inv-dec="${esc(item.id)}">-</button>
                 <button class="mini-btn" data-inv-inc="${esc(item.id)}">+</button>
                 <button class="btn sm" data-edit-inv="${esc(item.id)}" title="수정" style="padding:3px 8px;font-size:11px;border-radius:7px">수정</button>
-                <button class="icon-btn" data-inv-up="${esc(item.id)}" title="위로 이동"></button>
-                <button class="icon-btn" data-inv-down="${esc(item.id)}" title="아래로 이동"></button>
+                <button class="icon-btn" data-inv-up="${esc(item.id)}" title="위로 이동"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 14.5L12 9l5.5 5.5"/></svg></button>
+                <button class="icon-btn" data-inv-down="${esc(item.id)}" title="아래로 이동"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5L12 15l5.5-5.5"/></svg></button>
                 <button class="btn sm danger" data-del-inv="${esc(item.id)}" title="삭제" style="padding:3px 8px;font-size:11px;border-radius:7px">삭제</button>
               </div>
             </div>
@@ -5614,8 +5658,8 @@ function renderWorkspace(root) {
         </div>
         <div style="font-size:13px;font-weight:800;color:var(--text-muted);margin-bottom:6px">테크니컬 라이더 파일이 있는 경우</div>
         <div class="upload-box" id="wsUploadRiderEmpty" data-drop="rider">
-          <div class="upload-title" style="font-size:14px">${T('테크니컬 라이더 업로드 (Excel · PDF · Word · Pages · Google Docs/Sheets/Slides)', 'Upload Technical Rider (Excel · PDF · Word · Pages · Google Docs/Sheets/Slides)')}</div>
-          <div class="upload-sub">${T('기기 파일을 클릭하거나 끌어다 놓으면(드래그 앤 드롭) 패치와 배치도가 자동 생성돼요 · 구글 드라이브의 Google Docs/Sheets/Slides도 선택할 수 있어요', 'Tap or drag & drop a device file — the patch and stage plot are generated automatically. Google Docs/Sheets/Slides in Google Drive can be picked too.')}</div>
+          <div class="upload-title" style="font-size:14px">${T('테크니컬 라이더 업로드 (Excel · PDF · Word · Pages)', 'Upload Technical Rider (Excel · PDF · Word · Pages)')}</div>
+          <div class="upload-sub">${T('기기 파일을 클릭하거나 끌어다 놓으면(드래그 앤 드롭) 패치와 배치도가 자동 생성돼요', 'Tap or drag & drop a device file — the patch and stage plot are generated automatically.') + '<br>' + T('※ Google Docs · Sheets · Slides는 아래 링크 입력칸에 공유 주소를 붙여 넣어 주세요.', 'For Google Docs · Sheets · Slides, paste the share link below.')}</div>
         </div>
         ${IS_STANDALONE_DIST ? '' : '<button class="btn" id="wsDriveRiderEmpty" type="button" style="width:100%;margin-top:8px;justify-content:center">구글 드라이브에서 라이더 연결하기</button>'}
       </div>
@@ -5684,8 +5728,9 @@ function renderWorkspace(root) {
         </div>
         <div style="font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:6px">테크니컬 라이더 파일 반영</div>
         <div class="upload-box" id="wsUploadRiderBtn" style="padding:12px" data-drop="rider">
-          <div class="upload-title" style="font-size:13.5px">${T('테크니컬 라이더 업로드 (Excel · PDF · Word · Pages · Google Docs/Sheets/Slides)', 'Upload Technical Rider (Excel · PDF · Word · Pages · Google Docs/Sheets/Slides)')}</div>
-          <div class="upload-sub">${proj.riderName ? T('현재 반영된 파일: ', 'Current file: ') + esc(proj.riderName) : T('기기 파일을 클릭하거나 끌어다 놓으면(드래그 앤 드롭) 자동 구성해요', 'Tap or drag & drop a device file and it is built automatically')}<br>${T('※ 구글 드라이브의 Google Docs/Sheets/Slides도 선택할 수 있어요.', '※ Google Docs/Sheets/Slides in Google Drive can be picked too.')}<br>${T('※ HWP 파일은 PDF(또는 Word/Excel)로 저장 후 업로드 부탁드립니다.', '※ For HWP files, save as PDF (or Word/Excel) and upload.')}</div>
+          <div class="upload-title" style="font-size:13.5px">${T('테크니컬 라이더 업로드 (Excel · PDF · Word · Pages)', 'Upload Technical Rider (Excel · PDF · Word · Pages)')}</div>
+          <div class="upload-sub">${proj.riderName ? '' : T('기기 파일을 클릭하거나 끌어다 놓으면(드래그 앤 드롭) 자동 구성해요', 'Tap or drag & drop a device file and it is built automatically')}<br>${T('※ Google Docs · Sheets · Slides는 아래 링크 입력칸에 공유 주소를 붙여 넣어 주세요.', 'For Google Docs · Sheets · Slides, paste the share link below.')}<br>${T('※ HWP 파일은 PDF(또는 Word/Excel)로 저장 후 업로드 부탁드립니다.', '※ For HWP files, save as PDF (or Word/Excel) and upload.')}</div>
+          ${proj.riderName ? `<div class="inv-file-badge">${esc(T('현재 반영된 파일', 'Loaded file'))}: <b>${esc(proj.riderName)}</b></div>` : ''}
         </div>
         ${IS_STANDALONE_DIST ? '' : '<button class="btn sm" id="wsDriveRiderBtn" type="button" style="width:100%;margin-top:8px;justify-content:center">구글 드라이브에서 라이더 연결하기</button>'}
       </div>
@@ -5701,7 +5746,6 @@ function renderWorkspace(root) {
               <div>
                 <div class="gear-summary-name" style="display:flex;align-items:center;gap:6px;user-select:text;-webkit-user-select:text">
                   <span style="user-select:text;-webkit-user-select:text">${esc(g.name)}</span>
-                  <button type="button" class="icon-btn txt" style="height:24px;font-size:10.5px;padding:0 6px;flex-shrink:0;font-weight:700" title="모델명 복사" data-copy-txt="${esc(g.name)}">복사</button>
                 </div>
                 <div class="gear-summary-meta" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${catBadgeHtml(g.cat, g.cat, g.name)} <span>· ${esc(g.chs.join(', '))}</span></div>
               </div>
@@ -5715,8 +5759,21 @@ function renderWorkspace(root) {
         <div class="section-title">스탠드 · 악세서리</div>
         <button class="btn sm" id="addAccBtn" type="button">+ 추가</button>
       </div>
-      <div class="gear-summary-grid">
-        ${(proj.accessories || []).map(a => `
+      ${(() => {
+        /* 스탠드는 창고에서 꺼낼 종류가 다르다 — 하나로 합치지 않고 종류별로 따로 센다 */
+        const sc = standCounts(proj);
+        const isStandAcc = (n) => /마이크\s*스탠드|마이크스탠드|mic\s*stand|^스탠드$|^stand$/i.test(String(n || '').trim());
+        const typed = STAND_DEFS.filter(d => d.key !== 'none' && sc[d.key] > 0);
+        const accs = (proj.accessories || []).filter(a => !(typed.length && isStandAcc(a.name)));
+        const standCards = typed.map(d => `
+          <div class="gear-summary-card is-stand">
+            <div class="gear-summary-left"><div>
+              <div class="gear-summary-name">${esc(T(d.ko, d.en))}</div>
+              <div class="gear-summary-meta">${esc(T('채널별 스탠드 지정에서 합산', 'Counted from channel stands'))}</div>
+            </div></div>
+            <span class="qty-pill">${sc[d.key]}${esc(T('개', ''))}</span>
+          </div>`).join('');
+        const accCards = accs.map(a => `
           <div class="gear-summary-card">
             <div class="gear-summary-name">${esc(a.name)}</div>
             <div class="acc-ctrl">
@@ -5724,9 +5781,9 @@ function renderWorkspace(root) {
               <span class="qty-pill">${a.qty}${unitForGear(a.name, '')}</span>
               <button class="mini-btn" data-acc-inc="${esc(a.id)}">+</button>
             </div>
-          </div>
-        `).join('')}
-      </div>
+          </div>`).join('');
+        return `<div class="gear-summary-grid">${standCards}${accCards}</div>` + (sc.total ? standBarHtml(proj) : '');
+      })()}
       ${projNotesCardHtml(proj)}
     `;
   } else if (currentTab === 'inout') {
@@ -5929,9 +5986,9 @@ function renderWorkspace(root) {
         <div class="section-title">무대 배치도 ${curPdfPlot ? '(라이더 원본 도면)' : '(자유 배치 모드)'}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
           <div style="display:inline-flex;align-items:center;gap:3px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:2px 4px">
-            <button class="mini-btn" type="button" id="zoomOutBtn" style="border:none"></button>
+            <button class="mini-btn" type="button" id="zoomOutBtn" style="border:none" aria-label="축소"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h12"/></svg></button>
             <button class="mini-btn" type="button" id="zoomResetBtn" style="border:none;font-family:var(--mono)">${zoomPct}%</button>
-            <button class="mini-btn" type="button" id="zoomInBtn" style="border:none"></button>
+            <button class="mini-btn" type="button" id="zoomInBtn" style="border:none" aria-label="확대"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v12"/><path d="M6 12h12"/></svg></button>
           </div>
           <button class="btn sm" id="autoLayoutPlotBtn" type="button" title="현재 인풋·아웃풋 패치 기준으로 기본 위치 재정렬">기본 정렬</button>
           <button class="btn sm${(plotClip && plotClip.nodes && plotClip.nodes.length) ? ' is-ready' : ''}" id="plotPasteBtn" type="button"${(plotClip && plotClip.nodes && plotClip.nodes.length) ? '' : ' disabled'} title="${esc(T('복사한 요소를 붙여넣기 (Ctrl/⌘+V)', 'Paste the copied element (Ctrl/⌘+V)'))}">${esc(T('붙여넣기', 'Paste'))}</button>
@@ -5949,9 +6006,9 @@ function renderWorkspace(root) {
       <div class="plot-fs-bar" id="plotFsBar">
         <button class="btn sm" id="fsExitBtn" type="button" title="${esc(T('전체 화면 나가기 (Esc)', 'Exit fullscreen (Esc)'))}">✕ ${esc(T('나가기', 'Exit'))}</button>
         <span class="fs-zoom">
-          <button class="mini-btn" type="button" id="fsZoomOutBtn" title="${esc(T('축소', 'Zoom out'))}"></button>
+          <button class="mini-btn" type="button" id="fsZoomOutBtn" title="${esc(T('축소', 'Zoom out'))}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h12"/></svg></button>
           <button class="mini-btn" type="button" id="fsZoomResetBtn" style="font-family:var(--mono);min-width:46px">${zoomPct}%</button>
-          <button class="mini-btn" type="button" id="fsZoomInBtn" title="${esc(T('확대', 'Zoom in'))}"></button>
+          <button class="mini-btn" type="button" id="fsZoomInBtn" title="${esc(T('확대', 'Zoom in'))}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v12"/><path d="M6 12h12"/></svg></button>
         </span>
         <button class="btn sm" id="fsSnapPrev" type="button" title="${esc(T('이전 스냅샷', 'Previous snapshot'))}">◀</button>
         <span class="fs-snap" id="fsSnapLabel">${Number(proj.activeSnapshot) || 1}</span>
@@ -5983,7 +6040,7 @@ function renderWorkspace(root) {
               if (!walIsPro()) out += `<div class="snap-pro">PRO</div>`;
             }
             /* 이름 변경 · 다른 스냅샷에 덮어쓰기 (활성 스냅샷 기준) */
-            out += `<button type="button" class="snap-edit" id="snapManageBtn" title="${esc(T('스냅샷 이름 · 관리 (이름 변경 · 다른 번호에 덮어쓰기)', 'Snapshot name · manage (rename · overwrite another)'))}"></button>`;
+            out += `<button type="button" class="snap-edit" id="snapManageBtn" title="${esc(T('스냅샷 이름 · 관리 (이름 변경 · 다른 번호에 덮어쓰기)', 'Snapshot name · manage (rename · overwrite another)'))}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.2 8.8a2.55 2.55 0 0 0-3.6-3.6L4.4 16.4 4 20z"/><path d="M13.9 6.7l3.4 3.4"/></svg></button>`;
             return out;
           })()}
         </div>
@@ -13108,7 +13165,7 @@ function recentShowRowHtml(r) {
         </span>
         <span class="stats-badges"><span class="stats-badge">IN ${r.inN}</span><span class="stats-badge">OUT ${r.outN}</span></span>
       </button>
-      <button class="recent-del" type="button" data-home-del="${esc(r.id)}" title="${esc(delLabel)}" aria-label="${esc(delLabel)}"></button>
+      <button class="recent-del" type="button" data-home-del="${esc(r.id)}" title="${esc(delLabel)}" aria-label="${esc(delLabel)}">${esc(T('삭제', 'Delete'))}</button>
     </div>`;
 }
 /* 최근 작업 한 건만 지우기 — 확인을 받고, 실수였다면 [실행 취소]로 되살릴 수 있게 기록을 남긴다 */
@@ -13219,6 +13276,15 @@ function bindHome(root) {
   root.querySelectorAll('[data-home-profile]').forEach(b => b.onclick = () => walOpenProfileModal({}));
   root.querySelectorAll('[data-home-open]').forEach(b => b.onclick = () => openShowFromHome(b.dataset.homeOpen));
   root.querySelectorAll('[data-home-del]').forEach(b => b.onclick = () => openDeleteShowConfirm(b.dataset.homeDel));
+  root.querySelectorAll('#obStep1Toggle').forEach(btn => btn.onclick = () => {
+    const body = document.getElementById('obStep1Body');
+    if (!body) return;
+    const open = body.hasAttribute('hidden');
+    if (open) body.removeAttribute('hidden'); else body.setAttribute('hidden', '');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    const ic = btn.querySelector('.ob-fold-ic');
+    if (ic) ic.textContent = open ? T('접기', 'Close') + ' ▴' : T('펼치기/수정', 'Open / edit') + ' ▾';
+  });
 }
 
 /* 첫 실행 안내 — 소개·설명서 팝업 (다시 열지 않음 선택 가능) */
