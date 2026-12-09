@@ -2704,7 +2704,7 @@ function walWhatsNewItems() {
     ['', T('☰ 메뉴 · 화면 아래 [이 앱에 대해서]', 'About this app'),
       T('앱 아이콘 · 버전 · 최종 업데이트 날짜 · 마지막 업데이트 요약 · 제작사(W ArtSound Lab)를 한 창에서 봅니다.', 'App icon, version, last update date, what changed and the maker (W ArtSound Lab) in one window.')],
     ['', T('공연장 · 공연명 자동 추천', 'Venue and show name suggestions'),
-      T('[일정 불러오기]의 공연장 칸에 \'구미\'처럼 몇 글자만 처도 확인된 공연장·전국 공연장이 바로 뜨고, 한 번 누르면 그 공연장 일정을 바로 찾습니다. 공연명 칸은 2자 이상 치면 KOPIS에서 찾아 날짜·공연장과 함께 보여 줍니디.', 'Type a few letters (e.g. “Gumi”) in the venue field to see known and nationwide venues — one tap loads that calendar. In the show field, two letters bring KOPIS matches with date and venue.')]
+      T('[일정 불러오기]의 공연장 칸에 \'구미\'처럼 몇 글자만 처도 확인된 공연장·전국 공연장이 바로 뜨고, 한 번 누르면 그 공연장 일정을 바로 찾습니다. 공연명 칸은 2자 이상 치면 KOPIS에서 찾아 날짜·공연장과 함께 보여 줍니다.', 'Type a few letters (e.g. “Gumi”) in the venue field to see known and nationwide venues — one tap loads that calendar. In the show field, two letters bring KOPIS matches with date and venue.')]
   ];
 }
 function walOpenWhatsNew() {
@@ -14411,7 +14411,10 @@ var walAc = (function () {
     var r = inp.getBoundingClientRect();
     var vw = window.innerWidth || document.documentElement.clientWidth;
     var vh = window.innerHeight || document.documentElement.clientHeight;
-    var w = Math.max(200, Math.min(r.width, vw - 16));
+    /* 입력칸과 옆 버튼을 함께 덮는 폭 — 좁은 칸에서도 제목이 여러 줄로 접히지 않게 */
+    var host = inp.parentElement;
+    var rowW = host ? host.getBoundingClientRect().width : r.width;
+    var w = Math.max(280, Math.min(Math.max(r.width, rowW), vw - 16));
     pop.style.width = Math.round(w) + 'px';
     pop.style.visibility = 'hidden';
     pop.style.display = 'block';
