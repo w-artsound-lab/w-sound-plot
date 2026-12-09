@@ -1539,7 +1539,7 @@ body.share-staff .home-bar, body.share-staff #homeStatsPanel { display: none; }
   <div class="share-bar" id="shareBar"></div>
   <div id="mainView"></div>
   <footer style="margin-top:22px;padding-top:12px;border-top:1px solid var(--border);text-align:center;font-size:12px;color:var(--text-muted)">
-    <div><b style="color:var(--text)">© W ArtSound Lab</b> · W Sound Plot</div>
+    <div><b style="color:var(--text)">© W ArtSound Lab</b> · W Sound Plot <a href="guide.html#changelog" id="appVerTxt" class="no-i18n" style="color:var(--text-muted);text-decoration:none;font-family:var(--mono);font-size:11px;opacity:0.8" title="업데이트 기록 보기">v3.1</a></div>
     <div class="no-i18n" data-free-hint style="margin-top:4px;font-size:11px;opacity:0.72"></div>
     <div style="margin-top:8px">
       <button class="btn sm" id="openWhatsNewBtn" type="button" title="이번 버전에 새로 들어간 기능을 다시 봅니다">🆕 <span class="no-i18n" id="whatsNewBtnTxt">새 기능 안내</span></button>
@@ -2229,6 +2229,11 @@ let homeTab = 'recent';      // 감독 모드 첫 화면: 'recent'(최근 작업
    푸터·☰ 메뉴의 [새 기능 안내]로 언제든 다시 볼 수 있다.
    ========================================================= */
 var APP_UPDATE_VER = '3.1';   /* 주버전.소수점 — 큰 기능은 v4.0, 다듬기는 v3.2 (설명서 [업데이트 기록]과 같은 규칙) */
+/* 화면 아래 © 옆에 지금 버전을 적는다 — 누르면 설명서의 [업데이트 기록]으로 간다 */
+(function walShowAppVer() {
+  var el = document.getElementById('appVerTxt');
+  if (el) el.textContent = 'v' + APP_UPDATE_VER;
+})();
 var WAL_SEEN_UPDATE_KEY = 'wal_seen_update_ver_v1';
 function walSeenUpdateVer() {
   try { return String(localStorage.getItem(WAL_SEEN_UPDATE_KEY) || ''); } catch (e) { return ''; }
