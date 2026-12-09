@@ -7595,13 +7595,7 @@ function renderWorkspace(root) {
       <button class="tab ${currentTab==='plot'?'active':''}" data-tab="plot">${esc(T('배치도', 'Plot'))}</button>
       <button class="tab ${currentTab==='stage'?'active':''}" data-tab="stage">${esc(T('체크리스트', 'Checklist'))}</button>
     </div>
-    ${(currentTab === 'inputs' || currentTab === 'outputs') ? '' : `<div class="tab-pills">
-      <button class="tab-pill" type="button" data-tab="inputs" title="${esc(T('무선 RF 채널 보기', 'View wireless RF channels'))}">${esc(T('무선 RF', 'Wireless RF'))} <b>${rfCount}</b></button>
-      <span class="tab-pill-sep">·</span>
-      <button class="tab-pill" type="button" data-tab="outputs" title="${esc(T('IEM 채널 보기', 'View IEM channels'))}">IEM <b>${iemCount}</b></button>
-      <span class="tab-pill-sep">·</span>
-      <button class="tab-pill" type="button" data-stats="1" title="${esc(T('기간별 공연 · 디자이너 · 스탭 집계', 'Shows, designers and staff by period'))}">${esc(T('공연 통계', 'Show Stats'))}</button>
-    </div>`}
+    ${'' /* 탭 아래 요약 칩 줄(무선 RF·IEM·공연 통계)은 화면만 차지해 없앴다 — 탭으로 바로 이동한다 */}
     ${bodyHtml}
   `;
 
