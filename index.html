@@ -2667,6 +2667,16 @@ html[data-theme="dark"] .plot-ico.on, html[data-theme="navy"] .plot-ico.on { bac
   #plotMorePop .plot-pop-row.danger { border-color: rgba(224,85,79,.34); background: transparent; }
 }
 
+/* 배치도 가운데 장면 워터마크 — 아이콘·격자 뒤에 은은하게 (수정은 SNAPSHOT 의 ✏️ 에서) */
+.plot-scene-mark{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  gap:10px; z-index:1; pointer-events:none; -webkit-user-select:none; user-select:none;
+  font-size:clamp(22px, 6vw, 44px); font-weight:800; letter-spacing:-.01em; line-height:1.15;
+  color:rgba(15,23,42,.07); text-align:center; padding:0 12px; word-break:keep-all; }
+.plot-scene-mark b{ font-size:1.5em; font-weight:900; letter-spacing:-.03em; opacity:.75; font-variant-numeric:tabular-nums; }
+html[data-theme="dark"] .plot-scene-mark, html[data-theme="navy"] .plot-scene-mark{ color:rgba(255,255,255,.10); }
+html[data-theme="paper"] .plot-scene-mark{ color:rgba(68,54,39,.07); }
+@media (max-width:767px){ .plot-scene-mark{ font-size:clamp(20px, 7vw, 30px); gap:7px; } }
+
 /* SNAPSHOT · SCENE — 도면 캔버스 아래 가로 줄 */
 .plot-snaps { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start;
   gap: 5px; max-height: 112px; margin-top: 8px; padding: 6px 8px; }
@@ -3685,7 +3695,7 @@ function walOpenWhatsNew() {
    앱 아이콘 · 이름 · 한 줄 소개 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사
    개인 실명은 쓰지 않는다 (© W ArtSound Lab)
    ========================================================= */
-var WAL_ABOUT = { ver: '3.8', build: 'sw v179', date: '2026-12-10', icon: 'icon-192.png' };
+var WAL_ABOUT = { ver: '3.8', build: 'sw v180', date: '2026-12-10', icon: 'icon-192.png' };
 function walAboutHtml() {
   var ko = (document.documentElement.lang !== 'en');
   var T2 = function (a, b) { return (typeof T === 'function') ? T(a, b) : (ko ? a : b); };
@@ -7838,6 +7848,9 @@ function renderWorkspace(root) {
         </div>
         ${plotMultiSel.length >= 2 ? `<div class="plot-sel-row"><button class="btn sm primary" id="makeGroupBtn" type="button">${esc(T('그룹 묶기', 'Group'))} (${plotMultiSel.length})</button><button class="btn sm" id="plotSelClearBtn" type="button">${esc(T('선택 취소', 'Clear'))}</button></div>` : (plotMultiSel.length === 1 && plotGroupMode ? `<div class="plot-sel-row"><button class="btn sm" id="plotSelClearBtn" type="button">${esc(T('선택 취소', 'Clear'))}</button></div>` : '')}
         <div class="stage-wrap" id="stageCanvas" style="width:${zoomPct}%">
+          <div class="plot-scene-mark" aria-hidden="true">${actSnap && actSnap.name
+            ? '<b>' + esc(String(actSnapNo)) + '</b>' + esc(String(actSnap.name))
+            : esc(T('장면 ' + actSnapNo, 'Scene ' + actSnapNo))}</div>
           ${curPdfPlot ? `<img class="plot-bg-img" src="${esc(curPdfPlot.url)}" alt="${esc(curPdfPlot.title)}" style="width:100%;height:auto;display:block;border-radius:10px;pointer-events:none;user-select:none;opacity:${bgOpacity}" />` : renderStageCanvasBg(proj)}
           ${(proj.plot || []).filter(n => !plotHiddenIds(proj).has(n.id)).map(n => `
             ${plotNodeHtml(n)}
@@ -7852,17 +7865,14 @@ function renderWorkspace(root) {
         </div>
         </div>
       </div>
+      ${plotPages.length > 1 ? `
       <div class="plot-scene-bar">
-        <span class="plot-scene-lab">SCENE</span>
-        <button class="plot-scene-chip" id="plotSceneBtn" type="button" title="${esc(T('이 장면의 이름을 적거나 바꿉니다', 'Name or rename this scene'))}">
-          <span class="nm">${esc(sceneLabel)}</span>${scenePencil}
-        </button>
-        ${plotPages.length > 1 ? `
+        <span class="plot-scene-lab">${esc(T('도면', 'PLOT'))}</span>
         <select class="plot-scene-sel" id="plotPageSel" title="${esc(T('배경 도면 고르기', 'Choose background plot'))}">
           ${plotPages.map((pg, i) => `<option value="${i}"${i === activePlotIdx ? ' selected' : ''}>${esc(pg.title || T('도면 ' + (i + 1), 'Plot ' + (i + 1)))}</option>`).join('')}
         </select>
-        <button class="plot-scene-chip" id="plotPageRenameBtn" type="button" style="font-size:10.5px;padding:3px 9px" title="${esc(T('배경 도면 이름 바꾸기', 'Rename the background plot'))}">${esc(T('도면 이름', 'Plot name'))}${scenePencil}</button>` : ''}
-      </div>
+        <button class="plot-scene-chip" id="plotPageRenameBtn" type="button" style="font-size:10.5px;padding:3px 9px" title="${esc(T('배경 도면 이름 바꾸기', 'Rename the background plot'))}">${esc(T('도면 이름', 'Plot name'))}${scenePencil}</button>
+      </div>` : ''}
         <div class="plot-snaps" title="${esc(T('스테이지별 배치를 SNAPSHOT으로 나누어 저장합니다(최대 99개 · PRO). 탭하면 전환, 길게 누르면 이름·비우기', 'Save each stage layout as a SNAPSHOT (up to 99 · PRO). Tap to switch, long-press to name or clear'))}">
           <div class="plot-snaps-title">SNAPSHOT</div>
           ${(() => {
