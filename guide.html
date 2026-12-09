@@ -289,6 +289,192 @@
  .install-modal-foot button.primary { background:var(--accent); border-color:var(--accent); color:#04202e; }
  html[data-theme="light"] .install-modal-foot button.primary { color:#ffffff; }
 </style>
+<style id="iosSkinGuide">
+/* =========================================================================
+   W Sound Plot 설명서 · Apple / iOS 네이티브 스킨 (BRAND-UI-GUIDE §0)
+   2026-12-10 · 앱(index.html)과 같은 팔레트·컴포넌트
+   ========================================================================= */
+:root{
+  --bg:#F2F2F7; --surface:#FFFFFF; --surface-2:#F2F2F7; --surface-3:#E5E5EA;
+  --border:rgba(60,60,67,.12); --text:#1C1C1E; --muted:#6E6E73;
+  --accent:#007AFF; --accent-dim:rgba(0,122,255,.10);
+  --amber:#FF9500; --amber-dim:rgba(255,149,0,.12);
+  --green:#34C759; --green-dim:rgba(52,199,89,.12);
+  --purple:#AF52DE; --purple-dim:rgba(175,82,222,.12);
+  --red:#FF3B30; --red-dim:rgba(255,59,48,.10);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --radius:12px;
+  --ios-track:rgba(118,118,128,.12); --ios-seg:#FFFFFF;
+  --ios-seg-shadow:0 1px 3px rgba(0,0,0,.10),0 1px 1px rgba(0,0,0,.05);
+  --header-bg:rgba(242,242,247,.82);
+}
+@media (prefers-color-scheme: light){ :root{ --bg:#F2F2F7; --surface:#FFFFFF; --surface-2:#F2F2F7; --surface-3:#E5E5EA;
+  --border:rgba(60,60,67,.12); --text:#1C1C1E; --muted:#6E6E73; --accent:#007AFF; --accent-dim:rgba(0,122,255,.10); } }
+html[data-theme="light"]{
+  --bg:#F2F2F7; --surface:#FFFFFF; --surface-2:#F2F2F7; --surface-3:#E5E5EA;
+  --border:rgba(60,60,67,.12); --text:#1C1C1E; --muted:#6E6E73;
+  --accent:#007AFF; --accent-dim:rgba(0,122,255,.10);
+  --amber:#FF9500; --amber-dim:rgba(255,149,0,.12);
+  --green:#34C759; --green-dim:rgba(52,199,89,.12);
+  --purple:#AF52DE; --purple-dim:rgba(175,82,222,.12);
+  --red:#FF3B30; --red-dim:rgba(255,59,48,.10);
+  --ios-track:rgba(118,118,128,.12); --ios-seg:#FFFFFF;
+  --ios-seg-shadow:0 1px 3px rgba(0,0,0,.10),0 1px 1px rgba(0,0,0,.05);
+  --header-bg:rgba(242,242,247,.82);
+}
+html[data-theme="dark"]{
+  --bg:#000000; --surface:#1C1C1E; --surface-2:#2C2C2E; --surface-3:#3A3A3C;
+  --border:rgba(84,84,88,.55); --text:#F5F5F7; --muted:#98989D;
+  --accent:#0A84FF; --accent-dim:rgba(10,132,255,.18);
+  --amber:#FF9F0A; --amber-dim:rgba(255,159,10,.16);
+  --green:#30D158; --green-dim:rgba(48,209,88,.16);
+  --purple:#BF5AF2; --purple-dim:rgba(191,90,242,.16);
+  --red:#FF453A; --red-dim:rgba(255,69,58,.16);
+  --ios-track:rgba(118,118,128,.24); --ios-seg:#636366;
+  --ios-seg-shadow:0 1px 3px rgba(0,0,0,.38);
+  --header-bg:rgba(0,0,0,.74);
+}
+
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard Variable",Pretendard,sans-serif;
+  background:var(--bg); color:var(--text); font-size:15.5px; line-height:1.62;
+  -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums; letter-spacing:-.005em;
+  padding:0 16px 70px;
+}
+h1,h2,h3,h4,summary{ letter-spacing:-.02em; }
+
+/* 헤더 — 프로스티드 */
+.head{
+  position:sticky; top:0; z-index:50; flex-wrap:nowrap; gap:10px;
+  margin:0 -16px; padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background:var(--header-bg); border-bottom:.5px solid var(--border);
+  -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px);
+}
+.logo{ width:34px; height:34px; border-radius:10px; box-shadow:none; border:.5px solid rgba(0,0,0,.10); }
+html[data-theme="dark"] .logo{ border-color:rgba(255,255,255,.14); }
+.logo svg{ border-radius:10px; width:34px; height:34px; }
+.brand-title{ font-size:17px; font-weight:700; letter-spacing:-.024em; }
+.brand-sub{ font-family:inherit; font-size:12px; font-weight:500; color:var(--muted); letter-spacing:0; }
+.head-tools{ gap:8px; }
+.open-app{ background:var(--accent); color:#FFFFFF; font-weight:600; font-size:12.5px;
+  padding:0 14px; height:32px; border-radius:999px; }
+.open-install{ background:var(--surface-3); color:var(--text); border:0; font-weight:600; font-size:12.5px;
+  height:32px; padding:0 12px; }
+.open-install:hover{ color:var(--accent); filter:brightness(.97); }
+/* 공통 토글 — 앱과 같은 iOS 스위치 */
+.wal-switch{ gap:6px; }
+.wal-switch-track{ width:38px; height:22px; border:0; background:rgba(120,120,128,.20); }
+.wal-switch-thumb{ width:18px; height:18px; top:2px; left:2px; background:#FFFFFF;
+  box-shadow:0 1px 3px rgba(0,0,0,.24); }
+.wal-switch[aria-checked="true"] .wal-switch-thumb{ transform:translateX(16px); }
+.wal-switch-ico{ font-size:10px; font-weight:700; color:var(--muted); }
+.wal-switch-ico.on{ color:var(--text); font-weight:800; }
+html[data-theme="dark"] .wal-switch-track{ background:rgba(120,120,128,.32); border:0; }
+html[data-theme="dark"] .wal-switch-ico{ color:rgba(235,235,245,.45); }
+html[data-theme="light"] .wal-switch-track{ background:rgba(120,120,128,.20); border:0; }
+html[data-theme="light"] .wal-switch-thumb{ background:#FFFFFF; }
+html[data-theme="light"] .wal-switch-ico{ color:var(--muted); }
+html[data-theme="light"] .wal-switch-ico.on, html[data-theme="dark"] .wal-switch-ico.on{ color:var(--text); font-weight:800; }
+
+/* 탭 → 세그먼트 컨트롤 */
+.tabs{
+  display:flex; gap:2px; padding:2px; background:var(--ios-track);
+  border:0; border-radius:10px; margin:18px 0 20px; max-width:520px;
+}
+.tab{ flex:1 1 0; border:0; background:transparent; color:var(--text);
+  font-size:13.5px; font-weight:500; padding:7px 6px; border-radius:8px; }
+.tab.active{ background:var(--ios-seg); color:var(--text); font-weight:600;
+  box-shadow:var(--ios-seg-shadow); }
+html[data-theme="light"] .tab.active,
+html[data-theme="dark"] .tab.active{ color:var(--text); }
+.install-cta-ico:empty{ display:none; }
+.install-cta-head{ gap:0; }
+
+/* 히어로 · 설치 카드 — 그라데이션 제거, 인셋 카드 */
+.hero{ background:var(--surface); border:.5px solid var(--border); border-radius:16px; padding:24px 20px; }
+.hero h1{ font-size:25px; font-weight:700; line-height:1.3; }
+.hero .lead{ font-size:15px; color:var(--muted); }
+.hero .maker{ font-family:inherit; font-size:12px; color:var(--muted); }
+.hero .lead .wmark{ font-family:inherit; font-weight:600; color:var(--text); }
+.install-cta{ background:var(--surface); border:.5px solid var(--border); border-radius:16px; }
+.install-cta-ico{ background:var(--surface-3); border:0; border-radius:12px; }
+.install-cta-note{ background:var(--surface-2); border-left:0; border-radius:12px; color:var(--text); }
+.install-cta-btn{ background:var(--accent); color:#FFFFFF; border-radius:14px; font-size:16px; font-weight:600;
+  box-shadow:none; }
+.install-cta-btn .ib-tag{ background:rgba(255,255,255,.22); color:#FFFFFF; }
+html[data-theme="light"] .install-cta-btn, html[data-theme="light"] .install-cta-btn .ib-tag{ color:#FFFFFF; }
+html[data-theme="dark"] .install-cta-btn{ color:#FFFFFF; }
+.install-cta-foot{ color:var(--muted); }
+.install-cta.is-installed .install-cta-btn{ background:var(--surface-3); color:var(--text); }
+
+/* 섹션 제목 · 카드 */
+h2.section{ font-size:17px; font-weight:700; color:var(--text); margin:28px 0 12px; gap:0; }
+h2.section::before{ display:none; }
+.card, .feat, details{ background:var(--surface); border:.5px solid var(--border); border-radius:12px; box-shadow:none; }
+.card{ padding:16px; }
+.feat{ border-radius:14px; }
+.feat h3{ font-size:15.5px; font-weight:600; margin:8px 0 5px; }
+.feat p{ font-size:13.5px; color:var(--muted); }
+.step-num{ width:28px; height:28px; border-radius:50%; background:var(--accent-dim); color:var(--accent);
+  border:0; font-size:13px; font-weight:700; }
+.step-title{ font-size:15.5px; font-weight:600; }
+ul.tight, ol.howol, .clog-list{ font-size:13.5px; color:var(--muted); }
+.how-sub{ font-size:14px; font-weight:600; }
+.tip{ background:var(--surface-2); border-left:3px solid var(--accent); border-radius:10px; font-size:13.5px; }
+.tip.warn{ border-left-color:var(--amber); background:var(--surface-2); }
+b.k{ background:var(--surface-3); border-radius:6px; font-weight:600; }
+.kbd{ background:var(--surface-3); border:.5px solid var(--border); border-radius:6px; }
+.table-wrap{ border:.5px solid var(--border); border-radius:12px; }
+th,td{ border-bottom:.5px solid var(--border); padding:11px 12px; }
+thead th{ background:var(--surface-2); color:var(--muted); font-weight:600; }
+.col-pro{ background:rgba(255,149,0,.05); }
+html[data-theme="dark"] .col-pro{ background:rgba(255,159,10,.06); }
+.tag.free{ background:var(--surface-3); color:var(--muted); }
+.tag.pro{ background:var(--amber-dim); color:var(--amber); }
+.tag.beta{ background:var(--purple-dim); color:var(--purple); }
+.cta a{ background:var(--accent); color:#FFFFFF; border-radius:999px; font-weight:600; padding:14px 26px;
+  box-shadow:none; }
+html[data-theme="light"] .cta a, html[data-theme="dark"] .cta a{ color:#FFFFFF; }
+.toc a{ background:var(--surface-3); border:0; color:var(--text); font-weight:500; font-size:12.5px; }
+.toc a:hover{ color:var(--accent); filter:brightness(.97); }
+.toc a.clog-on{ background:var(--accent-dim); color:var(--accent); }
+.clog-card{ background:var(--surface); border:.5px solid var(--border); border-radius:12px; }
+.clog li.item.new .clog-card{ border-color:rgba(0,122,255,.4); }
+.clog-ver{ background:var(--surface-3); color:var(--text); font-weight:600; border-radius:7px; }
+.clog-badge{ border:0; background:var(--accent-dim); color:var(--accent); }
+.clog li.item::after{ background:var(--surface-3); border-color:var(--border); }
+.clog li.item.new::after{ background:var(--accent); border-color:var(--accent); box-shadow:none; }
+.clog li.item::before{ background:var(--border); }
+details summary{ font-weight:600; font-size:14px; }
+details p{ font-size:13.5px; color:var(--muted); }
+footer{ border-top:.5px solid var(--border); color:var(--muted); font-size:12px; }
+.install-modal{ background:rgba(0,0,0,.30); -webkit-backdrop-filter:none; backdrop-filter:none; }
+html[data-theme="dark"] .install-modal{ background:rgba(0,0,0,.62); }
+.install-modal-card{ background:var(--surface); border:0; border-radius:18px; box-shadow:0 30px 70px -24px rgba(0,0,0,.5); }
+.install-step{ background:var(--surface-2); border:0; border-radius:10px; }
+.install-step i{ background:var(--accent); color:#FFFFFF; }
+.install-modal-foot button{ background:var(--surface-3); border:0; border-radius:10px; font-weight:600; }
+.install-modal-foot button.primary{ background:var(--accent); color:#FFFFFF; }
+html[data-theme="light"] .install-modal-foot button.primary{ color:#FFFFFF; }
+/* 본문 안 인라인 파란 박스(라이선스 카드)도 같은 톤으로 */
+.card[style*="rgba(56,189,248"]{ border-color:var(--border) !important; background:var(--surface-2) !important; }
+@media (max-width: 520px){
+  body{ font-size:15px; }
+  .brand-sub{ font-size:11px; }
+  .head{ gap:8px; flex-wrap:wrap; row-gap:6px; padding-bottom:9px; }
+  .head-tools{ width:100%; justify-content:flex-end; gap:6px; flex-wrap:nowrap; }
+  .open-app{ height:30px; font-size:12px; padding:0 12px; }
+  .open-install{ height:30px; font-size:12px; padding:0 10px; }
+}
+@media (max-width: 430px){
+  .head-tools{ gap:4px; }
+  .wal-switch{ gap:3px; padding:0; }
+  .wal-switch-ico{ font-size:9.5px; }
+  .open-install{ height:28px; font-size:11.5px; padding:0 9px; }
+  .open-app{ height:28px; font-size:11.5px; padding:0 11px; }
+  .brand-title{ font-size:16.5px; }
+}
+</style>
 </head>
 <body>
 <div class="wrap">
