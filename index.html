@@ -136,7 +136,7 @@
   }
   .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .brand-badge {
-    width: 52px; height: 52px; border-radius: 14px;
+    width: 36px; height: 36px; border-radius: 11px;
     background: #030C29;
     border: 1px solid rgba(255,255,255,0.10);
     box-shadow: 0 3px 14px rgba(3,12,41,0.55);
@@ -148,20 +148,20 @@
   /* 로고 52px 높이와 텍스트 2줄 블록의 수직 중심을 정확히 맞춘다 */
   .brand-text {
     display: flex; flex-direction: column; justify-content: center;
-    gap: 3px; min-width: 0; min-height: 52px;
+    gap: 1px; min-width: 0; min-height: 36px;
   }
   .brand-line1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .brand-row2 { display: flex; align-items: center; gap: 6px; min-width: 0; }
-  .brand-title { font-weight: 700; font-size: 17px; line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap; }
+  .brand-title { font-weight: 900; font-size: 14.5px; line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap; }
   .brand-guide-btn {
-    flex-shrink: 0; margin: 0; padding: 2px 8px; border-radius: 999px;
+    flex-shrink: 0; margin: 0; padding: 1px 7px; border-radius: 999px;
     border: 1px solid var(--border); background: var(--surface-2); color: var(--accent);
-    font-family: inherit; font-size: 10.5px; font-weight: 700; line-height: 1.35;
+    font-family: inherit; font-size: 10px; font-weight: 800; line-height: 1.4;
     cursor: pointer; white-space: nowrap;
     transition: background .15s, border-color .15s;
   }
   .brand-guide-btn:hover { background: var(--surface-3); border-color: var(--accent); }
-  .brand-sub { font-size: 11.5px; line-height: 1.35; color: var(--text-muted); font-family: var(--mono);
+  .brand-sub { font-size: 10px; line-height: 1.35; color: var(--text-muted); font-family: var(--mono);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   /* ---- PC : 한 줄 툴바 / 모바일 : ☰ 드롭다운 ---- */
   .desk-actions { display: none; }
@@ -173,7 +173,7 @@
   }
   /* ---- ☰ 메뉴 드롭다운 (상단을 밀지 않고 떠서 열린다) ---- */
   .topbar { position: relative; }
-  .menu-btn { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border-radius: 10px;
+  .menu-btn { display: inline-flex; align-items: center; gap: 5px; height: 34px; min-width: 34px; justify-content: center; padding: 0 8px; border-radius: 10px;
     border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-size: 12.5px;
     font-weight: 800; cursor: pointer; white-space: nowrap; flex: 0 0 auto; margin-left: auto; }
   .menu-btn:hover { border-color: var(--accent); color: var(--accent); }
@@ -1196,7 +1196,7 @@ body.wal-free [data-pro-lock] { opacity: .92; }
   .topbar-tools { width: 100%; flex: 1 0 100%; justify-content: flex-start; }
   .topbar-tools .menu-btn { margin-left: auto; }
 }
-/* ── 공통 1줄 헤더 (BRAND-UI-GUIDE 4장) — 폰에서도 [아이콘+앱명] [KOR|EN][☀️|🌙][☰] 한 줄 ── */
+/* ── 공통 1줄 헤더 (BRAND-UI-GUIDE 4장) — 폰에서도 [아이콘+앱명] [KOR|EN][|][☰] 한 줄 ── */
 @media (max-width: 560px) {
   .topbar-head { flex-wrap: nowrap !important; row-gap: 0; gap: 8px; align-items: center; }
   .topbar-tools { width: auto !important; flex: 0 0 auto !important; flex-wrap: nowrap !important; justify-content: flex-end !important; gap: 5px; }
@@ -1499,7 +1499,7 @@ html[data-theme="light"] .cat-badge, html[data-theme="paper"] .cat-badge { box-s
   cursor: pointer; text-align: left; font-family: inherit; width: 100%;
 }
 .stats-show:hover, .stats-show:active { border-color: var(--accent); }
-/* 최근 작업 한 줄 = 공연 열기 + 오른쪽 🗑 삭제 */
+/* 최근 작업 한 줄 = 공연 열기 + 오른쪽  삭제 */
 .recent-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
 .recent-row .stats-show { flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
 .recent-del {
@@ -1621,9 +1621,9 @@ body.share-staff .home-bar, body.share-staff #homeStatsPanel { display: none; }
           <span class="wal-switch-ico">EN</span>
         </button>
         <button class="wal-switch" id="themeBtn" type="button" role="switch" aria-checked="false" aria-label="다크/라이트 모드 전환" title="라이트 / 다크 전환">
-          <span class="wal-switch-ico">☀️</span>
+          <span class="wal-switch-ico"></span>
           <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
-          <span class="wal-switch-ico on">🌙</span>
+          <span class="wal-switch-ico on"></span>
         </button>
         <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-haspopup="true" aria-label="메뉴 열기" title="메뉴"><span class="menu-btn-ico">☰</span><span class="menu-btn-txt" id="menuBtnTxt">메뉴 열기</span></button>
       </div>
@@ -1646,7 +1646,7 @@ body.share-staff .home-bar, body.share-staff #homeStatsPanel { display: none; }
       <button class="btn sm" id="syncUpdateBtn" type="button" title="공유 상태 실시간 동기화/업데이트" style="display:none">업데이트</button>
       <span class="sb-badge" id="shareSyncBadge" style="display:none"></span>
       <!-- 앱 설치(홈 화면에 추가) — PC 툴바 · 모바일은 ☰ 메뉴에서 같은 버튼을 누른다 -->
-      <button class="btn sm" id="installAppBtn" type="button" title="홈 화면에 추가 / 앱 설치" style="display:none">📲 앱 설치</button>
+      <button class="btn sm" id="installAppBtn" type="button" title="홈 화면에 추가 / 앱 설치" style="display:none"> 앱 설치</button>
       <!-- 첫 화면·다른 곳에 이미 있는 기능 — 메뉴·버튼이 부르는 자리만 남겨 둔다 -->
       <button class="btn sm" id="newProjBtn" type="button" style="display:none"></button>
       <button class="btn sm" id="inventoryBtn" type="button" style="display:none"></button>
@@ -1662,7 +1662,7 @@ body.share-staff .home-bar, body.share-staff #homeStatsPanel { display: none; }
     <div><b style="color:var(--text)">© W ArtSound Lab</b> · W Sound Plot <a href="guide.html#changelog" id="appVerTxt" class="no-i18n" style="color:var(--text-muted);text-decoration:none;font-family:var(--mono);font-size:11px;opacity:0.8" title="업데이트 기록 보기">v3.2</a></div>
     <div class="no-i18n" data-free-hint style="margin-top:4px;font-size:11px;opacity:0.72"></div>
     <div style="margin-top:8px">
-      <button class="btn sm" id="openWhatsNewBtn" type="button" title="이번 버전에 새로 들어간 기능을 다시 봅니다">🆕 <span class="no-i18n" id="whatsNewBtnTxt">새 기능 안내</span></button>
+      <button class="btn sm" id="openWhatsNewBtn" type="button" title="이번 버전에 새로 들어간 기능을 다시 봅니다"> <span class="no-i18n" id="whatsNewBtnTxt">새 기능 안내</span></button>
       <button class="btn sm fb-open-btn" id="openFeedbackBtn" type="button" title="불편한 점·있었으면 하는 기능을 보내 주세요">피드백 · 제안하기</button>
     </div>
   </footer>
@@ -1690,7 +1690,7 @@ body.share-staff .home-bar, body.share-staff #homeStatsPanel { display: none; }
 <div class="toast" id="toast"></div>
 <!-- 새 버전 알림 배너 (화면을 열어 둔 채 새 버전이 배포됐을 때) -->
 <div class="upd-banner" id="updBanner" hidden>
-  <div class="upd-msg">🔄 <b>새 업데이트가 도착했어요</b><span>지금 적용하면 작업 내용을 저장하고 최신 화면으로 바뀝니다.</span></div>
+  <div class="upd-msg"> <b>새 업데이트가 도착했어요</b><span>지금 적용하면 작업 내용을 저장하고 최신 화면으로 바뀝니다.</span></div>
   <div class="upd-acts">
     <button class="btn sm primary" id="updApplyBtn" type="button">지금 적용</button>
     <button class="btn sm" id="updLaterBtn" type="button">나중에</button>
@@ -2371,21 +2371,21 @@ function walSetSeenUpdateVer() {
 }
 function walWhatsNewItems() {
   return [
-    ['🧹', T('전체 초기화가 확실하게 지워집니다', 'Reset all really clears'),
-      T('☰ 메뉴 → ⚠️ 전체 초기화 → 초기화하기를 누르면 보유 장비·최근 작업 목록·실행 취소 기록·브라우저 저장소가 모두 0건으로 비워집니다. (v106에서 버튼 연결이 끊겨 누리도 아무 일도 없던 문제를 고쳤습니다. ☰ 메뉴의 🧹 라이더 초기화도 함께 살렸습니다)', 'Reset all in the ☰ menu now really empties your gear, the Recent Shows list, the undo history and the browser storage. (The buttons had been disconnected since v106 — Reset rider in the ☰ menu is fixed too.)')],
-    ['🗑', T('최근 작업에서 공연 하나만 삭제', 'Delete a single show'),
-      T('최근 작업 목록 오른쪽 🗑 을 누르면 그 공연만 확인 후 지웁니다. 잘못 지웠다면 안내의 [실행 취소]로 바로 되살릴 수 있습니다.', 'Tap 🗑 on the right of a Recent Shows row to remove just that show after a confirmation — [Undo] in the notice brings it straight back.')],
-    ['🔊', T('라이더 OUTPUT 표를 끝까지 읽어요', 'OUTPUT table fully parsed'),
+    ['', T('전체 초기화가 확실하게 지워집니다', 'Reset all really clears'),
+      T('☰ 메뉴 →  전체 초기화 → 초기화하기를 누르면 보유 장비·최근 작업 목록·실행 취소 기록·브라우저 저장소가 모두 0건으로 비워집니다. (v106에서 버튼 연결이 끊겨 누리도 아무 일도 없던 문제를 고쳤습니다. ☰ 메뉴의  라이더 초기화도 함께 살렸습니다)', 'Reset all in the ☰ menu now really empties your gear, the Recent Shows list, the undo history and the browser storage. (The buttons had been disconnected since v106 — Reset rider in the ☰ menu is fixed too.)')],
+    ['', T('최근 작업에서 공연 하나만 삭제', 'Delete a single show'),
+      T('최근 작업 목록 오른쪽  을 누르면 그 공연만 확인 후 지웁니다. 잘못 지웠다면 안내의 [실행 취소]로 바로 되살릴 수 있습니다.', 'Tap  on the right of a Recent Shows row to remove just that show after a confirmation — [Undo] in the notice brings it straight back.')],
+    ['', T('라이더 OUTPUT 표를 끝까지 읽어요', 'OUTPUT table fully parsed'),
       T('구글 슬라이드·파워포인트 라이더의 OUTPUT 1~6처럼 채널 표가 두 번째로 나와도 SOURCE/SPEAKER/TYPE/PATCH를 열 이름대로 읽어 스피커·모니터·패치를 그대로 가져옵니다. INPUT 채널을 덮어쓰던 문제도 고쳤습니다.', 'When a rider has a second table (OUTPUT 1~6), SOURCE / SPEAKER / TYPE / PATCH are now read by column name — speakers, monitors and patch stay intact, and INPUT channels are never overwritten.')],
-    ['🏷️', T('전체 사용장비 목록 합산', 'Gear list totals'),
+    ['', T('전체 사용장비 목록 합산', 'Gear list totals'),
       T('SKM6000 1·2·3…처럼 순번이 붙은 장비는 “SKM6000 8대”로 묶어 보여 줍니다. DPA 4099 · SM58 · Ultra X20 같은 모델 번호는 그대로 두고, 스피커의 *4 · * 2는 수량으로 셉니다.', 'Gear numbered like SKM6000 1·2·3 is grouped as “SKM6000 ×8”. Model numbers such as DPA 4099, SM58 or Ultra X20 stay intact, and *4 / *2 on speakers counts as quantity.')],
-    ['📐', T('무대 요소 크기 조절 · 그룹 정렬', 'Resize stage elements · align groups'),
+    ['', T('무대 요소 크기 조절 · 그룹 정렬', 'Resize stage elements · align groups'),
       T('LED · 영상 스크린, 합창 라이저 같은 무대 요소를 고르면 양옆·아래 핸들이 생겨 가로로 길게 늘일 수 있습니다. 그룹을 고르면 상단·세로중앙·하단·좌·가로중앙·우·좌우 배분·상하 배분 정렬 버튼이 나옵니다.', 'Select an LED / projection screen or choir riser to get handles and stretch it wide. With a group selected you get top / v-center / bottom / left / h-center / right and spread (↔ ↕) alignment.')],
-    ['🎻', T('국악기 아이콘·영상 스크린 추가', 'Korean instruments · projection screen'),
+    ['', T('국악기 아이콘·영상 스크린 추가', 'Korean instruments · projection screen'),
       T('+ 아이콘에 가야금·거문고·아쟁·해금·대금·소금·피리·태평소·장구·북과 영상 스크린, 무대, 오케스트라 피트를 넣었습니다.', '+ Icons now include gayageum, geomungo, ajaeng, haegeum, daegeum, sogeum, piri, taepyeongso, janggu and buk, plus a projection screen, stage and orchestra pit.')],
-    ['🔔', T('새 업데이트 알림 · 스냅샷 이름', 'Update notice · snapshot names'),
+    ['', T('새 업데이트 알림 · 스냅샷 이름', 'Update notice · snapshot names'),
       T('화면을 열어 둔 채 새 버전이 나오면 아래에 “새 업데이트가 도착했어요 [지금 적용]” 배너가 뜹니다. 스냅샷에는 이름을 붙이고 다른 번호에 덮어쓸 수 있습니다.', 'If a new version ships while the app is open, a banner offers “Update ready · Apply now”. Snapshots can be named and copied onto another slot.')],
-    ['📲', T('앱 설치 안내가 화면 가운데로', 'Install guide in the centre'),
+    ['', T('앱 설치 안내가 화면 가운데로', 'Install guide in the centre'),
       T('앱 설치 안내 팝업이 모바일에서도 하단이 아니라 화면 정가운데 카드로 뜹니다.', 'The install guide now opens as a centred card on mobile too.')]
 
   ];
@@ -4202,14 +4202,14 @@ function renderDynamicStageSvg(proj) {
   if (frontOuts.length) {
     elements += `
       <rect x="430" y="538" width="140" height="20" rx="5" fill="#7f1d1d" stroke="#f87171" stroke-width="1.5"/>
-      <text x="500" y="552" text-anchor="middle" fill="#fecaca" font-size="10" font-weight="700">📢 Front Fill (${frontOuts.length})</text>
+      <text x="500" y="552" text-anchor="middle" fill="#fecaca" font-size="10" font-weight="700"> Front Fill (${frontOuts.length})</text>
     `;
   }
 
   if (iemOuts.length) {
     elements += `
       <rect x="760" y="44" width="164" height="28" rx="7" fill="#4c1d95" stroke="#a78bfa" stroke-width="2"/>
-      <text x="842" y="62" text-anchor="middle" fill="#ede9fe" font-size="11" font-weight="700">🎧 IEM ×${iemOuts.length}ch</text>
+      <text x="842" y="62" text-anchor="middle" fill="#ede9fe" font-size="11" font-weight="700"> IEM ×${iemOuts.length}ch</text>
     `;
   }
 
@@ -4225,16 +4225,16 @@ function renderDynamicStageSvg(proj) {
 
   // 1. Upstage (합창, 관악, 색소폰, 드럼, 국악 등)
   if (groups.choir.length) {
-    elements += drawZoneCard(140, 56, 260, 76, `🎵 Choir (${groups.choir.length}ch)`, groups.choir.map(x=>x.name).slice(0,4).join(' · '), `🎤 ${gearsSummary(groups.choir) || 'Condenser'}`, '#a78bfa', 'rgba(167,139,250,0.16)');
+    elements += drawZoneCard(140, 56, 260, 76, ` Choir (${groups.choir.length}ch)`, groups.choir.map(x=>x.name).slice(0,4).join(' · '), ` ${gearsSummary(groups.choir) || 'Condenser'}`, '#a78bfa', 'rgba(167,139,250,0.16)');
   }
   if (groups.sax.length) {
-    elements += drawZoneCard(415, 56, 210, 76, `🎷 Sax Ens. (${groups.sax.length}ch)`, groups.sax.map(x=>x.name).slice(0,2).join(', '), `🎤 ${gearsSummary(groups.sax) || 'Wireless'}`, '#fbbf24', 'rgba(251,191,36,0.14)');
+    elements += drawZoneCard(415, 56, 210, 76, ` Sax Ens. (${groups.sax.length}ch)`, groups.sax.map(x=>x.name).slice(0,2).join(', '), ` ${gearsSummary(groups.sax) || 'Wireless'}`, '#fbbf24', 'rgba(251,191,36,0.14)');
   }
   if (groups.winds.length) {
-    elements += drawZoneCard(415, 142, 210, 74, `🎺 관악 (${groups.winds.length}ch)`, groups.winds.map(x=>x.name).slice(0,3).join(' · '), `🎤 ${gearsSummary(groups.winds) || 'Mic'}`, '#fbbf24', 'rgba(251,191,36,0.12)');
+    elements += drawZoneCard(415, 142, 210, 74, ` 관악 (${groups.winds.length}ch)`, groups.winds.map(x=>x.name).slice(0,3).join(' · '), ` ${gearsSummary(groups.winds) || 'Mic'}`, '#fbbf24', 'rgba(251,191,36,0.12)');
   }
   if (groups.gugak.length) {
-    elements += drawZoneCard(140, 142, 250, 74, `🪕 국악 (${groups.gugak.length}ch)`, groups.gugak.map(x=>x.name).slice(0,3).join(' · '), `🎤 ${gearsSummary(groups.gugak) || 'Mic'}`, '#34d399', 'rgba(52,211,153,0.14)');
+    elements += drawZoneCard(140, 142, 250, 74, ` 국악 (${groups.gugak.length}ch)`, groups.gugak.map(x=>x.name).slice(0,3).join(' · '), ` ${gearsSummary(groups.gugak) || 'Mic'}`, '#34d399', 'rgba(52,211,153,0.14)');
   }
 
   if (groups.drums.length) {
@@ -4242,7 +4242,7 @@ function renderDynamicStageSvg(proj) {
     elements += `
       <g transform="translate(650,86)">
         <rect x="0" y="0" width="215" height="135" rx="10" fill="rgba(251,191,36,0.08)" stroke="#f59e0b" stroke-width="2"/>
-        <text x="107" y="22" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="800">🥁 Drums (${groups.drums.length}ch)</text>
+        <text x="107" y="22" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="800"> Drums (${groups.drums.length}ch)</text>
         <circle cx="58" cy="64" r="21" fill="#78350f" stroke="#fbbf24" stroke-width="1.5"/>
         <text x="58" y="68" text-anchor="middle" fill="#fef3c7" font-size="9.5" font-weight="700">Kick/SN</text>
         <circle cx="110" cy="64" r="17" fill="#334155" stroke="#cbd5e1" stroke-width="1.5"/>
@@ -4262,27 +4262,27 @@ function renderDynamicStageSvg(proj) {
         <path d="M 15 10 L 135 10 C 180 10, 195 50, 180 85 C 165 115, 115 125, 95 148 C 80 168, 52 172, 22 158 L 15 145 Z" fill="#1e293b" stroke="#fbbf24" stroke-width="2.5"/>
         <rect x="8" y="38" width="14" height="92" rx="2" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
         <text x="98" y="74" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="700">Grand Piano (${groups.piano.length}ch)</text>
-        <text x="98" y="112" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="700">🎤 ${esc(gearsSummary(groups.piano) || 'Stereo')}</text>
+        <text x="98" y="112" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="700"> ${esc(gearsSummary(groups.piano) || 'Stereo')}</text>
       </g>
     `;
   } else if (groups.keys.length) {
-    elements += drawZoneCard(140, 240, 175, 80, `🎹 Keys (${groups.keys.length}ch)`, groups.keys.map(x=>x.name).join(' · '), `🔌 ${gearsSummary(groups.keys) || 'DI / Line'}`, '#fbbf24', 'rgba(251,191,36,0.14)');
+    elements += drawZoneCard(140, 240, 175, 80, ` Keys (${groups.keys.length}ch)`, groups.keys.map(x=>x.name).join(' · '), ` ${gearsSummary(groups.keys) || 'DI / Line'}`, '#fbbf24', 'rgba(251,191,36,0.14)');
   }
 
   if (groups.accordion.length) {
-    elements += drawZoneCard(335, 232, 310, 96, `🪗 Accordion (${groups.accordion.length}ch)`, `${groups.accordion[0].name} ~ ${groups.accordion[groups.accordion.length-1].name}`, `🎤 ${gearsSummary(groups.accordion) || 'Clip Mic'}`, '#38bdf8', 'rgba(56,189,248,0.16)');
+    elements += drawZoneCard(335, 232, 310, 96, ` Accordion (${groups.accordion.length}ch)`, `${groups.accordion[0].name} ~ ${groups.accordion[groups.accordion.length-1].name}`, ` ${gearsSummary(groups.accordion) || 'Clip Mic'}`, '#38bdf8', 'rgba(56,189,248,0.16)');
   }
 
   if (groups.bass.length) {
-    elements += drawZoneCard(665, 240, 175, 80, `🎸 Bass (${groups.bass.length}ch)`, groups.bass.map(x=>x.name).join(' · '), `🔌 ${gearsSummary(groups.bass) || 'DI Box'}`, '#34d399', 'rgba(52,211,153,0.14)');
+    elements += drawZoneCard(665, 240, 175, 80, ` Bass (${groups.bass.length}ch)`, groups.bass.map(x=>x.name).join(' · '), ` ${gearsSummary(groups.bass) || 'DI Box'}`, '#34d399', 'rgba(52,211,153,0.14)');
   }
 
   if (groups.guitar.length) {
-    elements += drawZoneCard(145, 345, 175, 76, `🎸 Guitar (${groups.guitar.length}ch)`, groups.guitar.map(x=>x.name).join(' · '), `🎤 ${gearsSummary(groups.guitar) || 'Mic / DI'}`, '#38bdf8', 'rgba(56,189,248,0.14)');
+    elements += drawZoneCard(145, 345, 175, 76, ` Guitar (${groups.guitar.length}ch)`, groups.guitar.map(x=>x.name).join(' · '), ` ${gearsSummary(groups.guitar) || 'Mic / DI'}`, '#38bdf8', 'rgba(56,189,248,0.14)');
   }
 
   if (groups.strings.length) {
-    elements += drawZoneCard(665, 345, 195, 76, `🎻 Strings (${groups.strings.length}ch)`, groups.strings.map(x=>x.name).slice(0,3).join(' · '), `🎤 ${gearsSummary(groups.strings) || 'Mic/Pickup'}`, '#38bdf8', 'rgba(56,189,248,0.14)');
+    elements += drawZoneCard(665, 345, 195, 76, ` Strings (${groups.strings.length}ch)`, groups.strings.map(x=>x.name).slice(0,3).join(' · '), ` ${gearsSummary(groups.strings) || 'Mic/Pickup'}`, '#38bdf8', 'rgba(56,189,248,0.14)');
   }
 
   // 3. Downstage (보컬 / MC / 초청가수)
@@ -4297,7 +4297,7 @@ function renderDynamicStageSvg(proj) {
         <g transform="translate(${cx - 60},385)">
           <circle cx="60" cy="34" r="22" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2"/>
           <text x="60" y="38" text-anchor="middle" fill="var(--stage-text)" font-size="11.5" font-weight="800">${esc(v.name.slice(0, 10))}</text>
-          <text x="60" y="72" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-weight="700">🎤 ${esc((v.gear || v.mic || 'Mic').slice(0, 16))}</text>
+          <text x="60" y="72" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-weight="700"> ${esc((v.gear || v.mic || 'Mic').slice(0, 16))}</text>
         </g>
       `;
     });
@@ -4311,7 +4311,7 @@ function renderDynamicStageSvg(proj) {
   if (miscList.length) {
     elements += `
       <rect x="135" y="444" width="220" height="44" rx="8" fill="rgba(148,163,184,0.14)" stroke="var(--stage-border)" stroke-width="1.5"/>
-      <text x="245" y="463" text-anchor="middle" fill="var(--stage-text)" font-size="11" font-weight="700">🎛️ 기타/Playback (${miscList.length}ch)</text>
+      <text x="245" y="463" text-anchor="middle" fill="var(--stage-text)" font-size="11" font-weight="700"> 기타/Playback (${miscList.length}ch)</text>
       <text x="245" y="479" text-anchor="middle" fill="var(--stage-muted)" font-size="9.5">${esc(miscList.map(x=>x.name).slice(0,3).join(' · '))}</text>
     `;
   }
@@ -4327,7 +4327,7 @@ function renderDynamicStageSvg(proj) {
       elements += `
         <g transform="translate(${wx},496)">
           <polygon points="0,12 44,12 36,0 8,0" fill="#065f46" stroke="#34d399" stroke-width="1.8"/>
-          <text x="22" y="26" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-weight="700">🔊 ${esc((w.name || `W${idx+1}`).slice(0, 8))}</text>
+          <text x="22" y="26" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-weight="700"> ${esc((w.name || `W${idx+1}`).slice(0, 8))}</text>
         </g>
       `;
     });
@@ -5038,8 +5038,8 @@ function renderOnboarding(root) {
                   <td style="padding:6px 6px;text-align:center;white-space:nowrap">
                     <div style="display:inline-flex;align-items:center;gap:4px;flex-wrap:nowrap">
                       <button class="btn sm" data-edit-inv="${esc(item.id)}" title="수정" style="padding:3px 8px;font-size:11px;border-radius:7px">수정</button>
-                      <button class="icon-btn" data-inv-up="${esc(item.id)}" title="위로 이동" style="width:26px;height:26px;font-size:11.5px;border-radius:7px">⬆️</button>
-                      <button class="icon-btn" data-inv-down="${esc(item.id)}" title="아래로 이동" style="width:26px;height:26px;font-size:11.5px;border-radius:7px">⬇️</button>
+                      <button class="icon-btn" data-inv-up="${esc(item.id)}" title="위로 이동" style="width:26px;height:26px;font-size:11.5px;border-radius:7px"></button>
+                      <button class="icon-btn" data-inv-down="${esc(item.id)}" title="아래로 이동" style="width:26px;height:26px;font-size:11.5px;border-radius:7px"></button>
                       <button class="btn sm danger" data-del-inv="${esc(item.id)}" title="삭제" style="padding:3px 8px;font-size:11px;border-radius:7px">삭제</button>
                     </div>
                   </td>
@@ -5060,8 +5060,8 @@ function renderOnboarding(root) {
                 <button class="mini-btn" data-inv-dec="${esc(item.id)}">-</button>
                 <button class="mini-btn" data-inv-inc="${esc(item.id)}">+</button>
                 <button class="btn sm" data-edit-inv="${esc(item.id)}" title="수정" style="padding:3px 8px;font-size:11px;border-radius:7px">수정</button>
-                <button class="icon-btn" data-inv-up="${esc(item.id)}" title="위로 이동">⬆️</button>
-                <button class="icon-btn" data-inv-down="${esc(item.id)}" title="아래로 이동">⬇️</button>
+                <button class="icon-btn" data-inv-up="${esc(item.id)}" title="위로 이동"></button>
+                <button class="icon-btn" data-inv-down="${esc(item.id)}" title="아래로 이동"></button>
                 <button class="btn sm danger" data-del-inv="${esc(item.id)}" title="삭제" style="padding:3px 8px;font-size:11px;border-radius:7px">삭제</button>
               </div>
             </div>
@@ -5186,7 +5186,7 @@ function renderWorkspace(root) {
       <div class="project-strip" style="margin-bottom:0">
         <button class="proj-title no-i18n" type="button" data-pid="${esc(proj.id)}" title="${esc(T('클릭해서 공연명 · 날짜 · 시간 수정', 'Click to edit the show name, date and time'))}">
           <span class="proj-title-name">${esc(proj.title || T('이름 없는 공연', 'Untitled show'))}</span>
-          <span class="proj-title-edit" aria-hidden="true">✎</span>
+          <span class="proj-title-edit" aria-hidden="true"></span>
         </button>
       </div>
       ${stripMetaHtml}
@@ -5346,7 +5346,7 @@ function renderWorkspace(root) {
     `).join('');
     bodyHtml = `
       ${proj.riderFallback ? `<div class="card rider-fallback" style="padding:11px 12px;margin-bottom:10px;border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.08)">
-        <div style="font-size:12.5px;font-weight:800;color:var(--red);margin-bottom:4px">⚠ ${esc(T('양식을 자동으로 모두 읽지 못해 기본 예시로 열렸습니다', 'The format could not be fully read, so a basic example was opened'))}</div>
+        <div style="font-size:12.5px;font-weight:800;color:var(--red);margin-bottom:4px"> ${esc(T('양식을 자동으로 모두 읽지 못해 기본 예시로 열렸습니다', 'The format could not be fully read, so a basic example was opened'))}</div>
         <div style="font-size:11.5px;color:var(--text-muted);line-height:1.6;margin-bottom:8px">${esc(T('올린 라이더의 표(채널시트)를 인식하지 못했습니다. 채널·마이크·패치를 직접 고쳐 쓰셔도 되고, 아래 버튼으로 파일을 그대로 보내 주시면 바로 잡겠습니다.', 'The channel sheet table in your rider was not recognised. You can edit the channels yourself, or send us the file with the button below to get it fixed.'))}</div>
         <button class="btn sm danger" id="riderFallbackReportBtn" type="button">${esc(T('인식 오류 제보하기', 'Report a recognition error'))}</button>
       </div>` : ''}
@@ -5522,9 +5522,9 @@ function renderWorkspace(root) {
         <div class="section-title">무대 배치도 ${curPdfPlot ? '(라이더 원본 도면)' : '(자유 배치 모드)'}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
           <div style="display:inline-flex;align-items:center;gap:3px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:2px 4px">
-            <button class="mini-btn" type="button" id="zoomOutBtn" style="border:none">➖</button>
+            <button class="mini-btn" type="button" id="zoomOutBtn" style="border:none"></button>
             <button class="mini-btn" type="button" id="zoomResetBtn" style="border:none;font-family:var(--mono)">${zoomPct}%</button>
-            <button class="mini-btn" type="button" id="zoomInBtn" style="border:none">➕</button>
+            <button class="mini-btn" type="button" id="zoomInBtn" style="border:none"></button>
           </div>
           <button class="btn sm" id="autoLayoutPlotBtn" type="button" title="현재 인풋·아웃풋 패치 기준으로 기본 위치 재정렬">기본 정렬</button>
           <button class="btn sm${(plotClip && plotClip.nodes && plotClip.nodes.length) ? ' is-ready' : ''}" id="plotPasteBtn" type="button"${(plotClip && plotClip.nodes && plotClip.nodes.length) ? '' : ' disabled'} title="${esc(T('복사한 요소를 붙여넣기 (Ctrl/⌘+V)', 'Paste the copied element (Ctrl/⌘+V)'))}">${esc(T('붙여넣기', 'Paste'))}</button>
@@ -5542,9 +5542,9 @@ function renderWorkspace(root) {
       <div class="plot-fs-bar" id="plotFsBar">
         <button class="btn sm" id="fsExitBtn" type="button" title="${esc(T('전체 화면 나가기 (Esc)', 'Exit fullscreen (Esc)'))}">✕ ${esc(T('나가기', 'Exit'))}</button>
         <span class="fs-zoom">
-          <button class="mini-btn" type="button" id="fsZoomOutBtn" title="${esc(T('축소', 'Zoom out'))}">➖</button>
+          <button class="mini-btn" type="button" id="fsZoomOutBtn" title="${esc(T('축소', 'Zoom out'))}"></button>
           <button class="mini-btn" type="button" id="fsZoomResetBtn" style="font-family:var(--mono);min-width:46px">${zoomPct}%</button>
-          <button class="mini-btn" type="button" id="fsZoomInBtn" title="${esc(T('확대', 'Zoom in'))}">➕</button>
+          <button class="mini-btn" type="button" id="fsZoomInBtn" title="${esc(T('확대', 'Zoom in'))}"></button>
         </span>
         <button class="btn sm" id="fsSnapPrev" type="button" title="${esc(T('이전 스냅샷', 'Previous snapshot'))}">◀</button>
         <span class="fs-snap" id="fsSnapLabel">${Number(proj.activeSnapshot) || 1}</span>
@@ -5576,7 +5576,7 @@ function renderWorkspace(root) {
               if (!walIsPro()) out += `<div class="snap-pro">PRO</div>`;
             }
             /* 이름 변경 · 다른 스냅샷에 덮어쓰기 (활성 스냅샷 기준) */
-            out += `<button type="button" class="snap-edit" id="snapManageBtn" title="${esc(T('스냅샷 이름 · 관리 (이름 변경 · 다른 번호에 덮어쓰기)', 'Snapshot name · manage (rename · overwrite another)'))}">✎</button>`;
+            out += `<button type="button" class="snap-edit" id="snapManageBtn" title="${esc(T('스냅샷 이름 · 관리 (이름 변경 · 다른 번호에 덮어쓰기)', 'Snapshot name · manage (rename · overwrite another)'))}"></button>`;
             return out;
           })()}
         </div>
@@ -6023,13 +6023,13 @@ function stageTypeIconForNode(n) {
    한글·영문·숫자가 섞인 입력은 이모지로 보지 않고 걸러 낸다.
    --------------------------------------------------------- */
 var PLOT_EMOJI_CHOICES = [
-  '🎤', '🎸', '🎹', '🥁', '🎷', '🎺', '🎻', '🪕', '🪘', '🎼',
-  '🎚️', '🎛️', '🎙️', '🔊', '📡', '📢', '🔔',
-  '🧍', '🧑‍🎤', '🕺', '👏', '🪑',
-  '📋', '📦', '💡', '🔦', '📍', '🎬', '📹', '🖥️'
+  '', '', '', '', '', '', '', '', '', '',
+  '', '', '', '', '', '', '',
+  '', '‍', '', '', '',
+  '', '', '', '', '', '', '', ''
 ];
 
-/* 문자열을 글자(그래핌) 단위로 나눈다 — ZWJ 이모지(🧑‍🎤)가 쪼개지지 않게 */
+/* 문자열을 글자(그래핌) 단위로 나눈다 — ZWJ 이모지(‍)가 쪼개지지 않게 */
 function plotEmojiGraphemes(s) {
   var t = String(s == null ? '' : s);
   try {
@@ -6097,7 +6097,7 @@ function plotEmojiPickerHtml(current) {
     + chips
     + '</div>'
     + '<div class="plot-emoji-custom">'
-    + '<input type="text" class="plot-emoji-input" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(cur && !inList ? cur : '') + '" placeholder="' + esc(T('직접 입력 (예: 🎬)', 'Type your own (e.g. 🎬)')) + '" />'
+    + '<input type="text" class="plot-emoji-input" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(cur && !inList ? cur : '') + '" placeholder="' + esc(T('직접 입력 (예: )', 'Type your own (e.g. )')) + '" />'
     + '<span class="plot-emoji-preview' + (cur ? '' : ' empty') + '">' + esc(cur || T('기본 아이콘', 'Default icon')) + '</span>'
     + '</div></div>';
 }
@@ -6863,7 +6863,7 @@ function stageSnapshotOverwrite(proj, from, to) {
 function bindStageSnapshotBar(proj) {
   var addBtn = document.getElementById('snapAddBtn');
   if (addBtn) addBtn.onclick = function () { stageSnapshotAdd(proj); };
-  /* ✎ 이름 · 관리 (활성 스냅샷) */
+  /*  이름 · 관리 (활성 스냅샷) */
   var manageBtn = document.getElementById('snapManageBtn');
   if (manageBtn) manageBtn.onclick = function () {
     openStageSnapshotMenu(proj, Number(proj.activeSnapshot) || 1);
@@ -8744,7 +8744,7 @@ function openProjInfoModal(proj, opts) {
   let staff = staffListOf(proj);
   openModal(`
     <div class="modal-title">${esc(T('공연 정보 수정', 'Edit Show Info'))}</div>
-    <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn sm" id="piCalBtn" type="button">📅 ${esc(T('캘린더에서 불러오기', 'From calendar'))}</button></div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn sm" id="piCalBtn" type="button"> ${esc(T('캘린더에서 불러오기', 'From calendar'))}</button></div>
     <div class="field"><label>${esc(T('공연명', 'Show Title'))}</label><input id="piTitle" value="${esc(pre && pre.title ? pre.title : proj.title)}" /></div>
     <div class="row2">
       <div class="field"><label>${esc(T('공연 날짜', 'Date'))}</label><input id="piDatePart" type="date" value="${esc(dt.dateVal)}" /></div>
@@ -10168,22 +10168,22 @@ function walMenuHtml() {
     +   row('redoBtn', '↪', '다시 실행', 'Redo')
     + '</div>'
     + '<div class="menu-sep"></div>'
-    + row('saveProjectBtn', '💾', '프로젝트 저장', 'Save project')
-    + row('saveAsProjectBtn', '🗂', '다른 이름으로 저장', 'Save as')
-    + row('loadProjectBtn', '📂', '프로젝트 불러오기', 'Open project')
-    + row('meetImportBtn', '🤝', 'W Stage Meet 회의 결과(.json)', 'W Stage Meet minutes (.json)')
+    + row('saveProjectBtn', '', '프로젝트 저장', 'Save project')
+    + row('saveAsProjectBtn', '', '다른 이름으로 저장', 'Save as')
+    + row('loadProjectBtn', '', '프로젝트 불러오기', 'Open project')
+    + row('meetImportBtn', '', 'W Stage Meet 회의 결과(.json)', 'W Stage Meet minutes (.json)')
     + '<div class="menu-sep"></div>'
-    + row('shareStaffBtn', '📣', '스태프와 공유하기', 'Share with staff')
-    + row('exportMenuBtn', '⬇️', '다운로드 · 내보내기', 'Download · Export')
+    + row('shareStaffBtn', '', '스태프와 공유하기', 'Share with staff')
+    + row('exportMenuBtn', '', '다운로드 · 내보내기', 'Download · Export')
     + '<div class="menu-sep"></div>'
-    + row('statsBtn', '📊', '공연 통계', 'Show stats')
-    + row('profileBtn', '👤', '내 프로필', 'My profile')
-    + row('openWhatsNewBtn', '🆕', '새 기능 안내', "What's New")
-    + row('openGuideModalBtn', '❓', '설명서', 'Guide')
-    + (walInstallVisible() ? ('<div class="menu-sep"></div>' + row('installAppBtn', '📲', '앱 설치 · 홈 화면에 추가', 'Install app')) : '')
+    + row('statsBtn', '', '공연 통계', 'Show stats')
+    + row('profileBtn', '', '내 프로필', 'My profile')
+    + row('openWhatsNewBtn', '', '새 기능 안내', "What's New")
+    + row('openGuideModalBtn', '', '설명서', 'Guide')
+    + (walInstallVisible() ? ('<div class="menu-sep"></div>' + row('installAppBtn', '', '앱 설치 · 홈 화면에 추가', 'Install app')) : '')
     + '<div class="menu-sep"></div>'
-    + '<button class="menu-item danger" type="button" role="menuitem" data-menu-act="topResetRiderBtn"><span class="mi-ico">🧹</span><span class="mi-txt">' + esc(T('라이더 초기화', 'Reset rider')) + '</span></button>'
-    + '<button class="menu-item danger" type="button" role="menuitem" data-menu-act="topResetAllBtn"><span class="mi-ico">⚠️</span><span class="mi-txt">' + esc(T('전체 초기화', 'Reset all')) + '</span></button>';
+    + '<button class="menu-item danger" type="button" role="menuitem" data-menu-act="topResetRiderBtn"><span class="mi-ico"></span><span class="mi-txt">' + esc(T('라이더 초기화', 'Reset rider')) + '</span></button>'
+    + '<button class="menu-item danger" type="button" role="menuitem" data-menu-act="topResetAllBtn"><span class="mi-ico"></span><span class="mi-txt">' + esc(T('전체 초기화', 'Reset all')) + '</span></button>';
 }
 (function initTopMenu() {
   var btn = document.getElementById('menuBtn');
@@ -10256,7 +10256,7 @@ function walSyncInstallBtn() {
   if (!b) return;
   if (!walInstallVisible()) { b.style.display = 'none'; return; }
   b.style.display = '';
-  b.textContent = T('📲 앱 설치', '📲 Install app');
+  b.textContent = T(' 앱 설치', ' Install app');
   b.title = T('홈 화면에 추가 / 앱 설치', 'Add to Home Screen / Install app');
 }
 window.addEventListener('beforeinstallprompt', function (e) {
@@ -10285,7 +10285,7 @@ function walOpenInstallGuide() {
     items = [
       T('오른쪽 위 ⋮ (또는 공유 버튼)을 누릅니다.', 'Tap ⋮ (or the share button) at the top right.'),
       T('‘다른 브라우저로 열기’를 고릅니다. (Chrome · Samsung Internet · Safari)', 'Choose “Open in another browser” (Chrome · Samsung Internet · Safari).'),
-      T('열린 브라우저에서 다시 ☰ 메뉴 → [📲 앱 설치]를 누릅니다.', 'In that browser, open ☰ menu → [📲 Install app] again.')
+      T('열린 브라우저에서 다시 ☰ 메뉴 → [ 앱 설치]를 누릅니다.', 'In that browser, open ☰ menu → [ Install app] again.')
     ];
   } else if (isIOS) {
     title = T('iPhone · iPad에서 추가하기', 'Add to Home Screen on iPhone · iPad');
@@ -10305,7 +10305,7 @@ function walOpenInstallGuide() {
     ];
   }
   openModal(`
-    <div class="modal-title">📲 ${esc(title)}</div>
+    <div class="modal-title"> ${esc(title)}</div>
     <div class="fb-lead">${esc(sub)}</div>
     <div style="display:grid;gap:8px;margin:4px 0 8px">
       ${items.map(function (s, i) {
@@ -11110,11 +11110,11 @@ document.getElementById('newProjBtn').onclick = () => {
   openModal(`
     <div class="modal-title">+ 새 공연 만들기</div>
     <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:14px">
-      <button class="btn" id="npMeetBtn" style="border:1.5px solid rgba(241,184,70,.55);background:rgba(241,184,70,.12);font-weight:800">🤝 ${esc(T('W Stage Meet 회의 결과(.json) 불러오기', 'Import W Stage Meet minutes (.json)'))}</button>
+      <button class="btn" id="npMeetBtn" style="border:1.5px solid rgba(241,184,70,.55);background:rgba(241,184,70,.12);font-weight:800"> ${esc(T('W Stage Meet 회의 결과(.json) 불러오기', 'Import W Stage Meet minutes (.json)'))}</button>
       <div style="font-size:11.5px;color:var(--text-muted);line-height:1.5;margin:0 2px">${esc(T('회의에서 정리한 음향 요청·반입 장비·주의점·결정사항과 크로스체크를 그대로 가져옵니다', 'Brings the sound requests, gear, watch-outs, decisions and crosscheck notes from the meeting'))}</div>
     </div>
     <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:14px">
-      <button class="btn" id="npCalendarBtn">📅 ${esc(T('캘린더 · 공연장에서 공연 불러오기', 'Import a show from calendar / venue site'))}</button>
+      <button class="btn" id="npCalendarBtn"> ${esc(T('캘린더 · 공연장에서 공연 불러오기', 'Import a show from calendar / venue site'))}</button>
       <div style="font-size:11.5px;color:var(--text-muted);line-height:1.5;margin:0 2px">${esc(T('공연 일시 · 장소가 자동으로 채워집니다', 'The show date and venue fill in automatically'))}</div>
     </div>
     <div style="font-size:12.5px;font-weight:800;color:var(--accent);margin-bottom:6px">테크니컬 라이더 없이 디자인하기</div>
@@ -12196,7 +12196,7 @@ function walMeetInboxPrompt() {
   el.style.cssText = 'position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:70;' +
     'max-width:540px;margin:0 auto;padding:12px 13px;border-radius:16px;display:flex;align-items:center;gap:10px;' +
     'background:var(--surface);border:1px solid rgba(241,184,70,.45);box-shadow:0 18px 40px -18px rgba(0,0,0,.6)';
-  el.innerHTML = '<span style="font-size:18px;flex:none">🤝</span>' +
+  el.innerHTML = '<span style="font-size:18px;flex:none"></span>' +
     '<div style="flex:1;min-width:0"><b style="display:block;font-size:12.5px;font-weight:800">' +
       esc(T('W Stage Meet 회의 결과가 도착했어요', 'W Stage Meet minutes arrived')) + '</b>' +
       '<span style="display:block;font-size:11px;color:var(--text-muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
@@ -12476,7 +12476,7 @@ function recentShowRowHtml(r) {
         </span>
         <span class="stats-badges"><span class="stats-badge">IN ${r.inN}</span><span class="stats-badge">OUT ${r.outN}</span></span>
       </button>
-      <button class="recent-del" type="button" data-home-del="${esc(r.id)}" title="${esc(delLabel)}" aria-label="${esc(delLabel)}">🗑</button>
+      <button class="recent-del" type="button" data-home-del="${esc(r.id)}" title="${esc(delLabel)}" aria-label="${esc(delLabel)}"></button>
     </div>`;
 }
 /* 최근 작업 한 건만 지우기 — 확인을 받고, 실수였다면 [실행 취소]로 되살릴 수 있게 기록을 남긴다 */
@@ -13168,7 +13168,7 @@ function walCalendarPickModal(onPick) {
       <div id="venueVenueCard"></div>
       <div id="venueList" style="max-height:40vh;overflow:auto"></div>
       <div id="venueCands"></div>
-      <div style="margin-top:8px;text-align:right"><button class="btn xs" id="venueReportBtn" type="button" style="color:var(--text-muted)">⚑ ${esc(T('공연장 일정 오류 제보', 'Report a calendar problem'))}</button></div>
+      <div style="margin-top:8px;text-align:right"><button class="btn xs" id="venueReportBtn" type="button" style="color:var(--text-muted)"> ${esc(T('공연장 일정 오류 제보', 'Report a calendar problem'))}</button></div>
     </div>
     <div id="walShowPane" style="display:none">
       <div style="font-size:11.5px;color:var(--text-muted);line-height:1.65;margin-bottom:8px">${esc(T('공연명으로 찾으면 KOPIS 공연 DB에서 공연명·날짜·시작 시간·장소를 가져옵니다.', 'Search a show name — the KOPIS database brings the title, date, start time and venue.'))}</div>
@@ -13177,7 +13177,7 @@ function walCalendarPickModal(onPick) {
         <button class="btn sm primary" id="showFindBtn" type="button">${esc(T('검색', 'Search'))}</button>
       </div>
       <div id="showList" style="max-height:44vh;overflow:auto"></div>
-      <div style="margin-top:8px;text-align:right"><button class="btn xs" id="showReportBtn" type="button" style="color:var(--text-muted)">⚑ ${esc(T('검색 오류 제보', 'Report a problem'))}</button></div>
+      <div style="margin-top:8px;text-align:right"><button class="btn xs" id="showReportBtn" type="button" style="color:var(--text-muted)"> ${esc(T('검색 오류 제보', 'Report a problem'))}</button></div>
     </div>
     <div id="walIcsPane" style="display:none">
       <div style="font-size:11.5px;color:var(--text-muted);line-height:1.65;margin-bottom:10px">${esc(T('구글 캘린더 → 설정 → 내 캘린더 → 캘린더 통합 → [iCal 형식의 비공개 주소]를 복사해 넣어 주세요. 주소는 이 기기에만 저장됩니다.', 'Google Calendar → Settings → your calendar → Integrate calendar → copy [Secret address in iCal format] and paste it here. The address is saved on this device only.'))}</div>
@@ -13265,7 +13265,7 @@ function walCalendarPickModal(onPick) {
     if (!vCard) return;
     if (!vVenue) { vCard.innerHTML = ''; return; }
     vCard.innerHTML = '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:8px;border:1px solid var(--line,#2a3550);border-radius:10px">'
-      + '<span>🏛️</span><div style="min-width:0;flex:1"><b style="font-size:12.5px">' + esc(vVenue.name || '') + '</b>'
+      + '<span></span><div style="min-width:0;flex:1"><b style="font-size:12.5px">' + esc(vVenue.name || '') + '</b>'
       + '<div style="font-size:10px;color:var(--text-muted);word-break:break-all">' + esc(vVenue.url || '') + '</div></div>'
       + '<span style="font-size:10px;font-weight:800;color:var(--text-muted)">' + esc(vVenue.source === 'preset' ? T('확인된 공연장', 'known') : T('자동 탐색', 'auto')) + '</span></div>';
   };
@@ -13275,7 +13275,7 @@ function walCalendarPickModal(onPick) {
     if (!vCands.length && !vRemaining) { vCandBox.innerHTML = ''; return; }
     vCandBox.innerHTML = '<div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">' + esc(T('후보 주소', 'Candidate addresses')) + '</div>'
       + vCands.slice(0, 6).map(function (u) {
-        return '<button type="button" class="btn" data-venue-cand="' + esc(u) + '" style="display:block;width:100%;text-align:left;margin-bottom:5px;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🔗 ' + esc(String(u).replace(/^https?:\/\//, '').slice(0, 50)) + '</button>';
+        return '<button type="button" class="btn" data-venue-cand="' + esc(u) + '" style="display:block;width:100%;text-align:left;margin-bottom:5px;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"> ' + esc(String(u).replace(/^https?:\/\//, '').slice(0, 50)) + '</button>';
       }).join('')
       + '<button type="button" class="btn sm primary" id="venueMoreBtn" style="margin-top:2px">↻ ' + esc(T('다른 후보로 다시 찾기', 'Try other candidates')) + (vRemaining ? ' (' + vRemaining + ')' : '') + '</button>';
     vCandBox.querySelectorAll('[data-venue-cand]').forEach(function (b) {
