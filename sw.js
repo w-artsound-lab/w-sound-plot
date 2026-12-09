@@ -25,8 +25,9 @@
    - v152: 디지털 믹서 채널 내보내기(18종 콘솔) · 한글 이름 발음 영문 변환 · 미리보기 편집
    - v153: 믹서 내보내기 다듬기 — 이름 끝 번호 유지 · WING/X Air 색 이름 표시 · SQ/Qu 6자 규격
    - v154: 불러오는 방법을 콘솔별 1→2→3 순서로 (내보내기 창 · 설명서 STEP 7)
+   - v156: [이 앱에 대해서](아이콘·버전·최종 업데이트·마지막 업데이트 요약·제작사) · 1단계 보유 장비 목록 접기 · v3.4
 */
-const CACHE_VERSION = 'wal-pro-v155';
+const CACHE_VERSION = 'wal-pro-v156';
 /* v139: 공통 토글 스위치 · 딥 네이비/시안 브랜드 컬러 · W Stage Meet 회의 결과 받기 */
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 
