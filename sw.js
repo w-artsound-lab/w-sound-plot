@@ -13,7 +13,7 @@
    - v132: 전체 초기화가 정말로 다 지워지도록 수정(최근 작업 0) · 최근 작업에서 공연 하나만 삭제 (v3.3)
    - v133: 앱 아이콘·헤더 배지 포인트를 우측 상단 큰 마크로 (스피커 캐비닛+콘+음파) · 자산 캐시 3.6
 */
-const CACHE_VERSION = 'wal-pro-v133';
+const CACHE_VERSION = 'wal-pro-v134';
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 
 const PRECACHE = [
