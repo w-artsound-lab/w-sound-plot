@@ -2433,6 +2433,8 @@ footer .btn.sm:hover{ background:rgba(120,120,128,.12); }
 .rf-mini.live { color: var(--green); border-color: rgba(52,199,89,.5); background: var(--green-dim); }
 .rf-mini.warn { color: var(--amber); border-color: rgba(255,159,10,.5); background: var(--amber-dim); }
 .rf-mini.danger { color: var(--red); border-color: rgba(255,69,58,.5); background: var(--red-dim); }
+/* 송신기 꺼짐(NoLink) — 경고가 아니라 대기. 수신기는 연결돼 있음을 회색으로 조용히 표시 */
+.rf-mini.standby { color: var(--text-muted); border-color: var(--border); background: var(--surface-2); opacity: .9; }
 .rf-mini:active { opacity: .72; }
 .ch-left .rf-mini { width: 44px; justify-content: center; }
 .ch-actions .ch-dup-btn.act { height: 30px; min-width: 38px; border-radius: 8px; font-size: 10px; }
@@ -7310,12 +7312,37 @@ function setPlotLocked(v) {
    · wrf_live_v1   : 실시간 스냅샷(있으면 실제 RF·배터리 표시 — {at, channels:[{name,freq,rssi,battery}]})
    두 키 모두 읽기만 한다(쓰지 않음).
    ========================================================= */
-var RF_LINK = { rows: [], live: [], at: 0 };
+var RF_LINK = { rows: [], live: [], at: 0, map: {} };
 function rfNorm(s) {
   return String(s || '').toLowerCase().replace(/\s+/g, '').replace(/[\(\)\[\]\{\}\-_·.,/]/g, '');
 }
+/* 브랜드 — 시트 이름·장비 이름에서 알아낸다 (숫자만 같은 다른 브랜드 채널과 섞이지 않게) */
+function rfBrandOf(s) {
+  var t = String(s || '').toLowerCase();
+  if (/sennheiser|skm|ska|ew-?dx|em ?6000|digital ?6000/.test(t)) return 'sennheiser';
+  if (/shure|ulx|ur4|axient|slx|qlx|ad4|sm58|blx/.test(t)) return 'shure';
+  if (/wisycom|mipro|akg|jts|lectrosonics/.test(t)) return t.replace(/[^a-z].*$/, '');
+  return '';
+}
+/* 이름·번호 끝의 숫자 — 'W/L3(Sax Ens)' → 3 · 'SKM6000 3' → 3 · 'MIC 12' → 12 */
+function rfTailNum(s) {
+  var str = String(s || '');
+  var m = str.match(/(\d{1,3})\s*(?:\)|\]|\})?\s*$/);
+  if (m) return parseInt(m[1], 10);
+  m = str.match(/^[^0-9]*(\d{1,3})/);
+  return m ? parseInt(m[1], 10) : null;
+}
+/* 실측 항목의 채널 번호 — 시트 번호(ch) → 수신기 이름 끝 번호 → 슬롯 */
+function rfLiveNum(c) {
+  if (!c) return null;
+  if (c.ch != null && c.ch !== '' && /^\d{1,3}$/.test(String(c.ch))) return parseInt(c.ch, 10);
+  var n = rfTailNum(c.recvName || c.name);
+  if (n != null) return n;
+  if (c.slot != null && c.slot !== '') return Number(c.slot) || null;
+  return null;
+}
 function rfReadLink() {
-  var out = { rows: [], live: [], at: 0 };
+  var out = { rows: [], live: [], at: 0, map: {} };
   try {
     var raw = localStorage.getItem('wrf_sheet_v1');
     var arr = raw ? JSON.parse(raw) : null;
@@ -7325,6 +7352,11 @@ function rfReadLink() {
     var lv = localStorage.getItem('wrf_live_v1');
     var o = lv ? JSON.parse(lv) : null;
     if (o && Array.isArray(o.channels)) { out.live = o.channels; out.at = Number(o.at) || 0; }
+  } catch (e) {}
+  try {
+    var mp = localStorage.getItem('wrf_channel_map');
+    var mo = mp ? JSON.parse(mp) : null;
+    if (mo && typeof mo === 'object' && !Array.isArray(mo)) out.map = mo;
   } catch (e) {}
   return out;
 }
@@ -7341,16 +7373,56 @@ function rfFindFor(name) {
   /* 2) 이름이 다르면 주파수 순서(대기) — 표시하지 않는다 */
   return null;
 }
-function rfLiveFor(row) {
-  if (!row) return null;
-  var n = rfNorm(row.name);
-  for (var i = 0; i < RF_LINK.live.length; i++) {
-    var c = RF_LINK.live[i];
+/* 실시간 항목 찾기(v1.0.4)
+   이름이 같으면 그대로, 이름이 달라도(W/L3(Sax Ens) ↔ MIC 3) **번호 + 브랜드**로 찾는다.
+   W RF Plot이 live 항목에 sheetName · recvName · ch · slot 을 함께 남겨 주기 때문에 가능하다. */
+function rfMatchFor(ch, kind) {
+  if (!ch) return null;
+  var live = RF_LINK.live || [];
+  var i, c;
+  var gear = String(ch.mic || ch.gear || '');
+  var names = [ch.name, gear].filter(Boolean).map(rfNorm).filter(Boolean);
+  /* 1) 시트 이름/장비 이름이 정확히 같은 항목 */
+  for (i = 0; i < live.length; i++) {
+    c = live[i];
     if (!c) continue;
-    if (rfNorm(c.name) === n) return c;
-    if (row.freq && c.freq && Math.abs(Number(c.freq) - Number(row.freq)) < 5000) return c;
+    var cand = [c.sheetName, c.name, c.recvName].filter(Boolean).map(rfNorm).filter(Boolean);
+    for (var k = 0; k < names.length; k++) {
+      if (cand.indexOf(names[k]) >= 0) return { entry: c, row: rfFindFor(ch.name) };
+    }
   }
-  return null;
+  /* 2) 번호 + 브랜드로 짝 찾기 (이름이 서로 달라도) */
+  var myNo = null;
+  if (ch.ch != null && ch.ch !== '' && /^\d{1,3}$/.test(String(ch.ch))) myNo = parseInt(ch.ch, 10);
+  var nameNo = rfTailNum(ch.name);
+  var gearNo = rfTailNum(gear);
+  var myBrand = rfBrandOf(ch.brand) || rfBrandOf(gear) || rfBrandOf(ch.name);
+  var best = null, bestScore = 0;
+  for (i = 0; i < live.length; i++) {
+    c = live[i];
+    if (!c) continue;
+    var ln = rfLiveNum(c);
+    if (ln == null) continue;
+    var lb = rfBrandOf(c.brand) || rfBrandOf(c.model) || rfBrandOf(c.recvName) || rfBrandOf(c.sheetName);
+    var sc = 0;
+    if (myNo != null && myNo === ln) sc += 2;
+    if (nameNo != null && nameNo === ln) sc += 1;
+    if (gearNo != null && gearNo === ln) sc += 3;
+    if (!sc) continue;
+    if (myBrand && lb && myBrand === lb) sc += 2;
+    else if (myBrand && lb && myBrand !== lb) sc -= 3;   /* 같은 번호의 다른 브랜드는 다른 채널 */
+    if (sc > bestScore) { bestScore = sc; best = c; }
+  }
+  if (best && bestScore >= 2) return { entry: best, row: rfFindFor(ch.name) };
+  /* 3) 시트에 적힌 주파수로 마지막 확인 */
+  var row = rfFindFor(ch.name);
+  if (row && row.freq) {
+    for (i = 0; i < live.length; i++) {
+      c = live[i];
+      if (c && c.freq && Math.abs(Number(c.freq) - Number(row.freq)) < 5000) return { entry: c, row: row };
+    }
+  }
+  return { entry: null, row: row };
 }
 function rfBarsSvg(q) {
   /* q: 0(대기) ~ 4(강) — 작은 막대 4개 */
@@ -7370,35 +7442,97 @@ function rfBattSvg(pct) {
     + '<rect x="14.8" y="4.4" width="1.4" height="3.2" rx="0.6" fill="currentColor" opacity="' + (p == null ? '0.35' : '0.9') + '"/>'
     + inner + '</svg>';
 }
-/* 무선 마이크/RF 입력 · IEM 출력 채널의 미니 아이콘 (아니면 '') */
-function rfMiniHtml(ch, kind) {
+/* 무선 마이크/RF 입력 · IEM 출력 채널의 미니 아이콘 (아니면 '')
+   · 송신기 꺼짐(NoLink): 빨강이 아니라 **회색 대기** — 수신기는 연결돼 있다는 것만 표시
+   · 송신기가 켜진 채널만 초록/주황/빨강                                     */
+function rfMiniHtml(ch, kind, idx) {
   var isRf = kind === 'output' ? !!(ch && (ch.iem || ch.wireless)) : !!(ch && (ch.wireless || ch.rf));
   if (!isRf) return '';
   var name = (ch && (ch.name || ch.mic || ch.gear)) || '';
-  var row = rfFindFor(name);
-  var live = rfLiveFor(row);
-  var rssi = live && (live.rssi != null ? live.rssi : live.rf != null ? live.rf : null);
-  var batt = live && (live.battery != null ? live.battery : live.batt) != null ? (live.battery != null ? live.battery : live.batt) : null;
+  var found = rfMatchFor(ch, kind);
+  var live = found && found.entry;
+  var row = found && found.row;
+  var rssi = live && (live.rssi != null ? live.rssi : null);
+  var batt = live && (live.battery != null ? live.battery : (live.batt != null ? live.batt : null));
+  var standby = !!(live && (live.txOff || live.tx === 'off'));
   var q = 0, cls = '';
-  if (rssi != null) {
+  if (standby) {
+    cls = 'standby';
+  } else if (rssi != null) {
     var r = Number(rssi);
     q = r >= -55 ? 4 : r >= -65 ? 3 : r >= -75 ? 2 : 1;
     cls = q <= 1 ? 'danger' : q === 2 ? 'warn' : 'live';
   }
-  if (batt != null && Number(batt) <= 20) cls = 'danger';
-  else if (batt != null && Number(batt) <= 40 && cls !== 'danger') cls = 'warn';
+  if (!standby) {
+    if (batt != null && Number(batt) <= 20) cls = 'danger';
+    else if (batt != null && Number(batt) <= 40 && cls !== 'danger') cls = 'warn';
+  }
   var bits = [];
   if (row) {
     if (row.freq) bits.push((Number(row.freq) / 1e6).toFixed(3) + ' MHz');
     if (row.group) bits.push(row.group + (row.ch ? ' · ' + row.ch : ''));
   }
-  if (rssi != null) bits.push('RF ' + Math.round(Number(rssi)) + ' dBm');
-  if (batt != null) bits.push(T('배터리 ', 'Battery ') + Math.round(Number(batt)) + '%');
+  if (standby) {
+    bits.push(T('수신기 연결 · 송신기 꺼짐', 'Receiver linked · transmitter off'));
+  } else {
+    if (rssi != null) bits.push('RF ' + Math.round(Number(rssi)) + ' dBm');
+    if (batt != null) bits.push(T('배터리 ', 'Battery ') + Math.round(Number(batt)) + '%');
+  }
   if (!bits.length) bits.push(T('W RF Plot 연동 대기', 'Waiting for W RF Plot'));
   var tip = name + ' · ' + bits.join(' · ') + ' — ' + T('W RF Plot 열기', 'Open W RF Plot');
-  return '<button type="button" class="rf-mini ' + cls + '" data-rf-mini="1" title="' + esc(tip) + '" aria-label="' + esc(tip) + '">'
-    + rfBarsSvg(q) + rfBattSvg(batt) + '</button>';
+  return '<button type="button" class="rf-mini ' + cls + '" data-rf-mini="1" data-rf-kind="' + (kind === 'output' ? 'output' : 'input') + '" data-rf-idx="' + (idx == null ? '' : idx) + '" title="' + esc(tip) + '" aria-label="' + esc(tip) + '">'
+    + rfBarsSvg(q) + rfBattSvg(standby ? null : batt) + '</button>';
 }
+/* 아이콘만 다시 그린다 (전체 화면 리렌더 없이) — W RF Plot이 wrf_live_v1을 갱신하면 즉시 */
+function rfRefreshIcons() {
+  var proj = null;
+  try { proj = activeProj(); } catch (e) { proj = null; }
+  if (!proj) return;
+  try { RF_LINK = rfReadLink(); } catch (e) { return; }
+  var nodes = document.querySelectorAll('[data-rf-mini]');
+  for (var i = 0; i < nodes.length; i++) {
+    var el = nodes[i];
+    var kind = el.getAttribute('data-rf-kind') === 'output' ? 'output' : 'input';
+    var idx = Number(el.getAttribute('data-rf-idx'));
+    if (isNaN(idx)) continue;
+    var ch = kind === 'output' ? (proj.outputs || [])[idx] : (proj.inputs || [])[idx];
+    if (!ch) continue;
+    var html;
+    try { html = rfMiniHtml(ch, kind, idx); } catch (e) { continue; }
+    if (!html) continue;
+    if (el.outerHTML === html) continue;
+    var box = document.createElement('div');
+    box.innerHTML = html;
+    var fresh = box.firstChild;
+    if (!fresh || !el.parentNode) continue;
+    fresh.onclick = openRfMini;
+    el.parentNode.replaceChild(fresh, el);
+  }
+}
+var __rfLiveAt = 0;
+function rfWatchLive() {
+  var raw = null;
+  try { raw = localStorage.getItem('wrf_live_v1'); } catch (e) { return; }
+  var o = null;
+  try { o = raw ? JSON.parse(raw) : null; } catch (e) { o = null; }
+  var at = o ? (Number(o.at) || 0) : 0;
+  if (at === __rfLiveAt) return;
+  __rfLiveAt = at;
+  rfRefreshIcons();
+}
+try {
+  /* 다른 탭(W RF Plot)이 값을 쓰면 storage 이벤트로 즉시 */
+  window.addEventListener('storage', function (e) {
+    if (!e || e.key !== 'wrf_live_v1') return;
+    try { rfRefreshIcons(); __rfLiveAt = (JSON.parse(e.newValue || 'null') || {}).at || __rfLiveAt; } catch (err) { rfWatchLive(); }
+  });
+} catch (e) {}
+/* 같은 탭 · 백그라운드 탭 대비 1초 가벼운 확인 */
+try { setInterval(rfWatchLive, 1000); } catch (e) {}
+try {
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) rfWatchLive(); });
+  window.addEventListener('focus', function () { rfWatchLive(); });
+} catch (e) {}
 function openRfMini(ev) {
   if (ev) { try { ev.stopPropagation(); ev.preventDefault(); } catch (e) {} }
   var url = 'https://w-artsound-lab.github.io/w-rf-plot/';
@@ -7677,7 +7811,7 @@ function projNotesCardHtml(proj) {
 function renderWorkspace(root) {
   const proj = activeProj();
   /* W RF Plot이 저장해 둔 채널 시트를 한 번만 읽어 둔다(채널마다 localStorage를 읽지 않게) */
-  try { RF_LINK = rfReadLink(); } catch (e) { RF_LINK = { rows: [], live: [], at: 0 }; }
+  try { RF_LINK = rfReadLink(); __rfLiveAt = RF_LINK.at || 0; } catch (e) { RF_LINK = { rows: [], live: [], at: 0 }; }
   /* 2단계 화면 제목 — 1단계(renderOnboarding) 제목과 같은 스타일로 통일 */
   const stepHeadHtml = `
     <div class="step-head-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
@@ -7996,7 +8130,7 @@ function renderWorkspace(root) {
           <div class="ch-card ${isSel ? 'selected' : ''}" data-sel-in="${idx}">
             <div class="ch-left">
               <div class="ch-num">CH ${esc(ch.ch)}</div>
-              ${rfMiniHtml(ch, 'input')}
+              ${rfMiniHtml(ch, 'input', idx)}
             </div>
             <div class="ch-body">
               <div class="ch-top">
@@ -8056,7 +8190,7 @@ function renderWorkspace(root) {
           <div class="ch-card ${isSel ? 'selected' : ''}" data-sel-out="${idx}">
             <div class="ch-left">
               <div class="ch-num out">OUT ${esc(ch.ch)}</div>
-              ${rfMiniHtml(ch, 'output')}
+              ${rfMiniHtml(ch, 'output', idx)}
             </div>
             <div class="ch-body">
               <div class="ch-top">
