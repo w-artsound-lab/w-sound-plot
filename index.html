@@ -4162,8 +4162,16 @@ function persistOnly() {
 }
 
 function saveState() {
-  /* 읽기 전용(공유 링크 뷰어)에서는 아무것도 저장하지 않는다 */
-  if (typeof WSP_VIEWER !== 'undefined' && WSP_VIEWER) return;
+  /* 읽기 전용(공유 링크 뷰어)에서는 아무것도 저장하지 않고, 고치려는 순간 로그인을 안내한다 */
+  if (typeof WSP_VIEWER !== 'undefined' && WSP_VIEWER) {
+    try {
+      if (typeof WSP_GATE_ARMED !== 'undefined' && WSP_GATE_ARMED && typeof WSP_LOGIN_NAGGED !== 'undefined' && !WSP_LOGIN_NAGGED) {
+        WSP_LOGIN_NAGGED = true;
+        if (window.WALShare && WALShare.openGate) WALShare.openGate('save');
+      }
+    } catch (e) {}
+    return;
+  }
   /* 로그인 전 첫 저장·수정 — 한 번만 로그인 안내 (구경은 그대로, 저장은 계정으로) */
   if (typeof WSP_GATE_ARMED !== 'undefined' && WSP_GATE_ARMED && typeof WSP_LOGIN_NAGGED !== 'undefined' && !WSP_LOGIN_NAGGED) {
     try {
