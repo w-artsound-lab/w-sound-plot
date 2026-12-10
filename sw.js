@@ -42,7 +42,7 @@
    - v168: 인아웃 시트 가로스크롤·CH 고정·열 선택 · 배치도 잠금/전체화면/장면 이름/다중 선택 · 라이더 접힘 · RF 미니 · 체크리스트 편집
    - v182: W Stage Meet 회의 결과 도착 팝업에 [미리보기] — 반영 전에 INPUT/OUTPUT 채널·스탠드·요청사항·체크리스트를 애플 시트로 먼저 보고 [이대로 반영하기]/[취소]. 최근 회의 목록에도 [미리보기] (한/영/중/일)
 */
-const CACHE_VERSION = 'wal-pro-v182';
+const CACHE_VERSION = 'wal-pro-v183';
 /* v139: 공통 토글 스위치 · 딥 네이비/시안 브랜드 컬러 · W Stage Meet 회의 결과 받기 */
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 
