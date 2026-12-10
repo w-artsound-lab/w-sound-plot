@@ -10,7 +10,9 @@ const fs = require('fs');
 const path = require('path');
 const { JSDOM, VirtualConsole } = require('/workspace/.local/devdeps/node_modules/jsdom');
 
-const APP_DIR = process.argv[2] || '/workspace/w-sound-plot-site';
+const ARG = process.argv[2] || '/workspace/w-sound-plot-site';
+const LIVE_URL = ARG.indexOf('http') === 0;
+const APP_DIR = LIVE_URL ? null : ARG;
 const PORT = 8923;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let pass = 0, fail = 0;
@@ -63,11 +65,12 @@ function serveStatic() {
 }
 
 (async () => {
-  const srv = await serveStatic();
+  const srv = LIVE_URL ? { close() {} } : await serveStatic();
+  const APP_URL = LIVE_URL ? ARG : 'http://127.0.0.1:' + PORT + '/index.html';
   const vc = new VirtualConsole();
   const errs = [];
   vc.on('jsdomError', (e) => errs.push(e.message.split('\n')[0]));
-  const dom = await JSDOM.fromURL('http://127.0.0.1:' + PORT + '/index.html', {
+  const dom = await JSDOM.fromURL(APP_URL, {
     runScripts: 'dangerously',
     resources: 'usable',
     pretendToBeVisual: true,
