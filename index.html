@@ -22495,6 +22495,30 @@ function wspApplyShow(d) {
   try { render(); } catch (e) {}
   try { toast(T('참가자가 올린 음향 자료를 불러왔습니다.', 'Loaded the sound data a participant saved.')); } catch (e) {}
 }
+/* 행 합치기 — 인아웃 시트 행은 id 가 없고 ch(채널 번호)로 구분한다.
+   (id 만 보고 합치면 서버의 인아웃 시트가 통째로 사라진다) */
+function wspUnionRows(a, b, keyOf) {
+  var out = [];
+  var seen = {};
+  function keyOfRow(x, i) {
+    if (typeof keyOf === 'function') {
+      try { var k = keyOf(x); if (k != null && k !== '') return String(k); } catch (e) {}
+    }
+    if (x && x.id != null) return 'i' + x.id;
+    return 'x' + i + ':' + String((x && (x.name || x.ch)) || '');
+  }
+  [a, b].forEach(function (list) {
+    (Array.isArray(list) ? list : []).forEach(function (x, i) {
+      if (!x) return;
+      var k = keyOfRow(x, i);
+      if (seen[k]) return;
+      seen[k] = 1; out.push(x);
+    });
+  });
+  return out;
+}
+function wspRowKey(x) { return x && x.ch != null && x.ch !== '' ? 'c' + x.ch : null; }
+function wspPlotKey(x) { return x && x.id != null ? 'i' + x.id : null; }
 function wspMergeShow(local, server) {
   var ls = Date.parse((local && local.savedAt) || '') || 0;
   var ss = Date.parse((server && server.savedAt) || '') || 0;
@@ -22504,7 +22528,10 @@ function wspMergeShow(local, server) {
   out.savedAt = new Date().toISOString();
   var np = out.project || {};
   var op = (older && older.project) || {};
-  ['inputs', 'outputs', 'plot', 'accessories', 'checks', 'instruments', 'plotPages', 'stageGroups'].forEach(function (k) {
+  np.inputs = wspUnionRows(np.inputs, op.inputs, wspRowKey);
+  np.outputs = wspUnionRows(np.outputs, op.outputs, wspRowKey);
+  np.plot = wspUnionRows(np.plot, op.plot, wspPlotKey);
+  ['accessories', 'checks', 'instruments', 'plotPages', 'stageGroups'].forEach(function (k) {
     np[k] = wspUnionById(np[k], op[k]);
   });
   out.project = np;
