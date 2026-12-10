@@ -2883,6 +2883,63 @@ input.field::-webkit-search-cancel-button{ -webkit-appearance:none; }
   border:.5px solid var(--border); background:transparent; color:var(--text-muted);
   font-size:11.5px; font-weight:600; white-space:nowrap; }
 .nps-links .btn:active{ background:var(--surface-2); }
+.nps-meet .go{ border:0; background:none; padding:3px 0 3px 2px; font-family:inherit; cursor:pointer; }
+.nps-meet .pv{ flex:none; border:.5px solid var(--border); background:transparent; color:var(--text-muted);
+  border-radius:9px; padding:4px 8px; font-family:inherit; font-size:10.5px; font-weight:700; cursor:pointer; }
+.nps-meet .pv:active{ background:var(--surface-2); }
+
+/* ── 회의 결과 미리보기 (2026-12-10) ────────────────────────────
+   도착 팝업의 [미리보기]와 최근 회의 목록이 여는 시트.
+   반영 전의 모습을 애플 시트처럼 한 장으로 보여 준다. */
+.wmp-bar{ position:fixed; left:10px; right:10px; bottom:calc(14px + env(safe-area-inset-bottom)); z-index:92;
+  max-width:540px; margin:0 auto; padding:11px 12px; border-radius:16px; display:flex; flex-wrap:wrap;
+  align-items:center; gap:9px; background:var(--surface); border:.5px solid rgba(241,184,70,.45);
+  box-shadow:0 18px 40px -18px rgba(0,0,0,.6); }
+.wmp-bar-tx{ flex:1 1 180px; min-width:0; }
+.wmp-bar-tx b{ display:block; font-size:12.5px; font-weight:800; }
+.wmp-bar-tx span{ display:block; font-size:11px; color:var(--text-muted); margin-top:2px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wmp-bar-btns{ flex:none; display:flex; align-items:center; gap:6px; margin-left:auto; }
+.wmp-bar-btns .btn{ min-height:32px; padding:0 11px; font-size:12px; border-radius:10px; }
+.wmp-hero{ text-align:center; padding:2px 0 0; }
+.wmp-kick{ font-size:10px; font-weight:800; letter-spacing:.1em; color:var(--text-muted); }
+.wmp-hero h3{ margin:7px 0 0; font-size:19px; font-weight:700; letter-spacing:-.02em; line-height:1.3;
+  word-break:keep-all; }
+.wmp-tag{ display:inline-flex; align-items:center; margin-top:9px; padding:5px 11px; border-radius:999px;
+  font-size:10.5px; font-weight:700; }
+.wmp-tag.new{ background:var(--accent-dim); color:var(--accent); }
+.wmp-tag.upd{ background:var(--surface-3); color:var(--text); }
+.wmp-note{ display:block; margin-top:12px; padding:11px 12px; border-radius:12px; background:var(--accent-dim);
+  font-size:11.5px; line-height:1.6; color:var(--text); }
+.wmp-h{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:15px 2px 6px; }
+.wmp-h b{ font-size:10.5px; font-weight:800; letter-spacing:.06em; color:var(--text-muted); }
+.wmp-h span{ font-size:10.5px; font-weight:700; color:var(--text-muted); font-variant-numeric:tabular-nums; }
+.wmp-card{ background:var(--surface-2); border:.5px solid var(--border); border-radius:13px; overflow:hidden; }
+.wmp-kv{ display:flex; gap:10px; padding:9px 12px; border-top:.5px solid var(--border); }
+.wmp-kv:first-child{ border-top:0; }
+.wmp-kv .k{ flex:none; width:46px; font-size:11px; font-weight:700; color:var(--text-muted); padding-top:1px; }
+.wmp-kv .v{ flex:1 1 auto; min-width:0; font-size:12.5px; line-height:1.5; word-break:break-word; }
+.wmp-row{ display:flex; align-items:center; gap:9px; padding:8px 12px; border-top:.5px solid var(--border); }
+.wmp-row:first-child{ border-top:0; }
+.wmp-row .n{ flex:none; min-width:20px; font-family:var(--mono); font-size:10px; color:var(--text-muted);
+  font-variant-numeric:tabular-nums; }
+.wmp-row .tx{ flex:1 1 auto; min-width:0; font-size:12.5px; overflow:hidden; text-overflow:ellipsis;
+  white-space:nowrap; }
+.wmp-row .tx[style*="normal"]{ line-height:1.55; }
+.wmp-row .mt{ flex:none; max-width:46%; font-size:10.5px; color:var(--text-muted);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wmp-row .qt{ flex:none; font-size:11.5px; font-weight:700; font-variant-numeric:tabular-nums; }
+.wmp-more .tx{ color:var(--text-muted); font-size:11px; font-weight:600; font-variant-numeric:tabular-nums; }
+.wmp-empty{ padding:14px 12px; text-align:center; font-size:11.5px; line-height:1.6; color:var(--text-muted); }
+/* 시트 = 머리·내용(스크롤)·버튼(고정) 세 단 */
+#modalBackdrop #modalBody.wmp-sheet{ display:flex; flex-direction:column; overflow:hidden; padding-bottom:0; }
+#modalBackdrop #modalBody.wmp-sheet .wmp{ display:flex; flex-direction:column; min-height:0; }
+.wmp-body{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch; padding-right:2px; }
+.wmp-foot{ flex:none; display:flex; gap:8px; margin-top:0; padding:11px 2px calc(18px + env(safe-area-inset-bottom));
+  background:var(--surface); border-top:.5px solid var(--border); }
+.wmp-foot .btn{ flex:1 1 auto; min-height:46px; border-radius:13px; font-size:15px; font-weight:700; }
+.wmp-foot .btn.primary{ flex:1.5 1 auto; }
 /* ── 라이트 테마: 장비 목록 카드·행 테두리가 배경에 묻히지 않게 ──────────
    (2026-12-10 사용자 제보 — 전체 사용장비 목록 2열 카드/리스트의 테두리가 사라짐) */
 html[data-theme="light"] .inv-item,
@@ -3699,7 +3756,7 @@ function walOpenWhatsNew() {
    앱 아이콘 · 이름 · 한 줄 소개 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사
    개인 실명은 쓰지 않는다 (© W ArtSound Lab)
    ========================================================= */
-var WAL_ABOUT = { ver: '3.8', build: 'sw v181', date: '2026-12-10', icon: 'icon-192.png' };
+var WAL_ABOUT = { ver: '3.8', build: 'sw v182', date: '2026-12-10', icon: 'icon-192.png' };
 function walAboutHtml() {
   var ko = (document.documentElement.lang !== 'en');
   var T2 = function (a, b) { return (typeof T === 'function') ? T(a, b) : (ko ? a : b); };
@@ -10350,6 +10407,7 @@ function closeModal() {
   const mb = document.getElementById('modalBody');
   mb.classList.remove('modal-wide');
   mb.classList.remove('nps-sheet');
+  mb.classList.remove('wmp-sheet');
   mb.style.transition = ''; mb.style.transform = ''; mb.style.willChange = ''; mb.style.height = '';
   delete mb.dataset.sheetExp; delete mb.dataset.sheetBase;
 }
@@ -14265,11 +14323,14 @@ function walMeetRecentHTML() {
     var when = d.length >= 10 ? d.slice(5, 7) + '.' + d.slice(8, 10) : '';
     var pid = 'p_meet_' + String((it.show && it.show.id) || '').replace(/[^A-Za-z0-9]/g, '').slice(-14);
     var done = (projects || []).some(function (p) { return p.id === pid; });
-    return '<button type="button" class="nps-meet' + (done ? ' done' : '') + '" data-wsm-idx="' + i + '" title="' + esc(it.title) + '">'
+    return '<div class="nps-meet' + (done ? ' done' : '') + '">'
       + '<span class="tx"><b class="no-i18n">' + esc(it.title) + '</b>'
       + '<span class="mt">' + (when ? esc(T('회의 ', 'Meeting ')) + '<span class="no-i18n">' + esc(when) + '</span> · ' : '')
       + '<span class="no-i18n">' + esc(walMeetSummary(it.show)) + '</span></span></span>'
-      + '<span class="go">' + esc(done ? T('다시 불러오기', 'Re-import') : T('불러오기', 'Import')) + '</span></button>';
+      + '<button type="button" class="pv" data-wsm-prev="' + i + '" title="' + esc(T('반영하기 전에 채널·메모·체크를 먼저 봅니다', 'See channels, notes and checks before applying')) + '">'
+      + esc(T('미리보기', 'Preview')) + '</button>'
+      + '<button type="button" class="go" data-wsm-idx="' + i + '" title="' + esc(it.title) + '">'
+      + esc(done ? T('다시 불러오기', 'Re-import') : T('불러오기', 'Import')) + '</button></div>';
   }).join('');
   return '<div class="nps-sec"><b>' + esc(T('W STAGE MEET 최근 회의', 'W STAGE MEET · RECENT')) + '</b><i></i></div>' + rows;
 }
@@ -14399,6 +14460,17 @@ function openNewShowSheet() {
       if (!payload) return;
       closeModal();
       walImportMeetPayload(payload, false);
+    };
+  });
+  /* 최근 회의 — [미리보기]: 반영 전에 먼저 보여 주고, 취소하면 이 시트로 돌아온다 */
+  document.querySelectorAll('[data-wsm-prev]').forEach(function (b) {
+    b.onclick = function () {
+      var it = WAL_MEET_LIST[Number(b.getAttribute('data-wsm-prev'))];
+      if (!it) return;
+      var payload = walWsmPayload(it.show);
+      if (!payload) return;
+      var opened = walMeetPreviewOpen(payload, { onCancel: function () { openNewShowSheet(); } });
+      if (!opened) { closeModal(); walImportMeetPayload(payload, false); }
     };
   });
 }
@@ -15329,27 +15401,268 @@ function walImportMeetPayload(payload, quiet) {
     return true;
   } catch (e) { return false; }
 }
+/* ═══════════════════════════════════════════════════════════════════════
+   [미리보기] — 회의 결과를 반영하기 전에 먼저 보여 준다 (2026-12-10)
+   ───────────────────────────────────────────────────────────────────────
+   예전에는 [불러오기]를 누르면 확인 없이 곧바로 덮어썼다. 이제 도착 팝업과
+   최근 회의 목록에 [미리보기]가 있어, 이번 회의로 만들어질 INPUT · OUTPUT
+   채널 · 스탠드 · 요청사항 · 체크리스트를 시트 한 장으로 먼저 보여 주고
+   [이대로 반영하기] / [취소]를 고른다.
+   미리보기의 채널·체크·악세서리는 실제 생성기(generateDesignFromSpec)를
+   임시 상태에서 한 번 돌려 얻는다 — 지금 작업을 건드리지 않고, 화면에 보이는
+   숫자와 실제 반영 결과가 언제나 같다.
+   ═══════════════════════════════════════════════════════════════════════ */
+/* 반영했을 때 만들어질 디자인 스펙 (walApplyMeetSoundDesign 과 같은 규칙) */
+function walMeetDesignSpecFor(proj) {
+  if (!proj) return null;
+  if ((proj.inputs || []).length) return null;      /* 이미 채널이 있는 공연은 그대로 */
+  var NL = String.fromCharCode(10);
+  var sd = (proj.structuredSound && typeof proj.structuredSound === 'object') ? proj.structuredSound : null;
+  var hasSd = !!(sd && (((sd.inputs || []).length) || ((sd.outputs || []).length)));
+  var text = ((proj.notes || []).map(walNoteText).join(NL) + NL + (proj.checks || []).map(walNoteText).join(NL));
+  var spec = hasSd ? walMeetSpecFromStructured(sd, text) : walMeetSpecFromText(proj);
+  if (!walSpecHasChannels(spec)) return null;
+  spec.title = proj.title;
+  spec.date = proj.date;
+  spec.venue = proj.venue;
+  spec.sourceLabel = T('W Stage Meet 회의록', 'W Stage Meet minutes');
+  spec.__hasSd = hasSd;
+  return spec;
+}
+/* 임시 상태에서 생성기를 한 번 돌려 '반영 후' 모습만 받아 온다 (저장·화면·알림은 꺼 둠) */
+function walMeetDesignDryRun(proj, spec) {
+  var out = null;
+  var keepProjects = projects, keepActive = activeProjId, keepView = viewMode, keepTab = currentTab;
+  var keepSave = saveState, keepRender = render, keepToast = toast, keepHist = pushHistory, keepGuard = walGuardNewProject;
+  try {
+    var clone = JSON.parse(JSON.stringify(proj));
+    projects = [clone];
+    activeProjId = clone.id;
+    saveState = function () {};
+    render = function () {};
+    toast = function () {};
+    pushHistory = function () {};
+    walGuardNewProject = function () { return true; };
+    generateDesignFromSpec(spec, clone.id);
+    var fresh = null;
+    for (var i = 0; i < projects.length; i++) {
+      if (projects[i] && projects[i].id === clone.id) { fresh = projects[i]; break; }
+    }
+    if (!fresh) fresh = clone;
+    out = {
+      inputs: (fresh.inputs || []).slice(),
+      outputs: (fresh.outputs || []).slice(),
+      accessories: (fresh.accessories || []).slice(),
+      checks: (fresh.checks || []).slice(),
+      stands: Number(spec.stands) || 0,
+      structured: !!spec.__hasSd
+    };
+  } catch (e) { out = null; }
+  finally {
+    projects = keepProjects; activeProjId = keepActive; viewMode = keepView; currentTab = keepTab;
+    saveState = keepSave; render = keepRender; toast = keepToast;
+    pushHistory = keepHist; walGuardNewProject = keepGuard;
+  }
+  return out;
+}
+/* 회의 체크 + 생성기가 만드는 기본 점검 — walApplyMeetSoundDesign 과 같은 순서·중복 제거 */
+function walMeetMergeChecks(gen, keep) {
+  var seen = {}, out = [];
+  (keep || []).concat(gen || []).forEach(function (c) {
+    var t = String((c && c.text) || '').trim();
+    if (!t || seen[t]) return;
+    seen[t] = 1;
+    out.push({ id: (c && c.id) || uid(), text: t, done: !!(c && c.done) });
+  });
+  return out;
+}
+function walMeetPreviewAccessories(design) {
+  var stands = Number(design.stands) || 0;
+  /* 스탠드 수량을 문장에서 뽑았을 때만 생성기 목록을 교체한다 — 실제 반영과 같은 규칙 */
+  if (!stands) return (design.accessories || []).slice();
+  var acc = (design.accessories || []).filter(function (a) {
+    return !/스탠드|보면대/.test(String((a && a.name) || ''));
+  });
+  acc.unshift({ id: 'a_preview_stand', name: T('마이크 스탠드', 'Mic stand'), qty: stands });
+  return acc;
+}
+/* 회의 한 건 → 미리보기 모델 (지금 상태는 건드리지 않는다) */
+function walMeetPreviewModel(payload) {
+  var src = (payload && payload.project) ? payload.project : payload;
+  if (!src || typeof src !== 'object') return null;
+  var proj = walNormalizeImportedProject(src);
+  if (!proj) return null;
+  ensureShowMeta(proj);
+  var existing = null;
+  (projects || []).forEach(function (p) { if (p && p.id === proj.id) existing = p; });
+  var spec = walMeetDesignSpecFor(proj);
+  var design = spec ? walMeetDesignDryRun(proj, spec) : null;
+  return {
+    proj: proj,
+    existing: existing,
+    design: design,
+    spec: spec,
+    inputs: design ? design.inputs : (proj.inputs || []),
+    outputs: design ? design.outputs : (proj.outputs || []),
+    accessories: design ? walMeetPreviewAccessories(design) : (proj.accessories || []),
+    checks: design ? walMeetMergeChecks(design.checks, proj.checks) : (proj.checks || []),
+    notes: (proj.notes || []).map(walNoteText).filter(function (t) { return String(t || '').trim(); }),
+    meet: (proj.meeting && typeof proj.meeting === 'object') ? proj.meeting : {},
+    hasDesign: !!design
+  };
+}
+var WMP_MAX = 6;   /* 요청사항·체크리스트는 6줄까지, 나머지는 건수로 */
+function wmpKV(k, v) {
+  if (!String(v || '').trim()) return '';
+  return '<div class="wmp-kv"><span class="k">' + esc(k) + '</span><span class="v no-i18n">' + esc(v) + '</span></div>';
+}
+function wmpHead(label, right) {
+  return '<div class="wmp-h"><b>' + esc(label) + '</b>' + (right ? '<span>' + esc(right) + '</span>' : '') + '</div>';
+}
+function walMeetPreviewHTML(m) {
+  var p = m.proj;
+  var meet = m.meet || {};
+  var title = String(p.title || '').trim() || T('(제목 없음)', '(no title)');
+
+  /* ── 머리: 공연명 + 새 공연/기존 공연 ── */
+  var hero = '<div class="wmp-hero">'
+    + '<div class="wmp-kick">W STAGE MEET · ' + esc(T('미리보기', 'Preview')) + '</div>'
+    + '<h3 class="no-i18n">' + esc(title) + '</h3>'
+    + '<span class="wmp-tag ' + (m.existing ? 'upd' : 'new') + '">'
+    + esc(m.existing ? T('기존 공연을 바꿉니다', 'Replaces this show') : T('새 공연으로 만듭니다', 'Creates a new show'))
+    + '</span></div>';
+
+  var note = '<div class="wmp-note">' + esc(m.existing
+    ? T('같은 공연이 이미 있어요. 이대로 반영하면 그 공연의 채널·메모·체크가 이번 회의 내용으로 바뀝니다.',
+        'This show already exists. Applying replaces its channels, notes and checks with this meeting.')
+    : T('지금 작업 중인 공연은 그대로 두고, 이번 회의로 새 공연을 만듭니다.',
+        'Your current show stays as it is — this meeting becomes a new show.')) + '</div>';
+
+  /* ── 공연 정보 ── */
+  var when = [String(p.date || '').trim(), String(p.time || '').trim()].filter(Boolean).join(' ');
+  var people = [String(meet.host || '').trim(), String(meet.attendees || '').trim()].filter(Boolean).join(' · ');
+  var info = wmpKV(T('일시', 'When'), when)
+    + wmpKV(T('장소', 'Venue'), String(p.venue || ''))
+    + wmpKV(T('회의', 'Meeting'), String(meet.date || ''))
+    + wmpKV(T('참석', 'People'), people);
+  if (!info) info = '<div class="wmp-empty">' + esc(T('공연 정보가 비어 있어요.', 'No show details in this meeting.')) + '</div>';
+
+  /* ── 채널 ── */
+  var chRows = function (list, kind) {
+    var arr = list || [];
+    var rows = arr.slice(0, WMP_MAX).map(function (x, i) {
+      var no = (x && x.ch != null) ? x.ch : (i + 1);
+      var nm = String((x && x.name) || '');
+      var sub = kind === 'in' ? String((x && (x.mic || x.gear)) || '') : String((x && x.gear) || '');
+      return '<div class="wmp-row"><span class="n">' + esc(String(no)) + '</span>'
+        + '<span class="tx no-i18n">' + esc(nm) + '</span>'
+        + (sub ? '<span class="mt no-i18n">' + esc(sub) + '</span>' : '') + '</div>';
+    }).join('');
+    /* 목록은 6줄까지 — 나머지는 채널 수(11ch)로 확인하고, 전체는 반영 후 화면에서 */
+    if (arr.length > WMP_MAX) rows += '<div class="wmp-row wmp-more"><span class="tx">+ ' + (arr.length - WMP_MAX) + '</span></div>';
+    return rows;
+  };
+  var inList = chRows(m.inputs, 'in');
+  var outList = chRows(m.outputs, 'out');
+  var chanNote = '';
+  if (!m.hasDesign) {
+    chanNote = '<div class="wmp-empty">' + esc(T('이번 회의에는 음향 채널 정보가 없어요. 메모·체크만 반영됩니다.',
+      'No sound channel data in this meeting — only notes and checks are added.')) + '</div>';
+  }
+  var inSec = wmpHead(T('INPUT 채널', 'INPUT channels'), m.inputs.length + 'ch')
+    + '<div class="wmp-card">' + (inList || chanNote) + '</div>';
+  var outSec = m.outputs.length
+    ? (wmpHead(T('OUTPUT 채널', 'OUTPUT channels'), m.outputs.length + 'ch')
+      + '<div class="wmp-card">' + outList + '</div>')
+    : '';
+
+  /* ── 스탠드 · 악세서리 ── */
+  var accRows = (m.accessories || []).filter(function (a) { return a && (Number(a.qty) > 0); }).map(function (a) {
+    return '<div class="wmp-row"><span class="tx no-i18n">' + esc(String(a.name || '')) + '</span>'
+      + '<span class="qt">' + esc(String(Number(a.qty) || 0)) + '</span></div>';
+  }).join('');
+  var accSec = accRows ? (wmpHead(T('스탠드 · 악세서리', 'Stands · accessories'), '')
+    + '<div class="wmp-card">' + accRows + '</div>') : '';
+
+  /* ── 요청사항 · 메모 ── */
+  var notes = m.notes || [];
+  var noteRows = notes.slice(0, WMP_MAX).map(function (t) {
+    return '<div class="wmp-row"><span class="tx no-i18n" style="white-space:normal">' + esc(String(t).trim()) + '</span></div>';
+  }).join('');
+  var noteSec = notes.length
+    ? wmpHead(T('요청사항 · 메모', 'Requests · notes'), notes.length > WMP_MAX ? (WMP_MAX + ' / ' + notes.length) : String(notes.length))
+      + '<div class="wmp-card">' + noteRows + '</div>'
+    : '';
+
+  /* ── 체크리스트 ── */
+  var checks = m.checks || [];
+  var chkRows = checks.slice(0, WMP_MAX).map(function (c) {
+    return '<div class="wmp-row"><span class="tx no-i18n" style="white-space:normal">' + esc(String((c && c.text) || '').trim()) + '</span></div>';
+  }).join('');
+  var chkSec = checks.length
+    ? wmpHead(T('체크리스트', 'Checklist'), checks.length > WMP_MAX ? (WMP_MAX + ' / ' + checks.length) : String(checks.length))
+      + '<div class="wmp-card">' + chkRows + '</div>'
+    : '';
+
+  return '<div class="wmp"><div class="wmp-body">' + hero + note
+    + wmpHead(T('공연 정보', 'Show info'), '') + '<div class="wmp-card">' + info + '</div>'
+    + inSec + outSec + accSec + noteSec + chkSec
+    + '</div>'
+    + '<div class="wmp-foot">'
+      + '<button class="btn" id="wmpCancel" type="button">' + esc(T('취소', 'Cancel')) + '</button>'
+      + '<button class="btn primary" id="wmpApply" type="button">' + esc(T('이대로 반영하기', 'Apply this')) + '</button>'
+    + '</div>'
+    + '</div>';
+}
+/* 미리보기 시트 열기 — 만들지 못하면 false (부르는 쪽이 바로 불러오기로 넘어간다) */
+function walMeetPreviewOpen(payload, opts) {
+  opts = opts || {};
+  var m = null;
+  try { m = walMeetPreviewModel(payload); } catch (e) { m = null; }
+  if (!m) return false;
+  openModal(walMeetPreviewHTML(m), { sheet: true });
+  try { document.getElementById('modalBody').classList.add('wmp-sheet'); } catch (e) {}
+  var cancel = document.getElementById('wmpCancel');
+  if (cancel) cancel.onclick = function () {
+    closeModal();
+    if (typeof opts.onCancel === 'function') { try { opts.onCancel(); } catch (e) {} }
+  };
+  var apply = document.getElementById('wmpApply');
+  if (apply) apply.onclick = function () {
+    closeModal();
+    var ok = false;
+    try { ok = walImportMeetPayload(payload, false); } catch (e) { ok = false; }
+    if (ok && typeof opts.onApplied === 'function') { try { opts.onApplied(); } catch (e) {} }
+    if (!ok) toast(T('회의 결과를 불러오지 못했어요. 다시 보내 주세요.', 'Could not import the minutes — please send them again.'));
+  };
+  return true;
+}
 function walMeetInboxPrompt() {
   var box = walMeetInboxTake();
   if (!box) return;
   var title = (box.payload && box.payload.project && box.payload.project.title) || box.showTitle || '';
   var el = document.createElement('div');
   el.id = 'walMeetInboxBar';
-  el.style.cssText = 'position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:70;' +
-    'max-width:540px;margin:0 auto;padding:12px 13px;border-radius:16px;display:flex;align-items:center;gap:10px;' +
-    'background:var(--surface);border:1px solid rgba(241,184,70,.45);box-shadow:0 18px 40px -18px rgba(0,0,0,.6)';
-  el.innerHTML = '<span style="font-size:18px;flex:none"></span>' +
-    '<div style="flex:1;min-width:0"><b style="display:block;font-size:12.5px;font-weight:800">' +
-      esc(T('W Stage Meet 회의 결과가 도착했어요', 'W Stage Meet minutes arrived')) + '</b>' +
-      '<span style="display:block;font-size:11px;color:var(--text-muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
-      esc(title) + '</span></div>' +
-    '<button class="btn btn-sm" id="walMeetLater" type="button" style="flex:none">' + esc(T('나중에', 'Later')) + '</button>' +
-    '<button class="btn btn-sm primary" id="walMeetTake" type="button" style="flex:none">' + esc(T('불러오기', 'Import')) + '</button>';
+  el.className = 'wmp-bar';
+  el.innerHTML = '<div class="wmp-bar-tx"><b>' + esc(T('W Stage Meet 회의 결과가 도착했어요', 'W Stage Meet minutes arrived')) + '</b>'
+    + '<span class="no-i18n">' + esc(title) + '</span></div>'
+    + '<div class="wmp-bar-btns">'
+      + '<button class="btn sm" id="walMeetLater" type="button">' + esc(T('나중에', 'Later')) + '</button>'
+      + '<button class="btn sm" id="walMeetPreview" type="button">' + esc(T('미리보기', 'Preview')) + '</button>'
+      + '<button class="btn sm primary" id="walMeetTake" type="button">' + esc(T('불러오기', 'Import')) + '</button>'
+    + '</div>';
   document.body.appendChild(el);
   document.getElementById('walMeetLater').onclick = function () { el.remove(); };
   document.getElementById('walMeetTake').onclick = function () {
     if (walImportMeetPayload(box.payload, false)) walMeetInboxClear();
     el.remove();
+  };
+  document.getElementById('walMeetPreview').onclick = function () {
+    var opened = walMeetPreviewOpen(box.payload, {
+      onApplied: function () { walMeetInboxClear(); }
+    });
+    el.remove();
+    if (!opened && walImportMeetPayload(box.payload, false)) walMeetInboxClear();
   };
 }
 (function walMeetInboxOnLoad() {
