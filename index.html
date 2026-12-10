@@ -22651,6 +22651,11 @@ function wspSetupShare() {
       payload: wspShowPayload,
       apply: wspApplyShow,
       merge: wspMergeShow,
+      /* 방금 만든 빈 공연은 '비어 있다' — 공유 링크로 참가했을 때 서버 자료를 그대로 받는다 */
+      isEmpty: function (p) {
+        var pr = (p && p.project) || {};
+        return !((pr.inputs || []).length || (pr.outputs || []).length || (pr.plot || []).length);
+      },
       onMembers: function (list) {
         WSP_MEMBERS = (list || []).map(function (m) { return { name: (m && m.name) || '', role: (m && m.role) || '', part: (m && m.part) || '' }; });
         try { render(); } catch (e) {}
