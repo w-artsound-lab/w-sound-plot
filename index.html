@@ -9718,7 +9718,7 @@ function plotPresetsModal(proj) {
       + ' · ' + esc(plotPresetWhen(p.updatedAt || p.createdAt)) + (p.show ? ' · ' + esc(String(p.show).slice(0, 16)) : '') + '</div></div>'
       + '<div class="pp-row-acts">'
       + '<button class="btn sm primary" type="button" data-pp-load="' + esc(p.id) + '">' + esc(T('불러오기', 'Load')) + '</button>'
-      + '<button class="btn sm" type="button" data-pp-rename="' + esc(p.id) + '">' + esc(T('이름', 'Rename')) + '</button>'
+      + '<button class="btn sm" type="button" data-pp-rename="' + esc(p.id) + '">' + esc(T('이름 변경', 'Rename')) + '</button>'
       + '<button class="btn sm danger" type="button" data-pp-del="' + esc(p.id) + '">' + esc(T('삭제', 'Delete')) + '</button>'
       + '</div></div>';
   }).join('') : '<div class="pp-empty">' + esc(T('아직 저장한 프리셋이 없어요. 지금 배치를 이름 붙여 저장해 보세요.', 'No presets yet — save the current layout with a name.')) + '</div>';
