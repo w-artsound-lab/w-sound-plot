@@ -22459,14 +22459,23 @@ function wspShowPayload() {
   };
 }
 function wspNormTitle(s) { return String(s || '').toLowerCase().replace(/[^0-9a-z가-힣]/g, ''); }
+/* '2026.12.11 19:00' 과 '2026-12-11' 을 같은 날짜로 본다 (앱마다 날짜 표기가 다르다) */
+function wspDateKey(v) {
+  var m = String(v == null ? '' : v).match(/(\d{4})\D{0,3}(\d{1,2})\D{0,3}(\d{1,2})/);
+  return m ? (m[1] + ('0' + m[2]).slice(-2) + ('0' + m[3]).slice(-2)) : '';
+}
 function wspFindProjectFor(show) {
   var list = projects || [];
+  var best = null;
   for (var i = 0; i < list.length; i++) {
     var p = list[i];
-    if (wspNormTitle(p.title) && wspNormTitle(p.title) === wspNormTitle(show.title) &&
-      (!show.date || !p.date || String(p.date).slice(0, 10) === String(show.date).slice(0, 10))) return p;
+    if (!wspNormTitle(p.title) || wspNormTitle(p.title) !== wspNormTitle(show.title)) continue;
+    if (show.date && p.date && wspDateKey(p.date) !== wspDateKey(show.date)) continue;
+    /* 같은 이름이 여러 개면 자료가 있는 쪽을 고른다 */
+    var n = (p.inputs || []).length + (p.outputs || []).length + (p.plot || []).length;
+    if (!best || n > best.n) best = { p: p, n: n };
   }
-  return null;
+  return best ? best.p : null;
 }
 function wspUnionById(a, b) {
   var out = Array.isArray(a) ? a.slice() : [];
