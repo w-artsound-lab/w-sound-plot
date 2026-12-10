@@ -43,7 +43,7 @@
    - v182: W Stage Meet 회의 결과 도착 팝업에 [미리보기] — 반영 전에 INPUT/OUTPUT 채널·스탠드·요청사항·체크리스트를 애플 시트로 먼저 보고 [이대로 반영하기]/[취소]. 최근 회의 목록에도 [미리보기] (한/영/중/일)
    - v184: 배치도 10종 개선 — 전체 사용장비 창고 보관/불출 토글 · 그룹 이름 수정 · 1개 선택 중앙 정렬 · 최소 높이에서도 리사이즈 핸들 · OUTPUT 수량만큼 스피커 개별 배치 · 남/여 사람 아이콘 · 아이콘 선택 목록 복구 · 소스 복사+채널 위치 삽입 · Undo/Redo를 + 옆으로 · 배치도 프리셋(저장/불러오기 · 코드로 다른 기기 전송)
 */
-const CACHE_VERSION = 'wal-pro-v184';
+const CACHE_VERSION = 'wal-pro-v185';
 /* v139: 공통 토글 스위치 · 딥 네이비/시안 브랜드 컬러 · W Stage Meet 회의 결과 받기 */
 const CACHE_NAME = 'wal-artsound-lab-' + CACHE_VERSION;
 
