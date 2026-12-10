@@ -2411,6 +2411,9 @@ footer .btn.sm:hover{ background:rgba(120,120,128,.12); }
 .io-table th.io-ch { z-index: 3; background: var(--surface-2); }
 .io-table tr:nth-child(even) td.io-ch { background: var(--surface); }
 .io-table td.io-ch { box-shadow: 1px 0 0 var(--border); }
+  /* 인아웃 시트 표 — CH 칸 안의 RF·배터리 미니 아이콘 */
+  .io-table td.io-ch .rf-mini { margin-left: 5px; height: 17px; padding: 0 3px; gap: 1px; vertical-align: middle; }
+  .io-table td.io-ch .rf-mini svg { transform: scale(.84); transform-origin: center; }
 .io-table td.io-c-name { min-width: 148px; }
 .io-table td.io-c-mic  { min-width: 128px; }
 .io-table td.io-c-stand{ min-width: 82px; }
@@ -7386,7 +7389,7 @@ function rfLiveNum(c) {
   return null;
 }
 function rfReadLink() {
-  var out = { rows: [], live: [], at: 0, map: {} };
+  var out = { rows: [], live: [], at: 0, map: {}, src: 'local' };
   try {
     var raw = localStorage.getItem('wrf_sheet_v1');
     var arr = raw ? JSON.parse(raw) : null;
@@ -7497,6 +7500,8 @@ function rfMiniHtml(ch, kind, idx) {
   var live = found && found.entry;
   var row = found && found.row;
   var rssi = live && (live.rssi != null ? live.rssi : null);
+  /* ew G4 처럼 RF가 %로만 오는 기기는 %로 색을 정한다 (dBm을 지어내지 않는다) */
+  var rssiPct = live && (live.rssiPct != null ? live.rssiPct : null);
   var batt = live && (live.battery != null ? live.battery : (live.batt != null ? live.batt : null));
   var standby = !!(live && (live.txOff || live.tx === 'off'));
   var q = 0, cls = '';
@@ -7505,6 +7510,10 @@ function rfMiniHtml(ch, kind, idx) {
   } else if (rssi != null) {
     var r = Number(rssi);
     q = r >= -55 ? 4 : r >= -65 ? 3 : r >= -75 ? 2 : 1;
+    cls = q <= 1 ? 'danger' : q === 2 ? 'warn' : 'live';
+  } else if (rssiPct != null) {
+    var rp = Number(rssiPct);
+    q = rp >= 80 ? 4 : rp >= 60 ? 3 : rp >= 40 ? 2 : 1;
     cls = q <= 1 ? 'danger' : q === 2 ? 'warn' : 'live';
   }
   if (!standby) {
@@ -7520,6 +7529,7 @@ function rfMiniHtml(ch, kind, idx) {
     bits.push(T('수신기 연결 · 송신기 꺼짐', 'Receiver linked · transmitter off'));
   } else {
     if (rssi != null) bits.push('RF ' + Math.round(Number(rssi)) + ' dBm');
+    else if (rssiPct != null) bits.push('RF ' + Math.round(Number(rssiPct)) + '%');
     if (batt != null) bits.push(T('배터리 ', 'Battery ') + Math.round(Number(batt)) + '%');
   }
   if (!bits.length) bits.push(T('W RF Plot 연동 대기', 'Waiting for W RF Plot'));
@@ -7532,7 +7542,14 @@ function rfRefreshIcons() {
   var proj = null;
   try { proj = activeProj(); } catch (e) { proj = null; }
   if (!proj) return;
+  var prev = RF_LINK;
   try { RF_LINK = rfReadLink(); } catch (e) { return; }
+  /* 중계로 받은 최신 값이 빠르면 그대로 쓴다 (W RF Plot을 켜지 않았어도 아이콘이 살아 있게) */
+  if (prev && prev.src === 'relay' && prev.at && Date.now() - prev.at < 8000 && prev.at >= (RF_LINK.at || 0)) {
+    RF_LINK.live = prev.live;
+    RF_LINK.at = prev.at;
+    RF_LINK.src = 'relay';
+  }
   var nodes = document.querySelectorAll('[data-rf-mini]');
   for (var i = 0; i < nodes.length; i++) {
     var el = nodes[i];
@@ -7577,9 +7594,107 @@ try {
   document.addEventListener('visibilitychange', function () { if (!document.hidden) rfWatchLive(); });
   window.addEventListener('focus', function () { rfWatchLive(); });
 } catch (e) {}
+/* ── W RF Plot 클라우드 중계를 직접 폴링 (2026-12 추가)
+   W RF Plot을 따로 켜 두지 않아도, 브리지가 wal-license-server 로 올린 최신 값을
+   1.8초마다 받아 인아웃 시트·패치 행의 RF·배터리 아이콘을 그 자리에서 갱신한다.
+     · 연결 코드: ① W RF Plot이 저장해 둔 wrf_relay_v1 ② 공연 코드(WALShare) ③ 이 공연의 공유 코드
+     · 값이 그대로면(seq 동일) 아이콘을 다시 그리지 않는다 — 깜빡임·낭비 없음
+     · 서버가 응답하지 않으면 잠시 쉬었다 다시 시도한다(15초) */
+var RF_RELAY_BASE = 'https://wal-license-api.gumiartsound.workers.dev';
+var RF_RELAY = { seq: 0, code: '', at: 0, fail: 0, waitUntil: 0, timer: null };
+function rfCleanCode(v) {
+  var c = String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+  return c.length >= 4 && c.length <= 20 ? c : '';
+}
+function rfRelayCode() {
+  try {
+    var raw = localStorage.getItem('wrf_relay_v1');
+    var o = raw ? JSON.parse(raw) : null;
+    var a = rfCleanCode(o && o.code);
+    if (a) return a;
+  } catch (e) {}
+  try { if (window.WALShare && WALShare.showCode) { var b = rfCleanCode(WALShare.showCode()); if (b) return b; } } catch (e) {}
+  try {
+    var p = activeProj();
+    if (p && p.share && p.share.id) { var c = rfCleanCode(p.share.id); if (c) return c; }
+    if (p && p.showCode) { var d = rfCleanCode(p.showCode); if (d) return d; }
+  } catch (e) {}
+  return '';
+}
+/* 중계 프레임(W RF Bridge 스냅샷) → 이 화면이 읽는 live 항목 모양으로 */
+function rfRelayEntries(frame) {
+  var out = [];
+  (frame && frame.channels ? frame.channels : []).forEach(function (c) {
+    if (!c) return;
+    var a = c.rf ? c.rf.aDbm : null, b = c.rf ? c.rf.bDbm : null;
+    var rssi = (a != null && b != null) ? Math.max(Number(a), Number(b)) : (a != null ? Number(a) : (b != null ? Number(b) : null));
+    var p = c.rf ? c.rf.percent : null;
+    if (p == null && c.rf) {
+      var ap = c.rf.aPercent != null ? Number(c.rf.aPercent) : null;
+      var bp = c.rf.bPercent != null ? Number(c.rf.bPercent) : null;
+      if (ap != null || bp != null) p = Math.max(ap == null ? 0 : ap, bp == null ? 0 : bp);
+    }
+    out.push({
+      id: c.id, name: c.name || '', sheetName: c.name || '', recvName: c.model || '',
+      ch: c.channel != null && c.channel !== '' ? String(c.channel) : '',
+      slot: c.slot, freq: c.freqHz || 0,
+      brand: c.vendor || '', model: c.model || '',
+      rssi: rssi != null ? rssi : undefined,
+      rssiPct: rssi == null && p != null ? p : undefined,
+      battery: c.battery && c.battery.percent != null ? c.battery.percent : undefined,
+      txOff: !!c.noLink, tx: c.tx || undefined
+    });
+  });
+  return out;
+}
+function rfRelayApply(frame) {
+  var list = rfRelayEntries(frame);
+  if (!list.length) return false;
+  RF_LINK.live = list;
+  RF_LINK.at = Date.now();
+  RF_LINK.src = 'relay';
+  try { __rfLiveAt = RF_LINK.at; } catch (e) {}
+  try { rfRefreshIcons(); } catch (e) {}
+  return true;
+}
+function rfRelayTick() {
+  try { if (document.hidden) return; } catch (e) {}
+  if (Date.now() < RF_RELAY.waitUntil) return;
+  var code = rfRelayCode();
+  if (!code) return;
+  RF_RELAY.code = code;
+  var url = RF_RELAY_BASE + '/api/rf-relay/' + encodeURIComponent(code) + '/latest' + (RF_RELAY.seq ? '?seq=' + RF_RELAY.seq : '');
+  fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+    if (!j || j.ok === false) {
+      RF_RELAY.fail++;
+      if (RF_RELAY.fail > 3) { RF_RELAY.waitUntil = Date.now() + 15000; RF_RELAY.fail = 0; }
+      return;
+    }
+    RF_RELAY.fail = 0;
+    if (j.seq) RF_RELAY.seq = j.seq;
+    var fresh = j.ageMs == null || Number(j.ageMs) < 8000;
+    if (!fresh) return;                 /* 브리지가 멈춘 값은 그리지 않는다 */
+    if (j.unchanged) return;
+    if (!j.frame) return;
+    rfRelayApply(j.frame);
+  }).catch(function () { RF_RELAY.fail++; });
+}
+try {
+  setTimeout(rfRelayTick, 1200);
+  RF_RELAY.timer = setInterval(rfRelayTick, 1800);
+} catch (e) {}
+try {
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) rfRelayTick(); });
+  window.addEventListener('focus', function () { rfRelayTick(); });
+} catch (e) {}
+
 function openRfMini(ev) {
   if (ev) { try { ev.stopPropagation(); ev.preventDefault(); } catch (e) {} }
   var url = 'https://w-artsound-lab.github.io/w-rf-plot/';
+  /* W RF Plot이 [브리지 연결]을 누르지 않아도 바로 붙도록 연결 코드를 함께 넘긴다.
+     브리지 제어판의 [공연 코드 연동]에 같은 코드를 넣어 두면 스태프는 아이콘만 누르면 된다. */
+  var code = rfRelayCode();
+  if (code) url += '?relay=' + encodeURIComponent(code);
   try {
     var w = window.open(url, '_blank', 'noopener');
     if (!w) location.href = url;
@@ -8073,9 +8188,9 @@ function renderWorkspace(root) {
   } else if (currentTab === 'inout') {
     const ioIn = (field, chNo, val, extra) => `<input class="io-in ${field === 'name' ? 'name' : ''} ${extra || ''}" data-io-kind="input" data-io-ch="${esc(chNo)}" data-io-field="${field}" value="${esc(val == null ? '' : val)}" placeholder="${field === 'name' ? esc(T('소스명', 'Source')) : ''}" />`;
     const ioOut = (field, chNo, val, extra) => `<input class="io-in ${field === 'name' ? 'name' : ''} ${extra || ''}" data-io-kind="output" data-io-ch="${esc(chNo)}" data-io-field="${field}" value="${esc(val == null ? '' : val)}" placeholder="${field === 'name' ? esc(T('출력명', 'Output')) : ''}" />`;
-    const inRows = (proj.inputs || []).map(ch => `
+    const inRows = (proj.inputs || []).map((ch, idx) => `
       <tr>
-        <td class="io-ch">CH ${esc(ch.ch)}</td>
+        <td class="io-ch">CH ${esc(ch.ch)}${rfMiniHtml(ch, 'input', idx)}</td>
         <td class="io-c-name">${ioIn('name', ch.ch, ch.name)}</td>
         ${ioColOn('mic') ? `<td class="io-c-mic">${ioIn('mic', ch.ch, ch.mic || ch.gear || '', 'dim')}</td>` : ''}
         ${ioColOn('stand') ? `<td class="io-c-stand">${standSelectHtml(ch, { attr: `data-stand-io="${esc(ch.ch)}"` })}</td>` : ''}
@@ -8083,9 +8198,9 @@ function renderWorkspace(root) {
         ${ioColOn('note') ? `<td class="io-c-note">${ioIn('note', ch.ch, ch.note || '', 'dim')}</td>` : ''}
       </tr>
     `).join('');
-    const outRows = (proj.outputs || []).map(ch => `
+    const outRows = (proj.outputs || []).map((ch, idx) => `
       <tr>
-        <td class="io-ch out">OUT ${esc(ch.ch)}</td>
+        <td class="io-ch out">OUT ${esc(ch.ch)}${rfMiniHtml(ch, 'output', idx)}</td>
         <td class="io-c-name">${ioOut('name', ch.ch, ch.name)}</td>
         ${ioColOn('mic') ? `<td class="io-c-mic">${ioOut('gear', ch.ch, ch.gear || '', 'dim')}</td>` : ''}
         ${ioColOn('loc') ? `<td class="io-c-loc">${ioOut('loc', ch.ch, ch.loc || ch.patch || '', 'dim')}</td>` : ''}
