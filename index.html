@@ -3634,7 +3634,21 @@ function walBadgeSync() {
   }
 }
 
+/* 행동(새 공연·불러오기·내보내기·공유)에서 로그인을 유도한다.
+   로그인했으면 true, 아니면 로그인 창을 띄우고 false. */
+function wspNeedLogin(reason) {
+  try { if (window.WALShare && WALShare.loggedIn && WALShare.loggedIn()) return true; } catch (e) {}
+  try { if (window.WALShare && WALShare.openGate) { WALShare.openGate(reason || 'save'); return false; } } catch (e) {}
+  return true;
+}
+/* 구경만 하는 동안에는 조용하고, 첫 저장부터 안내가 뜨도록 3초 뒤 무장한다 */
+var WSP_GATE_ARMED = false;
+setTimeout(function () { WSP_GATE_ARMED = true; }, 3000);
+
 function walGateFeature(feature) {
+  /* 내보내기·불러오기는 로그인한 사람에게만 (구경은 자유) */
+  if (feature === 'export' && typeof wspNeedLogin === 'function' && !wspNeedLogin('export')) return false;
+  if (feature === 'rider' && typeof wspNeedLogin === 'function' && !wspNeedLogin('import')) return false;
   if (walIsPro()) return true;
   walOpenProModal(feature);
   return false;
@@ -3728,15 +3742,16 @@ const SAMPLE_INVENTORY = [
 
 function createEmptyProject(title, date, venue) {
   /* 내 프로필의 역할에 맞춰 디자이너 / 스탭 칸을 미리 채운다 (수정 가능) */
-  var __pd = walProfileDefaults();
   return {
     id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
     title: title || '새 공연 사운드 디자인',
     date: date || '',
     time: '',
     venue: venue || '',
-    designer: __pd.designer,
-    staff: __pd.staff.slice(),
+    /* 이름은 로그인 계정에서 온다 — 공연마다 고른 역할만 저장한다 */
+    designer: '',
+    staff: [],
+    myRoles: [],
     riderName: '',
     instruments: [],
     inputs: [],
@@ -3955,15 +3970,23 @@ function walMaybeWhatsNew() {
 
 var WAL_PROFILE_KEY = 'wal_user_profile_v1';
 var WAL_TOUCH_KEY = 'wal_proj_touch_v1';
+/* 공연 스태프 역할 — 로그인한 이름과 함께 참가자 목록에 그대로 표시된다.
+   이름은 계정에서 오므로 직접 적지 않고, 여기서 역할만 고른다. */
 var WAL_ROLE_DEFS = [
-  { key: 'designer', ko: '사운드 디자이너', en: 'Sound Designer', koShort: '디자이너', short: 'Designer', kind: 'designer' },
-  { key: 'operator', ko: '오퍼레이터', en: 'Operator', koShort: '오퍼레이터', short: 'Operator', kind: 'staff' },
-  { key: 'rf', ko: 'RF 엔지니어', en: 'RF Engineer', koShort: 'RF', short: 'RF', kind: 'staff' },
-  { key: 'crew', ko: '음향 크루', en: 'Audio Crew', koShort: '크루', short: 'Crew', kind: 'staff' },
-  { key: 'custom', ko: '직접 입력', en: 'Custom', koShort: '', short: '', kind: 'staff' }
+  { key: 'designer', ko: '사운드 디자이너', en: 'Sound Designer', ja: 'サウンドデザイナー', zh: '音响设计师', koShort: '디자이너', short: 'Designer' },
+  { key: 'foh', ko: '음향감독 (FOH)', en: 'FOH Engineer', ja: 'FOHエンジニア', zh: 'FOH 音响师', koShort: 'FOH', short: 'FOH' },
+  { key: 'monitor', ko: '모니터 엔지니어', en: 'Monitor Engineer', ja: 'モニターエンジニア', zh: '监听工程师', koShort: '모니터', short: 'Monitor' },
+  { key: 'rf', ko: 'RF 엔지니어', en: 'RF Engineer', ja: 'RFエンジニア', zh: 'RF 工程师', koShort: 'RF', short: 'RF' },
+  { key: 'crew', ko: '음향 크루', en: 'Audio Crew', ja: '音響クルー', zh: '音响组', koShort: '음향', short: 'Audio' },
+  { key: 'stagemgr', ko: '무대감독', en: 'Stage Manager', ja: '舞台監督', zh: '舞台监督', koShort: '무대감독', short: 'Stage Mgr' },
+  { key: 'stagecrew', ko: '무대 크루', en: 'Stage Crew', ja: '舞台クルー', zh: '舞台组', koShort: '무대', short: 'Stage' },
+  { key: 'lightmgr', ko: '조명감독', en: 'Lighting Director', ja: '照明監督', zh: '灯光监督', koShort: '조명감독', short: 'Light Dir' },
+  { key: 'lightcrew', ko: '조명 크루', en: 'Lighting Crew', ja: '照明クルー', zh: '灯光组', koShort: '조명', short: 'Light' },
+  { key: 'video', ko: '영상/기타', en: 'Video / Other', ja: '映像・その他', zh: '视频/其他', koShort: '영상', short: 'Video' },
+  { key: 'custom', ko: '직접 입력', en: 'Custom', ja: '直接入力', zh: '直接输入', koShort: '', short: '' }
 ];
-/* 예전(초기 배포) 역할 키를 지금 5가지로 맞춘다 */
-var WAL_ROLE_LEGACY = { foh: 'designer', monitor: 'operator', system: 'operator', staff: 'operator' };
+/* 예전(초기 배포) 역할 키를 지금 역할로 맞춘다 — 저장된 프로필이 깨지지 않게 */
+var WAL_ROLE_LEGACY = { operator: 'foh', system: 'foh', staff: 'crew', sound: 'crew', audio: 'crew', psm: 'stagemgr', stage: 'stagecrew', light: 'lightcrew', video_old: 'video' };
 const undoStack = [];
 const redoStack = [];
 let lastSnapshotStr = '';
@@ -4124,6 +4147,8 @@ function loadState() {
 }
 
 function persistOnly() {
+  /* 공유 링크로 들어온 읽기 전용 화면 — 이 기기에 저장하지 않는다 */
+  if (typeof WSP_VIEWER !== 'undefined' && WSP_VIEWER) { updateUndoRedoButtons(); return; }
   /* 공유 화면(스태프)에서는 내 브라우저 저장소를 건드리지 않는다 — 서버에만 저장 */
   if (typeof SHARE !== 'undefined' && SHARE.mode === 'staff') { updateUndoRedoButtons(); return; }
   try {
@@ -4137,6 +4162,17 @@ function persistOnly() {
 }
 
 function saveState() {
+  /* 읽기 전용(공유 링크 뷰어)에서는 아무것도 저장하지 않는다 */
+  if (typeof WSP_VIEWER !== 'undefined' && WSP_VIEWER) return;
+  /* 로그인 전 첫 저장·수정 — 한 번만 로그인 안내 (구경은 그대로, 저장은 계정으로) */
+  if (typeof WSP_GATE_ARMED !== 'undefined' && WSP_GATE_ARMED && typeof WSP_LOGIN_NAGGED !== 'undefined' && !WSP_LOGIN_NAGGED) {
+    try {
+      if (window.WALShare && WALShare.loggedIn && !WALShare.loggedIn()) {
+        WSP_LOGIN_NAGGED = true;
+        WALShare.openGate('save');
+      }
+    } catch (e) {}
+  }
   try { stageSnapshotAutoSave(); } catch (e) {}
   try { walTouchProject(activeProjId); } catch (e) {}
   const cur = snapshotNow();
@@ -7820,12 +7856,17 @@ function renderWorkspace(root) {
     </div>
   `;
   /* 공연 전환 탭 목록 대신, 지금 열린 공연 제목 한 줄만 (클릭하면 공연 정보 수정) */
+  const stripPeople = proj ? wspMembers() : [];
   const stripDesigner = proj ? designerOf(proj) : '';
   const stripStaff = proj ? staffListOf(proj) : [];
-  const stripMetaHtml = (stripDesigner || stripStaff.length) ? `
-      <button class="proj-meta" type="button" id="projMetaBtn" title="${esc(T('클릭해서 디자이너 · 스탭 명단 수정', 'Click to edit designer and staff'))}">
-        ${stripDesigner ? `<span>${esc(T('디자이너', 'Designer'))} <b class="no-i18n">${esc(stripDesigner)}</b></span>` : ''}
-        ${stripStaff.length ? `<span>${stripDesigner ? '· ' : ''}${esc(T('스탭', 'Staff'))} <b class="no-i18n">${esc(stripStaff.join(', '))}</b></span>` : ''}
+  /* 참가자(로그인 계정 실명 · 역할)가 있으면 그것을 먼저 보여 주고,
+     예전에 직접 적어 둔 디자이너 · 스탭 값은 그대로 남아 있으면 함께 보여 준다. */
+  const stripMetaHtml = (stripPeople.length || stripDesigner || stripStaff.length) ? `
+      <button class="proj-meta" type="button" id="projMetaBtn" title="${esc(T('클릭해서 내 역할 · 참가자 보기', 'Tap to see your role and participants'))}">
+        ${stripPeople.length
+          ? `<span>${esc(T('참가자', 'Participants'))} <b class="no-i18n">${esc(stripPeople.map(x => wspRoleLine(x)).join(', '))}</b></span>`
+          : `${stripDesigner ? `<span>${esc(T('디자이너', 'Designer'))} <b class="no-i18n">${esc(stripDesigner)}</b></span>` : ''}
+        ${stripStaff.length ? `<span>${stripDesigner ? '· ' : ''}${esc(T('스탭', 'Staff'))} <b class="no-i18n">${esc(stripStaff.join(', '))}</b></span>` : ''}`}
         <span class="edit">${esc(T('수정', 'Edit'))}</span>
       </button>` : '';
   const stripHtml = proj ? `
@@ -8376,6 +8417,7 @@ function renderWorkspace(root) {
         <div style="font-size:13px"><b>공연명:</b> ${esc(proj.title)}</div>
         <div style="font-size:13px"><b>일시:</b> ${esc(showWhenText(proj))}</div>
         <div style="font-size:13px"><b>장소:</b> ${esc(proj.venue || '-')}</div>
+        ${wspMembers().length ? `<div style="font-size:13px"><b>${esc(T('참가자', 'Participants'))}:</b> <span class="no-i18n">${esc(wspMembers().map(x => wspRoleLine(x)).join(' · '))}</span></div>` : ''}
         ${designerOf(proj) ? `<div style="font-size:13px"><b>${esc(T('디자이너', 'Designer'))}:</b> <span class="no-i18n">${esc(designerOf(proj))}</span></div>` : ''}
         ${staffListOf(proj).length ? `<div style="font-size:13px"><b>${esc(T('스탭', 'Staff'))}:</b> <span class="no-i18n">${esc(staffListOf(proj).join(', '))}</span></div>` : ''}
       </div>
@@ -12677,7 +12719,9 @@ function openProjInfoModal(proj, opts) {
   const dt = (pre && (pre.date || pre.time))
     ? splitDateTime((pre.date || '') + ' ' + (pre.time || ''))
     : splitDateTime((proj.date || '') + ' ' + (proj.time || ''));
-  let staff = staffListOf(proj);
+  /* 이 공연에서의 내 역할 — 프로필 역할을 기본값으로, 공연마다 다르게 고를 수 있다 */
+  let myRoles = (Array.isArray(proj.myRoles) && proj.myRoles.length) ? proj.myRoles.slice() : (walProfile().roles || []).slice();
+  if (!myRoles.length) myRoles = ['designer'];
   openModal(`
     <div class="modal-title">${esc(T('공연 정보 수정', 'Edit Show Info'))}</div>
     <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn sm" id="piCalBtn" type="button"> ${esc(T('캘린더에서 불러오기', 'From calendar'))}</button></div>
@@ -12686,56 +12730,54 @@ function openProjInfoModal(proj, opts) {
       <div class="field"><label>${esc(T('공연 날짜', 'Date'))}</label><input id="piDatePart" type="date" value="${esc(dt.dateVal)}" /></div>
       <div class="field"><label>${esc(T('공연 시간', 'Time'))}</label><input id="piTimePart" type="time" value="${esc(dt.timeVal)}" /></div>
     </div>
-    <div class="row2">
-      <div class="field"><label>${esc(T('디자이너', 'Designer'))}</label><input id="piDesigner" value="${esc(designerOf(proj))}" placeholder="" /></div>
-      <div class="field"><label>${esc(T('장소', 'Venue'))}</label><input id="piVenue" value="${esc(pre && pre.venue ? pre.venue : (proj.venue || ''))}" /></div>
-    </div>
+    <div class="field"><label>${esc(T('장소', 'Venue'))}</label><input id="piVenue" value="${esc(pre && pre.venue ? pre.venue : (proj.venue || ''))}" /></div>
     ${pre && (pre.runtime || pre.ageLimit) ? `<div style="font-size:11.5px;color:var(--text-muted);margin:-2px 0 8px">${esc([pre.runtime ? T('러닝타임 ' + pre.runtime, 'Runtime ' + pre.runtime) : '', pre.ageLimit ? T('관람연령 ' + pre.ageLimit, 'Age ' + pre.ageLimit) : ''].filter(Boolean).join(' · '))}</div>` : ''}
     <div class="field">
-      <label>${esc(T('스탭 명단', 'Staff'))}</label>
-      <div class="staff-chips" id="piStaffWrap"></div>
-      <input id="piStaff" placeholder="${esc(T('이름 입력 후 Enter · 쉼표로 여러 명', 'Type a name, press Enter · comma for several'))}" />
-      <div style="font-size:11px;color:var(--text-muted);margin-top:4px">${esc(T('여러 명은 쉼표로 구분해 붙여넣어도 됩니다.', 'You can paste several names separated by commas.'))}</div>
+      <label>${esc(T('내 역할', 'My role'))} <span style="font-weight:600;color:var(--text-muted);font-size:11px;letter-spacing:0">${esc(T('참가자 목록에 내 이름 · 역할로 표시됩니다', 'Shown in the participant list with your name'))}</span></label>
+      <div class="stats-chips" id="piRoles"></div>
+      <input id="piRoleText" maxlength="24" value="${esc(walProfile().customRole || '')}" placeholder="${esc(T('역할 직접 입력 (예: 무대감독)', 'Type your role (e.g. stage manager)'))}" style="margin-top:8px;display:none" />
+    </div>
+    <div class="field">
+      <label>${esc(T('참가자', 'Participants'))}</label>
+      <div class="stats-chips" id="piMembers"></div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:5px">${esc(T('로그인한 스태프가 공연 코드로 들어오면 실명 · 역할이 여기에 자동으로 표시됩니다.', 'Staff who join with the show code appear here with their real name and role.'))}</div>
     </div>
     <div class="modal-actions">
       <button class="btn" id="piCancel">${esc(T('취소', 'Cancel'))}</button>
       <button class="btn primary" id="piSave">${esc(T('저장', 'Save'))}</button>
     </div>
   `);
-  const wrap = document.getElementById('piStaffWrap');
-  const staffInput = document.getElementById('piStaff');
-  const paintStaff = () => {
-    wrap.innerHTML = staff.length
-      ? staff.map((n, i) => `<span class="staff-chip no-i18n">${esc(n)}<button class="staff-chip-x" type="button" data-si="${i}" aria-label="${esc(T('삭제', 'Delete'))}">×</button></span>`).join('')
-      : `<span class="stats-empty">${esc(T('아직 없음', 'None yet'))}</span>`;
-    wrap.querySelectorAll('[data-si]').forEach(b => {
-      b.onclick = () => { staff.splice(Number(b.dataset.si), 1); paintStaff(); };
+  /* 내 역할 칩 — 이름은 계정에서 오므로 역할만 고른다 */
+  const roleBox = document.getElementById('piRoles');
+  const roleTextEl = document.getElementById('piRoleText');
+  const hasCustom = () => myRoles.indexOf('custom') >= 0;
+  const paintRoles = () => {
+    roleBox.innerHTML = WAL_ROLE_DEFS.map(r =>
+      `<button class="stats-chip ${myRoles.indexOf(r.key) >= 0 ? 'on' : ''}" type="button" data-role="${r.key}" aria-pressed="${myRoles.indexOf(r.key) >= 0 ? 'true' : 'false'}">${esc(T(r.ko, r.en))}</button>`
+    ).join('');
+    roleBox.querySelectorAll('[data-role]').forEach(b => {
+      b.onclick = () => {
+        const k = b.dataset.role;
+        const i = myRoles.indexOf(k);
+        if (i >= 0) myRoles.splice(i, 1); else myRoles.push(k);
+        if (!myRoles.length) myRoles.push(k);            /* 최소 1개는 남긴다 */
+        paintRoles();
+        if (k === 'custom' && hasCustom() && roleTextEl) { try { roleTextEl.focus(); } catch (e) {} }
+      };
     });
+    if (roleTextEl) roleTextEl.style.display = hasCustom() ? 'block' : 'none';
+    if (hasCustom() && roleTextEl && !roleTextEl.value) roleTextEl.value = walProfile().customRole || '';
   };
-  /* 입력칸에 남은 이름을 명단에 넣는다 (Enter · 쉼표 · 칸을 떠날 때)
-     한글 IME 조합 중에는 마지막 글자가 따로 들어가지 않도록 조합이 끝난 뒤 값을 읽는다. */
-  const commitStaffInput = () => {
-    if (!staffInput) return;
-    const parts = splitStaffText(staffInput.value)
-      .filter(n => !/^[0-9]$/.test(n) && !/^[ㄱ-ㅎㅏ-ㅣ]$/.test(n));   /* 숫자·자모 한 글자 잔여물 제외 */
-    if (!parts.length) { staffInput.value = ''; return; }
-    parts.forEach(n => { if (staff.indexOf(n) < 0) staff.push(n); });
-    staffInput.value = '';
-    paintStaff();
+  const paintMembers = () => {
+    const box = document.getElementById('piMembers');
+    if (!box) return;
+    const list = wspMembers();
+    box.innerHTML = list.length
+      ? list.map(m => `<span class="stats-chip on no-i18n" style="cursor:default">${esc(m.name || '')}${m.role ? ' · ' + esc(m.role) : ''}</span>`).join('')
+      : `<span class="stats-empty">${esc(T('아직 없음 — 공연 코드로 스태프가 들어오면 자동으로 표시됩니다.', 'None yet — staff appear here as they join with the show code.'))}</span>`;
   };
-  paintStaff();
-  if (staffInput) {
-    staffInput.addEventListener('keydown', e => {
-      /* 한글·일본어 IME 조합 중 엔터는 '조합 확정'이다 — 여기서 명단에 넣으면
-         '황10' 이 '황1' 과 '0' 으로 갈라져 두 번 들어간다. */
-      if (e.isComposing || e.keyCode === 229) return;
-      if (e.key === 'Enter' || e.key === ',' || e.key === '，') {
-        e.preventDefault();
-        setTimeout(commitStaffInput, 0);   /* 조합 확정·커서 이동 뒤에 값 읽기 */
-      }
-    });
-    staffInput.addEventListener('blur', commitStaffInput);
-  }
+  paintRoles();
+  paintMembers();
   document.getElementById('piCancel').onclick = () => {
     closeModal();
     if (typeof opts.onCancel === 'function') { try { opts.onCancel(); } catch (e) {} }
@@ -12750,16 +12792,24 @@ function openProjInfoModal(proj, opts) {
     });
   });
   document.getElementById('piSave').onclick = () => {
-    commitStaffInput();
     const dVal = document.getElementById('piDatePart').value;
     const tVal = document.getElementById('piTimePart').value;
     proj.title = document.getElementById('piTitle').value.trim() || proj.title;
     proj.date = joinDateTime(dVal, tVal);
     proj.time = String(tVal || '');   /* 일시 표시·공유에서 시간이 빠지지 않게 함께 저장 */
     proj.venue = document.getElementById('piVenue').value.trim();
-    proj.designer = document.getElementById('piDesigner').value.trim();
-    proj.staff = staff.slice();
+    /* 예전에 직접 적어 둔 디자이너·스탭 값(proj.designer · proj.staff)은 지우지 않고 그대로 둔다.
+       이제 화면에서는 역할만 고르고, 참가자 실명은 로그인 계정에서 온다. */
+    if (hasCustom()) {
+      const ct = String((roleTextEl || {}).value || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+      if (ct) { const p0 = walProfile(); if (p0.roles && p0.roles.indexOf('custom') < 0) { /* 프로필은 건드리지 않는다 */ } }
+    }
+    proj.myRoles = myRoles.slice();
+    /* 로그인 이름과 고른 역할을 문서·통계용 디자이너/스탭 칸에도 자동으로 채운다.
+       이미 직접 적어 둔 값은 절대 덮어쓰지 않는다. */
+    try { wspSyncLegacyStaff(proj, myRoles); } catch (e) {}
     saveState(); closeModal(); render();
+    try { wspPushMyRole(proj); } catch (e) {}
     toast(T('공연 정보를 저장했어요.', 'Show info saved.'));
     if (typeof opts.afterSave === 'function') { try { opts.afterSave(); } catch (e) {} }
   };
@@ -15468,15 +15518,16 @@ function openNewShowSheet() {
 }
 
 document.getElementById('newProjBtn').onclick = () => {
+  if (!wspNeedLogin('new')) return;
   if (!walGuardNewProject()) return;
   openNewShowSheet();
 };
 document.getElementById('saveProjectBtn')?.addEventListener('click', () => { if (!walGateFeature('export')) return; saveCurrentProjectFile(); });
 document.getElementById('saveAsProjectBtn')?.addEventListener('click', () => { if (!walGateFeature('export')) return; openSaveAsProjectModal(); });
-document.getElementById('loadProjectBtn')?.addEventListener('click', () => document.getElementById('jsonImportInput')?.click());
+document.getElementById('loadProjectBtn')?.addEventListener('click', () => { if (!wspNeedLogin('import')) return; document.getElementById('jsonImportInput')?.click(); });
 document.getElementById('statsBtn')?.addEventListener('click', () => openStatsModal());
 document.getElementById('profileBtn')?.addEventListener('click', () => walOpenProfileModal({}));
-document.getElementById('shareStaffBtn')?.addEventListener('click', () => { try { shareWithStaff(activeProj()); } catch (e) { toast('공유 요약을 만들지 못했어요.'); } });
+document.getElementById('shareStaffBtn')?.addEventListener('click', () => { if (!wspNeedLogin('share')) return; try { shareWithStaff(activeProj()); } catch (e) { toast('공유 요약을 만들지 못했어요.'); } });
 try { walShareBtnPaint(); } catch (e) {}
 setInterval(function () { try { walShareBtnPaint(); } catch (e) {} }, 4000);
 
@@ -16797,14 +16848,14 @@ function walOpenProfileModal(opts) {
   var firstRun = !!opts.firstRun;
   var cur = walProfile();
   /* 역할은 여러 개 선택 — 저장된 배열이 없으면(예전 저장값·첫 실행) 화면 모드에 맞는 기본 하나를 켜 둔다 */
-  var picked = (cur.roles && cur.roles.length) ? cur.roles.slice() : [SHARE.mode === 'staff' ? 'operator' : 'designer'];
+  var picked = (cur.roles && cur.roles.length) ? cur.roles.slice() : ['designer'];
   var hasCustom = function () { return picked.indexOf('custom') >= 0; };
   var done = function () {
     if (typeof opts.onDone === 'function') { try { opts.onDone(); } catch (e) {} }
   };
   openModal(`
     <div class="modal-title">${esc(firstRun ? T('시작하기 전에 — 내 정보', 'Before we start — about you') : T('내 프로필', 'My profile'))}</div>
-    <div style="font-size:12px;color:var(--text-muted);line-height:1.65;margin-bottom:12px">${esc(T('이름과 역할은 공유 화면의 이름 칩, 최근 수정 기록, 새 공연의 디자이너 · 스탭 칸에 자동으로 쓰입니다. 역할은 여러 개를 함께 고를 수 있고, 나중에 [내 프로필]에서 언제든 바꿀 수 있어요.', 'Your name and roles are used for the share name chip, the last-edit line and the designer/staff fields of new shows. You can pick more than one role, and change them any time in [My profile].'))}</div>
+    <div style="font-size:12px;color:var(--text-muted);line-height:1.65;margin-bottom:12px">${esc(T('이름은 공연 참가자 목록·공유 화면·최근 수정 기록에 그대로 표시됩니다. 역할은 여러 개를 함께 고를 수 있고, 공연마다 공연 정보 창에서 그 공연의 역할만 따로 고를 수도 있어요. 나중에 [내 프로필]에서 언제든 바꿀 수 있습니다.', 'Your name appears as-is in show participants, sharing and the last-edit line. Pick one or more roles; each show can also pick its own role in the show info window. Change them any time in [My profile].'))}</div>
     <div class="field"><label>${esc(T('내 이름', 'My name'))}</label><input id="upName" maxlength="24" value="${esc(cur.name)}" placeholder="" /></div>
     <div class="field">
       <label>${esc(T('나의 역할', 'My roles'))} <span style="font-weight:600;color:var(--text-muted);font-size:11px;letter-spacing:0">${esc(T('여러 개 선택 가능 · 1개 이상', 'Pick one or more'))}</span></label>
@@ -17086,6 +17137,8 @@ function walMaybeWelcomeGuide() {
 }
 (function walProfileBootstrap() {
   setTimeout(function () {
+    /* 공유 링크(?show=코드)로 들어온 사람에게는 프로필 창을 띄우지 않는다 — 바로 공연부터 보여 준다 */
+    try { if (/[?&]show=[A-Za-z0-9]{4,20}/.test(location.search || '')) return; } catch (e) {}
     var p = walProfile();
     if (p.name) { walMaybeWelcomeGuide(); return; }
     try { if (isAnyModalOpen()) { walMaybeWelcomeGuide(); return; } } catch (e) {}
@@ -22277,7 +22330,7 @@ var WMX = (function () {
 })();
 </script>
 <script src="https://w-artsound-lab.github.io/shared/wal-copy.js?v=5" defer></script>
-<script src="https://w-artsound-lab.github.io/shared/wal-share.js?v=1"></script>
+<script src="https://w-artsound-lab.github.io/shared/wal-share.js?v=2"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════
    로그인 · 기기 동기화 · 공연 단위 참가자 공유 (shared/wal-share.js)
@@ -22310,6 +22363,51 @@ function wspAccountSync() {
       WALShare.saveSync('wsp_projects', { v: 1, savedAt: new Date().toISOString(), projects: projects || [], activeProjId: activeProjId || null });
     }
     WALShare.touch();
+  } catch (e) {}
+}
+
+/* ── 공연 참가자 (로그인 계정의 실명 · 역할) ──────────────
+   예전처럼 이름을 직접 적지 않는다. 공연 코드로 들어온 사람의 계정 이름과
+   고른 역할이 그대로 스태프/참가자 표시에 쓰인다. */
+var WSP_MEMBERS = [];
+var WSP_VIEWER = false;          /* 공유 링크로 들어온 읽기 전용 화면 */
+var WSP_LOGIN_NAGGED = false;    /* 로그인 안내는 한 번만 */
+function wspMembers() {
+  var out = [];
+  (WSP_MEMBERS || []).forEach(function (m) {
+    var nm = String((m && m.name) || '').trim();
+    if (!nm) return;
+    if (out.some(function (x) { return x.name === nm; })) return;
+    out.push({ name: nm, role: String((m && m.role) || '').trim(), part: String((m && m.part) || '').trim() });
+  });
+  return out;
+}
+function wspRoleLine(m) { return m && m.role ? (m.name + ' · ' + m.role) : ((m && m.name) || ''); }
+function wspMyRoleText(proj) {
+  var p = walProfile();
+  var roles = (proj && Array.isArray(proj.myRoles) && proj.myRoles.length) ? proj.myRoles : (p.roles || []);
+  var txt = roles.map(function (k) { return walRoleLabelOf(k, p); }).filter(Boolean).join(' · ');
+  return txt || T('사운드 디자이너', 'Sound designer');
+}
+/* 로그인 계정 이름을 디자이너/스탭 칸에 자동 반영 (통계·출력물이 그대로 이어진다) */
+function wspSyncLegacyStaff(proj, roles) {
+  if (!proj) return;
+  var p = walProfile();
+  var nm = String(p.name || '').trim();
+  if (!nm) return;
+  roles = Array.isArray(roles) && roles.length ? roles : (Array.isArray(proj.myRoles) ? proj.myRoles : []);
+  var isDesigner = roles.indexOf('designer') >= 0;
+  if (isDesigner && !designerOf(proj)) proj.designer = nm;
+  if (!isDesigner) {
+    var list = staffListOf(proj);
+    if (list.indexOf(nm) < 0) { list.push(nm); proj.staff = list; }
+  }
+}
+function wspPushMyRole(proj) {
+  try {
+    if (!window.WALShare || !WALShare.loggedIn || !WALShare.loggedIn()) return;
+    var role = wspMyRoleText(proj || (typeof activeProj === 'function' ? activeProj() : null));
+    if (WALShare.setRole) WALShare.setRole(role);
   } catch (e) {}
 }
 
@@ -22404,6 +22502,54 @@ function wspMergeShow(local, server) {
   out.project = np;
   return out;
 }
+/* ── 공유 링크(?show=코드) 읽기 전용 열람 ─────────────────
+   로그인 전에도 공연 자료를 서버에서 받아 그대로 보여 준다.
+   수정·저장은 막고, 누르면 로그인 안내가 뜬다. */
+function wspOpenViewer(payload, show) {
+  if (!payload || !payload.project) return;
+  WSP_VIEWER = true;
+  /* 공유 링크로 들어온 사람에게도 참가자 이름·역할은 보여 준다 */
+  try {
+    if (window.WALShare && WALShare.members) {
+      WSP_MEMBERS = (WALShare.members() || []).map(function (m) { return { name: (m && m.name) || '', role: (m && m.role) || '', part: (m && m.part) || '' }; });
+    }
+  } catch (e) {}
+  var prj = payload.project;
+  var target = null;
+  for (var i = 0; i < projects.length; i++) {
+    if (prj.id && projects[i].id === prj.id) { target = projects[i]; break; }
+  }
+  if (!target) target = wspFindProjectFor(show || prj);
+  var created = false;
+  if (!target) {
+    target = createEmptyProject((show && show.title) || prj.title || T('공유된 공연', 'Shared show'),
+      (show && show.date) || prj.date || '', (show && show.venue) || prj.venue || '');
+    projects.unshift(target);
+    created = true;
+  }
+  Object.keys(prj).forEach(function (k) { if (k === 'id') return; target[k] = prj[k]; });
+  target._viewer = true;
+  target._viewerNew = created;
+  activeProjId = target.id;
+  viewMode = 'workspace';
+  currentTab = 'summary';
+  try { render(); } catch (e) {}
+  try { toast(T('공유 링크로 열었습니다 · 읽기 전용', 'Opened from a share link · read-only')); } catch (e) {}
+}
+function wspCloseViewer() {
+  WSP_VIEWER = false;
+  try {
+    projects = (projects || []).filter(function (p) {
+      if (!p || !p._viewer) return true;
+      var keep = !p._viewerNew;
+      delete p._viewer; delete p._viewerNew;
+      return keep;
+    });
+    if (!projects.some(function (p) { return p.id === activeProjId; })) activeProjId = projects[0] ? projects[0].id : null;
+  } catch (e) {}
+  try { render(); } catch (e) {}
+}
+
 function wspSetupShare() {
   if (!window.WALShare) return;
   WALShare.setup({
@@ -22411,10 +22557,7 @@ function wspSetupShare() {
     langs: ['ko', 'en', 'zh', 'ja'],
     lang: function () { return (typeof walLang === 'function') ? walLang() : 'ko'; },
     role: function () {
-      try {
-        var prof = JSON.parse(localStorage.getItem('wal_user_profile_v1') || '{}');
-        if (prof && prof.roles && prof.roles.length) return String(prof.roles[0]);
-      } catch (e) {}
+      try { return wspMyRoleText(typeof activeProj === 'function' ? activeProj() : null); } catch (e) {}
       return T('사운드 디자이너', 'Sound designer');
     },
     personal: [
@@ -22500,6 +22643,13 @@ function wspSetupShare() {
       payload: wspShowPayload,
       apply: wspApplyShow,
       merge: wspMergeShow,
+      onMembers: function (list) {
+        WSP_MEMBERS = (list || []).map(function (m) { return { name: (m && m.name) || '', role: (m && m.role) || '', part: (m && m.part) || '' }; });
+        try { render(); } catch (e) {}
+        try { if (isAnyModalOpen()) { /* 열린 창은 그대로 */ } } catch (e) {}
+      },
+      viewer: function (payload, meta, show) { wspOpenViewer(payload, show); },
+      viewerExit: function () { wspCloseViewer(); },
       create: function (show) {
         var p = (typeof createEmptyProject === 'function')
           ? createEmptyProject(show.title || '새 공연', show.date || '', show.venue || '')
