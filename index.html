@@ -2553,6 +2553,11 @@ html[data-theme="light"] .gear-store-pill.pulled, html[data-theme="paper"] .gear
 .gear-store-sum { margin-left: 8px; font-size: 10.5px; font-weight: 700; color: var(--text-muted); font-family: var(--mono); }
 .gear-store-sum b { color: #F87171; }
 html[data-theme="light"] .gear-store-sum b, html[data-theme="paper"] .gear-store-sum b { color: #D92D20; }
+/* 폰의 2열 카드 — 이름이 좁아지지 않게 보관/불출 버튼은 카드 아래 줄로 내린다 */
+@media (max-width: 560px) {
+  .gear-summary-card .gear-store-pill-wrap { flex: 1 0 100%; justify-content: space-between; margin-top: 2px; }
+  .gear-store-pill { font-size: 10px; padding: 2px 8px; min-height: 22px; }
+}
 .gear-list-name { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
 .gear-list-ch { color: var(--text-muted); font-size: 11px; min-width: 0; overflow: hidden;
   text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; }
