@@ -22288,8 +22288,11 @@ function wspSetupShare() {
         ns: 'wsp_projects',
         apply: function (d) {
           if (!d || !Array.isArray(d.projects)) return;
+          var keep = activeProjId;
           projects = d.projects;
-          if (d.activeProjId && projects.some(function (p) { return p.id === d.activeProjId; })) activeProjId = d.activeProjId;
+          /* 지금 이 기기에서 열어 둔 공연은 그대로 둔다 (계정의 마지막 공연으로 바꾸지 않는다) */
+          if (keep && projects.some(function (p) { return p.id === keep; })) activeProjId = keep;
+          else if (d.activeProjId && projects.some(function (p) { return p.id === d.activeProjId; })) activeProjId = d.activeProjId;
           if (!activeProjId || !projects.some(function (p) { return p.id === activeProjId; })) activeProjId = projects[0] ? projects[0].id : null;
           try { persistOnly(); } catch (e) {}
           try { render(); } catch (e) {}
