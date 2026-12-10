@@ -22601,7 +22601,11 @@ function wspSetupShare() {
         apply: function (d) {
           if (!d || !Array.isArray(d.projects)) return;
           var keep = activeProjId;
-          projects = d.projects;
+          /* 이 기기에만 있는 공연(방금 만들었거나 공유 링크로 연 공연)은 지우지 않고 합친다 */
+          var localOnly = (projects || []).filter(function (p) {
+            return p && p.id && !d.projects.some(function (x) { return x && x.id === p.id; });
+          });
+          projects = d.projects.concat(localOnly);
           /* 지금 이 기기에서 열어 둔 공연은 그대로 둔다 (계정의 마지막 공연으로 바꾸지 않는다) */
           if (keep && projects.some(function (p) { return p.id === keep; })) activeProjId = keep;
           else if (d.activeProjId && projects.some(function (p) { return p.id === d.activeProjId; })) activeProjId = d.activeProjId;
