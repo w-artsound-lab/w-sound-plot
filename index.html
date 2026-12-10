@@ -523,9 +523,13 @@
   /* 스크린류는 화면처럼 보이게 */
   .plot-node.ic-led_screen, .plot-node.ic-video_screen {
     background: linear-gradient(180deg, rgba(10,24,48,0.86), rgba(6,16,34,0.92));
-    border: 1.5px solid rgba(56,189,248,0.55); border-radius: 10px; overflow: hidden;
+    border: 1.5px solid rgba(56,189,248,0.55); border-radius: 10px;
     box-shadow: inset 0 0 18px rgba(19,198,214,0.16), 0 3px 12px rgba(0,0,0,0.45);
   }
+  /* 내용은 모서리 밖으로 새지 않게 — 단, 핸들은 잘리지 않도록 노드 자체는 overflow:visible 유지 */
+  .plot-node.ic-led_screen .plot-cap, .plot-node.ic-video_screen .plot-cap,
+  .plot-node.ic-led_screen .plot-head, .plot-node.ic-video_screen .plot-head { overflow: hidden; border-radius: inherit; }
+  .plot-node.ic-led_screen.is-resizable, .plot-node.ic-video_screen.is-resizable { overflow: visible; }
   .plot-node.ic-choir_riser, .plot-node.ic-drum_riser, .plot-node.ic-orchestra, .plot-node.ic-stage {
     background: rgba(15,23,42,0.42); border: 1.5px dashed rgba(148,163,184,0.6); border-radius: 10px;
   }
@@ -541,9 +545,12 @@
   .plot-node.is-resizable.rz-thin .plot-sub { display:none; }
   .plot-node.is-resizable.rz-hairline { padding:0 4px; border-radius:6px; }
   .plot-node.is-resizable.rz-hairline .plot-lbl { font-size:7px; font-weight:700; line-height:1; }
-  /* 얇은 막대에서는 세로 핸들이 노드 가운데를 가리지 않게 아래로 내린다 */
-  .plot-node.is-resizable.rz-thin .node-rz-h { bottom:-16px; height:12px; width:34px; }
-  .plot-node.is-resizable.rz-thin.rz-hairline .node-rz-h { bottom:-16px; }
+  /* 얇은 막대에서는 세로 핸들이 노드 가운데를 가리지 않게 아래로 내린다 —
+     최소 높이(14px)까지 줄여도 핸들이 잘리거나 사라지지 않게 노드 바로 아래에 붙여 둔다 */
+  .plot-node.is-resizable.rz-thin .node-rz-h { bottom: -12px; height: 12px; width: 38px; }
+  .plot-node.is-resizable.rz-thin.rz-hairline .node-rz-h { bottom: -12px; height: 14px; width: 40px; }
+  /* 최소 높이여도 핸들을 잡을 수 있게 최소 크기를 보장 */
+  .plot-node.is-resizable { min-height: 14px; }
 
   /* ---------- 배치도 아이콘 ↔ INPUT / OUTPUT 채널 연결 ---------- */
   .io-link { margin-top:12px; padding-top:10px; border-top:1px dashed rgba(148,163,184,0.4); }
@@ -583,8 +590,8 @@
   .node-rz { position:absolute; z-index:4; display:none; background:var(--accent);
     border:1.5px solid #04202e; border-radius:5px; box-shadow:0 1px 4px rgba(0,0,0,0.5); }
   .plot-node.selected .node-rz { display:block; }
-  .node-rz-w { right:-7px; top:50%; transform:translateY(-50%); width:14px; height:28px; cursor:ew-resize; }
-  .node-rz-h { bottom:-7px; left:50%; transform:translateX(-50%); height:14px; width:28px; cursor:ns-resize; }
+  .node-rz-w { right:-7px; top:50%; transform:translateY(-50%) scale(calc(1 / var(--plot-node-scale, 1))); width:14px; height:28px; cursor:ew-resize; }
+  .node-rz-h { bottom:-7px; left:50%; transform:translateX(-50%) scale(calc(1 / var(--plot-node-scale, 1))); height:14px; width:28px; cursor:ns-resize; }
 
   /* 채널·출력 칩 — 왼쪽 작은 타입 아이콘 + 아래 모델명 부제 */
   .plot-node.has-sub { flex-direction:column; gap:0; padding:5px 8px; }
@@ -2464,6 +2471,37 @@ footer .btn.sm:hover{ background:rgba(120,120,128,.12); }
   background: var(--surface-2); color: var(--text); cursor: pointer; flex: 0 0 auto; line-height: 1; }
 .sa-btn:active:not(:disabled) { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
 .sa-btn:disabled { opacity: .38; cursor: default; }
+.sa-btn.is-one:not(:disabled) { color: var(--accent); border-color: var(--accent-dim); background: var(--accent-dim); }
+.stage-group-name { margin: 2px 0 10px; padding-bottom: 10px; border-bottom: 1px dashed rgba(148,163,184,0.4); }
+#stageGroupNameSave { white-space: nowrap; flex: 0 0 auto; }
+.stage-group-name .stage-name-row input { width: 100%; }
+/* 소스 복사 — 삽입 위치 고르기 */
+.src-ins-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.src-ins-row select { flex: 1 1 46%; min-width: 0; }
+/* 배치도 프리셋 */
+.pp-list { display: flex; flex-direction: column; gap: 6px; max-height: min(52vh, 420px); overflow-y: auto; margin: 10px 0 12px; }
+.pp-row { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border: 1px solid var(--border);
+  border-radius: 11px; background: var(--surface-2); flex-wrap: wrap; }
+.pp-row-main { flex: 1 1 150px; min-width: 0; }
+.pp-row-name { font-size: 13px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-row-meta { font-size: 10.5px; color: var(--text-muted); font-family: var(--mono); margin-top: 2px; }
+.pp-row-acts { display: flex; gap: 4px; flex: 0 0 auto; flex-wrap: wrap; }
+.pp-empty { font-size: 12px; color: var(--text-muted); padding: 14px 10px; text-align: center;
+  border: 1px dashed var(--border); border-radius: 11px; }
+.pp-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.pp-map-head { display: flex; justify-content: space-between; font-size: 10px; font-weight: 800;
+  color: var(--text-muted); letter-spacing: .04em; padding: 0 2px 4px; }
+.pp-map-list { display: flex; flex-direction: column; gap: 5px; max-height: min(46vh, 380px); overflow-y: auto; padding: 2px; }
+.pp-map-row { display: flex; align-items: center; gap: 8px; }
+.pp-map-name { flex: 1 1 40%; min-width: 0; font-size: 11.5px; font-weight: 700;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-map-row select { flex: 1 1 55%; min-width: 0; font-size: 11.5px; padding: 6px 7px;
+  border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-family: inherit; }
+.pp-code-out { display: flex; flex-direction: column; gap: 6px; align-items: center; padding: 14px 10px;
+  border-radius: 12px; border: 1px dashed var(--border); background: var(--surface-2);
+  font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+.pp-code { font-family: var(--mono); font-size: 26px; font-weight: 900; letter-spacing: .22em; color: var(--accent); }
+.pp-code-tip { font-size: 11px; text-align: center; line-height: 1.5; }
 .plot-ms-btn { position: relative; display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; flex: 0 0 auto; }
 .plot-ms-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 0 2px var(--accent-dim); }
@@ -2496,8 +2534,25 @@ footer .btn.sm:hover{ background:rgba(120,120,128,.12); }
 .gear-list { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 12px;
   overflow: hidden; background: var(--surface); }
 .gear-list-row { display: flex; align-items: center; gap: 8px; padding: 7px 11px;
-  border-bottom: 1px solid var(--border); font-size: 12.5px; min-width: 0; }
+  border-bottom: 1px solid var(--border); font-size: 12.5px; min-width: 0; flex-wrap: wrap; }
 .gear-list-row:last-child { border-bottom: 0; }
+/* 창고 출납 — 보관(녹색) / 불출(빨강) */
+.gear-store-pill { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto;
+  padding: 3px 9px; min-height: 24px; border-radius: 999px; cursor: pointer; font-family: inherit;
+  font-size: 10.5px; font-weight: 800; letter-spacing: .01em; white-space: nowrap;
+  border: 1px solid rgba(52,211,153,.45); background: rgba(52,211,153,.14); color: #34D399;
+  -webkit-tap-highlight-color: transparent; }
+.gear-store-pill .gs-dot { width: 7px; height: 7px; border-radius: 999px; background: currentColor; flex: 0 0 auto; }
+.gear-store-pill.pulled { border-color: rgba(248,113,113,.52); background: rgba(248,113,113,.16); color: #F87171; }
+.gear-store-pill:active { transform: scale(.97); }
+html[data-theme="light"] .gear-store-pill, html[data-theme="paper"] .gear-store-pill {
+  color: #0F8A5F; background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.4); }
+html[data-theme="light"] .gear-store-pill.pulled, html[data-theme="paper"] .gear-store-pill.pulled {
+  color: #D92D20; background: rgba(217,45,32,.10); border-color: rgba(217,45,32,.36); }
+.gear-store-pill-wrap { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.gear-store-sum { margin-left: 8px; font-size: 10.5px; font-weight: 700; color: var(--text-muted); font-family: var(--mono); }
+.gear-store-sum b { color: #F87171; }
+html[data-theme="light"] .gear-store-sum b, html[data-theme="paper"] .gear-store-sum b { color: #D92D20; }
 .gear-list-name { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
 .gear-list-ch { color: var(--text-muted); font-size: 11px; min-width: 0; overflow: hidden;
   text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; }
@@ -2647,19 +2702,20 @@ html[data-theme="dark"] .plot-ico.on, html[data-theme="navy"] .plot-ico.on { bac
 @media (min-width: 768px) {
   /* 태블릿·PC — 접지 않고 핵심 메뉴를 한 줄에 모두 펼친다 */
   #plotAlignMenuBtn, #plotMoreBtn, #zoomResetBtn { display: none; }   /* 배율은 − / % / + 로 펼쳐 둔다 */
-  #addPlotBtn { order: 1; } #plotLockBtn { order: 2; } #plotFsBtn { order: 3; }
-  .plot-grp-bar > .plot-tsep { order: 5; }
-  #plotGroupModeBtn { order: 6; }
-  .plot-align-panel { order: 7; display: flex !important; position: static; left: auto; right: auto; top: auto;
+  #addPlotBtn { order: 1; } #plotUndoBtn { order: 2; } #plotRedoBtn { order: 3; }
+  #plotLockBtn { order: 4; } #plotFsBtn { order: 5; }
+  .plot-grp-bar > .plot-tsep { order: 7; }
+  #plotGroupModeBtn { order: 8; }
+  .plot-align-panel { order: 9; display: flex !important; position: static; left: auto; right: auto; top: auto;
     padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
     flex-wrap: nowrap; align-items: center; gap: 6px; margin-left: 2px; }
   .plot-align-panel .stage-align-bar { flex-wrap: nowrap; }
   .plot-align-panel .stage-align-title { font-size: 10px; }
-  #plotZoomPop { order: 4; position: static; display: flex !important; gap: 3px; padding: 0; border: 0;
+  #plotZoomPop { order: 6; position: static; display: flex !important; gap: 3px; padding: 0; border: 0;
     background: transparent; box-shadow: none; }
   #plotZoomPop .plot-pop-btn { width: 30px; height: 32px; border-radius: 9px; }
   #plotZoomPop .plot-pop-btn.plot-pop-txt { min-width: 48px; }
-  #plotMorePop { order: 8; position: static; display: flex !important; flex-direction: row; gap: 4px; padding: 0;
+  #plotMorePop { order: 10; position: static; display: flex !important; flex-direction: row; gap: 4px; padding: 0;
     border: 0; background: transparent; box-shadow: none; min-width: 0; }
   #plotMorePop .plot-pop-row { width: 34px; height: 34px; padding: 0; justify-content: center;
     border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
@@ -2961,12 +3017,10 @@ html[data-theme="light"] .gear-summary-card:hover{ border-color:rgba(60,60,67,.2
 a.wal-brand-link{ color:inherit; text-decoration:none; border:0; font:inherit; }
 a.wal-brand-link:hover, a.wal-brand-link:active{ opacity:.7; text-decoration:none; }
 
-/* 배치도 Undo / Redo — 모바일 툴바(PC는 상단 ↩ ↪ 가 이미 있으므로 숨김)
-   390px 한 줄에 다 들어가도록 모바일에서만 버튼·간격을 조금 줄인다 */
-.plot-undo-btn{ display:none; }
+/* 배치도 Undo / Redo — [+ 아이콘 추가] 바로 오른쪽(모바일·PC 모두 표시)
+   390px 한 줄에 다 들어가도록 모바일에서는 버튼·간격을 조금 줄인다 */
 .plot-undo-btn.is-off{ opacity:.34; pointer-events:none; }
 @media (max-width:767px){
-  .plot-undo-btn{ display:inline-flex; }
   .plot-grp-bar{ gap:4px; padding:5px 6px; }
   .plot-grp-bar .plot-tsep{ display:none; }
   .plot-grp-bar .plot-ico{ width:32px; height:32px; }
@@ -5847,6 +5901,22 @@ function plotGroupLabel(title, members, kind) {
   return title + ' ×' + n;
 }
 
+/* 출력 한 채널의 수량 — 예: 모니터 웨지 4통이면 도면에 스피커 4개를 따로 놓는다.
+   수량은 QC칸(qty) · 장비명 끝의 *4 / x4 / ×4 · 메모의 “4ea/4개/4통” 순서로 읽는다. */
+function plotOutQtyOf(o) {
+  if (!o) return 1;
+  var cap = function (n) { return (n > 1) ? Math.min(24, Math.floor(n)) : 1; };
+  var digits = function (v) { var n = parseInt(String(v == null ? '' : v).replace(/[^0-9]/g, ''), 10); return isFinite(n) ? n : 0; };
+  var tail = function (s) { var m = String(s || '').match(/[*x×]\s*(\d{1,2})\s*$/i); return m ? parseInt(m[1], 10) : 0; };
+  var noteN = function (s) { var m = String(s || '').match(/(\d{1,2})\s*(ea|개|통)\b/i); return m ? parseInt(m[1], 10) : 0; };
+  var n = digits(o.qty);
+  if (n > 1) return cap(n);
+  n = tail(o.gear) || tail(o.name);
+  if (n > 1) return cap(n);
+  n = noteN(o.note) || noteN(o.name);
+  return cap(n);
+}
+
 function syncPlotNodesFromPatch(proj, resetPositions = false) {
   const existing = Array.isArray(proj.plot) ? proj.plot : [];
   const byKey = new Map();
@@ -5915,30 +5985,43 @@ function syncPlotNodesFromPatch(proj, resetPositions = false) {
     });
   });
 
-  // ---- 출력 채널도 채널별로 따로 ----
+  // ---- 출력 채널도 채널별로 따로 (수량이 있으면 그 수량만큼 스피커를 따로 배치) ----
   const gOut = new Map();
   outputs.forEach((o, idx) => {
     const rule = PLOT_OUT_RULES.find(r => r.test(o)) || PLOT_OUT_RULES[PLOT_OUT_RULES.length - 1];
-    const key = 'out:' + o.ch;
-    if (!gOut.has(key)) {
-      gOut.set(key, { key: key, order: idx, title: String(o.name || ('OUT ' + o.ch)).trim(), zone: 'out', type: rule.type, members: [] });
+    const qty = plotOutQtyOf(o);
+    const baseTitle = String(o.name || ('OUT ' + o.ch)).trim();
+    for (let u = 0; u < qty; u++) {
+      const key = 'out:' + o.ch + (qty > 1 ? '#' + (u + 1) : '');
+      if (!gOut.has(key)) {
+        gOut.set(key, {
+          key: key, order: idx * 100 + u,
+          title: baseTitle,
+          label: qty > 1 ? (baseTitle + ' ' + (u + 1)) : '',
+          unit: qty > 1 ? (u + 1) : 0,
+          unitTotal: qty > 1 ? qty : 0,
+          zone: 'out', type: rule.type, members: []
+        });
+      }
+      gOut.get(key).members.push({
+        ch: o.ch, name: String(o.name || '').trim(),
+        gear: String(o.gear || '-').trim(),
+        loc: String(o.loc || '-').trim(),
+        p48: false, wireless: false,
+        iem: !!o.iem,
+        note: String(o.note || '').trim()
+      });
     }
-    gOut.get(key).members.push({
-      ch: o.ch, name: String(o.name || '').trim(),
-      gear: String(o.gear || '-').trim(),
-      loc: String(o.loc || '-').trim(),
-      p48: false, wireless: false,
-      iem: !!o.iem,
-      note: String(o.note || '').trim()
-    });
   });
 
   const mkNode = (g) => ({
     srcKey: (g.zone === 'out' ? 'gout:' : 'gin:') + g.key,
     type: g.type,
     title: g.title,
-    label: (g.members.length > 1) ? plotGroupLabel(g.title, g.members, 'in') : (g.members[0].name || g.title),
-    members: g.members
+    label: g.label || ((g.members.length > 1) ? plotGroupLabel(g.title, g.members, 'in') : (g.members[0].name || g.title)),
+    members: g.members,
+    unit: g.unit || 0,
+    unitTotal: g.unitTotal || 0
   });
 
   const byZone = { up: [], mid: [], down: [], out: [] };
@@ -5971,6 +6054,8 @@ function syncPlotNodesFromPatch(proj, resetPositions = false) {
       title: d.title,
       label: d.label,
       members: d.members,
+      unit: d.unit || 0,
+      unitTotal: d.unitTotal || 0,
       x: prev ? prev.x : d.x,
       y: prev ? prev.y : d.y
     };
@@ -6153,21 +6238,68 @@ function stageAlignBarHtml(enabledCount) {
     + '<div class="stage-align-title">' + esc(T('정렬', 'Align')) + '</div>'
     + STAGE_ALIGN_DEFS.map(function (d) {
       var lab = T(d[1], d[2]);
-      return '<button type="button" class="sa-btn stage-align-btn" data-align="' + d[0] + '" title="' + esc(lab) + '" aria-label="' + esc(lab) + '"' + (n < 2 ? ' disabled' : '') + '>' + stageAlignIconSvg(d[0]) + '</button>';
+      /* 1개만 선택해도 무대 기준 가로·세로 가운데로는 바로 맞출 수 있다 */
+      var oneOk = (n === 1 && (d[0] === 'hcenter' || d[0] === 'vcenter'));
+      if (oneOk) lab = T(d[1] + ' (무대 가운데)', d[2] + ' (stage centre)');
+      var off = (n < 2 && !oneOk);
+      return '<button type="button" class="sa-btn stage-align-btn' + (oneOk ? ' is-one' : '') + '" data-align="' + d[0] + '" title="' + esc(lab) + '" aria-label="' + esc(lab) + '"' + (off ? ' disabled' : '') + '>' + stageAlignIconSvg(d[0]) + '</button>';
     }).join('')
     + '</div>';
+}
+/* 정렬 대상 — 다중 선택이 있으면 그 묶음, 없으면 지금 선택한 노드(또는 그룹의 노드들) */
+function plotAlignTargetIds(proj) {
+  if (plotMultiSel && plotMultiSel.length) return plotMultiSel.slice();
+  if (!selectedPlotId) return [];
+  var g = plotGroupsOf(proj).find(function (x) { return x.id === selectedPlotId; });
+  if (g) return (g.nodeIds || []).slice();
+  return [selectedPlotId];
 }
 function bindStageAlignBar(root, proj, ids) {
   if (!root) return;
   root.querySelectorAll('[data-align]').forEach(function (b) {
     if (b.disabled) return;
-    b.onclick = function () { applyStageAlign(proj, ids, b.getAttribute('data-align')); };
+    b.onclick = function () { applyStageAlign(proj, ids || [], b.getAttribute('data-align')); };
   });
+}
+/* 선택이 바뀌었을 때 툴바의 정렬 버튼을 다시 그리지 않고 바로 켜고 끈다 */
+function refreshAlignBar(proj) {
+  var bar = document.querySelector('.plot-grp-bar .stage-align-bar');
+  if (!bar) return;
+  var ids = plotAlignTargetIds(proj);
+  var n = ids.length;
+  bar.setAttribute('data-align-count', String(n));
+  bar.querySelectorAll('[data-align]').forEach(function (b) {
+    var m = b.getAttribute('data-align');
+    var oneOk = (n === 1 && (m === 'hcenter' || m === 'vcenter'));
+    b.disabled = (n < 2 && !oneOk);
+    b.classList.toggle('is-one', oneOk);
+  });
+  bindStageAlignBar(bar, proj, ids);
 }
 function applyStageAlign(proj, ids, mode) {
   if (!proj || !Array.isArray(ids)) return;
   var nodes = ids.map(function (id) { return (proj.plot || []).find(function (n) { return n.id === id; }); }).filter(Boolean);
-  if (nodes.length < 2) { toast(T('노드가 2개 이상이어야 정렬할 수 있어요.', 'Select at least two nodes to align.')); return; }
+  if (!nodes.length) { toast(T('먼저 배치도에서 요소를 탭해 선택하세요.', 'Tap an element on the plot first.')); return; }
+  /* 1개만 선택했을 때 — 무대 가로·세로 가운데로만 맞춘다 */
+  if (nodes.length === 1) {
+    var only = nodes[0];
+    if (mode !== 'hcenter' && mode !== 'vcenter') {
+      toast(T('한 개만 선택했을 때는 가로·세로 가운데 정렬을 쓸 수 있어요.', 'With one item selected, use H-centre or V-centre.'));
+      return;
+    }
+    if (mode === 'hcenter') only.x = 50; else only.y = 50;
+    plotGroupsOf(proj).forEach(function (g) {
+      if ((g.nodeIds || []).indexOf(only.id) < 0) return;
+      var gn = (g.nodeIds || []).map(function (id) { return (proj.plot || []).find(function (n) { return n.id === id; }); }).filter(Boolean);
+      if (!gn.length) return;
+      g.x = Math.round(gn.reduce(function (a, n) { return a + (Number(n.x) || 50); }, 0) / gn.length);
+      g.y = Math.round(gn.reduce(function (a, n) { return a + (Number(n.y) || 50); }, 0) / gn.length);
+    });
+    saveState(); render();
+    toast(T((mode === 'hcenter' ? '무대 가로 가운데' : '무대 세로 가운데') + '로 맞췄어요. 실행 취소로 되돌릴 수 있어요.',
+      (mode === 'hcenter' ? 'Centred horizontally' : 'Centred vertically') + ' on the stage. Undo restores it.'));
+    return;
+  }
   var xs = nodes.map(function (n) { return Number(n.x) || 50; });
   var ys = nodes.map(function (n) { return Number(n.y) || 50; });
   var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
@@ -6216,6 +6348,11 @@ function openStageGroupDetail(proj, gid) {
   ).join('') : `<tr><td colspan="4" style="color:var(--text-muted)">${esc(T('채널 정보가 없습니다.', 'No channel info.'))}</td></tr>`;
   openModal(
     `<div class="modal-title">${esc(g.name)} <span style="font-size:12px;color:var(--text-muted);font-weight:600">(${rows.length}ch)</span></div>`
+    + `<div class="stage-group-name">`
+    + `<div class="field" style="margin:0"><label>${esc(T('그룹 이름', 'Group name'))}</label>`
+    + `<div class="stage-name-row"><input id="stageGroupNameInput" maxlength="24" value="${esc(g.name)}" placeholder="${esc(T('예: 드럼 세트 · 스트링스', 'e.g. Drum kit · Strings'))}" />`
+    + `<button class="btn sm primary" id="stageGroupNameSave" type="button">${esc(T('이름 저장', 'Save name'))}</button></div></div>`
+    + `</div>`
     + `<div class="plot-detail-wrap"><table class="plot-detail-tbl"><thead><tr><th>CH</th><th>${esc(T('소스 / 대상', 'Source / Target'))}</th><th>${esc(T('장비 · 마이크', 'Gear / Mic'))}</th><th>${esc(T('패치 위치', 'Patch Loc'))}</th></tr></thead><tbody>${body}</tbody></table></div>`
     + '<div class="lic-buy" style="border-top:1px dashed rgba(148,163,184,0.4);margin-top:12px;padding-top:10px;font-size:11.5px;color:var(--text-muted)">' + esc(T('이 그룹에 묶인 노드들입니다. 그룹을 풀면 각 채널이 개별 노드로 돌아갑니다.', 'Nodes grouped here. Ungroup to bring each channel back as its own node.')) + '</div>'
     + stageAlignBarHtml((g.nodeIds || []).length)
@@ -6226,6 +6363,22 @@ function openStageGroupDetail(proj, gid) {
     + `</div>`
   , { center: true });
   bindStageAlignBar(document.getElementById('modalBody'), proj, (g.nodeIds || []).slice());
+  const gname = document.getElementById('stageGroupNameInput');
+  const gsave = document.getElementById('stageGroupNameSave');
+  const saveGroupName = () => {
+    const v = String((gname && gname.value) || '').trim().slice(0, 24);
+    if (!v) { toast(T('그룹 이름을 적어 주세요.', 'Type a group name.')); return; }
+    g.name = v;
+    saveState(); closeModal(); render();
+    toast(T('그룹 이름을 “' + v + '”(으)로 저장했어요.', 'Group renamed to “' + v + '”.'));
+  };
+  if (gsave) gsave.onclick = saveGroupName;
+  if (gname) {
+    gname.addEventListener('keydown', function (e) {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Enter') { e.preventDefault(); saveGroupName(); }
+    });
+  }
   const gcopy = document.getElementById('stageGroupCopyBtn');
   if (gcopy) gcopy.onclick = () => { if (plotCopyFromIds(proj, (g.nodeIds || []).slice(), [g.id])) closeModal(); };
   const ung = document.getElementById('stageUngroupBtn');
@@ -6255,6 +6408,10 @@ function openPlotDetail(node, proj) {
     return rows ? `<div class="plot-mini-list">${rows}</div>${more}` : '';
   };
   const actionsHtml = `<div class="modal-actions" style="margin-top:14px">
+      ${(function () {
+        const k = plotSourceKindOf(node);
+        return (k && plotSourceChsOf(node, k).length) ? `<button class="btn" type="button" id="plotSrcCopyBtn">${esc(T('소스 복사', 'Copy source'))}</button>` : '';
+      })()}
       <button class="btn primary" type="button" id="plotDetailEditBtn">${esc(T('수정', 'Edit'))}</button>
       <button class="btn danger" type="button" id="plotDelNodeBtn">${esc(T('삭제', 'Delete'))}</button>
       <button class="btn" type="button" onclick="closeModal()">${esc(T('닫기', 'Close'))}</button>
@@ -6269,6 +6426,11 @@ function openPlotDetail(node, proj) {
       btn.textContent = open ? T('수정 닫기', 'Close edit') : T('수정', 'Edit');
       if (open) setTimeout(() => { try { box.scrollIntoView({ block: 'nearest' }); } catch (e) {} }, 30);
     };
+  };
+  const bindSrcCopy = () => {
+    const b = document.getElementById('plotSrcCopyBtn');
+    if (!b) return;
+    b.onclick = () => plotSourceCopyModal(proj, node);
   };
   const bindDelete = () => {
     const b = document.getElementById('plotDelNodeBtn');
@@ -6324,6 +6486,7 @@ function openPlotDetail(node, proj) {
     bindPlotIoPanel(node, proj);
     bindEditToggle();
     bindDelete();
+    bindSrcCopy();
     const rzW = document.getElementById('rzWRange');
     const rzH = document.getElementById('rzHRange');
     if (rzW) rzW.addEventListener('input', () => {
@@ -6356,7 +6519,7 @@ function openPlotDetail(node, proj) {
       <div style="width:34px;height:34px;border-radius:10px;background:rgba(56,189,248,0.18);display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--accent);flex:0 0 auto">${members.length}</div>
       <div style="min-width:0">
         <div class="modal-title" style="font-size:16px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(title)}</div>
-        <div class="plot-mini-type">${isOut ? 'OUTPUT' : 'INPUT'} ${members.length}ch</div>
+        <div class="plot-mini-type">${isOut ? 'OUTPUT' : 'INPUT'} ${members.length}ch${node.unitTotal > 1 ? ' · ' + esc(T('스피커 ' + node.unit + '/' + node.unitTotal, 'Speaker ' + node.unit + '/' + node.unitTotal)) : ''}</div>
       </div>
     </div>
     ${rowsHtml(members.map(m => ({ ch: m.ch, name: m.name, gear: m.gear, mic: m.mic })), isOut)}
@@ -6369,6 +6532,7 @@ function openPlotDetail(node, proj) {
   bindPlotIoPanel(node, proj);
   bindEditToggle();
   bindDelete();
+  bindSrcCopy();
 }
 
 /* =========================================================
@@ -7029,6 +7193,38 @@ function setGearView(v) {
   window.scrollTo(0, sy);
 }
 
+/* ── 창고 출납 상태 — 장비 이름별로 보관(In Storage) / 불출(Pulled) ──
+   현장에서 창고와 목록을 하나씩 크로스체크할 수 있게 공연(proj)에 저장한다. */
+function gearStoreKey(name) {
+  return String(name == null ? '' : name).trim().toLowerCase().replace(/\s+/g, ' ');
+}
+function gearStoreTaken(proj, name) {
+  var m = (proj && proj.gearStore && typeof proj.gearStore === 'object') ? proj.gearStore : null;
+  return !!(m && m[gearStoreKey(name)] === 'pulled');
+}
+function gearStorePillHtml(proj, name) {
+  var taken = gearStoreTaken(proj, name);
+  var lab = taken ? T('불출', 'Pulled') : T('보관', 'In Storage');
+  var tip = taken
+    ? T('창고에서 불출됨 — 누르면 보관으로 되돌립니다', 'Pulled from storage — tap to mark as in storage')
+    : T('창고에 있음 — 누르면 불출로 표시합니다', 'In storage — tap to mark as pulled');
+  return '<button type="button" class="gear-store-pill ' + (taken ? 'pulled' : 'in') + '" data-gstore="' + esc(name) + '"'
+    + ' aria-pressed="' + (taken ? 'true' : 'false') + '" title="' + esc(tip) + '">'
+    + '<span class="gs-dot" aria-hidden="true"></span>' + esc(lab) + '</button>';
+}
+function toggleGearStore(proj, name) {
+  if (!proj || !name) return;
+  if (!proj.gearStore || typeof proj.gearStore !== 'object') proj.gearStore = {};
+  var k = gearStoreKey(name);
+  var taken = proj.gearStore[k] === 'pulled';
+  if (taken) delete proj.gearStore[k]; else proj.gearStore[k] = 'pulled';
+  var sy = window.scrollY;
+  saveState(); render();
+  window.scrollTo(0, sy);
+  toast(taken ? T('“' + name + '”을(를) 창고 보관으로 돌렸어요.', '“' + name + '” is back in storage.')
+    : T('“' + name + '”을(를) 불출로 표시했어요.', '“' + name + '” marked as pulled.'));
+}
+
 /* 라이더 반영 카드 접기 — 이미 반영된 라이더가 있으면 닫힘이 기본 */
 var riderFoldByProj = {};
 function riderFoldOpen(proj) {
@@ -7522,6 +7718,7 @@ function renderWorkspace(root) {
     proj.inputs.forEach(i => addG(i.mic, '입력', 'IN ' + i.ch));
     proj.outputs.forEach(o => addG(o.gear, '출력', 'OUT ' + o.ch));
     const list = Object.values(map);
+    const pulledN = list.filter(g => gearStoreTaken(proj, g.name)).length;
 
     /* 이미 라이더·디자인이 반영된 공연은 큰 상자 대신 1줄 요약 바로 접어 두고,
        바로 아래 '전체 사용장비 목록'이 화면 위쪽에 오게 한다 */
@@ -7562,8 +7759,13 @@ function renderWorkspace(root) {
       </div>
 
       <div class="section-bar">
-        <div class="section-title">전체 사용장비 목록 (${list.length}종)</div>
-        ${gearViewToggleHtml()}
+        <div class="section-title">전체 사용장비 목록 (${list.length}종)
+          ${list.length ? `<span class="gear-store-sum">${esc(T('불출', 'Pulled'))} <b>${pulledN}</b> / ${list.length}</span>` : ''}
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          ${pulledN ? `<button class="btn sm" type="button" data-gstore-reset>${esc(T('모두 창고 보관', 'All in storage'))}</button>` : ''}
+          ${gearViewToggleHtml()}
+        </div>
       </div>
       ${gearViewMode === 'list' ? `
       <div class="gear-list">
@@ -7573,6 +7775,7 @@ function renderWorkspace(root) {
             ${catBadgeHtml(g.cat, g.cat, g.name)}
             <span class="gear-list-ch">${esc(g.chs.join(', '))}</span>
             <span class="qty-pill" style="font-size:11.5px;padding:2px 9px">${g.count}${unitForGear(g.name, g.cat)}</span>
+            ${gearStorePillHtml(proj, g.name)}
           </div>
         `).join('') : '<div class="gear-list-row" style="color:var(--text-muted)">아직 배정된 장비가 없어요.</div>'}
       </div>` : `
@@ -7587,7 +7790,7 @@ function renderWorkspace(root) {
                 <div class="gear-summary-meta" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">${catBadgeHtml(g.cat, g.cat, g.name)} <span>${esc(g.chs.join(', '))}</span></div>
               </div>
             </div>
-            <span class="qty-pill">${g.count}${unitForGear(g.name, g.cat)}</span>
+            <span class="gear-store-pill-wrap">${gearStorePillHtml(proj, g.name)}<span class="qty-pill">${g.count}${unitForGear(g.name, g.cat)}</span></span>
           </div>
         `).join('') : '<div class="card" style="color:var(--text-muted)">아직 배정된 장비가 없어요. 위에서 테크니컬 라이더를 올리거나 INPUT/OUTPUT 탭에서 추가해 보세요.</div>'}
       </div>`}
@@ -7608,12 +7811,13 @@ function renderWorkspace(root) {
               <div class="gear-summary-name">${esc(T(d.ko, d.en))}</div>
               <div class="gear-summary-meta">${esc(T('채널별 스탠드 지정에서 합산', 'Counted from channel stands'))}</div>
             </div></div>
-            <span class="qty-pill">${sc[d.key]}${esc(T('개', ''))}</span>
+            <span class="gear-store-pill-wrap">${gearStorePillHtml(proj, T(d.ko, d.en))}<span class="qty-pill">${sc[d.key]}${esc(T('개', ''))}</span></span>
           </div>`).join('');
         const accCards = accs.map(a => `
           <div class="gear-summary-card">
             <div class="gear-summary-name">${esc(a.name)}</div>
             <div class="acc-ctrl">
+              ${gearStorePillHtml(proj, a.name)}
               <button class="mini-btn" data-acc-dec="${esc(a.id)}">-</button>
               <span class="qty-pill">${a.qty}${unitForGear(a.name, '')}</span>
               <button class="mini-btn" data-acc-inc="${esc(a.id)}">+</button>
@@ -7881,9 +8085,9 @@ function renderWorkspace(root) {
         </div>
         <div class="plot-grp-bar" id="plotToolsBar" role="toolbar" aria-label="${esc(T('배치도 도구', 'Plot tools'))}">
           <button class="plot-ico accent" id="addPlotBtn" type="button" title="${esc(T('무대 요소·사람 골라 추가', 'Add stage elements and people'))}" aria-label="${esc(T('아이콘 추가', 'Add icon'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.2"/><path d="M12 8.2v7.6"/><path d="M8.2 12h7.6"/></svg></button>
-          <button class="plot-ico${plotLocked ? ' on' : ''}" id="plotLockBtn" type="button" aria-pressed="${plotLocked ? 'true' : 'false'}" title="${esc(plotLocked ? T('편집 잠금을 풀고 아이콘을 다시 옮길 수 있게 합니다', 'Unlock to move icons again') : T('배치도 편집을 잠급니다 — 보기·줌만 됩니다', 'Lock the plot — view and zoom only'))}" aria-label="${esc(plotLocked ? T('잠금 해제', 'Unlock') : T('잠금', 'Lock'))}">${lockSvg}</button>
           <button class="plot-ico plot-undo-btn" id="plotUndoBtn" type="button" title="${esc(T('실행 취소 (Undo)', 'Undo'))}" aria-label="${esc(T('실행 취소', 'Undo'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 5.6 5 9.8l4.2 4.2"/><path d="M5 9.8h8.4a5.2 5.2 0 0 1 0 10.4H9.6"/></svg></button>
           <button class="plot-ico plot-undo-btn" id="plotRedoBtn" type="button" title="${esc(T('다시 실행 (Redo)', 'Redo'))}" aria-label="${esc(T('다시 실행', 'Redo'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.8 5.6 19 9.8l-4.2 4.2"/><path d="M19 9.8h-8.4a5.2 5.2 0 0 0 0 10.4h3.8"/></svg></button>
+          <button class="plot-ico${plotLocked ? ' on' : ''}" id="plotLockBtn" type="button" aria-pressed="${plotLocked ? 'true' : 'false'}" title="${esc(plotLocked ? T('편집 잠금을 풀고 아이콘을 다시 옮길 수 있게 합니다', 'Unlock to move icons again') : T('배치도 편집을 잠급니다 — 보기·줌만 됩니다', 'Lock the plot — view and zoom only'))}" aria-label="${esc(plotLocked ? T('잠금 해제', 'Unlock') : T('잠금', 'Lock'))}">${lockSvg}</button>
           <button class="plot-ico" id="plotFsBtn" type="button" aria-pressed="false" title="${esc(T('헤더를 숨기고 배치도만 화면 가득 보기', 'Hide the header and view the plot full screen'))}" aria-label="${esc(T('전체 화면', 'Fullscreen'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.8H4.6a.8.8 0 0 0-.8.8v3.9"/><path d="M15.5 3.8h3.9a.8.8 0 0 1 .8.8v3.9"/><path d="M15.5 20.2h3.9a.8.8 0 0 0 .8-.8v-3.9"/><path d="M8.5 20.2H4.6a.8.8 0 0 1-.8-.8v-3.9"/></svg></button>
           <button class="plot-ico plot-zoom-btn" id="zoomResetBtn" type="button" aria-haspopup="true" aria-expanded="false" title="${esc(T('배율 — 눌러서 확대·축소', 'Zoom — tap to zoom in or out'))}" aria-label="${esc(T('배율', 'Zoom'))}"><span id="zoomResetTxt">${zoomPct}%</span><svg class="caret" viewBox="0 0 12 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1.2 6 5.8 11 1.2"/></svg></button>
           <span class="plot-tsep" aria-hidden="true"></span>
@@ -7892,7 +8096,7 @@ function renderWorkspace(root) {
           <button class="plot-ico" id="plotMoreBtn" type="button" aria-haspopup="true" aria-expanded="false" title="${esc(T('더보기 — 붙여넣기 · 아이콘 비우기', 'More — Paste · Clear icons'))}" aria-label="${esc(T('더보기', 'More'))}"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5.4" cy="12" r="1.85"/><circle cx="12" cy="12" r="1.85"/><circle cx="18.6" cy="12" r="1.85"/></svg></button>
 
           <div class="plot-align-panel" id="plotAlignPop" role="menu" aria-label="${esc(T('정렬', 'Align'))}">
-            ${stageAlignBarHtml(plotMultiSel.length)}
+            ${stageAlignBarHtml(plotAlignTargetIds(proj).length)}
             <button class="btn sm plot-auto-align" id="autoLayoutPlotBtn" type="button" title="${esc(T('현재 인풋·아웃풋 패치 기준으로 기본 위치 재정렬', 'Re-layout by the current input/output patch'))}">${esc(T('기본 정렬', 'Auto layout'))}</button>
           </div>
 
@@ -7903,6 +8107,8 @@ function renderWorkspace(root) {
           </div>
 
           <div class="plot-pop plot-pop-list" id="plotMorePop" hidden role="menu">
+            <button class="plot-pop-row" id="plotPresetSaveBtn" type="button" title="${esc(T('지금 배치를 이름 붙여 프리셋으로 저장', 'Save this layout as a preset'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11.2L19.5 8v11.5a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1z"/><path d="M8 4.5v5h7v-5"/><path d="M8 20.5v-6.2h8v6.2"/></svg><span>${esc(T('프리셋 저장', 'Save preset'))}</span></button>
+            <button class="plot-pop-row" id="plotPresetLoadBtn" type="button" title="${esc(T('저장한 배치 프리셋 불러오기', 'Load a saved layout preset'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v10.2"/><path d="M8.2 10.2 12 14l3.8-3.8"/><path d="M4.5 15.2v4.3a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4.3"/></svg><span>${esc(T('프리셋 불러오기', 'Load preset'))}</span></button>
             <button class="plot-pop-row${(plotClip && plotClip.nodes && plotClip.nodes.length) ? ' is-ready' : ''}" id="plotPasteBtn" type="button"${(plotClip && plotClip.nodes && plotClip.nodes.length) ? '' : ' disabled'} title="${esc(T('복사한 요소를 붙여넣기 (Ctrl/⌘+V)', 'Paste the copied element (Ctrl/⌘+V)'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.2" y="3.4" width="7.6" height="3.4" rx="1.2"/><path d="M15.8 5.1h2.4a1.6 1.6 0 0 1 1.6 1.6v11.4a1.6 1.6 0 0 1-1.6 1.6H5.8a1.6 1.6 0 0 1-1.6-1.6V6.7a1.6 1.6 0 0 1 1.6-1.6h2.4"/></svg><span>${esc(T('붙여넣기', 'Paste'))}</span></button>
             <button class="plot-pop-row danger" id="clearPlotBtn" type="button"${plotLocked ? ' disabled' : ''} title="${esc(T('무대 위 아이콘을 모두 비웁니다', 'Clear every icon on the stage'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15"/><path d="M9.2 7V5.2a1 1 0 0 1 1-1h3.6a1 1 0 0 1 1 1V7"/><path d="M6.4 7l.9 11.3a1.6 1.6 0 0 0 1.6 1.5h6.2a1.6 1.6 0 0 0 1.6-1.5L17.6 7"/><path d="M10.4 10.8v5.4"/><path d="M13.6 10.8v5.4"/></svg><span>${esc(T('아이콘 비우기', 'Clear icons'))}</span></button>
           </div>
@@ -8062,6 +8268,17 @@ function renderWorkspace(root) {
     const a = proj.accessories.find(x => x.id === b.dataset.accDec);
     if (a) a.qty = Math.max(0, a.qty - 1);
     saveState(); render();
+  });
+  /* 창고 출납 — 장비 이름별로 보관/불출을 바로 꾸욱 바꾼다 (현장 크로스체크용) */
+  root.querySelectorAll('[data-gstore]').forEach(b => b.onclick = (e) => {
+    e.stopPropagation();
+    toggleGearStore(proj, b.dataset.gstore);
+  });
+  root.querySelectorAll('[data-gstore-reset]').forEach(b => b.onclick = (e) => {
+    e.stopPropagation();
+    proj.gearStore = {};
+    saveState(); render();
+    toast(T('모든 장비를 창고 보관으로 돌 렸어요.', 'All gear marked as in storage.'));
   });
   root.querySelectorAll('[data-acc-inc]').forEach(b => b.onclick = () => {
     const a = proj.accessories.find(x => x.id === b.dataset.accInc);
@@ -8378,6 +8595,9 @@ var STAGE_ICON_SVG = {
   drum_kit: "<ellipse cx=\"16\" cy=\"21\" rx=\"7\" ry=\"3.2\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M9.2 21v-2.6c0-1.7 3-3 6.8-3s6.8 1.3 6.8 3V21\"/><path d=\"M22.4 17.6l3.8-6.6\"/><ellipse cx=\"27.4\" cy=\"9.6\" rx=\"2.6\" ry=\"1.8\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M12.4 13.6V9.4M19.6 13.6V9.4\"/>",
   chorus: "<circle cx=\"11\" cy=\"9.4\" r=\"2.6\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"21\" cy=\"9.4\" r=\"2.6\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M6.6 24.4v-4.2c0-2.5 2-4.5 4.4-4.5 1.3 0 2.5.6 3.3 1.5\"/><path d=\"M25.4 24.4v-4.2c0-2.5-2-4.5-4.4-4.5-1.3 0-2.5.6-3.3 1.5\"/><circle cx=\"16\" cy=\"8.4\" r=\"2.4\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M12.4 24.4v-4.4c0-2 1.6-3.6 3.6-3.6s3.6 1.6 3.6 3.6v4.4\"/>",
   dancer: "<circle cx=\"16\" cy=\"7.4\" r=\"2.6\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M16 10.8v6.2\"/><path d=\"M16 13.4l-5.6-3.4M16 13.4l5.6-3.4\"/><path d=\"M16 17l-4.2 8.2M16 17l4.2 8.2\"/>",
+  /* 남 · 여 — 사람 카테고리 기본형 (머리 + 어깨/드레스) */
+  person_male: "<circle cx=\"16\" cy=\"9.2\" r=\"3.1\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M8.8 26.4v-4.9c0-3.9 3.2-6.9 7.2-6.9s7.2 3 7.2 6.9v4.9z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M13.6 15.4v2.9h4.8v-2.9\"/>",
+  person_female: "<circle cx=\"16\" cy=\"9.2\" r=\"3.1\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M16 15.1c-2.5 0-4.4 2-4.4 4.4v1.8l-3.4 5.1h15.6l-3.4-5.1v-1.8c0-2.4-1.9-4.4-4.4-4.4z\" fill=\"currentColor\" fill-opacity=\".16\"/>",
 };
 
 /* 아이콘 SVG 마크업 (크기는 CSS 가 정한다) */
@@ -8437,10 +8657,10 @@ function stageTypeIconForNode(n) {
    한글·영문·숫자가 섞인 입력은 이모지로 보지 않고 걸러 낸다.
    --------------------------------------------------------- */
 var PLOT_EMOJI_CHOICES = [
-  '', '', '', '', '', '', '', '', '', '',
-  '', '', '', '', '', '', '',
-  '', '‍', '', '', '',
-  '', '', '', '', '', '', '', ''
+  '🎤', '🎸', '🎹', '🥁', '🎷', '🎺', '🎻', '🪕', '🪘', '🎼',
+  '🎚️', '🎛️', '🎙️', '🔊', '📡', '📢', '🔔',
+  '🧍', '🧑‍🎤', '🕺', '👏', '🪑',
+  '📋', '📦', '💡', '🔦', '📍', '🎬', '📹', '🖥️'
 ];
 
 /* 문자열을 글자(그래핌) 단위로 나눈다 — ZWJ 이모지(‍)가 쪼개지지 않게 */
@@ -8511,7 +8731,7 @@ function plotEmojiPickerHtml(current) {
     + chips
     + '</div>'
     + '<div class="plot-emoji-custom">'
-    + '<input type="text" class="plot-emoji-input" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(cur && !inList ? cur : '') + '" placeholder="' + esc(T('직접 입력 (예: )', 'Type your own (e.g. )')) + '" />'
+    + '<input type="text" class="plot-emoji-input" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(cur && !inList ? cur : '') + '" placeholder="' + esc(T('직접 입력 (예: 🎬)', 'Type your own (e.g. 🎬)')) + '" />'
     + '<span class="plot-emoji-preview' + (cur ? '' : ' empty') + '">' + esc(cur || T('기본 아이콘', 'Default icon')) + '</span>'
     + '</div></div>';
 }
@@ -8704,6 +8924,7 @@ function plotNodeHtml(n) {
     if (model) inner += '<span class="' + subCls + '">' + esc(model) + '</span>';
   }
   var title = (n.title || n.label || '') + (model ? ' · ' + model : '')
+    + ((n.unitTotal > 1) ? ' · ' + n.unit + '/' + n.unitTotal : '')
     + ((n.members && n.members.length) ? ' · ' + n.members.length + 'ch · 탭하면 세부 채널' : ' · 탭하면 정보');
   var rz = stageIsResizable(n);
   var sc = rz ? stageNodeScale(n) : null;
@@ -8796,6 +9017,8 @@ var STAGE_PRESET_GROUPS = [
     { ko: '포디움 · 사회석', en: 'MC Podium', type: 'other', icon: 'mc_podium' }
   ] },
   { key: 'people', title: ['사람', 'People'], items: [
+    { ko: '남자', en: 'Man', type: 'man', icon: 'person_male' },
+    { ko: '여자', en: 'Woman', type: 'man', icon: 'person_female' },
     { ko: '지휘자', en: 'Conductor', type: 'man', icon: 'conductor' },
     { ko: '사회자 · MC', en: 'MC · Host', type: 'man', icon: 'mc' },
     { ko: '연주자', en: 'Musician', type: 'man', icon: 'musician' },
@@ -9154,6 +9377,531 @@ function plotDuplicateNode(proj, node) {
   closeModal();
   saveState(); render();
   toast(T('복제했어요.', 'Duplicated.'));
+}
+
+/* ---------------------------------------------------------
+   소스 복사 — 배치도 노드의 채널을 인/아웃 시트의 원하는 위치에 복사
+   ---------------------------------------------------------
+   · 노드를 탭해 연 팝업에서 [소스 복사]를 누르면, 복사본을
+     맨 뒤 / 지정한 채널 앞 / 뒤 중 어디에 넣을지 고른다.
+   · 삽입한 자리부터 채널 번호를 다시 매기고(중복·건너뜀 없이),
+     채널 번호를 참조하던 배치도 노드·그룹·IO 연결도 같이 갱신한다.
+--------------------------------------------------------- */
+function plotSourceKindOf(node) {
+  if (!node) return '';
+  var k = String(node.srcKey || '');
+  if (k.indexOf('gout:') === 0) return 'output';
+  if (k.indexOf('gin:') === 0) return 'input';
+  var io = node.io || {};
+  var hasIn = Array.isArray(io.in) && io.in.length;
+  var hasOut = Array.isArray(io.out) && io.out.length;
+  if (hasOut && !hasIn) return 'output';
+  if (hasIn && !hasOut) return 'input';
+  return '';
+}
+function plotSourceChsOf(node, kind) {
+  var io = plotIoLinkOf(node);
+  var chs = (kind === 'output') ? (io.out || []) : (io.in || []);
+  if (chs.length) return chs.slice();
+  return (Array.isArray(node.members) ? node.members : []).map(function (m) { return String(m.ch); });
+}
+/* 삽입한 자리부터 번호를 1씩 이어 붙인다 (숫자 채널만) */
+function renumberChannelsFrom(list, fromIdx) {
+  var prev = (fromIdx > 0) ? Number(list[fromIdx - 1].ch) : 0;
+  if (!isFinite(prev)) prev = 0;
+  for (var i = Math.max(0, fromIdx); i < list.length; i++) {
+    var n = Number(list[i].ch);
+    if (!isFinite(n)) { prev = 0; continue; }
+    prev = prev + 1;
+    list[i].ch = String(prev);
+  }
+}
+/* 채널 번호가 바뀐 것을 배치도 노드·그룹 참조에도 반영한다 */
+function remapPlotChannelRefs(proj, kind, map) {
+  if (!proj || !map) return;
+  var pre = (kind === 'output') ? 'gout:out' : 'gin:ch';
+  (proj.plot || []).forEach(function (n) {
+    if (!n) return;
+    if (n.io && typeof n.io === 'object') {
+      ['in', 'out'].forEach(function (key) {
+        if (!Array.isArray(n.io[key])) return;
+        n.io[key] = n.io[key].map(function (c) { var s = String(c); return map.hasOwnProperty(s) ? map[s] : s; });
+      });
+    }
+    if (typeof n.srcKey === 'string' && n.srcKey.indexOf(pre) === 0) {
+      var rest = n.srcKey.slice(pre.length);
+      var m = rest.match(/^(\d+)(.*)$/);
+      if (m) {
+        var old = m[1];
+        if (map.hasOwnProperty(old)) n.srcKey = pre + map[old] + (m[2] || '');
+      }
+    }
+    if (Array.isArray(n.members)) {
+      n.members.forEach(function (m) {
+        if (!m) return;
+        var s = String(m.ch);
+        if (map.hasOwnProperty(s)) m.ch = map[s];
+      });
+    }
+  });
+}
+/* 인/아웃 시트의 atIndex 위치에 원본 채널들을 복제해 끼워 넣는다 */
+function insertChannelCopies(proj, kind, srcChs, atIndex) {
+  var list = (kind === 'output') ? (proj.outputs || []) : (proj.inputs || []);
+  var srcs = (srcChs || []).map(function (ch) {
+    return list.find(function (x) { return String(x.ch) === String(ch); });
+  }).filter(Boolean);
+  if (!srcs.length) return 0;
+  var before = list.map(function (x) { return String(x.ch); });
+  var clones = srcs.map(function (s) { return JSON.parse(JSON.stringify(s)); });
+  var idx = Math.max(0, Math.min(list.length, Number(atIndex) || 0));
+  Array.prototype.splice.apply(list, [idx, 0].concat(clones));
+  /* 번호 다시 매기기 — 바뀐 번호를 기록해 두고 참조도 같이 옮긴다 */
+  var after = list.map(function (x) { return String(x.ch); });
+  var map = {};
+  before.forEach(function (oldCh, i) {
+    var newCh = after[i];
+    if (oldCh !== newCh && !map.hasOwnProperty(oldCh)) map[oldCh] = newCh;
+  });
+  renumberChannelsFrom(list, idx);
+  after = list.map(function (x) { return String(x.ch); });
+  map = {};
+  before.forEach(function (oldCh, i) {
+    var newCh = after[i];
+    if (oldCh !== newCh && !map.hasOwnProperty(oldCh)) map[oldCh] = newCh;
+  });
+  remapPlotChannelRefs(proj, kind, map);
+  return clones.length;
+}
+function plotSourceCopyModal(proj, node) {
+  if (!proj || !node) return;
+  var kind = plotSourceKindOf(node);
+  if (!kind) { toast(T('이 아이콘에는 복사할 인/아웃 채널이 없어요.', 'This icon has no input/output channel to copy.')); return; }
+  var chs = plotSourceChsOf(node, kind);
+  if (!chs.length) { toast(T('복사할 채널을 찾지 못했어요.', 'No channel to copy.')); return; }
+  var list = (kind === 'output') ? (proj.outputs || []) : (proj.inputs || []);
+  var word = (kind === 'output') ? 'OUT' : 'CH';
+  var title = (kind === 'output') ? T('출력(OUTPUT)', 'output') : T('입력(INPUT)', 'input');
+  var srcRows = chs.map(function (ch) {
+    var row = list.find(function (x) { return String(x.ch) === String(ch); });
+    return word + ' ' + esc(ch) + (row && row.name ? ' · ' + esc(row.name) : '');
+  }).join('<br>');
+  var opts = list.map(function (x) {
+    return '<option value="' + esc(x.ch) + '">' + word + ' ' + esc(x.ch) + (x.name ? ' · ' + esc(String(x.name).slice(0, 18)) : '') + '</option>';
+  }).join('');
+  openModal(
+    '<div class="modal-title">' + esc(T('소스 복사 — 채널 삽입', 'Copy source — insert channel')) + '</div>'
+    + '<div class="plot-mini-type" style="line-height:1.7">' + esc(T('복사할 ' + title + ' 채널', 'Channels to copy (' + title + ')')) + '<br><b class="no-i18n">' + srcRows + '</b></div>'
+    + '<div class="field" style="margin-top:12px"><label>' + esc(T('삽입 위치', 'Insert at')) + '</label>'
+    + '<div class="src-ins-row">'
+    + '<select id="srcInsMode">'
+    + '<option value="end">' + esc(T('맨 뒤에 추가', 'At the end')) + '</option>'
+    + '<option value="before">' + esc(T('고른 채널 앞에', 'Before the chosen channel')) + '</option>'
+    + '<option value="after">' + esc(T('고른 채널 뒤에', 'After the chosen channel')) + '</option>'
+    + '</select>'
+    + '<select id="srcInsCh" disabled>' + opts + '</select>'
+    + '</div>'
+    + '<div class="plot-mini-type" style="margin-top:6px">' + esc(T('넣은 자리부터 채널 번호를 이어서 다시 매깁니다. (예: CH 3 앞에 넣으면 원래 CH 3부터 하나씩 밀림)', 'Channel numbers are re-sequenced from the insertion point.')) + '</div>'
+    + '</div>'
+    + '<div class="modal-actions">'
+    + '<button class="btn" type="button" onclick="closeModal()">' + esc(T('취소', 'Cancel')) + '</button>'
+    + '<button class="btn primary" id="srcCopyGo" type="button">' + esc(T('복사해서 넣기', 'Copy and insert')) + '</button>'
+    + '</div>', { center: true });
+  var modeSel = document.getElementById('srcInsMode');
+  var chSel = document.getElementById('srcInsCh');
+  if (modeSel && chSel) {
+    modeSel.onchange = function () { chSel.disabled = (modeSel.value === 'end'); };
+  }
+  var go = document.getElementById('srcCopyGo');
+  if (go) go.onclick = function () {
+    var mode = modeSel ? modeSel.value : 'end';
+    var at = list.length;
+    if (mode !== 'end' && chSel) {
+      var i = list.findIndex(function (x) { return String(x.ch) === String(chSel.value); });
+      if (i >= 0) at = (mode === 'before') ? i : (i + 1);
+    }
+    pushHistory();
+    var n = insertChannelCopies(proj, kind, chs, at);
+    closeModal();
+    saveState(); render();
+    toast(n ? T(n + '개 채널을 복사해 넣었어요. 배치도에 바로 나타납니다.', 'Copied ' + n + ' channel(s) — they appear on the plot now.')
+            : T('복사하지 못했어요.', 'Could not copy.'));
+  };
+}
+
+/* =========================================================
+   배치도 프리셋 — 지금 배치(아이콘 위치·크기·그룹·이름)를 이름 붙여 저장하고,
+   다른 공연에서 불러와 지금 인·아웃 시트 채널과 자유롭게 연결한다.
+   ---------------------------------------------------------
+   · 저장: 이 기기에 바로 저장(localStorage) — 인터넷이 없어도 된다.
+   · 다른 기기: [코드로 보내기]가 서버 D1(wal-license-api /api/share)에 올리고
+     6자리 코드를 준다. 받는 기기에서 코드만 넣으면 그대로 복원된다.
+   · 불러오기: 채널 이름·장비는 지금 공연 시트를 그대로 두고 프리셋의
+     위치·크기·그룹만 옮긴다. 자동 매칭 + 수동 매칭.
+   ========================================================= */
+var LS_PLOT_PRESETS_KEY = 'wsp_plot_presets_v1';
+var LS_PLOT_PRESET_CODE_KEY = 'wsp_plot_preset_code_v2';
+var WSP_PRESET_API = 'https://wal-license-api.gumiartsound.workers.dev';
+
+function plotPresetsLoad() {
+  var out = { v: 1, items: [] };
+  try {
+    var raw = JSON.parse(localStorage.getItem(LS_PLOT_PRESETS_KEY) || 'null');
+    if (raw && Array.isArray(raw.items)) out.items = raw.items.filter(function (x) { return x && x.name && Array.isArray(x.nodes); });
+  } catch (e) {}
+  return out;
+}
+function plotPresetsSave(items) {
+  var data = { v: 1, items: (items || []).slice(0, 60) };
+  try { localStorage.setItem(LS_PLOT_PRESETS_KEY, JSON.stringify(data)); } catch (e) {}
+  return data.items;
+}
+function plotPresetCapture(proj, name) {
+  var keyById = {};
+  var nodes = (proj.plot || []).map(function (n, i) {
+    var key = n.srcKey ? ('s:' + n.srcKey + (n.unit ? '#' + n.unit : '')) : ('m:' + (n.id || i));
+    if (n.id) keyById[n.id] = key;
+    var o = {
+      key: key, srcKey: n.srcKey || '', type: n.type || '',
+      title: n.title || '', label: n.label || '', labelKo: n.labelKo || '', labelEn: n.labelEn || '',
+      icon: n.icon || '', emoji: n.emoji || '', noI18n: !!n.noI18n,
+      x: Math.round((Number(n.x) || 50) * 10) / 10, y: Math.round((Number(n.y) || 50) * 10) / 10,
+      wScale: Number(n.wScale) || 0, hScale: Number(n.hScale) || 0,
+      unit: Number(n.unit) || 0, unitTotal: Number(n.unitTotal) || 0,
+      members: (Array.isArray(n.members) ? n.members : []).map(function (m) {
+        return { ch: String(m.ch), name: m.name || '', gear: m.gear || '' };
+      })
+    };
+    if (n.io && typeof n.io === 'object') o.io = { in: (n.io.in || []).map(String), out: (n.io.out || []).map(String) };
+    return o;
+  });
+  var groups = (proj.stageGroups || []).map(function (g) {
+    return {
+      name: g.name || '',
+      keys: (g.nodeIds || []).map(function (id) { return keyById[id]; }).filter(Boolean),
+      x: Number(g.x) || 50, y: Number(g.y) || 50
+    };
+  }).filter(function (g) { return g.keys.length > 1; });
+  var now = Date.now();
+  return { id: uid(), name: String(name || '').slice(0, 40), createdAt: now, updatedAt: now, nodes: nodes, groups: groups, show: proj.title || '' };
+}
+/* 프리셋 노드 → 지금 공연의 채널 자동 매칭 (채널 번호 → 이름 순서) */
+function plotPresetAutoMatch(proj, preset) {
+  var map = {};
+  var norm = function (s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim(); };
+  var inChans = proj.inputs || [], outChans = proj.outputs || [];
+  var has = function (list, ch) { return list.some(function (c) { return String(c.ch) === String(ch); }); };
+  (preset.nodes || []).forEach(function (p) {
+    var hit = null;
+    var sk = String(p.srcKey || '');
+    var mi = sk.match(/^gin:ch(\d+)(?:#\d+)?$/);
+    var mo = sk.match(/^gout:out(\d+)(?:#\d+)?$/);
+    if (mi && has(inChans, mi[1])) hit = { kind: 'input', ch: mi[1] };
+    else if (mo && has(outChans, mo[1])) hit = { kind: 'output', ch: mo[1] };
+    if (!hit) {
+      var names = [];
+      if (p.label) names.push(norm(p.label));
+      if (p.title) names.push(norm(p.title));
+      (p.members || []).forEach(function (m) { if (m.name) names.push(norm(m.name)); });
+      names = names.filter(function (x, i) { return x && names.indexOf(x) === i; });
+      var ci = inChans.find(function (c) { return names.indexOf(norm(c.name)) >= 0; });
+      var co = outChans.find(function (c) { return names.indexOf(norm(c.name)) >= 0; });
+      if (ci) hit = { kind: 'input', ch: String(ci.ch) };
+      else if (co) hit = { kind: 'output', ch: String(co.ch) };
+    }
+    if (hit) map[p.key] = hit;
+  });
+  return map;
+}
+/* 프리셋 적용 — 위치·크기·그룹만 옮기고 시트 내용은 건드리지 않는다 */
+function applyPlotPreset(proj, preset, mapping) {
+  if (!proj || !preset || !Array.isArray(preset.nodes)) return { moved: 0, added: 0 };
+  if (!Array.isArray(proj.plot)) proj.plot = [];
+  var existing = proj.plot;
+  var bySrc = {};
+  existing.forEach(function (n) { if (n.srcKey) bySrc[n.srcKey] = n; });
+  var keyToId = {};
+  var moved = 0, added = 0;
+  preset.nodes.forEach(function (p) {
+    var m = mapping && mapping[p.key];
+    var target = null;
+    if (p.srcKey && bySrc[p.srcKey]) target = bySrc[p.srcKey];
+    if (!target && m && m.kind === 'input') {
+      target = existing.find(function (n) { return n.srcKey === ('gin:ch' + m.ch); })
+        || existing.find(function (n) { return n.io && (n.io.in || []).map(String).indexOf(String(m.ch)) >= 0; });
+    }
+    if (!target && m && m.kind === 'output') {
+      target = existing.find(function (n) { return n.srcKey === ('gout:out' + m.ch); })
+        || existing.find(function (n) { return n.io && (n.io.out || []).map(String).indexOf(String(m.ch)) >= 0; });
+    }
+    /* 같은 이름의 수동 아이콘은 두 번 만들지 않고 위치만 옮긴다 */
+    if (!target) {
+      var lab = String(p.label || p.title || '');
+      target = existing.find(function (n) { return !n.srcKey && String(n.label || '') === lab && String(n.type || '') === String(p.type || ''); }) || null;
+    }
+    if (target) {
+      target.x = p.x; target.y = p.y;
+      if (p.wScale) target.wScale = p.wScale;
+      if (p.hScale) target.hScale = p.hScale;
+      if (p.emoji && !target.emoji) target.emoji = p.emoji;
+      else if (!p.emoji && p.icon && !target.icon && !target.emoji) target.icon = p.icon;
+      keyToId[p.key] = target.id;
+      moved += 1;
+      return;
+    }
+    var nd = { id: uid(), type: p.type || 'other', label: p.label || p.title || T('아이콘', 'Icon'), x: p.x, y: p.y };
+    if (p.labelKo || p.labelEn) { nd.labelKo = p.labelKo || p.label; nd.labelEn = p.labelEn || p.label; nd.noI18n = true; }
+    if (p.emoji) nd.emoji = p.emoji; else if (p.icon) nd.icon = p.icon;
+    if (p.wScale) nd.wScale = p.wScale;
+    if (p.hScale) nd.hScale = p.hScale;
+    if (p.unitTotal > 1) { nd.unit = p.unit; nd.unitTotal = p.unitTotal; }
+    if (m && m.kind) nd.io = (m.kind === 'input') ? { in: [String(m.ch)] } : { out: [String(m.ch)] };
+    proj.plot.push(nd);
+    keyToId[p.key] = nd.id;
+    added += 1;
+  });
+  if (Array.isArray(preset.groups) && preset.groups.length) {
+    var movedIds = Object.keys(keyToId).map(function (k) { return keyToId[k]; });
+    var keep = (proj.stageGroups || []).filter(function (g) {
+      var hit = (g.nodeIds || []).filter(function (id) { return movedIds.indexOf(id) >= 0; }).length;
+      return hit < 2;   /* 프리셋이 다시 묶는 노드들은 기존 그룹에서 뺀다 */
+    });
+    preset.groups.forEach(function (pg) {
+      var ids = (pg.keys || []).map(function (k) { return keyToId[k]; }).filter(Boolean);
+      if (ids.length < 2) return;
+      keep.push({ id: uid(), name: pg.name || T('그룹', 'Group'), nodeIds: ids, x: Number(pg.x) || 50, y: Number(pg.y) || 50 });
+    });
+    proj.stageGroups = keep;
+  }
+  return { moved: moved, added: added };
+}
+function plotPresetWhen(ts) {
+  try {
+    var d = new Date(Number(ts) || Date.now());
+    return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
+  } catch (e) { return ''; }
+}
+function plotPresetsModal(proj) {
+  if (!proj) return;
+  var store = plotPresetsLoad();
+  var rows = store.items.length ? store.items.map(function (p, i) {
+    return '<div class="pp-row" data-pp-id="' + esc(p.id) + '">'
+      + '<div class="pp-row-main"><div class="pp-row-name">' + esc(p.name) + '</div>'
+      + '<div class="pp-row-meta">' + esc((p.nodes || []).length + T('개 아이콘', ' icons'))
+      + ((p.groups || []).length ? ' · ' + esc(T('그룹 ' + p.groups.length, p.groups.length + ' groups')) : '')
+      + ' · ' + esc(plotPresetWhen(p.updatedAt || p.createdAt)) + (p.show ? ' · ' + esc(String(p.show).slice(0, 16)) : '') + '</div></div>'
+      + '<div class="pp-row-acts">'
+      + '<button class="btn sm primary" type="button" data-pp-load="' + esc(p.id) + '">' + esc(T('불러오기', 'Load')) + '</button>'
+      + '<button class="btn sm" type="button" data-pp-rename="' + esc(p.id) + '">' + esc(T('이름', 'Rename')) + '</button>'
+      + '<button class="btn sm danger" type="button" data-pp-del="' + esc(p.id) + '">' + esc(T('삭제', 'Delete')) + '</button>'
+      + '</div></div>';
+  }).join('') : '<div class="pp-empty">' + esc(T('아직 저장한 프리셋이 없어요. 지금 배치를 이름 붙여 저장해 보세요.', 'No presets yet — save the current layout with a name.')) + '</div>';
+  openModal(
+    '<div class="modal-title">' + esc(T('배치도 프리셋', 'Stage plot presets')) + '</div>'
+    + '<div class="plot-preset-hint">' + esc(T('지금 배치도의 아이콘 위치·크기·그룹·이름을 이름 붙여 저장합니다. 불러올 때는 지금 공연의 인·아웃 시트 채널과 연결만 맞춥니다.', 'Save this layout (icon positions, sizes, groups, names). Loading only matches it to the current show\u2019s channels.')) + '</div>'
+    + '<div class="pp-list">' + rows + '</div>'
+    + '<div class="pp-actions">'
+    + '<button class="btn primary" type="button" id="ppSaveNow">' + esc(T('+ 지금 배치를 프리셋으로 저장', '+ Save this layout')) + '</button>'
+    + '<button class="btn" type="button" id="ppSendCode">' + esc(T('코드로 보내기', 'Send as code')) + '</button>'
+    + '<button class="btn" type="button" id="ppRecvCode">' + esc(T('코드로 받기', 'Receive code')) + '</button>'
+    + '</div>'
+    + '<div class="modal-actions"><button class="btn" type="button" onclick="closeModal()">' + esc(T('닫기', 'Close')) + '</button></div>'
+  , { center: true });
+  var body = document.getElementById('modalBody');
+  body.querySelectorAll('[data-pp-load]').forEach(function (b) {
+    b.onclick = function () {
+      var p = plotPresetsLoad().items.find(function (x) { return x.id === b.dataset.ppLoad; });
+      if (p) plotPresetLoadDialog(activeProj() || proj, p);
+    };
+  });
+  body.querySelectorAll('[data-pp-rename]').forEach(function (b) {
+    b.onclick = function () {
+      var store2 = plotPresetsLoad();
+      var p = store2.items.find(function (x) { return x.id === b.dataset.ppRename; });
+      if (!p) return;
+      openSimplePrompt(T('프리셋 이름', 'Preset name'), T('예: 대공연장 밴드 기본', 'e.g. Main hall band'), function (v) {
+        p.name = String(v || '').slice(0, 40) || p.name;
+        p.updatedAt = Date.now();
+        plotPresetsSave(store2.items);
+        plotPresetsModal(activeProj() || proj);
+        toast(T('이름을 바꿨어요.', 'Renamed.'));
+      }, p.name);
+    };
+  });
+  body.querySelectorAll('[data-pp-del]').forEach(function (b) {
+    b.onclick = function () {
+      var store2 = plotPresetsLoad();
+      var p = store2.items.find(function (x) { return x.id === b.dataset.ppDel; });
+      if (!p) return;
+      openModal('<div class="modal-title">' + esc(T('프리셋 삭제', 'Delete preset')) + '</div>'
+        + '<div style="font-size:13px;line-height:1.7">' + esc(T('“' + p.name + '” 프리셋을 지울까요? 배치도는 그대로 남습니다.', 'Delete the “' + p.name + '” preset? The plot itself stays.')) + '</div>'
+        + '<div class="modal-actions"><button class="btn" type="button" onclick="closeModal()">' + esc(T('취소', 'Cancel')) + '</button>'
+        + '<button class="btn danger" type="button" id="ppDelOk">' + esc(T('삭제', 'Delete')) + '</button></div>', { center: true });
+      var ok = document.getElementById('ppDelOk');
+      if (ok) ok.onclick = function () {
+        plotPresetsSave(plotPresetsLoad().items.filter(function (x) { return x.id !== p.id; }));
+        plotPresetsModal(activeProj() || proj);
+        toast(T('프리셋을 지웠어요.', 'Preset deleted.'));
+      };
+    };
+  });
+  var saveNow = document.getElementById('ppSaveNow');
+  if (saveNow) saveNow.onclick = function () { plotPresetSavePrompt(proj); };
+  var send = document.getElementById('ppSendCode');
+  if (send) send.onclick = function () { plotPresetCodeSendModal(proj); };
+  var recv = document.getElementById('ppRecvCode');
+  if (recv) recv.onclick = function () { plotPresetCodeReceiveModal(proj); };
+}
+/* 프리셋 저장 — 이름을 받아 지금 배치를 담는다 */
+function plotPresetSavePrompt(proj) {
+  if (!proj) return;
+  var def = (proj.title ? String(proj.title).slice(0, 20) + ' ' : '') + T('배치', 'plot') + ' ' + plotPresetWhen(Date.now());
+  openSimplePrompt(T('프리셋 이름', 'Preset name'), T('예: 대공연장 밴드 기본', 'e.g. Main hall band'), function (v) {
+    var name = String(v || '').trim().slice(0, 40) || def;
+    var items = plotPresetsLoad().items;
+    items.unshift(plotPresetCapture(proj, name));
+    plotPresetsSave(items);
+    plotPresetsModal(proj);
+    toast(T('프리셋 “' + name + '”을(를) 저장했어요.', 'Saved preset “' + name + '”.'));
+  }, def);
+}
+/* 저장된 프리셋 불러오기 — 자동 매칭 결과를 보여 주고, 행마다 바꿀 수 있다 */
+function plotPresetLoadDialog(proj, preset) {
+  if (!proj || !preset) return;
+  var auto = plotPresetAutoMatch(proj, preset);
+  var inOpts = (proj.inputs || []).map(function (c) { return '<option value="in:' + esc(c.ch) + '">IN ' + esc(c.ch) + (c.name ? ' · ' + esc(String(c.name).slice(0, 16)) : '') + '</option>'; }).join('');
+  var outOpts = (proj.outputs || []).map(function (c) { return '<option value="out:' + esc(c.ch) + '">OUT ' + esc(c.ch) + (c.name ? ' · ' + esc(String(c.name).slice(0, 16)) : '') + '</option>'; }).join('');
+  var rows = (preset.nodes || []).map(function (p, i) {
+    var m = auto[p.key];
+    var cur = m ? ((m.kind === 'output' ? 'out' : 'in') + ':' + m.ch) : '';
+    var lab = p.label || p.title || T('아이콘', 'Icon');
+    var extra = (p.members || []).length > 1 ? ' · ' + p.members.length + 'ch' : '';
+    return '<div class="pp-map-row"><div class="pp-map-name" title="' + esc(lab) + '">' + esc(String(lab).slice(0, 18)) + esc(extra) + '</div>'
+      + '<select data-pp-map="' + esc(p.key) + '" data-pp-kind="' + esc(p.srcKey.indexOf('gout:') === 0 ? 'output' : (p.srcKey.indexOf('gin:') === 0 ? 'input' : '')) + '">'
+      + '<option value=""' + (cur ? '' : ' selected') + '>' + esc(T('연결 안 함', 'Not linked')) + '</option>'
+      + '<optgroup label="' + esc(T('INPUT', 'INPUT')) + '">' + inOpts + '</optgroup>'
+      + '<optgroup label="' + esc(T('OUTPUT', 'OUTPUT')) + '">' + outOpts + '</optgroup>'
+      + '</select></div>';
+  }).join('');
+  openModal(
+    '<div class="modal-title">' + esc(T('프리셋 불러오기', 'Load preset')) + ' — ' + esc(preset.name) + '</div>'
+    + '<div class="plot-preset-hint">' + esc(T('채널 이름·장비·메모는 지금 공연 시트를 그대로 두고, 아이콘 위치·크기·그룹만 가져옵니다. 맞는 채널은 자동으로 골라 두었어요.', 'Channel names and gear stay as they are — only icon positions, sizes and groups come over. Matching channels are pre-selected.')) + '</div>'
+    + '<div class="pp-map-head"><span>' + esc(T('프리셋 아이콘', 'Preset icon')) + '</span><span>' + esc(T('이 공연의 채널', 'Channel in this show')) + '</span></div>'
+    + '<div class="pp-map-list" id="ppMapList">' + rows + '</div>'
+    + '<div class="modal-actions">'
+    + '<button class="btn" type="button" id="ppAutoAgain">' + esc(T('자동 매칭', 'Auto match')) + '</button>'
+    + '<button class="btn" type="button" onclick="closeModal()">' + esc(T('취소', 'Cancel')) + '</button>'
+    + '<button class="btn primary" type="button" id="ppApply">' + esc(T('이 배치도로 불러오기', 'Load this layout')) + '</button>'
+    + '</div>', { center: true });
+  var list = document.getElementById('ppMapList');
+  var paint = function (map) {
+    if (!list) return;
+    list.querySelectorAll('select[data-pp-map]').forEach(function (s) {
+      var m = map[s.dataset.ppMap];
+      s.value = m ? ((m.kind === 'output' ? 'out' : 'in') + ':' + m.ch) : '';
+    });
+  };
+  paint(auto);
+  var again = document.getElementById('ppAutoAgain');
+  if (again) again.onclick = function () { paint(plotPresetAutoMatch(proj, preset)); toast(T('채널을 자동으로 다시 맞췄어요.', 'Matched channels again.')); };
+  var go = document.getElementById('ppApply');
+  if (go) go.onclick = function () {
+    var mapping = {};
+    if (list) {
+      list.querySelectorAll('select[data-pp-map]').forEach(function (s) {
+        var v = String(s.value || '');
+        if (!v) return;
+        var parts = v.split(':');
+        mapping[s.dataset.ppMap] = { kind: (parts[0] === 'out') ? 'output' : 'input', ch: parts.slice(1).join(':') };
+      });
+    }
+    pushHistory();
+    var r = applyPlotPreset(proj, preset, mapping);
+    selectedPlotId = null; plotMultiSel = [];
+    closeModal(); saveState(); render();
+    toast(T('프리셋 “' + preset.name + '”을(를) 불러왔어요. (옮김 ' + r.moved + ' · 새로 ' + r.added + ')',
+      'Loaded “' + preset.name + '” — moved ' + r.moved + ', added ' + r.added + '.'));
+  };
+}
+/* 다른 기기로 — 서버(D1)에 올리고 6자리 코드를 받는다 */
+function plotPresetCodeSendModal(proj) {
+  var items = plotPresetsLoad().items;
+  if (!items.length) { toast(T('먼저 프리셋을 저장해 주세요.', 'Save a preset first.')); return; }
+  openModal('<div class="modal-title">' + esc(T('코드로 보내기', 'Send as code')) + '</div>'
+    + '<div class="plot-preset-hint">' + esc(T('저장된 프리셋 ' + items.length + '개를 서버에 올리고 6자리 코드를 만듭니다. 다른 기기에서 [코드로 받기]에 넣으면 그대로 복원됩니다.', 'Uploads ' + items.length + ' preset(s) and gives you a 6-character code. Enter it on another device with [Receive code].')) + '</div>'
+    + '<div id="ppCodeOut" class="pp-code-out">…</div>'
+    + '<div class="modal-actions"><button class="btn" type="button" onclick="closeModal()">' + esc(T('닫기', 'Close')) + '</button>'
+    + '<button class="btn primary" type="button" id="ppCodeGo">' + esc(T('코드 만들기', 'Make code')) + '</button></div>', { center: true });
+  var go = document.getElementById('ppCodeGo');
+  var out = document.getElementById('ppCodeOut');
+  if (go) go.onclick = function () {
+    go.disabled = true;
+    if (out) out.textContent = T('올리는 중…', 'Uploading…');
+    plotPresetCodeSend(items).then(function (code) {
+      if (out) out.innerHTML = '<span class="pp-code">' + esc(code) + '</span><span class="pp-code-tip">' + esc(T('이 코드를 다른 기기의 [코드로 받기]에 넣으세요.', 'Enter this code in [Receive code] on the other device.')) + '</span>';
+      toast(T('코드를 만들었어요: ' + code, 'Code ready: ' + code));
+    }).catch(function (e) {
+      if (out) out.textContent = T('올리지 못했어요. 인터넷 연결을 확인해 주세요.', 'Upload failed — check your connection.');
+    }).then(function () { go.disabled = false; });
+  };
+}
+function plotPresetCodeSend(items) {
+  var payload = { kind: 'wsp_plot_presets', v: 1, items: items, savedAt: Date.now() };
+  var prev = null;
+  try { prev = JSON.parse(localStorage.getItem(LS_PLOT_PRESET_CODE_KEY) || 'null'); } catch (e) { prev = null; }
+  var body = { payload: payload, name: 'W Sound Plot 프리셋' };
+  if (prev && prev.id && prev.token) { body.id = prev.id; body.edit_token = prev.token; }
+  return fetch(WSP_PRESET_API + '/api/share', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
+    body: JSON.stringify(body)
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    if (!j || !j.ok || !j.id) throw new Error((j && j.message) || 'failed');
+    try { localStorage.setItem(LS_PLOT_PRESET_CODE_KEY, JSON.stringify({ id: j.id, token: j.edit_token || (prev && prev.token) || '', at: Date.now() })); } catch (e) {}
+    return j.id;
+  });
+}
+function plotPresetCodeReceiveModal(proj) {
+  openModal('<div class="modal-title">' + esc(T('코드로 받기', 'Receive code')) + '</div>'
+    + '<div class="plot-preset-hint">' + esc(T('다른 기기에서 [코드로 보내기]로 만든 6자리 코드를 넣으세요. 이 기기의 프리셋 목록에 더해집니다.', 'Enter the 6-character code from [Send as code] on the other device. Its presets are added to this device.')) + '</div>'
+    + '<div class="field"><label>' + esc(T('코드', 'Code')) + '</label><input id="ppCodeIn" maxlength="8" autocapitalize="characters" placeholder="ABC123" style="text-transform:uppercase;font-family:var(--mono);font-weight:800;letter-spacing:.12em;text-align:center" /></div>'
+    + '<div class="modal-actions"><button class="btn" type="button" onclick="closeModal()">' + esc(T('취소', 'Cancel')) + '</button>'
+    + '<button class="btn primary" type="button" id="ppCodeRecv">' + esc(T('불러오기', 'Load')) + '</button></div>', { center: true });
+  var inp = document.getElementById('ppCodeIn');
+  var go = document.getElementById('ppCodeRecv');
+  var run = function () {
+    var code = String((inp && inp.value) || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+    if (!code) { toast(T('코드를 넣어 주세요.', 'Enter the code.')); return; }
+    if (go) go.disabled = true;
+    plotPresetCodeReceive(code).then(function (n) {
+      closeModal();
+      plotPresetsModal(activeProj() || proj);
+      toast(T('프리셋 ' + n + '개를 받았어요.', 'Received ' + n + ' preset(s).'));
+    }).catch(function () {
+      toast(T('그 코드의 프리셋을 찾지 못했어요. 코드를 확인해 주세요.', 'No presets found for that code.'));
+    }).then(function () { if (go) go.disabled = false; });
+  };
+  if (go) go.onclick = run;
+  if (inp) {
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); run(); } });
+    setTimeout(function () { try { inp.focus(); } catch (e) {} }, 80);
+  }
+}
+function plotPresetCodeReceive(code) {
+  return fetch(WSP_PRESET_API + '/api/share/' + encodeURIComponent(code), { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      var payload = j && j.ok ? j.payload : null;
+      if (!payload || payload.kind !== 'wsp_plot_presets' || !Array.isArray(payload.items)) throw new Error('not_presets');
+      var store = plotPresetsLoad();
+      payload.items.forEach(function (p) {
+        if (!p || !p.name || !Array.isArray(p.nodes)) return;
+        var dup = store.items.find(function (x) { return x.name === p.name; });
+        if (dup) { dup.nodes = p.nodes; dup.groups = p.groups || []; dup.updatedAt = Date.now(); }
+        else store.items.unshift({ id: uid(), name: p.name, createdAt: p.createdAt || Date.now(), updatedAt: p.updatedAt || Date.now(), nodes: p.nodes, groups: p.groups || [], show: p.show || '' });
+      });
+      plotPresetsSave(store.items);
+      return payload.items.length;
+    });
 }
 
 /* PC 단축키 — Ctrl/⌘ + C · V · Z(실행 취소) · Shift+Z/Y(다시 실행) (배치도 탭 · 입력란 밖에서만) */
@@ -10037,13 +10785,15 @@ function bindPlotHandlers(proj) {
   });
   document.getElementById('fsMakeGroupBtn')?.addEventListener('click', () => makeStageGroup(proj));
   if (document.querySelector('.plot-grp-bar .stage-align-bar')) {
-    bindStageAlignBar(document.querySelector('.plot-grp-bar .stage-align-bar'), proj, plotMultiSel.slice());
+    bindStageAlignBar(document.querySelector('.plot-grp-bar .stage-align-bar'), proj, plotAlignTargetIds(proj));
   }
   document.getElementById('clearPlotBtn').onclick = () => { proj.plot = []; proj.stageGroups = []; selectedPlotId = null; plotMultiSel = []; saveState(); render(); };
   document.querySelectorAll('[data-plot-page]').forEach(btn => {
     btn.onclick = () => { proj.activePlotIdx = Number(btn.dataset.plotPage); saveState(); render(); };
   });
   document.getElementById('addPlotBtn').onclick = () => openStageAddModal(proj);
+  document.getElementById('plotPresetSaveBtn')?.addEventListener('click', () => plotPresetSavePrompt(proj));
+  document.getElementById('plotPresetLoadBtn')?.addEventListener('click', () => plotPresetsModal(proj));
   /* 복사한 요소 붙여넣기 (Ctrl/⌘+V 와 같음) */
   const pasteBtn = document.getElementById('plotPasteBtn');
   if (pasteBtn) { pasteBtn.onclick = () => plotPasteClipboard(proj); refreshPlotPasteBtn(); }
@@ -10085,6 +10835,7 @@ function bindPlotHandlers(proj) {
       dragId = el.dataset.nid || null;
       dragGid = el.dataset.gid || null;
       selectedPlotId = dragId || dragGid;
+      try { refreshAlignBar(proj); } catch (_) {}
       try { el.classList.add('selected'); } catch (_) {}   /* 선택 즉시 크기 핸들 표시 */
       downPt = { x: e.clientX, y: e.clientY };
       dragMoved = false;
