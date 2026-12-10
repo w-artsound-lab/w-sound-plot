@@ -7837,7 +7837,7 @@ function renderWorkspace(root) {
               <div class="gear-summary-name">${esc(T(d.ko, d.en))}</div>
               <div class="gear-summary-meta">${esc(T('채널별 스탠드 지정에서 합산', 'Counted from channel stands'))}</div>
             </div></div>
-            <span class="gear-store-pill-wrap">${gearStorePillHtml(proj, T(d.ko, d.en))}<span class="qty-pill">${sc[d.key]}${esc(T('개', ''))}</span></span>
+            <span class="gear-store-pill-wrap">${gearStorePillHtml(proj, d.ko)}<span class="qty-pill">${sc[d.key]}${esc(T('개', ''))}</span></span>
           </div>`).join('');
         const accCards = accs.map(a => `
           <div class="gear-summary-card">
